@@ -264,6 +264,7 @@ pub(crate) fn review_paths(root: &Path, changes: Changes) -> Result<(Option<Stri
 /// Oldest uninterrupted revision of each currently tracked choice, including a later repick.
 pub(crate) fn legacy_origins<'a>(
     root: &Path,
+    max: Option<u64>,
     mut choices: std::collections::BTreeMap<&'a str, &'a crate::decisions::Decision>,
 ) -> Result<std::collections::BTreeMap<&'a str, String>> {
     let mut origins = std::collections::BTreeMap::new();
@@ -280,7 +281,7 @@ pub(crate) fn legacy_origins<'a>(
         return Ok(origins);
     };
     for revision in log.lines() {
-        let Some(bytes) = show(root, revision, "meada.decisions.toml")? else {
+        let Some(bytes) = show_up_to(root, revision, "meada.decisions.toml", max)? else {
             break;
         };
         let Some(prior) = std::str::from_utf8(&bytes)
@@ -576,17 +577,33 @@ pub(crate) fn regular(abs: &Path, max: usize) -> Option<Vec<u8>> {
 /// The bytes of `path` at the revision `rev` in the checkout at `root`, or `None` when the
 /// revision has no such path. A revision that does not resolve is an error.
 pub fn show(root: &Path, rev: &str, path: &str) -> Result<Option<Vec<u8>>> {
+    show_up_to(root, rev, path, None)
+}
+
+pub(crate) fn show_up_to(
+    root: &Path,
+    rev: &str,
+    path: &str,
+    max: Option<u64>,
+) -> Result<Option<Vec<u8>>> {
     if rev.starts_with('-') {
         return Err(Msg::TraceChangesValue(rev).text().into());
     }
     let tree = format!("{rev}^{{tree}}");
-    let listed = run(root, &["ls-tree", "-z", &tree, "--", path])?;
+    let listed = run(
+        root,
+        &["--literal-pathspecs", "ls-tree", "-zl", &tree, "--", path],
+    )?;
     let Some((meta, _)) = listed.split('\0').next().and_then(|e| e.split_once('\t')) else {
         return Ok(None);
     };
-    let fields: Vec<&str> = meta.split(' ').collect();
+    let fields: Vec<&str> = meta.split_whitespace().collect();
     match fields[..] {
-        [_, "blob", oid] => Ok(Some(run_bytes(root, &["cat-file", "blob", oid])?)),
+        [_, "blob", oid, size]
+            if max.is_none_or(|limit| size.parse::<u64>().is_ok_and(|n| n <= limit)) =>
+        {
+            Ok(Some(run_bytes(root, &["cat-file", "blob", oid])?))
+        }
         _ => Ok(None),
     }
 }
@@ -739,6 +756,17 @@ mod tests {
         write(&dir, "raw.bin", &raw);
         commit(&dir, "base");
         assert_eq!(super::show(&dir, "HEAD", "raw.bin").unwrap().unwrap(), raw);
+        assert!(
+            super::show_up_to(&dir, "HEAD", "raw.bin", Some(raw.len() as u64 - 1))
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(
+            super::show_up_to(&dir, "HEAD", "raw.bin", Some(raw.len() as u64))
+                .unwrap()
+                .unwrap(),
+            raw
+        );
     }
 
     #[test]

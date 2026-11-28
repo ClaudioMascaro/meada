@@ -49,18 +49,21 @@ impl Engine {
                 continue;
             }
             let mut paths = BTreeMap::<(String, &str), Vec<&str>>::new();
-            for (id, rev) in repo::legacy_origins(&r.root, legacy)? {
+            let max = self.read_only.then_some(config::GENERATION_CONFIG_MAX);
+            for (id, rev) in repo::legacy_origins(&r.root, max, legacy)? {
                 if let Some(path) = id.split("::").nth(1) {
                     paths.entry((rev, path)).or_default().push(id);
                 }
             }
+            let mut files = Files::new(&r.root);
+            let witnesses = std::cell::OnceCell::new();
             for ((rev, path), ids) in paths {
                 if !repo::changed_since(&r.root, &rev, path) {
                     continue;
                 }
-                let prior = repo::show(&r.root, &rev, path)?;
-                let mut files = Files::new(&r.root);
-                let current = decisions::Witnesses::new(e, true, &mut files);
+                let prior = repo::show_up_to(&r.root, &rev, path, Some(crate::render::SOURCE_MAX))?;
+                let current =
+                    witnesses.get_or_init(|| decisions::Witnesses::new(e, true, &mut files));
                 let facts = prior.as_deref().and_then(|bytes| {
                     crate::lang::pack(crate::lang::pack_for(path)?)
                         .parse(path, bytes)
