@@ -361,7 +361,8 @@ fn decision_reader_matrix() {
                     assert!(
                         !status.status.success()
                             && stderr.contains("meada.decisions.toml")
-                            && stderr.contains("decision.site"),
+                            && stderr
+                                .contains("`decision.evidence` is not a meada.decisions.toml key"),
                         "{case}: {stdout} {stderr}"
                     );
                 } else {
