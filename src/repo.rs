@@ -1060,18 +1060,24 @@ mod tests {
             envs.sort();
             envs
         };
-        assert!(envs(&other).is_empty());
+        let offline = [
+            ("GIT_ALLOW_PROTOCOL".to_string(), String::new()),
+            ("GIT_NO_LAZY_FETCH".to_string(), "1".to_string()),
+        ];
+        assert_eq!(envs(&other), offline);
         isolate(&pulled);
         let null = if cfg!(windows) { "NUL" } else { "/dev/null" };
         let expected = [
+            offline[0].clone(),
             ("GIT_CONFIG_GLOBAL".to_string(), null.to_string()),
             ("GIT_CONFIG_NOSYSTEM".to_string(), "1".to_string()),
+            offline[1].clone(),
         ];
         assert_eq!(envs(&pulled.join("mirror")), expected);
         let git = command(&pulled.join("mirror"));
         let args: Vec<_> = git.get_args().map(|a| a.to_string_lossy()).collect();
         assert_eq!(args[..2], ["-c", "core.fsmonitor=false"]);
-        assert!(envs(&other).is_empty());
+        assert_eq!(envs(&other), offline);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
