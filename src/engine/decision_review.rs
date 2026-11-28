@@ -1,5 +1,5 @@
 use super::{Engine, Workspace};
-use crate::decisions::{self, Association, Decision, ProviderMove, Witness};
+use crate::decisions::{self, Association, Decision, LegacyCaller, ProviderMove, Witness};
 use crate::index::Export;
 use crate::msg::Msg;
 use crate::render::Files;
@@ -12,6 +12,7 @@ struct Observation {
     current: Option<(String, Option<Witness>)>,
     evidence: Vec<Association>,
     handler: Option<(String, String)>,
+    incomplete: bool,
 }
 
 #[derive(Debug, PartialEq)]
@@ -49,17 +50,27 @@ impl Engine {
                 continue;
             }
             let mut paths = BTreeMap::<(String, &str), Vec<&str>>::new();
-            let max = self.read_only.then_some(config::GENERATION_CONFIG_MAX);
-            for (id, rev) in repo::legacy_origins(&r.root, max, legacy) {
-                if let Some(path) = id.split("::").nth(1) {
-                    paths.entry((rev, path)).or_default().push(id);
+            for (id, rev) in repo::legacy_origins(&r.root, legacy) {
+                match (rev, id.split("::").nth(1)) {
+                    (Some(rev), Some(path)) => paths.entry((rev, path)).or_default().push(id),
+                    _ => {
+                        e.legacy.insert(id.to_owned(), LegacyCaller::Inconclusive);
+                    }
                 }
             }
             let mut files = Files::new(&r.root);
             let witnesses = std::cell::OnceCell::new();
             for ((rev, path), ids) in paths {
-                if !repo::changed_since(&r.root, &rev, path) {
-                    continue;
+                match repo::changed_since(&r.root, &rev, path) {
+                    Some(false) => continue,
+                    None => {
+                        e.legacy.extend(
+                            ids.into_iter()
+                                .map(|id| (id.to_owned(), LegacyCaller::Inconclusive)),
+                        );
+                        continue;
+                    }
+                    Some(true) => {}
                 }
                 let prior = repo::show_up_to(&r.root, &rev, path, Some(crate::render::SOURCE_MAX))
                     .ok()
@@ -71,20 +82,24 @@ impl Engine {
                         .parse(path, bytes)
                         .ok()
                 });
+                let snapshot = facts
+                    .as_ref()
+                    .filter(|f| !f.misparsed && f.budget.is_none())
+                    .and_then(|f| Some((f, index::historical_names(path, f)?, prior.as_deref()?)));
                 for id in ids {
                     let Some(c) = e.consumers.iter().find(|c| c.item_site() == id) else {
                         continue;
                     };
-                    if !current.get(c).is_some_and(|w| {
-                        facts
-                            .as_ref()
-                            .zip(prior.as_deref())
-                            .is_some_and(|(facts, bytes)| {
-                                w.tracked_caller(&c.site, path, facts, bytes, e)
-                            })
-                    }) {
-                        e.legacy_collisions.insert(id.to_owned());
-                    }
+                    let matches = current.get(c).and_then(|w| {
+                        let (facts, names, bytes) = snapshot.as_ref()?;
+                        w.tracked_caller(&c.site, path, facts, names, bytes, e)
+                    });
+                    let state = match matches {
+                        Some(true) => continue,
+                        Some(false) => LegacyCaller::Collision,
+                        None => LegacyCaller::Inconclusive,
+                    };
+                    e.legacy.insert(id.to_owned(), state);
                 }
             }
         }
@@ -124,6 +139,7 @@ impl Engine {
                         current,
                         evidence,
                         handler,
+                        incomplete: export.legacy.get(id) == Some(&LegacyCaller::Inconclusive),
                     },
                 );
             }
@@ -181,6 +197,16 @@ impl Engine {
             for d in &repo.decisions.items {
                 let key = (repo.identity.clone(), d.call.clone());
                 let reason = match (before.get(&key), after.get(&key)) {
+                    (Some(a), Some(b))
+                        if (a.incomplete || b.incomplete)
+                            && repo.root == self.root()
+                            && d.call
+                                .split("::")
+                                .nth(1)
+                                .is_some_and(|path| paths.iter().any(|p| p == path)) =>
+                    {
+                        Msg::DecideIncompleteCaller
+                    }
                     (Some(a), Some(b)) if a.current != b.current => Msg::DecideChangedCaller,
                     (Some(a), Some(b)) if a.evidence != b.evidence => Msg::DecideChangedEvidence,
                     (Some(a), Some(b)) if a.handler != b.handler => Msg::DecideChangedHandler,

@@ -18,6 +18,12 @@ use crate::workspace::{Missing, Workspace};
 mod continuity;
 pub(crate) use continuity::{Witnesses, associations, digest};
 
+#[derive(Clone, Copy, Eq, PartialEq)]
+pub(crate) enum LegacyCaller {
+    Collision,
+    Inconclusive,
+}
+
 const FILE: &str = "meada.decisions.toml";
 
 #[derive(Deserialize, Serialize, Default, Clone)]
@@ -661,7 +667,7 @@ pub(crate) fn replay_repositories(
             if let Some((id, _)) = &current {
                 d.call.clone_from(id);
             }
-            let fate = if export.legacy_collisions.contains(&d.call) {
+            let fate = if export.legacy.get(&d.call) == Some(&LegacyCaller::Collision) {
                 Fate::Confirm
             } else if d.site.is_some() {
                 if d.witness.is_none()

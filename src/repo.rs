@@ -261,39 +261,54 @@ pub(crate) fn review_paths(root: &Path, changes: Changes) -> Result<(Option<Stri
     Ok((base, paths))
 }
 
-/// Oldest uninterrupted revision of each currently tracked choice, including a later repick.
+// ponytail: a query checks a short history of choice edits before reporting incomplete evidence.
+const LEGACY_HISTORY_MAX: usize = 32;
+
+/// A tracked choice's uninterrupted origin, or incomplete history for that choice.
 pub(crate) fn legacy_origins<'a>(
     root: &Path,
-    max: Option<u64>,
     mut choices: std::collections::BTreeMap<&'a str, &'a crate::decisions::Decision>,
-) -> std::collections::BTreeMap<&'a str, String> {
+) -> std::collections::BTreeMap<&'a str, Option<String>> {
     let mut origins = std::collections::BTreeMap::new();
-    let Some(log) = git(
+    let limit = format!("--max-count={}", LEGACY_HISTORY_MAX + 1);
+    let log = git(
         root,
         &[
             "log",
             "--first-parent",
+            &limit,
             "--format=%H",
             "--",
             "meada.decisions.toml",
         ],
-    ) else {
-        return origins;
+    );
+    let Some(log) = log else {
+        return choices.keys().map(|&id| (id, None)).collect();
     };
-    for revision in log.lines() {
-        let Ok(Some(bytes)) = show_up_to(root, revision, "meada.decisions.toml", max) else {
+    for (i, revision) in log.lines().enumerate() {
+        let prior = (i < LEGACY_HISTORY_MAX)
+            .then(|| {
+                let bytes = show_up_to(
+                    root,
+                    revision,
+                    "meada.decisions.toml",
+                    Some(crate::config::GENERATION_CONFIG_MAX),
+                )
+                .ok()??;
+                toml::from_str::<crate::decisions::Decisions>(std::str::from_utf8(&bytes).ok()?)
+                    .ok()
+            })
+            .flatten();
+        let Some(prior) = prior else {
+            origins.extend(choices.keys().map(|&id| (id, None)));
             break;
         };
-        let Some(prior) = std::str::from_utf8(&bytes)
-            .ok()
-            .and_then(|s| toml::from_str::<crate::decisions::Decisions>(s).ok())
-        else {
-            break;
-        };
+        let tracked: std::collections::HashMap<_, _> =
+            prior.items.iter().map(|d| (d.call.as_str(), d)).collect();
         choices.retain(|id, d| {
-            let present = prior.items.iter().any(|old| old == *d);
+            let present = tracked.get(id).is_some_and(|old| *old == *d);
             if present {
-                origins.insert(*id, revision.to_owned());
+                origins.insert(*id, Some(revision.to_owned()));
             }
             present
         });
@@ -304,8 +319,8 @@ pub(crate) fn legacy_origins<'a>(
     origins
 }
 
-pub(crate) fn changed_since(root: &Path, revision: &str, path: &str) -> bool {
-    command(root)
+pub(crate) fn changed_since(root: &Path, revision: &str, path: &str) -> Option<bool> {
+    match command(root)
         .args([
             "--literal-pathspecs",
             "diff",
@@ -316,7 +331,13 @@ pub(crate) fn changed_since(root: &Path, revision: &str, path: &str) -> bool {
             path,
         ])
         .status()
-        .is_ok_and(|s| s.code() == Some(1))
+        .ok()?
+        .code()?
+    {
+        0 => Some(false),
+        1 => Some(true),
+        _ => None,
+    }
 }
 
 pub(crate) struct ReviewCheckout(pub PathBuf);
@@ -705,6 +726,24 @@ mod tests {
                 .is_none()
         );
         assert_eq!(packs(), before);
+    }
+
+    #[test]
+    fn a_legacy_choice_beyond_the_history_budget_has_an_inconclusive_origin() {
+        let root = scratch("history-budget");
+        let mut record = String::from(
+            "[[decision]]\nkind='ambiguous-link'\ncall='a::b::c'\ntarget='b::http::GET::/x'\nby='human'\n",
+        );
+        for _ in 0..=super::LEGACY_HISTORY_MAX {
+            record.push_str("# comment\n");
+            write(&root, "meada.decisions.toml", record.as_bytes());
+            commit(&root, "unrelated change to the decision file");
+        }
+        let choices = crate::decisions::load(&root).unwrap();
+        let d = &choices.items[0];
+        let origins = super::legacy_origins(&root, [(d.call.as_str(), d)].into());
+        assert_eq!(origins.get(d.call.as_str()), Some(&None));
+        assert_eq!(super::changed_since(&root, "missing-revision", "b"), None);
     }
 
     fn range<'a>(base: &'a str, head: &'a str) -> Changes<'a> {

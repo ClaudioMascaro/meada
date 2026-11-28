@@ -524,6 +524,7 @@ struct Rows<'a> {
     calls: Vec<Resolved>,
 }
 
+#[derive(Default)]
 pub struct Indexed<'a> {
     pub manifests: &'a [Manifest],
     pub tsconfigs: &'a [Config],
@@ -2473,6 +2474,26 @@ fn forget_calls(tx: &Transaction, path: &str) -> Result<()> {
     Ok(())
 }
 
+/// Recover inline handler names using the same local contract extractors as indexing.
+pub(crate) fn historical_names(path: &str, facts: &Facts) -> Option<Names> {
+    if !facts.calls.iter().any(|c| c.scope.contains('@')) {
+        return Some(Names::default());
+    }
+    let language = lang::pack(lang::resolver_of(lang::pack_for(path)?));
+    let files = [(path, facts)].into();
+    let resolver = Resolver::with_layout(&files, language.layout(&[], &files).ok()?, language);
+    let code = Code::new(&resolver, &files, language);
+    let indexed = Indexed {
+        files: &[path],
+        ..Default::default()
+    };
+    let found = contract::KINDS
+        .iter()
+        .flat_map(|k| k.extract(&code, &indexed))
+        .collect::<Vec<_>>();
+    Some(Names::new(&found))
+}
+
 fn call_ids(identity: &str, path: &str, facts: &Facts, names: &Names) -> Vec<(String, String)> {
     let base = format!("{identity}::{path}");
     let mut ordinals: HashMap<(String, &str), usize> = HashMap::new();
@@ -2685,7 +2706,7 @@ pub(crate) struct Export {
     pub(crate) root: PathBuf,
     pub(crate) commit: Option<String>,
     pub(crate) decisions: crate::decisions::Decisions,
-    pub(crate) legacy_collisions: std::collections::HashSet<String>,
+    pub(crate) legacy: HashMap<String, crate::decisions::LegacyCaller>,
     pub(crate) name_candidates: std::collections::BTreeMap<String, crate::items::NameCandidates>,
     pub(crate) files: Vec<File>,
     pub(crate) dropped: Vec<(String, Dropped)>,
@@ -3239,7 +3260,7 @@ pub(crate) fn contracts(db: &Connection, identity: &str) -> Result<Export> {
     let (config_uses, policy_grants, scripts) = iac::config_uses::read(db, identity)?;
     Ok(Export {
         repository: identity.to_string(),
-        legacy_collisions: Default::default(),
+        legacy: Default::default(),
         root: PathBuf::new(),
         commit: None,
         files,

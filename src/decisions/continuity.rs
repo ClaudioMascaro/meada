@@ -170,17 +170,12 @@ impl Witness {
         site: &str,
         path: &str,
         facts: &crate::lang::Facts,
+        names: &crate::contract::Names,
         bytes: &[u8],
         export: &Export,
-    ) -> bool {
-        let Some(name) = self
-            .scope()
-            .split_once("::")
-            .and_then(|(_, rest)| rest.strip_prefix(path))
-            .map(|s| s.strip_prefix("::").unwrap_or(s))
-        else {
-            return false;
-        };
+    ) -> Option<bool> {
+        let (_, rest) = self.scope().split_once("::")?;
+        let name = rest.strip_prefix(path)?.trim_start_matches("::");
         match self {
             Self::Expression {
                 callee,
@@ -189,50 +184,39 @@ impl Witness {
                 group,
                 ..
             } => {
-                let Some(ordinal) = site
-                    .rsplit_once('#')
-                    .and_then(|(_, n)| n.parse::<usize>().ok())
-                else {
-                    return false;
-                };
+                let ordinal = site.rsplit_once('#')?.1.parse::<usize>().ok()?;
                 let mut calls: Vec<_> = facts
                     .calls
                     .iter()
-                    .filter(|c| c.scope == name && &c.callee == callee)
+                    .filter(|c| &c.callee == callee && names.scope(path, &c.scope) == name)
                     .collect();
-                let Some(selected) = calls.get(ordinal).and_then(|c| bytes.get(c.range.clone()))
-                else {
-                    return false;
-                };
+                let selected = bytes.get(calls.get(ordinal)?.range.clone())?;
                 if digest([selected]) != *expression {
-                    return false;
+                    return Some(false);
                 }
                 calls.sort_by_key(|c| (c.range.start, c.range.end));
-                let Some(expressions) = calls
+                let expressions = calls
                     .iter()
                     .map(|c| Some(digest([bytes.get(c.range.clone())?])))
-                    .collect::<Option<Vec<_>>>()
-                else {
-                    return false;
-                };
-                (*matches == 1 && expressions.iter().filter(|h| *h == expression).count() == 1)
-                    || digest(&expressions) == *group
+                    .collect::<Option<Vec<_>>>()?;
+                Some(
+                    (*matches == 1 && expressions.iter().filter(|h| *h == expression).count() == 1)
+                        || digest(&expressions) == *group,
+                )
             }
             Self::Declaration { .. } => {
-                let Some(symbol) = export.symbols.iter().find(|s| s.id == site) else {
-                    return false;
-                };
+                let symbol = export.symbols.iter().find(|s| s.id == site)?;
                 let mut spans = facts
                     .defs
                     .iter()
                     .map(|d| (&d.name, &d.range))
                     .chain(facts.declarations.iter().map(|d| (&d.name, &d.range)))
-                    .filter(|(n, _)| n.as_str() == name);
+                    .filter(|(n, _)| names.def(path, n).as_deref() == Some(name));
+                let old = bytes.get(spans.next()?.1.clone())?;
                 spans
                     .next()
-                    .and_then(|(_, r)| bytes.get(r.clone()))
-                    .is_some_and(|b| blake3::hash(b).to_hex().as_str() == symbol.hash)
-                    && spans.next().is_none()
+                    .is_none()
+                    .then(|| blake3::hash(old).to_hex().as_str() == symbol.hash)
             }
         }
     }

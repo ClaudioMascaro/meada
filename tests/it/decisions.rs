@@ -340,3 +340,111 @@ fn a_tracked_legacy_pick_does_not_transfer_to_an_inserted_expression_at_its_id()
             .any(|l| l["consumer"] == common::HEALTH && l["level"] == "decided")
     );
 }
+
+#[test]
+fn a_tracked_inline_route_caller_keeps_its_normalized_scope_in_a_mirror() {
+    let (web, _, _) = chain("decisions_inline_history");
+    let src = web.join("src/inline.ts");
+    let body = "import express from \"express\";\nconst app = express();\napp.get(\"/probe\", () => {\n  return fetch(\"/api/health\");\n});\n";
+    fs::write(&src, body).unwrap();
+    let call = "example.com/chain/web::src/inline.ts::GET /probe::fetch#0";
+    fs::write(web.join("meada.decisions.toml"), format!("[[decision]]\nkind='ambiguous-link'\ncall='{call}'\ntarget='example.com/chain/catalog::http::GET::/api/health'\nby='human'\n")).unwrap();
+    common::commit_all(&web, "pin an inline route consumer");
+    let dir = web.parent().unwrap();
+    crate::manifest::list(dir, &crate::manifest::CHAIN, false);
+    for (source, expected) in [
+        (format!("// harmless insertion\n{body}"), 1),
+        (
+            body.replace(
+                "return fetch",
+                "fetch('/api/health', {cache:'no-store'});\n  return fetch",
+            ),
+            0,
+        ),
+    ] {
+        fs::write(&src, source).unwrap();
+        let (_, err, ok) = crate::manifest::run(dir, "index");
+        assert!(ok, "{err}");
+        let (mirrored, err, status) = crate::manifest::run_export(dir, "example.com/chain/web");
+        assert_eq!(status, Some(0), "{err}");
+        for output in [Engine::open(&web).unwrap().export().unwrap(), mirrored] {
+            let doc: serde_json::Value = serde_json::from_str(&output).unwrap();
+            assert_eq!(
+                doc["links"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter(|l| l["consumer"] == call && l["level"] == "decided")
+                    .count(),
+                expected
+            );
+        }
+    }
+}
+
+#[test]
+fn a_missing_historical_blob_keeps_the_legacy_choice_and_names_the_inspection_gap() {
+    let (web, _, _) = chain("decisions_partial_history");
+    decisions(&web, "chain-web");
+    common::commit_all(&web, "record choices");
+    let file = "src/status.ts";
+    let old = fs::read_to_string(web.join(file)).unwrap();
+    fs::write(web.join(file), format!("// current revision\n{old}")).unwrap();
+    common::commit_all(&web, "document the calls");
+    let parent = web.parent().unwrap();
+    let source = parent.join("source");
+    fs::create_dir_all(&source).unwrap();
+    let origin = source.join("web");
+    if origin.exists() {
+        fs::remove_dir_all(&origin).unwrap();
+    }
+    fs::rename(&web, &origin).unwrap();
+    common::git(&origin, &["config", "uploadpack.allowFilter", "true"]);
+    common::git(
+        parent,
+        &[
+            "clone",
+            "-q",
+            "--no-local",
+            "--filter=blob:none",
+            "source/web",
+            "chain-web",
+        ],
+    );
+    common::git(&web, &["remote", "rename", "origin", "fixture"]);
+    common::git(
+        &web,
+        &[
+            "remote",
+            "add",
+            "origin",
+            "https://example.com/chain/web.git",
+        ],
+    );
+    fs::write(
+        web.join(file),
+        format!("// local change\n// current revision\n{old}"),
+    )
+    .unwrap();
+    let doc: serde_json::Value =
+        serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
+    assert!(
+        doc["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|l| l["consumer"] == common::HEALTH && l["level"] == "decided")
+    );
+    let (out, err, ok) = common::meada(
+        &web,
+        &["decide", "--list", "--changes", "uncommitted"],
+        "",
+        |_| {},
+    );
+    assert!(
+        ok && out
+            .lines()
+            .any(|s| s.contains(common::HEALTH) && s.contains("inconclusive")),
+        "{out} {err}"
+    );
+}
