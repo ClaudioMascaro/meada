@@ -62,20 +62,25 @@ pub(super) fn summary(
     serde_json::to_value(routes).unwrap_or_default()
 }
 
-fn routes(export: &Export) -> Vec<Route> {
+fn routes(export: &Export) -> Vec<(&str, Route)> {
     export
         .configurations
         .iter()
-        .filter_map(|(_, summary)| summary.get("http"))
-        .filter_map(|summary| serde_json::from_value::<Vec<Route>>(summary.clone()).ok())
-        .flatten()
+        .flat_map(|(path, summary)| {
+            summary
+                .get("http")
+                .and_then(|s| serde_json::from_value::<Vec<Route>>(s.clone()).ok())
+                .into_iter()
+                .flatten()
+                .map(|r| (path.as_str(), r))
+        })
         .collect()
 }
 
 pub(super) fn read(db: &rusqlite::Connection, export: &mut Export) -> crate::Result<()> {
     let paths: HashSet<_> = routes(export)
         .into_iter()
-        .filter_map(|r| r.handler.map(|h| h.0))
+        .filter_map(|(_, r)| r.handler.map(|h| h.0))
         .collect();
     export.exported.extend(crate::index::exports_of(
         db,
@@ -92,7 +97,7 @@ pub(super) fn symbols(repo: &Repository, export: &Export) -> Vec<String> {
     let aliases = aliases(&export.exported);
     routes(export)
         .into_iter()
-        .filter_map(|r| r.handler)
+        .filter_map(|(_, r)| r.handler)
         .filter_map(|handler| handler_id(repo, &handler, &aliases))
         .collect()
 }
@@ -131,7 +136,10 @@ fn handler_id(
 }
 
 pub(super) fn declare(repo: &Repository, export: &mut Export) {
-    let routes = routes(export);
+    let routes: Vec<_> = routes(export)
+        .into_iter()
+        .map(|(p, r)| (p.to_owned(), r))
+        .collect();
     if routes.is_empty() {
         return;
     }
@@ -143,7 +151,7 @@ pub(super) fn declare(repo: &Repository, export: &mut Export) {
         .enumerate()
         .map(|(index, p)| ((p.contract.clone(), p.site.clone()), index))
         .collect();
-    for route in routes {
+    for (origin, route) in routes {
         let site = route
             .handler
             .and_then(|handler| handler_id(repo, &handler, &aliases))
@@ -151,6 +159,7 @@ pub(super) fn declare(repo: &Repository, export: &mut Export) {
             .unwrap_or_else(|| repo.identity.clone());
         let key = (route.contract.clone(), site.clone());
         if let Some(&index) = provided.get(&key) {
+            export.providers[index].registrations.push(origin);
             if !route.inferred {
                 export.providers[index].evidence = None;
             }
@@ -159,6 +168,7 @@ pub(super) fn declare(repo: &Repository, export: &mut Export) {
         provided.insert(key, export.providers.len());
         export.providers.push(Provider {
             contract: route.contract,
+            registrations: vec![origin],
             site,
             evidence: route
                 .inferred

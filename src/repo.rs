@@ -261,6 +261,54 @@ pub(crate) fn review_paths(root: &Path, changes: Changes) -> Result<(Option<Stri
     Ok((base, paths))
 }
 
+/// Revisions that introduced the currently tracked decision keys, as attributed by Git.
+pub(crate) fn legacy_origins(root: &Path) -> Vec<(String, String)> {
+    let Some(blame) = git(
+        root,
+        &[
+            "blame",
+            "--line-porcelain",
+            "HEAD",
+            "--",
+            "meada.decisions.toml",
+        ],
+    ) else {
+        return Vec::new();
+    };
+    let mut revision = "";
+    let mut origins = Vec::new();
+    for line in blame.lines() {
+        if let Some(first) = line.split_whitespace().next()
+            && first.len() == 40
+            && first.bytes().all(|b| b.is_ascii_hexdigit())
+        {
+            revision = first;
+        } else if let Some(text) = line.strip_prefix('\t')
+            && text.trim_start().starts_with("call")
+            && let Ok(row) = toml::from_str::<toml::Table>(text)
+            && let Some(call) = row.get("call").and_then(toml::Value::as_str)
+        {
+            origins.push((call.to_string(), revision.to_string()));
+        }
+    }
+    origins
+}
+
+pub(crate) fn changed_since(root: &Path, revision: &str, path: &str) -> bool {
+    command(root)
+        .args([
+            "--literal-pathspecs",
+            "diff",
+            "--quiet",
+            "--no-ext-diff",
+            revision,
+            "--",
+            path,
+        ])
+        .status()
+        .is_ok_and(|s| s.code() == Some(1))
+}
+
 pub(crate) struct ReviewCheckout(pub PathBuf);
 
 impl Drop for ReviewCheckout {

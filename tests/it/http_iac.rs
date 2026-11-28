@@ -568,13 +568,19 @@ fn an_unscoped_host_cannot_jump_between_independent_route_roots() {
         "ts-basic",
         Some("https://example.com/acme/mono.git"),
     );
-    for dir in ["unit-a", "unit-b"] {
+    std::fs::create_dir(repo.join("services")).unwrap();
+    std::fs::write(
+        repo.join("package.json"),
+        "{\"name\":\"service-workspace\",\"private\":true}",
+    )
+    .unwrap();
+    for dir in ["services/unit-a", "services/unit-b"] {
         std::fs::create_dir(repo.join(dir)).unwrap();
     }
-    std::fs::write(repo.join("unit-a/server.ts"),"import express from 'express';\nconst app=express();\napp.get('/health',(req,res)=>res.end());\n").unwrap();
-    std::fs::write(repo.join("unit-b/server.ts"),"import express from 'express';\nconst app=express();\napp.get('/orders',(req,res)=>res.end());\n").unwrap();
+    std::fs::write(repo.join("services/unit-a/server.ts"),"import express from 'express';\nconst app=express();\napp.get('/health',(req,res)=>res.end());\n").unwrap();
+    std::fs::write(repo.join("services/unit-b/server.ts"),"import express from 'express';\nconst app=express();\napp.get('/orders',(req,res)=>res.end());\n").unwrap();
     std::fs::write(
-        repo.join("unit-a/client.ts"),
+        repo.join("services/unit-a/client.ts"),
         "export function localOrders(){ return fetch('https://unit.example.test/orders'); }\n",
     )
     .unwrap();
@@ -583,7 +589,7 @@ fn an_unscoped_host_cannot_jump_between_independent_route_roots() {
         "[serve]\nhosts=['unit.example.test']\n",
     )
     .unwrap();
-    std::fs::write(repo.join("unit-a/openapi.yaml"),"openapi: 3.0.0\nservers:\n  - url: https://unit.example.test\npaths:\n  /orders:\n    get:\n      responses:\n        '200': {description: ok}\n").unwrap();
+    std::fs::write(repo.join("services/unit-a/openapi.yaml"),"openapi: 3.0.0\nservers:\n  - url: https://unit.example.test\npaths:\n  /orders:\n    get:\n      responses:\n        '200': {description: ok}\n").unwrap();
     let found = links(&repo);
     assert!(
         found.iter().all(|l| !l["consumer"]

@@ -2685,6 +2685,7 @@ pub(crate) struct Export {
     pub(crate) root: PathBuf,
     pub(crate) commit: Option<String>,
     pub(crate) decisions: crate::decisions::Decisions,
+    pub(crate) legacy_collisions: std::collections::HashSet<String>,
     pub(crate) name_candidates: std::collections::BTreeMap<String, crate::items::NameCandidates>,
     pub(crate) files: Vec<File>,
     pub(crate) dropped: Vec<(String, Dropped)>,
@@ -2915,6 +2916,7 @@ pub(crate) struct Provider {
     pub(crate) shape: Option<Shape>,
     pub(crate) gateways: Vec<Gateway>,
     pub(crate) hosts: Vec<(String, String)>,
+    pub(crate) registrations: Vec<String>,
     pub(crate) version: Option<String>,
     pub(crate) cap: Option<crate::contract::Level>,
     pub(crate) client: Option<String>,
@@ -3237,6 +3239,7 @@ pub(crate) fn contracts(db: &Connection, identity: &str) -> Result<Export> {
     let (config_uses, policy_grants, scripts) = iac::config_uses::read(db, identity)?;
     Ok(Export {
         repository: identity.to_string(),
+        legacy_collisions: Default::default(),
         root: PathBuf::new(),
         commit: None,
         files,

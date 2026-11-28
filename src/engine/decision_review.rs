@@ -31,6 +31,76 @@ impl Engine {
             .find(|d| d.call == id)
     }
 
+    pub(super) fn check_legacy_callers(&self, exports: &mut [Export]) -> Result<()> {
+        if self.read_only {
+            return Ok(());
+        }
+        for (e, r) in exports.iter_mut().zip(&self.workspace.repos) {
+            let legacy: BTreeMap<_, _> = r
+                .decisions
+                .items
+                .iter()
+                .filter(|d| {
+                    d.site.is_none()
+                        && d.target
+                            .split_once("::")
+                            .is_some_and(|(_, c)| crate::contract::site_choices(c))
+                })
+                .map(|d| (d.call.as_str(), d))
+                .collect();
+            if legacy.is_empty() {
+                continue;
+            }
+            let mut revisions = BTreeMap::<String, Vec<String>>::new();
+            for (id, rev) in repo::legacy_origins(&r.root) {
+                if legacy.contains_key(id.as_str())
+                    && let Some(path) = id.split("::").nth(1)
+                    && repo::changed_since(&r.root, &rev, path)
+                {
+                    revisions.entry(rev).or_default().push(id);
+                }
+            }
+            if revisions.is_empty() {
+                continue;
+            }
+            let current = decisions::Witnesses::new(e, true, &mut Files::new(&r.root));
+            for (rev, ids) in revisions {
+                let base = repo::review_checkout(&r.root, &rev)?;
+                let decisions_at_base = decisions::load(&base.0)?;
+                let cfg = config::load(&base.0)?;
+                let db = index::open(&index::path(&base.0), &base.0, &r.identity, &cfg.serve)?;
+                let old = index::export(&db, &r.identity)?;
+                let prior = decisions::Witnesses::new(&old, true, &mut Files::new(&base.0));
+                for id in ids {
+                    if !decisions_at_base
+                        .items
+                        .iter()
+                        .any(|d| d == legacy[id.as_str()])
+                    {
+                        continue;
+                    }
+                    let Some(w) = old
+                        .consumers
+                        .iter()
+                        .find(|c| c.item_site() == id)
+                        .and_then(|c| prior.get(c))
+                    else {
+                        continue;
+                    };
+                    let now = e
+                        .consumers
+                        .iter()
+                        .find(|c| c.item_site() == id)
+                        .and_then(|c| current.get(c));
+                    if now.is_some_and(|n| !w.matches(&n)) {
+                        e.legacy_collisions.insert(id);
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
     fn observations(&self) -> Result<BTreeMap<(String, String), Observation>> {
         self.refresh()?;
         let exports = self.exports()?;

@@ -2856,6 +2856,7 @@ mod tests {
             commit: None,
             configurations: Vec::new(),
             decisions: crate::decisions::Decisions::default(),
+            legacy_collisions: Default::default(),
             name_candidates: std::collections::BTreeMap::new(),
             iac: Vec::new(),
             iac_references: Vec::new(),

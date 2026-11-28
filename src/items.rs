@@ -193,6 +193,7 @@ pub(crate) fn list(
     let mut retained = HashSet::new();
     for (export, repo) in exports.iter().zip(repos) {
         let mut files = Files::new(&repo.root);
+        retained.extend(export.legacy_collisions.iter().cloned());
         let witnesses = crate::decisions::Witnesses::new(export, false, &mut files);
         for d in repo.decisions.items.iter().filter(|d| d.site.is_some()) {
             let id = witnesses

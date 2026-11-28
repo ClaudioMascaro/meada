@@ -247,6 +247,12 @@ pub(crate) fn associations(
                 p.via.as_deref().unwrap_or(""),
             ],
         );
+        for origin in &p.registrations {
+            add(
+                &mut found,
+                &["iac-route", &e.repository, origin, &p.contract, boundary],
+            );
+        }
         let via = c.via.as_deref().unwrap_or("");
         if let Some(var) = via
             .strip_prefix("env:")

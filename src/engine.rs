@@ -294,6 +294,7 @@ impl Engine {
             Ok(export)
         })?;
         contract::workspace_steps(&mut exports, &self.workspace.repos);
+        self.check_legacy_callers(&mut exports)?;
         self.commits(&mut exports);
         Ok(exports)
     }
@@ -319,7 +320,12 @@ impl Engine {
                 .decisions
                 .items
                 .iter()
-                .filter_map(|d| d.witness.as_ref().map(|w| w.scope()))
+                .filter_map(|d| {
+                    d.witness
+                        .as_ref()
+                        .map(|w| w.scope())
+                        .or_else(|| d.call.rsplit_once("::").map(|(scope, _)| scope))
+                })
                 .collect();
             let scopes = scopes.into_iter().collect::<Vec<_>>();
             partial.symbols(Some(n), &scopes)?;
@@ -346,6 +352,7 @@ impl Engine {
             }
         }
         contract::workspace_steps(&mut partial.exports, &self.workspace.repos);
+        self.check_legacy_callers(&mut partial.exports)?;
         self.commits(&mut partial.exports);
         Ok(partial)
     }

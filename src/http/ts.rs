@@ -62,7 +62,7 @@ pub(super) fn providers(
     (found, mounted)
 }
 
-fn next_route(path: &str) -> Option<String> {
+pub(super) fn next_route(path: &str) -> Option<String> {
     let rest = path
         .strip_prefix("src/")
         .unwrap_or(path)

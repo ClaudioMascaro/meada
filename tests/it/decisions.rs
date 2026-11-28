@@ -264,3 +264,44 @@ fn declaration_and_top_level_choices_survive_unrelated_lines() {
         }
     }
 }
+
+#[test]
+fn a_tracked_legacy_pick_does_not_transfer_to_an_inserted_expression_at_its_id() {
+    let (web, _, _) = chain("decisions_legacy_shift");
+    decisions(&web, "chain-web");
+    common::commit_all(&web, "pin legacy choices");
+    let path = web.join("src/status.ts");
+    let old = fs::read_to_string(&path).unwrap();
+    assert!(old.contains("return fetch(\"/api/health\")"));
+    fs::write(
+        &path,
+        old.replacen(
+            "return fetch(\"/api/health\")",
+            "fetch(\"/api/health\", {cache: 'no-store'});\n  return fetch(\"/api/health\")",
+            1,
+        ),
+    )
+    .unwrap();
+    let saved = fs::read(web.join("meada.decisions.toml")).unwrap();
+    for staged in [false, true] {
+        let range = if staged {
+            common::commit_all(&web, "insert a separate health request");
+            "HEAD~1..HEAD"
+        } else {
+            "uncommitted"
+        };
+        let (out, err, ok) =
+            common::meada(&web, &["decide", "--list", "--changes", range], "", |_| {});
+        assert!(ok && out.contains(common::HEALTH), "{out} {err}");
+        let doc: serde_json::Value =
+            serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
+        assert!(
+            !doc["links"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|l| l["consumer"] == common::HEALTH && l["level"] == "decided")
+        );
+        assert_eq!(fs::read(web.join("meada.decisions.toml")).unwrap(), saved);
+    }
+}

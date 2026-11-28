@@ -661,7 +661,9 @@ pub(crate) fn replay_repositories(
             if let Some((id, _)) = &current {
                 d.call.clone_from(id);
             }
-            let fate = if d.site.is_some() {
+            let fate = if export.legacy_collisions.contains(&d.call) {
+                Fate::Confirm
+            } else if d.site.is_some() {
                 if d.witness.is_none()
                     || d.evidence.is_empty()
                     || current.is_none() && export.consumers.iter().any(|c| c.item_site() == d.call)

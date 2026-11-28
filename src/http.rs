@@ -788,23 +788,6 @@ impl ContractKind for Http {
         index::sort_providers(&mut export.providers);
         let owner =
             |path: &str| crate::package::owner_of(&export.manifests, path).map(|m| m.path.as_str());
-        // A repository with independent HTTP roots needs a positive service boundary.
-        let endpoint_roots: std::collections::BTreeSet<_> = export
-            .providers
-            .iter()
-            .filter(|p| route(&p.contract).is_some() && export.document_of(&p.site).is_none())
-            .map(|p| &p.site)
-            .chain(
-                export
-                    .consumers
-                    .iter()
-                    .filter(|c| c.contract.as_deref().and_then(route).is_some())
-                    .map(|c| &c.site),
-            )
-            .filter_map(|site| path_of(site, &repo.identity))
-            .map(|file| file.split_once('/').map_or("", |(dir, _)| dir))
-            .collect();
-        let single_root = endpoint_roots.len() <= 1;
         let builds: Vec<_> = export
             .iac
             .iter()
@@ -854,18 +837,25 @@ impl ContractKind for Http {
             };
             let unit = boundary(file);
             let shares_unit = |origin: &str| {
-                owner(origin) == owner(file)
-                    && boundary(origin) == unit
-                    && if builds.is_empty() {
-                        owner(file).is_some()
-                            || (single_root
-                                && (origin == "meada.toml"
-                                    || !origin.contains('/')
-                                    || origin.rsplit_once('/').map(|(dir, _)| dir)
-                                        == file.rsplit_once('/').map(|(dir, _)| dir)))
-                    } else {
-                        unit.is_some()
-                    }
+                if owner(origin) != owner(file) || boundary(origin) != unit {
+                    return false;
+                }
+                if !builds.is_empty() {
+                    return unit.is_some();
+                }
+                let directory = |p: &str| p.rsplit_once('/').map_or("", |(dir, _)| dir).to_owned();
+                let origin_dir = directory(origin);
+                if p.registrations.iter().any(|r| directory(r) == origin_dir) {
+                    return true;
+                }
+                if origin_dir.is_empty() && ts::next_route(file).is_some() {
+                    return true;
+                }
+                // A common ancestor manifest cannot assign unrelated nested servers to one unit.
+                let source_dir = directory(file);
+                source_dir == origin_dir
+                    || source_dir.strip_suffix("/src") == Some(origin_dir.as_str())
+                    || origin_dir.is_empty() && source_dir == "src"
             };
             if shares_unit("meada.toml") {
                 p.hosts.extend(
