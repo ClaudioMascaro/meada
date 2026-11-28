@@ -278,6 +278,54 @@ fn changing_an_independent_sidecar_image_does_not_reopen_a_handler_choice() {
 }
 
 #[test]
+fn an_express_factory_exposes_only_its_proven_returned_handler() {
+    use crate::common::meada;
+    let (client, _, server) = workspace("http_factory_handler");
+    std::fs::create_dir(server.join("factories")).unwrap();
+    std::fs::write(
+        server.join("factories/index.ts"),
+        "export { make } from './list';\n",
+    )
+    .unwrap();
+    let implementation = server.join("factories/list.ts");
+    let source = "export function make(opts) { const label = opts.value; return async (req, res) => res.json(label); }\n";
+    std::fs::write(&implementation, source).unwrap();
+    std::fs::write(server.join("routes.ts"), "import express from 'express'; import * as factories from './factories'; const app = express(); app.get('/orders', factories.make({value: 'active'}));\n").unwrap();
+    let id = "example.com/http-iac/client::client.ts::directOrders::fetch#0";
+    let site = "example.com/http-iac/server::factories/list.ts::make.GET /orders";
+    let list = || {
+        let (output, error, ok) = meada(&client, &["decide", "--list", "--item", id], "", |_| {});
+        assert!(ok, "{error}");
+        output
+    };
+    let offers = list();
+    assert!(offers.contains(site) && offers.contains("2)"), "{offers}");
+    let (_, error, ok) = meada(&client, &["decide", "--item", id], "2\n", |_| {});
+    assert!(ok, "{error}");
+    let rows = links(&client);
+    let picked = rows
+        .iter()
+        .filter(|l| l["consumer"] == id)
+        .collect::<Vec<_>>();
+    assert_eq!(picked.len(), 1);
+    assert_eq!(picked[0]["provider"], site);
+    assert_eq!(picked[0]["level"], "decided");
+    std::fs::remove_file(client.join("meada.decisions.toml")).unwrap();
+    for unsupported in [
+        source.replace("export function", "export async function"),
+        source.replace(
+            "const label",
+            "if (opts.redirect) return opts.handler; const label",
+        ),
+        source.replace("return async", "if (label) return async"),
+    ] {
+        std::fs::write(&implementation, unsupported).unwrap();
+        let offers = list();
+        assert!(!offers.contains(site) && !offers.contains("2)"), "{offers}");
+    }
+}
+
+#[test]
 fn a_valid_runner_decision_selects_the_repository_used_by_http() {
     use crate::common::git;
     let (client, deploy, server) = workspace("http_iac_runner_choice");

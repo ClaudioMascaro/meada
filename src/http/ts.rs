@@ -109,6 +109,20 @@ fn provider_shape(
         .or_else(|| literals.shape(code, &responses))
 }
 
+fn returned_handler<'a>(
+    code: &Code<'a>,
+    path: &'a str,
+    scope: &'a str,
+    callee: &'a str,
+) -> Option<(&'a str, &'a str)> {
+    let factory = code.definition(path, scope, callee)?;
+    let def = code.def(factory.path, factory.name)?;
+    let [Value::Function(handler)] = def.return_values.as_slice() else {
+        return None;
+    };
+    (!def.asynchronous && def.terminal_return).then_some((factory.path, handler.as_str()))
+}
+
 // ponytail: `router.route(path)` chains and `require` are not followed.
 fn express(code: &Code, literals: &mut Literals) -> (Vec<Found>, Vec<(String, String)>) {
     if !code.pack().extensions().contains(&"js") {
@@ -251,6 +265,7 @@ fn express(code: &Code, literals: &mut Literals) -> (Vec<Found>, Vec<(String, St
         let target = match handler {
             Value::Function(def) => Some((path, def.as_str())),
             Value::Ref(name) => code.definition(path, scope, name).map(|t| (t.path, t.name)),
+            Value::Call(invocation) => returned_handler(code, path, scope, &invocation.callee),
             _ => None,
         };
         let shape = target
@@ -258,20 +273,17 @@ fn express(code: &Code, literals: &mut Literals) -> (Vec<Found>, Vec<(String, St
         let root = |_: CallAt| Some(String::new());
         for prefix in prefixes(at, &mounts, &root, &mut Vec::new()) {
             let full = normalize_path(&join(&prefix, &route));
-            let site = match handler {
-                Value::Function(def) => Site::Inline {
+            let site = match (handler, target) {
+                (Value::Ref(_), Some((path, name))) => Site::Def {
                     path: path.into(),
-                    def: def.clone(),
+                    name: name.into(),
+                },
+                (_, Some((path, def))) => Site::Inline {
+                    path: path.into(),
+                    def: def.into(),
                     name: format!("{method} {full}"),
                 },
-                Value::Ref(name) => match code.definition(path, scope, name) {
-                    Some(t) => Site::Def {
-                        path: t.path.into(),
-                        name: t.name.into(),
-                    },
-                    None => Site::File(path.into()),
-                },
-                _ => Site::File(path.into()),
+                (_, None) => Site::File(path.into()),
             };
             found.push(Found {
                 identity: None,

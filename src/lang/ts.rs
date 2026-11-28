@@ -1562,7 +1562,7 @@ fn bound_nodes(pattern: Node) -> Vec<Node> {
 
 fn written_in_place(node: Node, up: &Parents) -> bool {
     match up.of(node) {
-        Some(p) if p.kind() == "arguments" => true,
+        Some(p) if matches!(p.kind(), "arguments" | "return_statement") => true,
         Some(p) if p.kind() == "pair" => {
             p.child_by_field_name("value")
                 .is_some_and(|v| v.id() == node.id())

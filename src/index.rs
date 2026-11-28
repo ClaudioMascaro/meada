@@ -35,7 +35,7 @@ pub(crate) use meada_core::export::{Binding, CallSite, File, Process, Publish, S
 mod values;
 
 #[cfg(test)]
-const EXTRACTION_REVISION: u32 = 10;
+const EXTRACTION_REVISION: u32 = 11;
 
 pub(crate) fn schema_version() -> i32 {
     let hash = blake3::hash(include_bytes!("../tests/golden/schema.txt"));
