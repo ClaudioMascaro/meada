@@ -266,7 +266,7 @@ pub(crate) fn legacy_origins<'a>(
     root: &Path,
     max: Option<u64>,
     mut choices: std::collections::BTreeMap<&'a str, &'a crate::decisions::Decision>,
-) -> Result<std::collections::BTreeMap<&'a str, String>> {
+) -> std::collections::BTreeMap<&'a str, String> {
     let mut origins = std::collections::BTreeMap::new();
     let Some(log) = git(
         root,
@@ -278,10 +278,10 @@ pub(crate) fn legacy_origins<'a>(
             "meada.decisions.toml",
         ],
     ) else {
-        return Ok(origins);
+        return origins;
     };
     for revision in log.lines() {
-        let Some(bytes) = show_up_to(root, revision, "meada.decisions.toml", max)? else {
+        let Ok(Some(bytes)) = show_up_to(root, revision, "meada.decisions.toml", max) else {
             break;
         };
         let Some(prior) = std::str::from_utf8(&bytes)
@@ -301,7 +301,7 @@ pub(crate) fn legacy_origins<'a>(
             break;
         }
     }
-    Ok(origins)
+    origins
 }
 
 pub(crate) fn changed_since(root: &Path, revision: &str, path: &str) -> bool {
@@ -354,6 +354,7 @@ pub(crate) fn review_checkout(root: &Path, base: &str) -> Result<ReviewCheckout>
     let null = if cfg!(windows) { "NUL" } else { "/dev/null" };
     let local_git = |dir: &Path, args: &[&str]| -> Result<()> {
         let out = command(dir)
+            .env("GIT_ALLOW_PROTOCOL", "file")
             .env("GIT_CONFIG_NOSYSTEM", "1")
             .env("GIT_CONFIG_GLOBAL", null)
             .args([
@@ -514,6 +515,8 @@ pub fn isolate(dir: &Path) {
 
 fn command(dir: &Path) -> Command {
     let mut git = Command::new("git");
+    git.env("GIT_NO_LAZY_FETCH", "1")
+        .env("GIT_ALLOW_PROTOCOL", "");
     let real = dir.canonicalize().ok();
     let isolated = ISOLATED.lock().unwrap_or_else(|e| e.into_inner());
     if (real.as_ref()).is_some_and(|real| isolated.iter().any(|d| real.starts_with(d))) {
@@ -667,6 +670,41 @@ mod tests {
 
     fn write(dir: &Path, path: &str, text: &[u8]) {
         std::fs::write(dir.join(path), text).unwrap();
+    }
+
+    #[test]
+    fn a_historical_read_leaves_a_filtered_clone_without_its_missing_blob() {
+        let source = scratch("offline-history");
+        write(&source, "caller.ts", b"fetch('/orders')");
+        commit(&source, "track a call");
+        git(&source, &["config", "uploadpack.allowFilter", "true"]);
+        git(
+            &source,
+            &[
+                "clone",
+                "-q",
+                "--filter=blob:none",
+                "--no-checkout",
+                "--no-local",
+                "--",
+                ".",
+                "mirror",
+            ],
+        );
+        let mirror = source.join("mirror");
+        let packs = || {
+            std::fs::read_dir(mirror.join(".git/objects/pack"))
+                .unwrap()
+                .count()
+        };
+        let before = packs();
+        assert!(
+            super::show(&mirror, "HEAD", "caller.ts")
+                .ok()
+                .flatten()
+                .is_none()
+        );
+        assert_eq!(packs(), before);
     }
 
     fn range<'a>(base: &'a str, head: &'a str) -> Changes<'a> {

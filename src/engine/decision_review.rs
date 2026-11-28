@@ -31,7 +31,7 @@ impl Engine {
             .find(|d| d.call == id)
     }
 
-    pub(super) fn check_legacy_callers(&self, exports: &mut [Export]) -> Result<()> {
+    pub(super) fn check_legacy_callers(&self, exports: &mut [Export]) {
         for (e, r) in exports.iter_mut().zip(&self.workspace.repos) {
             let legacy: BTreeMap<_, _> = r
                 .decisions
@@ -50,7 +50,7 @@ impl Engine {
             }
             let mut paths = BTreeMap::<(String, &str), Vec<&str>>::new();
             let max = self.read_only.then_some(config::GENERATION_CONFIG_MAX);
-            for (id, rev) in repo::legacy_origins(&r.root, max, legacy)? {
+            for (id, rev) in repo::legacy_origins(&r.root, max, legacy) {
                 if let Some(path) = id.split("::").nth(1) {
                     paths.entry((rev, path)).or_default().push(id);
                 }
@@ -61,7 +61,9 @@ impl Engine {
                 if !repo::changed_since(&r.root, &rev, path) {
                     continue;
                 }
-                let prior = repo::show_up_to(&r.root, &rev, path, Some(crate::render::SOURCE_MAX))?;
+                let prior = repo::show_up_to(&r.root, &rev, path, Some(crate::render::SOURCE_MAX))
+                    .ok()
+                    .flatten();
                 let current =
                     witnesses.get_or_init(|| decisions::Witnesses::new(e, true, &mut files));
                 let facts = prior.as_deref().and_then(|bytes| {
@@ -86,7 +88,6 @@ impl Engine {
                 }
             }
         }
-        Ok(())
     }
 
     fn observations(&self) -> Result<BTreeMap<(String, String), Observation>> {

@@ -33,8 +33,7 @@ this file, and a change to these modules updates it.
 - `decisions.rs`: `meada.decisions.toml` (ADR 0006). `Decisions { items: Vec<Decision> }`,
   `Decision { kind (ambiguous-link | dynamic-url), call, target, by, p }`, `load(root)` and
   `replay(links, workspace, exports) -> (links, Vec<Evaluation>)`, called by
-  `Engine::links_and_decisions` at the end. Replay is a pure function of links, exports and the
-  files, so nothing is stored and a changed file needs no reindex. `evaluate` is the one place
+  `Engine::links_and_decisions` at the end. Replay reads links, exports and saved records. For a tracked legacy HTTP choice, the engine checks the caller against available local history (ADR 0030). `evaluate` is the one place
   that decides a decision's `Fate`, in this order: call gone (`Cause::CallGone`), target
   repository a missing peer (`Waiting`, neither applied nor stale, whatever else holds), item no
   longer open (`ItemNotOpen`), a different decision kind (`WrongKind`), unknown provider identity

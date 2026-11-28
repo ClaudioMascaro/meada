@@ -294,7 +294,7 @@ impl Engine {
             Ok(export)
         })?;
         contract::workspace_steps(&mut exports, &self.workspace.repos);
-        self.check_legacy_callers(&mut exports)?;
+        self.check_legacy_callers(&mut exports);
         self.commits(&mut exports);
         Ok(exports)
     }
@@ -352,7 +352,7 @@ impl Engine {
             }
         }
         contract::workspace_steps(&mut partial.exports, &self.workspace.repos);
-        self.check_legacy_callers(&mut partial.exports)?;
+        self.check_legacy_callers(&mut partial.exports);
         self.commits(&mut partial.exports);
         Ok(partial)
     }
