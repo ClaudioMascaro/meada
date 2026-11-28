@@ -255,24 +255,26 @@ fn changing_an_independent_sidecar_image_does_not_reopen_a_handler_choice() {
     assert!(ok && prompt.contains(site), "{prompt} {err}");
     let saved = client.join("meada.decisions.toml");
     let before = std::fs::read(&saved).unwrap();
-    std::fs::write(path, source.replace("http-iac/helper", "http-iac/utility")).unwrap();
-    let rows = links(&client);
-    let matching = rows
-        .iter()
-        .filter(|l| l["consumer"] == id)
-        .collect::<Vec<_>>();
-    assert_eq!(matching.len(), 1, "{matching:?}");
-    assert_eq!(matching[0]["level"], "decided");
-    assert_eq!(matching[0]["provider"], site);
-    assert_eq!(matching[0]["by"], "human");
-    let (review, err, ok) = meada(
-        &deploy,
-        &["decide", "--list", "--changes", "uncommitted"],
-        "",
-        |_| {},
-    );
-    assert!(ok && !review.contains(id), "{review} {err}");
-    assert_eq!(std::fs::read(saved).unwrap(), before);
+    for image in ["http-iac/utility", "external/telemetry", "http-iac/server"] {
+        std::fs::write(&path, source.replace("http-iac/helper", image)).unwrap();
+        let rows = links(&client);
+        let matching = rows
+            .iter()
+            .filter(|l| l["consumer"] == id)
+            .collect::<Vec<_>>();
+        assert_eq!(matching.len(), 1, "{matching:?}");
+        assert_eq!(matching[0]["level"], "decided");
+        assert_eq!(matching[0]["provider"], site);
+        assert_eq!(matching[0]["by"], "human");
+        let (review, err, ok) = meada(
+            &deploy,
+            &["decide", "--list", "--changes", "uncommitted"],
+            "",
+            |_| {},
+        );
+        assert!(ok && !review.contains(id), "{review} {err}");
+        assert_eq!(std::fs::read(&saved).unwrap(), before);
+    }
 }
 
 #[test]

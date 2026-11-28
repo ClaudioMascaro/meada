@@ -734,7 +734,7 @@ fn runs(export: &Export, node: &crate::iac::Node, contract: &str) -> bool {
         .any(|(_, image, _)| evaluated(image).is_some_and(|i| format!("image::{i}") == contract))
 }
 
-fn images(export: &Export) -> Vec<(&crate::iac::Node, &str, Option<String>)> {
+pub(crate) fn images(export: &Export) -> Vec<(&crate::iac::Node, &str, Option<String>)> {
     let mut out = Vec::new();
     let mut nodes = std::collections::BTreeMap::new();
     for node in &export.iac {

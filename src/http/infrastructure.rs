@@ -129,26 +129,37 @@ impl<'a> Routing<'a> {
             .flat_map(|(e, r)| e.providers.iter().map(move |p| (r, p)))
             .collect::<Vec<_>>();
         let mut links = crate::image::execution_links(exports, repositories);
-        let image_key = |link: &Link| {
-            (
+        let mut multiple_containers = BTreeMap::new();
+        for export in exports {
+            for (node, _, _) in crate::image::images(export) {
+                multiple_containers
+                    .entry((node.identity(&export.repository), node.root.clone()))
+                    .and_modify(|multiple| *multiple = true)
+                    .or_insert(false);
+            }
+        }
+        // A builder cannot identify which container serves a route, even when its sibling has no builder.
+        links.retain(|link| {
+            let key = (
                 link.consumer.clone(),
                 link.root.clone().unwrap_or_else(|| ".".into()),
-                crate::image::repository(&link.provider).to_owned(),
-            )
-        };
+            );
+            multiple_containers.get(&key) != Some(&true)
+        });
         let mut images = BTreeMap::<_, BTreeSet<_>>::new();
         for link in links
             .iter()
             .filter(|l| l.contract.starts_with("image::") && l.level != Level::Ambiguous)
         {
             images
-                .entry(image_key(link))
+                .entry((
+                    link.consumer.clone(),
+                    link.root.clone().unwrap_or_else(|| ".".into()),
+                    crate::image::repository(&link.provider).into(),
+                ))
                 .or_default()
                 .insert(link.contract.clone());
         }
-        // Multiple images built in the same repository do not identify the serving container.
-        images.retain(|_, contracts| contracts.len() == 1);
-        links.retain(|link| images.contains_key(&image_key(link)));
         let nodes: BTreeMap<_, Location> = exports
             .iter()
             .flat_map(|export| {
