@@ -32,9 +32,6 @@ impl Engine {
     }
 
     pub(super) fn check_legacy_callers(&self, exports: &mut [Export]) -> Result<()> {
-        if self.read_only {
-            return Ok(());
-        }
         for (e, r) in exports.iter_mut().zip(&self.workspace.repos) {
             let legacy: BTreeMap<_, _> = r
                 .decisions
@@ -51,49 +48,37 @@ impl Engine {
             if legacy.is_empty() {
                 continue;
             }
-            let mut revisions = BTreeMap::<String, Vec<String>>::new();
-            for (id, rev) in repo::legacy_origins(&r.root) {
-                if legacy.contains_key(id.as_str())
-                    && let Some(path) = id.split("::").nth(1)
-                    && repo::changed_since(&r.root, &rev, path)
-                {
-                    revisions.entry(rev).or_default().push(id);
+            let mut paths = BTreeMap::<(String, &str), Vec<&str>>::new();
+            for (id, rev) in repo::legacy_origins(&r.root, legacy)? {
+                if let Some(path) = id.split("::").nth(1) {
+                    paths.entry((rev, path)).or_default().push(id);
                 }
             }
-            if revisions.is_empty() {
-                continue;
-            }
-            let current = decisions::Witnesses::new(e, true, &mut Files::new(&r.root));
-            for (rev, ids) in revisions {
-                let base = repo::review_checkout(&r.root, &rev)?;
-                let decisions_at_base = decisions::load(&base.0)?;
-                let cfg = config::load(&base.0)?;
-                let db = index::open(&index::path(&base.0), &base.0, &r.identity, &cfg.serve)?;
-                let old = index::export(&db, &r.identity)?;
-                let prior = decisions::Witnesses::new(&old, true, &mut Files::new(&base.0));
+            for ((rev, path), ids) in paths {
+                if !repo::changed_since(&r.root, &rev, path) {
+                    continue;
+                }
+                let prior = repo::show(&r.root, &rev, path)?;
+                let mut files = Files::new(&r.root);
+                let current = decisions::Witnesses::new(e, true, &mut files);
+                let facts = prior.as_deref().and_then(|bytes| {
+                    crate::lang::pack(crate::lang::pack_for(path)?)
+                        .parse(path, bytes)
+                        .ok()
+                });
                 for id in ids {
-                    if !decisions_at_base
-                        .items
-                        .iter()
-                        .any(|d| d == legacy[id.as_str()])
-                    {
-                        continue;
-                    }
-                    let Some(w) = old
-                        .consumers
-                        .iter()
-                        .find(|c| c.item_site() == id)
-                        .and_then(|c| prior.get(c))
-                    else {
+                    let Some(c) = e.consumers.iter().find(|c| c.item_site() == id) else {
                         continue;
                     };
-                    let now = e
-                        .consumers
-                        .iter()
-                        .find(|c| c.item_site() == id)
-                        .and_then(|c| current.get(c));
-                    if now.is_some_and(|n| !w.matches(&n)) {
-                        e.legacy_collisions.insert(id);
+                    if !current.get(c).is_some_and(|w| {
+                        facts
+                            .as_ref()
+                            .zip(prior.as_deref())
+                            .is_some_and(|(facts, bytes)| {
+                                w.tracked_caller(&c.site, path, facts, bytes, e)
+                            })
+                    }) {
+                        e.legacy_collisions.insert(id.to_owned());
                     }
                 }
             }

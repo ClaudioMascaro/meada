@@ -164,6 +164,79 @@ impl Witnesses {
     }
 }
 impl Witness {
+    /// Compare the tracked source in memory so mirror readers never create a checkout or index.
+    pub(crate) fn tracked_caller(
+        &self,
+        site: &str,
+        path: &str,
+        facts: &crate::lang::Facts,
+        bytes: &[u8],
+        export: &Export,
+    ) -> bool {
+        let Some(name) = self
+            .scope()
+            .split_once("::")
+            .and_then(|(_, rest)| rest.strip_prefix(path))
+            .map(|s| s.strip_prefix("::").unwrap_or(s))
+        else {
+            return false;
+        };
+        match self {
+            Self::Expression {
+                callee,
+                expression,
+                matches,
+                group,
+                ..
+            } => {
+                let Some(ordinal) = site
+                    .rsplit_once('#')
+                    .and_then(|(_, n)| n.parse::<usize>().ok())
+                else {
+                    return false;
+                };
+                let mut calls: Vec<_> = facts
+                    .calls
+                    .iter()
+                    .filter(|c| c.scope == name && &c.callee == callee)
+                    .collect();
+                let Some(selected) = calls.get(ordinal).and_then(|c| bytes.get(c.range.clone()))
+                else {
+                    return false;
+                };
+                if digest([selected]) != *expression {
+                    return false;
+                }
+                calls.sort_by_key(|c| (c.range.start, c.range.end));
+                let Some(expressions) = calls
+                    .iter()
+                    .map(|c| Some(digest([bytes.get(c.range.clone())?])))
+                    .collect::<Option<Vec<_>>>()
+                else {
+                    return false;
+                };
+                (*matches == 1 && expressions.iter().filter(|h| *h == expression).count() == 1)
+                    || digest(&expressions) == *group
+            }
+            Self::Declaration { .. } => {
+                let Some(symbol) = export.symbols.iter().find(|s| s.id == site) else {
+                    return false;
+                };
+                let mut spans = facts
+                    .defs
+                    .iter()
+                    .map(|d| (&d.name, &d.range))
+                    .chain(facts.declarations.iter().map(|d| (&d.name, &d.range)))
+                    .filter(|(n, _)| n.as_str() == name);
+                spans
+                    .next()
+                    .and_then(|(_, r)| bytes.get(r.clone()))
+                    .is_some_and(|b| blake3::hash(b).to_hex().as_str() == symbol.hash)
+                    && spans.next().is_none()
+            }
+        }
+    }
+
     pub(crate) fn scope(&self) -> &str {
         match self {
             Self::Expression { scope, .. } | Self::Declaration { scope, .. } => scope,

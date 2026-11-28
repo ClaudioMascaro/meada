@@ -270,8 +270,29 @@ fn a_tracked_legacy_pick_does_not_transfer_to_an_inserted_expression_at_its_id()
     let (web, _, _) = chain("decisions_legacy_shift");
     decisions(&web, "chain-web");
     common::commit_all(&web, "pin legacy choices");
+    let record = web.join("meada.decisions.toml");
+    let repicked = fs::read_to_string(&record)
+        .unwrap()
+        .replace("chain/gateway::http::GET", "chain/catalog::http::GET");
+    fs::write(&record, repicked).unwrap();
+    common::commit_all(&web, "repick the same call in the catalog");
     let path = web.join("src/status.ts");
-    let old = fs::read_to_string(&path).unwrap();
+    let old = format!(
+        "// unrelated edit before the caller\n{}",
+        fs::read_to_string(&path).unwrap()
+    );
+    fs::write(&path, &old).unwrap();
+    let before: serde_json::Value =
+        serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
+    assert!(
+        before["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|l| l["consumer"] == common::HEALTH
+                && l["level"] == "decided"
+                && l["provider"].as_str().unwrap().contains("chain/catalog::"))
+    );
     assert!(old.contains("return fetch(\"/api/health\")"));
     fs::write(
         &path,
@@ -304,4 +325,18 @@ fn a_tracked_legacy_pick_does_not_transfer_to_an_inserted_expression_at_its_id()
         );
         assert_eq!(fs::read(web.join("meada.decisions.toml")).unwrap(), saved);
     }
+    let dir = web.parent().unwrap();
+    crate::manifest::list(dir, &crate::manifest::CHAIN, false);
+    let (_, err, ok) = crate::manifest::run(dir, "index");
+    assert!(ok, "{err}");
+    let (out, err, status) = crate::manifest::run_export(dir, "example.com/chain/web");
+    assert_eq!(status, Some(0), "{err}");
+    let mirrored: serde_json::Value = serde_json::from_str(&out).unwrap();
+    assert!(
+        !mirrored["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|l| l["consumer"] == common::HEALTH && l["level"] == "decided")
+    );
 }

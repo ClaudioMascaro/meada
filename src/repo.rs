@@ -261,37 +261,46 @@ pub(crate) fn review_paths(root: &Path, changes: Changes) -> Result<(Option<Stri
     Ok((base, paths))
 }
 
-/// Revisions that introduced the currently tracked decision keys, as attributed by Git.
-pub(crate) fn legacy_origins(root: &Path) -> Vec<(String, String)> {
-    let Some(blame) = git(
+/// Oldest uninterrupted revision of each currently tracked choice, including a later repick.
+pub(crate) fn legacy_origins<'a>(
+    root: &Path,
+    mut choices: std::collections::BTreeMap<&'a str, &'a crate::decisions::Decision>,
+) -> Result<std::collections::BTreeMap<&'a str, String>> {
+    let mut origins = std::collections::BTreeMap::new();
+    let Some(log) = git(
         root,
         &[
-            "blame",
-            "--line-porcelain",
-            "HEAD",
+            "log",
+            "--first-parent",
+            "--format=%H",
             "--",
             "meada.decisions.toml",
         ],
     ) else {
-        return Vec::new();
+        return Ok(origins);
     };
-    let mut revision = "";
-    let mut origins = Vec::new();
-    for line in blame.lines() {
-        if let Some(first) = line.split_whitespace().next()
-            && first.len() == 40
-            && first.bytes().all(|b| b.is_ascii_hexdigit())
-        {
-            revision = first;
-        } else if let Some(text) = line.strip_prefix('\t')
-            && text.trim_start().starts_with("call")
-            && let Ok(row) = toml::from_str::<toml::Table>(text)
-            && let Some(call) = row.get("call").and_then(toml::Value::as_str)
-        {
-            origins.push((call.to_string(), revision.to_string()));
+    for revision in log.lines() {
+        let Some(bytes) = show(root, revision, "meada.decisions.toml")? else {
+            break;
+        };
+        let Some(prior) = std::str::from_utf8(&bytes)
+            .ok()
+            .and_then(|s| toml::from_str::<crate::decisions::Decisions>(s).ok())
+        else {
+            break;
+        };
+        choices.retain(|id, d| {
+            let present = prior.items.iter().any(|old| old == *d);
+            if present {
+                origins.insert(*id, revision.to_owned());
+            }
+            present
+        });
+        if choices.is_empty() {
+            break;
         }
     }
-    origins
+    Ok(origins)
 }
 
 pub(crate) fn changed_since(root: &Path, revision: &str, path: &str) -> bool {
