@@ -42,3 +42,5 @@ Tests: `tests/it/http_iac.rs`, sibling `http-iac-*` fixtures and DNS units in th
 `http-iac.py` in `/prove-meada` drives neutral sources through CLI and MCP stdio/HTTP,
 including deletion of every source file supplying new routing facts. Read-only queries and
 answer-sized/every-row equivalence use the stored facts alone.
+
+A direct base URL directory and a Compose deployment contribute independent handler sites. Agreement keeps the strongest supported level and both reasons. Disagreement creates one choice with one candidate per site. Root serve hosts and document hosts are scoped to the serving unit. Only source handlers can receive handler-specific picks.

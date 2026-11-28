@@ -197,3 +197,9 @@ Todo cambio en la superficie congelada aparece como diff en la revisión, por do
 - la **verificación de gramática**: los goldens de las respuestas renderizadas se comprueban contra la gramática de referencia, de modo que todo tipo de línea que aparece en ellos esté documentado.
 
 Quien abre un PR que altera uno de esos goldens, un esquema de configuración o el formato del export dice en el PR si el cambio es una ruptura o un cambio menor, según las listas de arriba. Una ruptura solo entra en el próximo release mayor.
+
+## Actualizar los lectores de decisiones
+
+Actualice primero los lectores del workspace en las máquinas de desarrollo, agentes, CI y servicios. Compruebe sus versiones antes del primer commit que incluya `site`, `witness`, `evidence` o `[[move]]`. Un lector anterior puede rechazar la raíz o un par declarado y omitir silenciosamente un consumidor descubierto. Para volver atrás, conserve un lector compatible mientras restaura y revisa una revisión conocida del archivo. Quitar solo el sitio de una elección ambigua puede redirigirla.
+
+El export conserva `open_items[].candidates` y añade `candidate_sites` cuando un destino corresponde a varios handlers. La pipeline controla los parámetros de consulta y la ejecución de pruebas.

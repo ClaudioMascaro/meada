@@ -198,3 +198,9 @@ Every change to the frozen surface shows up as a diff in review, through two mec
 - the **grammar check**: the goldens of rendered answers are checked against the reference grammar, so every line kind they contain is documented.
 
 Whoever opens a PR that changes one of those goldens, a configuration schema or the export format says in the PR whether the change is breaking or minor, by the lists above. A breaking change lands only in the next major release.
+
+## Upgrading decision readers
+
+Upgrade the workspace readers on developer machines, agents, CI and services first. Check their versions before the first commit containing `site`, `witness`, `evidence` or `[[move]]`. An older reader can reject a root or named peer and silently omit a discovered consumer. For rollback, keep a compatible reader while restoring and reviewing a known decision revision. Removing just the site from an ambiguous choice can redirect it.
+
+Export retains `open_items[].candidates` and adds `candidate_sites` when a target names several handlers. The pipeline controls query parameters and test execution.

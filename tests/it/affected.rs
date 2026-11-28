@@ -1569,3 +1569,221 @@ fn a_nested_lockfile_roots_no_file_outside_its_folder() {
         "{locked:?}"
     );
 }
+
+#[test]
+fn provider_choice_changes_the_prediction_while_the_job_still_runs_its_reference_tests() {
+    const REQUIRED: &str = "src/route.test.mjs";
+    const CONTROL: &str = "src/arithmetic.test.mjs";
+    const CALL: &str = "example.com/chain/web::src/trial.mjs::load::fetch#0";
+    const PROVIDER: &str = "app/api/health/route.ts";
+    const WEB: &str = "example.com/chain/web";
+    let mut patches = BTreeSet::new();
+    let mut trial = Vec::new();
+    for (state, pick) in [
+        ("open", None),
+        ("verified", Some("1\n")),
+        ("competing", Some("2\n")),
+    ] {
+        let (web, _, catalog) = common::chain(&format!("affected_choice_{state}"));
+        fs::write(
+            web.join("src/trial.mjs"),
+            "export function load() { return fetch('/api/health'); }\n",
+        )
+        .unwrap();
+        fs::write(web.join(REQUIRED), "import {load} from './trial.mjs';\nexport async function required() { const res = await load(); if (await res.text() !== 'ok') throw Error('route response'); }\nawait required();\n").unwrap();
+        fs::write(
+            web.join(CONTROL),
+            "import assert from 'node:assert/strict';\nassert.equal(2 + 2, 4);\n",
+        )
+        .unwrap();
+        // The trial runner wires this provider independently of the decision and the prediction.
+        let setup = web.parent().unwrap().join("route-runtime.mjs");
+        fs::write(
+            &setup,
+            r#"import {readFileSync} from 'node:fs';
+const code = readFileSync(process.env.TRIAL_HANDLER);
+const {GET} = await import('data:text/javascript;base64,' + code.toString('base64'));
+globalThis.fetch = url => { if (url !== '/api/health') throw Error(url); return GET(); };
+"#,
+        )
+        .unwrap();
+        let run_test = |id: &str| {
+            Command::new("node")
+                .arg("--import")
+                .arg(&setup)
+                .arg(web.join(id))
+                .env("TRIAL_HANDLER", catalog.join(PROVIDER))
+                .output()
+                .unwrap()
+                .status
+                .success()
+        };
+        assert!(run_test(REQUIRED) && run_test(CONTROL));
+        if let Some(input) = pick {
+            let (out, err, ok) = common::meada(&web, &["decide", "--item", CALL], input, |_| {});
+            assert!(ok, "{out}\n{err}");
+        }
+        commit_all(&web, "pin consumer and decision state");
+        let base = common::git(&catalog, &["rev-parse", "HEAD"]);
+        let answer = edited(&catalog, PROVIDER, "\"ok\"", "\"maintenance\"");
+        let head = common::git(&catalog, &["rev-parse", "HEAD"]);
+        patches.insert(common::git(&catalog, &["diff", "HEAD~1", "HEAD", "--"]));
+        let raw = serde_json::to_vec(&answer).unwrap();
+        let predict = |bytes: &[u8], successful: bool| -> Option<BTreeSet<String>> {
+            if !successful {
+                return None;
+            }
+            let doc: Value = serde_json::from_slice(bytes).ok()?;
+            doc["packages"].as_object()?;
+            doc["open"].as_array()?;
+            doc["files"]
+                .as_array()?
+                .iter()
+                .filter(|f| f["repo"] == WEB)
+                .map(|f| Some(f["path"].as_str()?.to_owned()))
+                .collect()
+        };
+        let reference = [REQUIRED, CONTROL];
+        let job = |bytes: &[u8], successful: bool, select: bool| {
+            let prediction = predict(bytes, successful);
+            let executed: Vec<_> = reference
+                .iter()
+                .filter(|id| !select || prediction.as_ref().is_none_or(|p| p.contains(**id)))
+                .map(|id| (*id, run_test(id)))
+                .collect();
+            (prediction.is_some(), executed)
+        };
+        let selected = predict(&raw, true).unwrap();
+        assert_eq!(
+            selected.contains(REQUIRED),
+            state != "competing",
+            "{state}: {answer}"
+        );
+        assert!(!selected.contains(CONTROL));
+        let (ok, measured) = job(&raw, true, false);
+        assert!(ok);
+        assert_eq!(measured, [(REQUIRED, false), (CONTROL, true)]);
+        if state == "verified" {
+            assert_eq!(in_repo(&answer, WEB, REQUIRED).unwrap()["tier"], "certain");
+            assert_eq!(job(&raw, true, true).1, [(REQUIRED, false)]);
+            assert_eq!(raw, serde_json::to_vec(&answer).unwrap());
+            let (_, _, ok) =
+                common::meada(&catalog, &["trace", "--unsupported-selection"], "", |_| {});
+            for (bytes, success) in [(&raw[..], ok), (&raw, false), (&b"unreadable"[..], true)] {
+                assert_eq!(job(bytes, success, true), (false, measured.clone()));
+            }
+            let empty = br#"{"files":[],"packages":{},"open":[]}"#;
+            assert_eq!(job(empty, true, false), (true, measured.clone()));
+        }
+        let export: Value =
+            serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
+        let edges: Vec<_> = export["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|l| l["consumer"] == CALL)
+            .collect();
+        trial.push(json!({"state":state,"producer":common::git(Path::new(env!("CARGO_MANIFEST_DIR")), &["rev-parse","HEAD"]).trim(),
+            "version":env!("CARGO_PKG_VERSION"),"base":base.trim(),"head":head.trim(),"args":["trace","--changes","HEAD~1..HEAD","--affected"],
+            "edges":edges,"decision":common::written(&web),"prediction":answer,"policy":"measure","executed":measured,
+            "miss":!selected.contains(REQUIRED),"unnecessary":selected.contains(CONTROL)}));
+    }
+    assert_eq!(patches.len(), 1);
+    fs::write(
+        Path::new(env!("CARGO_TARGET_TMPDIR")).join("provider-choice-trial.json"),
+        serde_json::to_vec_pretty(&trial).unwrap(),
+    )
+    .unwrap();
+}
+
+#[test]
+fn rename_fallback_keeps_both_package_closures_and_executes_the_uncovered_reference() {
+    const FORMER: &str = "external/former.test.mjs";
+    const CONTROL: &str = "external/arithmetic.test.mjs";
+    const NEW: &str = "unowned/provider.mjs";
+    for (case, old, known) in [
+        ("partial", "packages/a/src/f.ts", true),
+        ("unbounded", "unowned/old.mjs", false),
+    ] {
+        let repo = affected_repo(&format!("affected_rename_{case}"));
+        fs::create_dir_all(repo.join("external")).unwrap();
+        fs::create_dir_all(repo.join("unowned")).unwrap();
+        if !known {
+            fs::write(repo.join(old), "export function f() { return 1; }\n").unwrap();
+        }
+        fs::write(repo.join(FORMER),format!("import {{readFileSync}} from 'node:fs';\nimport assert from 'node:assert/strict';\nassert.match(readFileSync(new URL('../{old}', import.meta.url),'utf8'),/return 1;/);\n")).unwrap();
+        fs::write(
+            repo.join(CONTROL),
+            "import assert from 'node:assert/strict';\nassert.equal(2+2,4);\n",
+        )
+        .unwrap();
+        let reference = [FORMER, CONTROL];
+        let run = |id: &str| {
+            Command::new("node")
+                .arg(repo.join(id))
+                .output()
+                .unwrap()
+                .status
+                .success()
+        };
+        assert!(reference.iter().all(|id| run(id)));
+        commit_all(&repo, "pin the ordinary run and previous provider");
+        let base = of_files(&repo, &[old]);
+        fs::rename(repo.join(old), repo.join(NEW)).unwrap();
+        commit_all(&repo, "move the provider outside package ownership");
+        let head = of_files(&repo, &[NEW]);
+        let diff = affected(
+            &repo,
+            Changes::Range {
+                base: "HEAD~1",
+                head: "HEAD",
+            },
+        );
+        assert!(
+            diff["open"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|p| p["path"] == old && p["reason"] == "deleted")
+        );
+        let owner = |answer: &Value, path: &str| {
+            file(answer, path)
+                .and_then(|f| f["package"].as_str())
+                .filter(|p| *p != ".")
+                .map(str::to_owned)
+        };
+        let owners = [owner(&base, old), owner(&head, NEW)];
+        assert_eq!(owners[0].is_some(), known);
+        assert!(owners[1].is_none());
+        let mut covered = BTreeSet::new();
+        for (answer, owner) in [(&base, &owners[0]), (&head, &owners[1])] {
+            if let Some(owner) = owner {
+                covered.insert(owner.clone());
+                for tier in ["certain", "inferred", "manifest_only"] {
+                    covered.extend(packages(answer, tier));
+                }
+            }
+        }
+        if known {
+            assert!(
+                covered.contains("packages/a") && covered.contains("packages/d"),
+                "{covered:?}"
+            );
+        } else {
+            assert!(covered.is_empty());
+        }
+        let mut selected = BTreeSet::from([FORMER]);
+        let inconclusive = owners.iter().any(Option::is_none);
+        if inconclusive {
+            selected.extend(reference);
+        }
+        let executed: Vec<_> = selected.into_iter().map(|id| (id, run(id))).collect();
+        assert_eq!(executed, [(CONTROL, true), (FORMER, false)]);
+        let capture = json!({"old":old,"new":NEW,"base":base,"head":head,"diff":diff,"covered":covered,"former":FORMER,"inconclusive":inconclusive,"executed":executed});
+        fs::write(
+            Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("provider-rename-{case}.json")),
+            serde_json::to_vec_pretty(&capture).unwrap(),
+        )
+        .unwrap();
+    }
+}

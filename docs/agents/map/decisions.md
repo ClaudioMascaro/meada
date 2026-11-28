@@ -42,7 +42,7 @@ this file, and a change to these modules updates it.
   outside them (`NotCandidate`). For a dynamic URL, `items::fits` matches a provider, and a
   `OnceCell` loads the kind-owned causes only when a candidate would otherwise fit. The display
   diagnostics that explain why an HTTP URL has no candidates run when rendering items.
-  Else replay applies at the first fitting site. A stale or waiting decision changes no link. `Evaluation {
+  For HTTP replay, a legacy target requires one eligible site. A site-bound target also checks its caller and provider evidence. A stale or waiting decision changes no link. `Evaluation {
   repository, stale: Vec<Stale {call, target, cause}>, waiting: Vec<Waiting {call, target, peer}>
   }` is per repository, in file order; `Engine::decision_report()` returns them for the workspace
   (`Engine::local_decisions()` the one of the repository where Meada runs,
@@ -105,3 +105,5 @@ this file, and a change to these modules updates it.
   `suggestion, not written: ...` (below it, `MIN_P` = 0.5 unless `--min-p`), both with
   `confidence` when the protocol gives one, or the error (`request failed: ...` /
   `invalid answer: ...`, counted in `Outcome::failed`).
+
+- `decisions/continuity.rs` builds caller witnesses and routing associations. On the partial path, load the saved scope's callees before evaluating a pick. `engine/decision_review.rs` compares the changed checkout at the base and head, and revalidates caller reconciliation and provider moves under the writer lock.

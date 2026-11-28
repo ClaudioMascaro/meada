@@ -38,7 +38,7 @@ A new module joins the line below that names its area, and its own line goes in 
 - `jvm/`: external names and shared language readers. [languages](map/languages.md), [seams](map/seams.md).
 - `dotnet/`, `xml.rs`: shared build readers and extension rules. [seams](map/seams.md).
 - `document/`, `config_values.rs`, `config_values/hcl.rs`, `config_values/sites.rs`, `iac.rs`, `iac/`, `kube.rs`, `literals.rs`, `zod.rs`, `declared.rs`: provider documents, config values, IaC and shapes. [documents](map/documents.md).
-- `decisions.rs`, `decide.rs`, `decider/`: decision replay and opt-in decider. [decisions](map/decisions.md).
+- `decisions.rs`, `decisions/`, `engine/decision_review.rs`, `decide.rs`, `decider/`: decision replay and opt-in decider. [decisions](map/decisions.md).
 - `modules.rs`, `valkey.rs`, `postgres.rs`, `audit.rs`, `directory.rs`, `directory/`, `oidc.rs`, `oidc/`, `grant.rs`, `grant/`, `accounts.rs`, `accounts/`, `github_app.rs`, `github_app/`: cloud configuration, services, identity and grants. [cloud](map/cloud.md).
 - `snapshot.rs`, `snapshot/`: snapshot store and generations. [snapshot](map/snapshot.md).
 - `ui.rs`, `ui/`: management console API and frontend. [console](map/console.md).

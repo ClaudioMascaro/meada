@@ -261,8 +261,7 @@
   repository content cannot (git stores no FIFO, and the generation extraction refuses one); a
   FIFO given as the path is refused by the check. Closing it would take
   `O_NONBLOCK | O_NOFOLLOW` and a direct `libc` dependency, declined in #548.
-- `decisions.rs`: a repository serving a decision's contract from several sites links to the
-  first by site; the target names no site.
+- `decisions.rs`: decisions for kinds without handler-specific targets retain repository-and-contract matching.
 - `decisions.rs` (#506): `writable` tests only the name `meada.decisions.toml`, once, when a run
   that can save starts (a reading of the code, untested). A link made at the name while the run
   asks is replaced by `save`'s rename, its target left as it was. `save` writes through a link

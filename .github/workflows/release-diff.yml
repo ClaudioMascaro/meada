@@ -46,9 +46,11 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Build the candidate
         run: |
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
           cargo build --locked --profile dist
           mkdir -p "$RUNNER_TEMP/candidate"
           cp target/dist/meada "$RUNNER_TEMP/candidate/meada"
+          (cd "$RUNNER_TEMP/candidate" && sha256sum meada > meada.sha256)
           printf '%s\n' "$HEAD_SHA" "$(target/dist/meada --version)" "cargo build --locked --profile dist" \
             > "$RUNNER_TEMP/candidate/meada.from"
           echo "HEAD_LABEL=candidate at $HEAD_SHA, $(target/dist/meada --version)" >> "$GITHUB_ENV"
@@ -59,6 +61,45 @@ jobs:
           path: ${{ runner.temp }}/candidate
           if-no-files-found: error
           retention-days: 30
+      - name: Build the reference decision reader
+        env:
+          REFERENCE: a81a1767f1a82f7b7de44c495740c652b274928a
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/reader-source" "$REFERENCE"
+          (cd "$RUNNER_TEMP/reader-source" && cargo build --locked --profile dist --target-dir "$RUNNER_TEMP/reader-target")
+          mkdir -p "$RUNNER_TEMP/reader-matrix"
+          reference="$RUNNER_TEMP/reader-target/dist/meada"
+          candidate="$RUNNER_TEMP/candidate/meada"
+          test "$(git -C "$RUNNER_TEMP/reader-source" rev-parse HEAD)" = "$REFERENCE"
+          (cd "$RUNNER_TEMP/candidate" && sha256sum -c meada.sha256)
+          cp "$RUNNER_TEMP/candidate/meada.from" "$RUNNER_TEMP/reader-matrix/candidate.from"
+          printf '%s\n' "$REFERENCE" "$("$reference" --version)" "cargo build --locked --profile dist" > "$RUNNER_TEMP/reader-matrix/reference.from"
+          sha256sum "$reference" "$candidate" > "$RUNNER_TEMP/reader-matrix/SHA256SUMS"
+          {
+            echo "MEADA_TEST_REFERENCE_BIN=$reference"
+            echo "MEADA_TEST_CANDIDATE_BIN=$candidate"
+            echo "MEADA_TEST_REFERENCE_SHA=$REFERENCE"
+            echo "MEADA_TEST_CANDIDATE_SHA=$HEAD_SHA"
+            echo "MEADA_TEST_REFERENCE_DIGEST=$(sha256sum "$reference" | cut -d' ' -f1)"
+            echo "MEADA_TEST_CANDIDATE_DIGEST=$(cut -d' ' -f1 "$RUNNER_TEMP/candidate/meada.sha256")"
+            echo "MEADA_TEST_MATRIX_OUT=$RUNNER_TEMP/reader-matrix"
+          } >> "$GITHUB_ENV"
+      - name: Exercise the twelve reader combinations
+        run: |
+          cargo test --locked --test it workspace::decision_reader_matrix -- --ignored --exact
+          python3 - <<'PYTHON'
+          import itertools, json, os, pathlib
+          cells = [json.loads(row) for row in (pathlib.Path(os.environ["MEADA_TEST_MATRIX_OUT"]) / "cells.jsonl").read_text().splitlines()]
+          expected = set(itertools.product(("REFERENCE", "CANDIDATE"), ("legacy", "extended"), ("root", "named", "discovered")))
+          assert len(cells) == 12 and {(r["reader"], r["format"], r["placement"]) for r in cells} == expected
+          PYTHON
+      - name: Retain the reader matrix
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: decision-reader-matrix-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/reader-matrix
+          if-no-files-found: error
       - name: Diff links and orphan lines over the pinned public corpora
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
