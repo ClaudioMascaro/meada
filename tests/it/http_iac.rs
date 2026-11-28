@@ -291,7 +291,7 @@ fn an_express_factory_exposes_only_its_proven_returned_handler() {
     let source = "export function make(opts) { const label = opts.value; return async (req, res) => res.json(label); }\n";
     std::fs::write(&implementation, source).unwrap();
     std::fs::write(server.join("routes.ts"), "import express from 'express'; import * as factories from './factories'; const app = express(); app.get('/orders', factories.make({value: 'active'}));\n").unwrap();
-    let id = "example.com/http-iac/client::client.ts::directOrders::fetch#0";
+    let id = "example.com/http-iac/client::client.ts::workloadOrders::fetch#0";
     let site = "example.com/http-iac/server::factories/list.ts::make.GET /orders";
     let list = || {
         let (output, error, ok) = meada(&client, &["decide", "--list", "--item", id], "", |_| {});
@@ -310,7 +310,8 @@ fn an_express_factory_exposes_only_its_proven_returned_handler() {
     assert_eq!(picked.len(), 1);
     assert_eq!(picked[0]["provider"], site);
     assert_eq!(picked[0]["level"], "decided");
-    std::fs::remove_file(client.join("meada.decisions.toml")).unwrap();
+    let saved = client.join("meada.decisions.toml");
+    let original = std::fs::read(&saved).unwrap();
     for unsupported in [
         source.replace("export function", "export async function"),
         source.replace(
@@ -320,8 +321,22 @@ fn an_express_factory_exposes_only_its_proven_returned_handler() {
         source.replace("return async", "if (label) return async"),
     ] {
         std::fs::write(&implementation, unsupported).unwrap();
-        let offers = list();
-        assert!(!offers.contains(site) && !offers.contains("2)"), "{offers}");
+        let engine = Engine::open(&client).unwrap();
+        let items = engine.open_items().unwrap();
+        let mut reopened = items.iter().filter(|item| item.id == id);
+        let item = reopened.next().unwrap();
+        assert!(reopened.next().is_none());
+        assert_eq!(item.candidates.len(), 1);
+        assert_eq!(
+            item.candidates[0].site,
+            "example.com/http-iac/server::app/orders/route.ts::GET"
+        );
+        assert!(
+            !links(&client)
+                .iter()
+                .any(|l| l["consumer"] == id && l["level"] == "decided")
+        );
+        assert_eq!(std::fs::read(&saved).unwrap(), original);
     }
 }
 
