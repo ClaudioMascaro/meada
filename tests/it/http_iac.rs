@@ -223,6 +223,59 @@ fn http_infrastructure_queries_match_full_reads_of_the_same_workspace() {
 }
 
 #[test]
+fn changing_an_independent_sidecar_image_does_not_reopen_a_handler_choice() {
+    use crate::common::{git, meada};
+    let (client, deploy, server) = workspace("http_iac_sidecar_choice");
+    let workflow = server.join(".github/workflows/build.yml");
+    let mut builds = std::fs::read_to_string(&workflow).unwrap();
+    for image in ["helper", "utility"] {
+        builds.push_str(&format!("      - uses: docker/build-push-action@v6\n        with:\n          tags: ghcr.io/http-iac/{image}:v1\n"));
+    }
+    std::fs::write(workflow, builds).unwrap();
+    std::fs::write(server.join("meada.toml"), "[serve]\nhosts = ['orders']\n").unwrap();
+    std::fs::write(server.join("second.ts"), "import express from 'express'; const app = express(); app.get('/orders', (req,res)=>res.json({}));\n").unwrap();
+    std::fs::write(
+        client.join("internal.ts"),
+        "export function listOrders() {return fetch('http://orders/orders');}\n",
+    )
+    .unwrap();
+    let path = deploy.join("workloads.yaml");
+    let source = std::fs::read_to_string(&path).unwrap().replace("ghcr.io/http-iac/server:v1", "ghcr.io/http-iac/server:v1\n          ports: [{containerPort: 3000}]\n        - name: telemetry\n          image: ghcr.io/http-iac/helper:v1\n          ports: [{containerPort: 9090}]");
+    std::fs::write(&path, &source).unwrap();
+    for root in [&client, &deploy, &server] {
+        git(root, &["add", "."]);
+        git(
+            root,
+            &["commit", "-qm", "add the independent telemetry image"],
+        );
+    }
+    let id = "example.com/http-iac/client::internal.ts::listOrders::fetch#0";
+    let site = "example.com/http-iac/server::app/orders/route.ts::GET";
+    let (prompt, err, ok) = meada(&client, &["decide", "--item", id], "1\n", |_| {});
+    assert!(ok && prompt.contains(site), "{prompt} {err}");
+    let saved = client.join("meada.decisions.toml");
+    let before = std::fs::read(&saved).unwrap();
+    std::fs::write(path, source.replace("http-iac/helper", "http-iac/utility")).unwrap();
+    let rows = links(&client);
+    let matching = rows
+        .iter()
+        .filter(|l| l["consumer"] == id)
+        .collect::<Vec<_>>();
+    assert_eq!(matching.len(), 1, "{matching:?}");
+    assert_eq!(matching[0]["level"], "decided");
+    assert_eq!(matching[0]["provider"], site);
+    assert_eq!(matching[0]["by"], "human");
+    let (review, err, ok) = meada(
+        &deploy,
+        &["decide", "--list", "--changes", "uncommitted"],
+        "",
+        |_| {},
+    );
+    assert!(ok && !review.contains(id), "{review} {err}");
+    assert_eq!(std::fs::read(saved).unwrap(), before);
+}
+
+#[test]
 fn a_valid_runner_decision_selects_the_repository_used_by_http() {
     use crate::common::git;
     let (client, deploy, server) = workspace("http_iac_runner_choice");

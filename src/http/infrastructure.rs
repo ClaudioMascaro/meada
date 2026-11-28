@@ -128,21 +128,27 @@ impl<'a> Routing<'a> {
             .zip(repositories)
             .flat_map(|(e, r)| e.providers.iter().map(move |p| (r, p)))
             .collect::<Vec<_>>();
-        let links = crate::image::execution_links(exports, repositories);
+        let mut links = crate::image::execution_links(exports, repositories);
+        let image_key = |link: &Link| {
+            (
+                link.consumer.clone(),
+                link.root.clone().unwrap_or_else(|| ".".into()),
+                crate::image::repository(&link.provider).to_owned(),
+            )
+        };
         let mut images = BTreeMap::<_, BTreeSet<_>>::new();
         for link in links
             .iter()
             .filter(|l| l.contract.starts_with("image::") && l.level != Level::Ambiguous)
         {
             images
-                .entry((
-                    link.consumer.clone(),
-                    link.root.clone().unwrap_or_else(|| ".".into()),
-                    crate::image::repository(&link.provider).into(),
-                ))
+                .entry(image_key(link))
                 .or_default()
                 .insert(link.contract.clone());
         }
+        // Multiple images built in the same repository do not identify the serving container.
+        images.retain(|_, contracts| contracts.len() == 1);
+        links.retain(|link| images.contains_key(&image_key(link)));
         let nodes: BTreeMap<_, Location> = exports
             .iter()
             .flat_map(|export| {

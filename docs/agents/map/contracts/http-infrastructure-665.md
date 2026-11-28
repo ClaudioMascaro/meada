@@ -26,7 +26,7 @@ the existing literal lookup, adding workload/root identities and unread entries 
 preserving the `values` API and the common scope rules.
 
 Selectors reach the image kind's shared effective execution projection, honoring valid runner
-choices and refusing remaining ambiguous image matches; direct executions confine provider sites to their safe local code path. Ingresses match a
+choices and refusing remaining ambiguous image matches. If several images in one workload lead to the same repository, the projection cannot assign a handler to a specific container. Its independent source, host and direct execution evidence remains available. Direct executions confine provider sites to their safe local code path. Ingresses match a
 literal host and the longest segment prefix; an unread longer rule blocks shorter rules.
 Their prefix is also an internal provider gateway form, so `serves`, candidates, decision
 replay and drift agree. Alias expansion is charged before copying; an exhausted table makes
