@@ -876,6 +876,8 @@ blocks (the last without `path`) through the `meada.workspace.toml` manifest. Th
 
 ## 5. Decisions and deciders
 
+When a base URL declaration and the deployment identify different handlers, `meada decide` offers one choice for the call. The saved link identifies the handler and preserves its author. To inspect a diff before committing, run `meada decide --list --changes uncommitted`.
+
 An **ambiguous link** (several providers serve the route) or a **dynamic URL** (the call builds
 the URL at run time) stays an open item. Meada does not guess: it lists the candidates and waits
 for a decision. The one who decides is you, or a model, if you ask for it.

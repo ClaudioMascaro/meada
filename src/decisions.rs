@@ -16,7 +16,7 @@ use crate::msg::Msg;
 use crate::workspace::{Missing, Workspace};
 
 mod continuity;
-pub(crate) use continuity::{associations, digest, witness};
+pub(crate) use continuity::{Witnesses, associations, digest};
 
 const FILE: &str = "meada.decisions.toml";
 
@@ -240,16 +240,6 @@ pub(crate) fn canonical(root: &Path, new: Vec<Decision>) -> Result<String> {
     for picked in &new {
         if picked.site.is_some() && picked.witness.is_none() {
             return Err(format!("{}: caller evidence unavailable", picked.call).into());
-        }
-        if let Some(prior) = all.items.iter().find(|d| d.call == picked.call)
-            && let Some(old @ Witness::Expression { .. }) = &prior.witness
-            && picked.witness.as_ref().is_none_or(|now| !old.matches(now))
-        {
-            return Err(format!(
-                "{}: stored caller identity is displaced; reconcile the saved calls before picking",
-                picked.call
-            )
-            .into());
         }
     }
     all.items.retain(|d| new.iter().all(|n| n.call != d.call));
@@ -572,6 +562,9 @@ fn evaluate_site(
     let mut site = original;
     let mut visited = HashSet::new();
     while !provider.providers.iter().any(|p| p.site == site) {
+        if provider.symbols.iter().any(|s| s.id == site) {
+            return Fate::Confirm;
+        }
         if !visited.insert(site) {
             return Fate::Confirm;
         }
@@ -613,7 +606,14 @@ fn evaluate_site(
     }
     Fate::Applies(
         site.into(),
-        c.contract.as_deref().unwrap_or(contract).into(),
+        core.iter()
+            .find(|l| {
+                l.item_site() == d.call && l.provider == site && continuity::grouped(exports, l)
+            })
+            .map(|l| l.contract.as_str())
+            .or(c.contract.as_deref())
+            .unwrap_or(contract)
+            .into(),
     )
 }
 
@@ -654,16 +654,17 @@ pub(crate) fn replay_repositories(
             waiting: Vec::new(),
         };
         let mut files = crate::render::Files::new(&repo.root);
+        let witnesses = Witnesses::new(export, false, &mut files);
         for saved in repo.decisions.items.iter().filter(|d| include(d)) {
             let mut d = saved.clone();
-            let current = d.current(export, &mut files);
+            let current = witnesses.current(&d);
             if let Some((id, _)) = &current {
                 d.call.clone_from(id);
             }
             let fate = if d.site.is_some() {
-                if d.witness.is_some()
-                    && current.is_none()
-                    && export.consumers.iter().any(|c| c.item_site() == d.call)
+                if d.witness.is_none()
+                    || d.evidence.is_empty()
+                    || current.is_none() && export.consumers.iter().any(|c| c.item_site() == d.call)
                 {
                     Fate::Confirm
                 } else {
@@ -695,7 +696,7 @@ pub(crate) fn replay_repositories(
         links.retain(|l| {
             !(l.item_site() == d.call
                 && if contract::site_choices(&contract) {
-                    l.contract == contract
+                    l.contract == contract || continuity::grouped(exports, l)
                 } else {
                     l.level == Level::Ambiguous
                 })

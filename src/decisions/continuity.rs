@@ -13,62 +13,156 @@ pub(crate) fn digest(fields: impl IntoIterator<Item = impl AsRef<[u8]>>) -> Stri
     hash.finalize().to_hex().to_string()
 }
 
-pub(crate) fn witness(export: &Export, c: &Consumer, files: &mut Files) -> Option<Witness> {
-    if let Some(call) = export.calls.iter().find(|row| row.id == c.site) {
-        let name = callee(&call.id);
-        let mut rows: Vec<_> = export
-            .calls
-            .iter()
-            .filter(|other| {
-                other.caller == call.caller
-                    && callee(&other.id) == name
-                    && other.span.path == call.span.path
-            })
-            .collect();
-        rows.sort_by_key(|row| (row.span.start, row.span.end));
-        let bytes = files.get(&call.span.path)?;
-        let mut group = Vec::new();
-        let mut expression = None;
-        for row in rows {
-            let hash =
-                digest(
-                    [
-                        bytes
-                            .get(row.span.start.try_into().ok()?..row.span.end.try_into().ok()?)?,
-                    ],
-                );
-            if row.id == call.id {
-                expression = Some(hash.clone());
-            }
-            group.push(hash);
-        }
-        let expression = expression?;
-        let matches = group.iter().filter(|h| **h == expression).count();
-        Some(Witness::Expression {
-            scope: call.caller.clone(),
-            callee: name.into(),
-            expression,
-            matches,
-            group: digest(group),
-        })
-    } else {
-        let mut symbols = export.symbols.iter().filter(|s| s.id == c.site);
-        symbols.next()?;
-        if symbols.next().is_some() {
-            return None;
-        }
-        Some(Witness::Declaration {
-            scope: c.site.clone(),
-            binding: digest([
-                c.contract.as_deref().unwrap_or(""),
-                c.via.as_deref().unwrap_or(""),
-                c.method.as_deref().unwrap_or(""),
-                &serde_json::to_string(&c.identity).ok()?,
-            ]),
-        })
-    }
+/// One source read and one ordered digest per relevant group in this index snapshot.
+pub(crate) struct Witnesses {
+    by_id: std::collections::HashMap<String, Witness>,
+    unique: std::collections::HashMap<(String, String, String), String>,
 }
 
+impl Witnesses {
+    pub(crate) fn new(export: &Export, for_picker: bool, files: &mut Files) -> Self {
+        use std::collections::{HashMap, HashSet};
+        let mut out = Self {
+            by_id: HashMap::new(),
+            unique: HashMap::new(),
+        };
+        let scopes: HashSet<_> = export
+            .decisions
+            .items
+            .iter()
+            .filter_map(|d| d.witness.as_ref().map(Witness::scope))
+            .collect();
+        if !for_picker && scopes.is_empty() {
+            return out;
+        }
+        let mut consumers: HashMap<_, Vec<_>> = HashMap::new();
+        for c in &export.consumers {
+            consumers.entry(c.site.as_str()).or_default().push(c);
+        }
+        let groups: HashSet<_> = export
+            .calls
+            .iter()
+            .filter(|r| {
+                consumers.contains_key(r.id.as_str())
+                    && (for_picker || scopes.contains(r.caller.as_str()))
+            })
+            .map(|r| (r.caller.as_str(), callee(&r.id), r.span.path.as_str()))
+            .collect();
+        let mut rows: HashMap<_, Vec<_>> = HashMap::new();
+        for row in &export.calls {
+            let key = (row.caller.as_str(), callee(&row.id), row.span.path.as_str());
+            if groups.contains(&key) {
+                rows.entry(key).or_default().push(row);
+            }
+        }
+        for ((scope, name, path), mut rows) in rows {
+            let Some(bytes) = files.get(path) else {
+                continue;
+            };
+            rows.sort_by_key(|r| (r.span.start, r.span.end));
+            let Some(hashes) = rows
+                .iter()
+                .map(|r| {
+                    Some(digest([bytes.get(
+                        r.span.start.try_into().ok()?..r.span.end.try_into().ok()?,
+                    )?]))
+                })
+                .collect::<Option<Vec<_>>>()
+            else {
+                continue;
+            };
+            let group = digest(&hashes);
+            let mut counts = HashMap::new();
+            for h in &hashes {
+                *counts.entry(h.as_str()).or_insert(0usize) += 1;
+            }
+            for (r, expression) in rows.into_iter().zip(&hashes) {
+                if !consumers.contains_key(r.id.as_str()) {
+                    continue;
+                }
+                let matches = counts[expression.as_str()];
+                out.by_id.insert(
+                    r.id.clone(),
+                    Witness::Expression {
+                        scope: scope.into(),
+                        callee: name.into(),
+                        expression: expression.clone(),
+                        matches,
+                        group: group.clone(),
+                    },
+                );
+                if matches == 1 {
+                    out.unique.insert(
+                        (scope.into(), name.into(), expression.clone()),
+                        r.id.clone(),
+                    );
+                }
+            }
+        }
+        let mut declarations = HashMap::new();
+        for sym in &export.symbols {
+            if consumers.contains_key(sym.id.as_str())
+                && (for_picker || scopes.contains(sym.id.as_str()))
+            {
+                *declarations.entry(sym.id.as_str()).or_insert(0usize) += 1;
+            }
+        }
+        for (id, count) in declarations {
+            if count != 1 || out.by_id.contains_key(id) {
+                continue;
+            }
+            let bindings: HashSet<_> = consumers[id]
+                .iter()
+                .map(|c| {
+                    digest([
+                        c.contract.as_deref().unwrap_or(""),
+                        c.via.as_deref().unwrap_or(""),
+                        c.method.as_deref().unwrap_or(""),
+                        &serde_json::to_string(&c.identity).expect("serializable HTTP binding"),
+                    ])
+                })
+                .collect();
+            if bindings.len() == 1 {
+                out.by_id.insert(
+                    id.into(),
+                    Witness::Declaration {
+                        scope: id.into(),
+                        binding: bindings.into_iter().next().unwrap(),
+                    },
+                );
+            }
+        }
+        out
+    }
+
+    pub(crate) fn get(&self, c: &Consumer) -> Option<Witness> {
+        self.by_id.get(&c.site).cloned()
+    }
+
+    pub(crate) fn current(&self, d: &Decision) -> Option<(String, Witness)> {
+        let saved = d.witness.as_ref()?;
+        if let Some(w) = self.by_id.get(&d.call)
+            && saved.matches(w)
+        {
+            return Some((d.call.clone(), w.clone()));
+        }
+        let Witness::Expression {
+            scope,
+            callee,
+            expression,
+            matches: 1,
+            ..
+        } = saved
+        else {
+            return None;
+        };
+        let id = self
+            .unique
+            .get(&(scope.clone(), callee.clone(), expression.clone()))?;
+        let now = self.by_id.get(id)?;
+        (saved != now && saved.matches(now)).then(|| (id.clone(), now.clone()))
+    }
+}
 impl Witness {
     pub(crate) fn scope(&self) -> &str {
         match self {
@@ -85,33 +179,11 @@ impl Witness {
     }
 }
 
-impl Decision {
-    pub(crate) fn current(&self, export: &Export, files: &mut Files) -> Option<(String, Witness)> {
-        let saved = self.witness.as_ref()?;
-        let mut found = None;
-        for c in &export.consumers {
-            if c.site != saved.scope()
-                && !c
-                    .site
-                    .strip_prefix(saved.scope())
-                    .is_some_and(|s| s.starts_with("::"))
-            {
-                continue;
-            }
-            let Some(now) = witness(export, c, files) else {
-                continue;
-            };
-            if !saved.matches(&now) || (saved == &now && c.site != self.call) {
-                continue;
-            }
-            let pair = (c.item_site().into_owned(), now);
-            if found.as_ref().is_some_and(|other| other != &pair) {
-                return None;
-            }
-            found = Some(pair);
-        }
-        found
-    }
+pub(crate) fn grouped(exports: &[Export], link: &Link) -> bool {
+    exports
+        .iter()
+        .filter_map(|e| e.http.as_ref())
+        .any(|p| p.conflict(link))
 }
 
 pub(crate) fn eligible<'a>(
@@ -122,7 +194,10 @@ pub(crate) fn eligible<'a>(
     let side = c.item_site();
     let links: Vec<_> = core
         .iter()
-        .filter(|l| l.item_site() == side && Some(&l.contract) == c.contract.as_ref())
+        .filter(|l| {
+            l.item_site() == side
+                && (Some(&l.contract) == c.contract.as_ref() || grouped(exports, l))
+        })
         .collect();
     exports
         .iter()
@@ -208,7 +283,11 @@ pub(crate) fn associations(
             }
         }
         for prepared in exports.iter().filter_map(|e| e.http.as_ref()) {
-            for source in prepared.sources(&c.site, &p.site, c.contract.as_deref().unwrap_or("")) {
+            for source in core
+                .iter()
+                .filter(|l| l.consumer == c.site && l.provider == p.site)
+                .flat_map(|l| prepared.sources(&c.site, &p.site, &l.contract))
+            {
                 found.push(Association {
                     site: p.site.clone(),
                     source: source.clone(),

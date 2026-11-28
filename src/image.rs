@@ -632,7 +632,7 @@ pub(crate) fn chart_env(node: &crate::iac::Node) -> bool {
     node.ty == "HelmValues" && node.block == "env"
 }
 
-fn repository(site: &str) -> &str {
+pub(crate) fn repository(site: &str) -> &str {
     site.split_once("::")
         .map_or(site, |(repository, _)| repository)
 }

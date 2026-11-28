@@ -876,6 +876,27 @@ fn a_quoted_deployment_rename_discovers_one_review_item_in_both_diff_modes() {
     run_pick(&repo, &call, "2\n");
     let bytes = std::fs::read(&file).unwrap();
     crate::common::commit_all(&repo, "pin decision before redirect");
+    let observe = || {
+        let engine = Engine::open(&repo).unwrap();
+        let items = engine.local_items().unwrap();
+        let actionable = items
+            .iter()
+            .filter(|i| i.id == call && !i.candidates.is_empty())
+            .map(|i| i.id.clone())
+            .collect::<std::collections::BTreeSet<_>>();
+        let report = engine.local_decisions().unwrap();
+        (
+            actionable,
+            items
+                .iter()
+                .filter(|i| i.id == call && i.candidates.is_empty())
+                .count(),
+            report.stale.iter().filter(|d| d.call == call).count(),
+            report.waiting.iter().filter(|d| d.call == call).count(),
+        )
+    };
+    let mut last = observe().0;
+    assert!(last.is_empty());
     let original = repo.join("docker-compose.yml");
     let dir = repo.join("deployment\t\"copy");
     std::fs::create_dir(&dir).unwrap();
@@ -896,17 +917,8 @@ fn a_quoted_deployment_rename_discovers_one_review_item_in_both_diff_modes() {
         assert!(ok && out.contains(&call), "{out}\n{err}");
         out.lines().filter(|l| l.contains(&call)).count()
     };
-    let open = || {
-        Engine::open(&repo)
-            .unwrap()
-            .local_items()
-            .unwrap()
-            .into_iter()
-            .filter(|i| i.id == call && !i.candidates.is_empty())
-            .count()
-    };
     let mut counts = Vec::new();
-    let mut last = 0;
+    let mut observations = Vec::new();
     for (range, skip) in [
         ("uncommitted", true),
         ("uncommitted", false),
@@ -916,13 +928,22 @@ fn a_quoted_deployment_rename_discovers_one_review_item_in_both_diff_modes() {
             crate::common::commit_all(&repo, "relocate deployment");
         }
         assert_eq!(discover(range), 1);
-        let current = open();
-        assert_eq!(current, 1);
+        let (current, gaps, stale, waiting) = observe();
+        assert_eq!(current.len(), 1);
         assert!(decided_at(&repo, &call).is_empty());
+        let mut skipped = std::collections::BTreeSet::new();
         if skip {
-            run_pick(&repo, &call, "s\n");
+            let prompt = run_pick(&repo, &call, "s\n");
+            assert!(prompt.contains(&call));
+            skipped.insert(call.clone());
         }
-        counts.push((current - last, last, usize::from(skip)));
+        let count = (
+            current.difference(&last).count(),
+            current.intersection(&last).count(),
+            skipped.len(),
+        );
+        observations.push(serde_json::json!({"new":count.0,"repeated":count.1,"skipped":count.2,"explicit_skips":skipped,"actionable":current,"without_candidates":gaps,"stale":stale,"waiting":waiting}));
+        counts.push(count);
         last = current;
         assert_eq!(std::fs::read(&file).unwrap(), bytes);
     }
@@ -931,7 +952,7 @@ fn a_quoted_deployment_rename_discovers_one_review_item_in_both_diff_modes() {
     let report = e.local_decisions().unwrap();
     let corpus = e.local_items().unwrap();
     std::fs::write(Path::new(env!("CARGO_TARGET_TMPDIR")).join("provider-review-trial.json"),serde_json::to_vec_pretty(&serde_json::json!({
-        "observations":counts.iter().map(|(new,repeated,skipped)|serde_json::json!({"new":new,"repeated":repeated,"skipped":skipped,"stale":0,"without_candidates":0,"waiting":0})).collect::<Vec<_>>(),
+        "observations":observations,
         "corpus":{"stale":report.stale.len(),"waiting":report.waiting.len(),"without_candidates":corpus.iter().filter(|i|i.candidates.is_empty()).count(),"open":corpus.len()}
     })).unwrap()).unwrap();
 }
@@ -973,4 +994,63 @@ fn a_move_chain_requires_one_successor_and_an_absent_source_at_every_hop() {
     std::fs::copy(&moved, &original).unwrap();
     std::fs::write(&file, format!("{saved}{first}{second}")).unwrap();
     assert!(decided_at(&repo, &call).is_empty());
+    std::fs::write(&original, "package main\nfunc run() {}\n").unwrap();
+    assert!(decided_at(&repo, &call).is_empty());
+}
+
+#[test]
+fn a_deployment_prefix_competes_with_the_direct_directory_for_the_same_call() {
+    let repo = deployed("base_url_prefix_conflict");
+    let call = format!("{MONO}::web/src/api.ts::runJob::fetch#0");
+    let rewrite = |path: &str, old: &str, new: &str| {
+        let f = repo.join(path);
+        let text = std::fs::read_to_string(&f).unwrap();
+        assert!(text.contains(old));
+        std::fs::write(f, text.replace(old, new)).unwrap();
+    };
+    rewrite("docker-compose.yml", "svc-c:8080", "svc-c:8080/v2");
+    rewrite("svc-c/main.go", "/run", "/v2/run");
+    let items = Engine::open(&repo).unwrap().local_items().unwrap();
+    let matching: Vec<_> = items.iter().filter(|i| i.id == call).collect();
+    assert_eq!(matching.len(), 1);
+    assert_eq!(matching[0].candidates.len(), 2);
+    for (input, site) in [
+        ("1\n", "svc-b/routes.go::Routes.run"),
+        ("2\n", "svc-c/main.go::run"),
+    ] {
+        run_pick(&repo, &call, input);
+        let linked: Vec<_> = links(&repo)
+            .into_iter()
+            .filter(|l| l["consumer"] == call)
+            .collect();
+        assert_eq!(linked.len(), 1, "{linked:?}");
+        assert_eq!(linked[0]["level"], "decided");
+        assert_eq!(linked[0]["provider"], format!("{MONO}::{site}"));
+    }
+}
+
+#[test]
+fn an_edited_expression_can_be_confirmed_and_an_incomplete_record_never_transfers() {
+    let repo = deployed("base_url_fresh_expression");
+    let call = format!("{MONO}::web/src/api.ts::runJob::fetch#0");
+    let file = repo.join("meada.decisions.toml");
+    run_pick(&repo, &call, "2\n");
+    let code = repo.join("web/src/api.ts");
+    let src = std::fs::read_to_string(&code).unwrap();
+    std::fs::write(
+        &code,
+        src.replacen("method: 'POST'", "method: 'POST', cache: 'no-store'", 1),
+    )
+    .unwrap();
+    assert!(decided_at(&repo, &call).is_empty());
+    run_pick(&repo, &call, "1\n");
+    assert_eq!(
+        decided_at(&repo, &call),
+        [format!("{MONO}::svc-b/routes.go::Routes.run")]
+    );
+    let saved = std::fs::read_to_string(&file).unwrap();
+    let incomplete = saved.split("[decision.witness]").next().unwrap();
+    std::fs::write(&file, incomplete).unwrap();
+    assert!(decided_at(&repo, &call).is_empty());
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), incomplete);
 }

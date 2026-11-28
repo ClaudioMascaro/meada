@@ -1700,6 +1700,7 @@ globalThis.fetch = url => { if (url !== '/api/health') throw Error(url); return 
 fn rename_fallback_keeps_both_package_closures_and_executes_the_uncovered_reference() {
     const FORMER: &str = "external/former.test.mjs";
     const CONTROL: &str = "external/arithmetic.test.mjs";
+    const SUPPORTED: &str = "packages/d/src/package.test.mjs";
     const NEW: &str = "unowned/provider.mjs";
     for (case, old, known) in [
         ("partial", "packages/a/src/f.ts", true),
@@ -1717,7 +1718,8 @@ fn rename_fallback_keeps_both_package_closures_and_executes_the_uncovered_refere
             "import assert from 'node:assert/strict';\nassert.equal(2+2,4);\n",
         )
         .unwrap();
-        let reference = [FORMER, CONTROL];
+        fs::write(repo.join(SUPPORTED),"import assert from 'node:assert/strict';\nimport {existsSync} from 'node:fs';\nassert.ok(existsSync(new URL('../package.json',import.meta.url)));\n").unwrap();
+        let reference = [FORMER, CONTROL, SUPPORTED];
         let run = |id: &str| {
             Command::new("node")
                 .arg(repo.join(id))
@@ -1775,10 +1777,25 @@ fn rename_fallback_keeps_both_package_closures_and_executes_the_uncovered_refere
         let mut selected = BTreeSet::from([FORMER]);
         let inconclusive = owners.iter().any(Option::is_none);
         if inconclusive {
-            selected.extend(reference);
+            if covered.is_empty() {
+                selected.extend(reference);
+            } else {
+                selected.extend([FORMER, CONTROL]);
+            }
+        }
+        for id in reference {
+            if covered.iter().any(|pkg| {
+                id.strip_prefix(pkg.as_str())
+                    .is_some_and(|s| s.starts_with('/'))
+            }) {
+                selected.insert(id);
+            }
         }
         let executed: Vec<_> = selected.into_iter().map(|id| (id, run(id))).collect();
-        assert_eq!(executed, [(CONTROL, true), (FORMER, false)]);
+        assert_eq!(
+            executed,
+            [(CONTROL, true), (FORMER, false), (SUPPORTED, true)]
+        );
         let capture = json!({"old":old,"new":NEW,"base":base,"head":head,"diff":diff,"covered":covered,"former":FORMER,"inconclusive":inconclusive,"executed":executed});
         fs::write(
             Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("provider-rename-{case}.json")),

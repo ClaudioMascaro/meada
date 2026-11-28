@@ -17,6 +17,7 @@ const ALIAS_BYTES_MAX: usize = 16 << 20;
 pub(crate) struct Prepared {
     pub(super) links: Vec<Link>,
     explained: BTreeSet<LinkKey>,
+    conflicts: BTreeSet<LinkKey>,
     sources: BTreeMap<LinkKey, BTreeSet<String>>,
 }
 
@@ -31,6 +32,10 @@ impl Prepared {
             .get(&(call.into(), site.into(), contract.into()))
             .into_iter()
             .flatten()
+    }
+
+    pub(crate) fn conflict(&self, link: &Link) -> bool {
+        self.conflicts.contains(&key(link))
     }
 
     pub(super) fn explains(&self, link: &Link) -> bool {
@@ -111,6 +116,7 @@ struct Routing<'a> {
     sources: std::cell::RefCell<BTreeMap<LinkKey, BTreeSet<String>>>,
     providers: Vec<(&'a Repository, &'a Provider)>,
     executions: Vec<Execution>,
+    images: BTreeMap<(String, String, String), BTreeSet<String>>,
     nodes: BTreeMap<(String, String), Location<'a>>,
     selected: BTreeMap<(&'a str, &'a str, &'a str), Vec<&'a Node>>,
 }
@@ -123,6 +129,20 @@ impl<'a> Routing<'a> {
             .flat_map(|(e, r)| e.providers.iter().map(move |p| (r, p)))
             .collect::<Vec<_>>();
         let links = crate::image::execution_links(exports, repositories);
+        let mut images = BTreeMap::<_, BTreeSet<_>>::new();
+        for link in links
+            .iter()
+            .filter(|l| l.contract.starts_with("image::") && l.level != Level::Ambiguous)
+        {
+            images
+                .entry((
+                    link.consumer.clone(),
+                    link.root.clone().unwrap_or_else(|| ".".into()),
+                    crate::image::repository(&link.provider).into(),
+                ))
+                .or_default()
+                .insert(link.contract.clone());
+        }
         let nodes: BTreeMap<_, Location> = exports
             .iter()
             .flat_map(|export| {
@@ -172,6 +192,7 @@ impl<'a> Routing<'a> {
         Self {
             exports,
             ingress_ready: true,
+            images,
             sources: Default::default(),
             providers,
             executions,
@@ -367,12 +388,11 @@ impl<'a> Routing<'a> {
                     } else {
                         reason
                     };
-                    let mut backend_images: Vec<_> = workload
-                        .images
-                        .iter()
-                        .map(|image| (image.container.as_str(), image.image.text.as_str()))
-                        .collect();
-                    backend_images.sort_unstable();
+                    let backend_images = self.images.get(&(
+                        execution.workload.clone(),
+                        execution.root.clone(),
+                        execution.repository.clone(),
+                    ));
                     let fields = [
                         "deployment",
                         service_export.repository.as_str(),
@@ -394,11 +414,7 @@ impl<'a> Routing<'a> {
                             .into_iter()
                             .chain(origins.iter().copied())
                             .chain(route)
-                            .chain(
-                                backend_images
-                                    .into_iter()
-                                    .flat_map(|(name, image)| [name, image]),
-                            ),
+                            .chain(backend_images.into_iter().flatten().map(String::as_str)),
                     );
                     self.sources
                         .borrow_mut()
@@ -659,6 +675,7 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
                     } else {
                         Vec::new()
                     };
+                    let direct = !links.is_empty();
                     let mut resolved = Vec::new();
                     for value in scoped {
                         let Some((method, host, path)) =
@@ -709,7 +726,31 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
                         links.extend(found);
                         resolved.push(consumer);
                     }
-                    let links = collapse(links);
+                    let mut links = collapse(links);
+                    let distinct = links
+                        .iter()
+                        .map(|l| &l.provider)
+                        .collect::<BTreeSet<_>>()
+                        .len();
+                    let competing = distinct > 1
+                        && links
+                            .iter()
+                            .map(|l| &l.contract)
+                            .collect::<BTreeSet<_>>()
+                            .len()
+                            > 1;
+                    if competing {
+                        for l in &mut links {
+                            l.level = Level::Ambiguous;
+                            out.conflicts.insert(key(l));
+                        }
+                        // One expression can have a separate effective URL in each deployment.
+                        if direct {
+                            resolved = vec![consumer.clone()];
+                        } else {
+                            resolved.truncate(1);
+                        }
+                    }
                     out.explained.extend(links.iter().map(key));
                     out.links.extend(links);
                     if resolved.is_empty() {

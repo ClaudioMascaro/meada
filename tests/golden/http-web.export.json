@@ -474,7 +474,6 @@
       "call": "example.com/acme/web::src/unlinked.ts::dynamic::fetch#0",
       "kind": "dynamic-url",
       "candidates": [
-        "example.com/acme/api::http::GET::/api/health",
         "example.com/acme/api::http::GET::/api/reports/{}",
         "example.com/acme/api::http::GET::/api/users",
         "example.com/acme/api::http::GET::/api/users/{}"

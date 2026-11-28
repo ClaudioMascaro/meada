@@ -324,6 +324,23 @@ impl Engine {
             let scopes = scopes.into_iter().collect::<Vec<_>>();
             partial.symbols(Some(n), &scopes)?;
             partial.callees(Some(n), &scopes)?;
+            let old_sites: Vec<_> = self
+                .workspace
+                .repos
+                .iter()
+                .flat_map(|r| {
+                    r.decisions
+                        .moves
+                        .iter()
+                        .map(|m| m.from.as_str())
+                        .chain(r.decisions.items.iter().filter_map(|d| d.site.as_deref()))
+                })
+                .filter(|s| {
+                    s.split_once("::")
+                        .is_some_and(|(id, _)| id == repo.identity)
+                })
+                .collect();
+            partial.symbols(Some(n), &old_sites)?;
             for kind in contract::KINDS {
                 kind.declare(repo, &mut partial.exports[n]);
             }

@@ -39,19 +39,15 @@ impl Engine {
         let mut result = BTreeMap::new();
         for (repo, export) in self.workspace.repos.iter().zip(&exports) {
             let mut files = Files::new(&repo.root);
+            let witnesses = decisions::Witnesses::new(export, false, &mut files);
             for d in &repo.decisions.items {
-                let current = d.current(export, &mut files);
+                let current = witnesses.current(d);
                 let id = current.as_ref().map_or(d.call.as_str(), |(id, _)| id);
                 let consumer = export.consumers.iter().find(|c| c.item_site() == id);
                 let evidence = consumer.map_or_else(Vec::new, |c| {
                     decisions::associations(c, &core, &exports, repo)
                 });
-                let current = consumer.map(|c| {
-                    (
-                        c.item_site().into_owned(),
-                        decisions::witness(export, c, &mut files),
-                    )
-                });
+                let current = consumer.map(|c| (c.item_site().into_owned(), witnesses.get(c)));
                 let provider = replayed
                     .iter()
                     .find(|l| l.item_site() == id && l.level == crate::contract::Level::Decided);
@@ -125,9 +121,13 @@ impl Engine {
         for repo in &self.workspace.repos {
             for d in &repo.decisions.items {
                 let key = (repo.identity.clone(), d.call.clone());
-                if before.get(&key) == after.get(&key) {
-                    continue;
-                }
+                let reason = match (before.get(&key), after.get(&key)) {
+                    (Some(a), Some(b)) if a.current != b.current => Msg::DecideChangedCaller,
+                    (Some(a), Some(b)) if a.evidence != b.evidence => Msg::DecideChangedEvidence,
+                    (Some(a), Some(b)) if a.handler != b.handler => Msg::DecideChangedHandler,
+                    (Some(_), Some(_)) => continue,
+                    _ => Msg::DecideReviewChanged,
+                };
                 writeln!(
                     out,
                     "{} ({}) {} -> {} [{}]; {}",
@@ -136,7 +136,7 @@ impl Engine {
                     d.call,
                     d.site.as_ref().unwrap_or(&d.target),
                     d.by,
-                    Msg::DecideReviewChanged.text()
+                    reason.text()
                 )?;
                 if let Some(p) = d.p {
                     writeln!(out, "p = {p}")?;
@@ -151,8 +151,9 @@ impl Engine {
         let repo = &self.workspace.repos[0];
         let partial = self.partial()?;
         let mut files = Files::new(&repo.root);
+        let witnesses = decisions::Witnesses::new(&partial.exports[0], false, &mut files);
         for prior in &repo.decisions.items {
-            if let Some((current, _)) = prior.current(&partial.exports[0], &mut files)
+            if let Some((current, _)) = witnesses.current(prior)
                 && prior.call != current
                 && picks
                     .iter()
@@ -200,6 +201,7 @@ impl Engine {
         let partial = self.partial()?;
         let export: &Export = &partial.exports[0];
         let mut files = Files::new(&repo.root);
+        let witnesses = decisions::Witnesses::new(export, false, &mut files);
         let mut batch = Vec::new();
         let mut destinations = BTreeSet::new();
         let mut unresolved = BTreeSet::new();
@@ -207,7 +209,7 @@ impl Engine {
             let Some(saved @ Witness::Expression { .. }) = &d.witness else {
                 continue;
             };
-            let Some((id, witness)) = d.current(export, &mut files) else {
+            let Some((id, witness)) = witnesses.current(d) else {
                 unresolved.insert(saved.scope());
                 continue;
             };
@@ -253,8 +255,13 @@ impl Engine {
         if partial
             .exports
             .iter()
-            .flat_map(|e| &e.providers)
-            .any(|p| p.site == *site)
+            .flat_map(|e| &e.symbols)
+            .any(|s| s.id == *site)
+            || partial
+                .exports
+                .iter()
+                .flat_map(|e| &e.providers)
+                .any(|p| p.site == *site)
         {
             return Ok(None);
         }

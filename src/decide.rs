@@ -247,7 +247,10 @@ pub fn run(
             writeln!(out, "{}:", Msg::DecideCurrent.text())?;
             show(&item, out, false)?;
         }
-        for line in engine.local_decisions()?.lines().filter(|s| s.contains(id)) {
+        let mut report = engine.local_decisions()?;
+        report.stale.retain(|s| s.call == id);
+        report.waiting.retain(|w| w.call == id);
+        for line in report.lines() {
             writeln!(out, "{line}")?;
         }
         return Ok(());

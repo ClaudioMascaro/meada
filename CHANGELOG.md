@@ -6,6 +6,11 @@ All notable changes to Meada are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- HTTP decisions distinguish handlers on the same route, retain caller and routing evidence, and support consumer-scoped handler moves. Inspect affected choices before committing with `meada decide --list --changes uncommitted` (#975).
+- Upgrade all workspace readers before committing extended decisions. An older reader can reject a required member or omit a discovered consumer. Exports add `candidate_sites` to an open item when multiple sites share a target (#975).
+
 ## [1.6.0] - 2026-11-27
 
 A minor release on the [1.x stability promise](https://github.com/ClaudioMascaro/meada/blob/main/docs/site/en/stability.md)
@@ -26,8 +31,6 @@ branch from the merge of this release. Release notes in
 
 ### Added
 
-- HTTP decisions distinguish handlers on the same route, retain caller and routing evidence, and support consumer-scoped handler moves. Inspect affected choices before committing with `meada decide --list --changes uncommitted`.
-- Upgrade all workspace readers before committing extended decisions. An older reader can reject a required member or omit a discovered consumer. Exports add `candidate_sites` to an open item when multiple sites share a target.
 - `meada trace` on the command line (text, as the MCP tool answers), from a range or a file list
   as well as uncommitted changes. `--affected` prints, as JSON, everything a change may affect,
   file by file with the evidence of its strongest chain, the packages per tier and by manifest,

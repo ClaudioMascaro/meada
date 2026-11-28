@@ -321,12 +321,31 @@ fn decision_reader_matrix() {
                 };
                 let second = format!("{OWNER}::svc-c/main.go::run");
                 let first = format!("{OWNER}::svc-b/routes.go::Routes.run");
-                let site = if format == "extended" {
-                    format!("site = \"{second}\"\n")
+                let file = owner.join("meada.decisions.toml");
+                if format == "extended" {
+                    use std::process::Stdio;
+                    let mut writer = Command::new(var("MEADA_TEST_CANDIDATE_BIN"))
+                        .current_dir(&owner)
+                        .args(["decide", "--item", CALL])
+                        .stdin(Stdio::piped())
+                        .stdout(Stdio::piped())
+                        .stderr(Stdio::piped())
+                        .spawn()
+                        .unwrap();
+                    writer.stdin.take().unwrap().write_all(b"2\n").unwrap();
+                    let result = writer.wait_with_output().unwrap();
+                    assert!(
+                        result.status.success(),
+                        "{}",
+                        String::from_utf8_lossy(&result.stderr)
+                    );
+                    let record = fs::read_to_string(&file)
+                        .unwrap()
+                        .replace("by = \"human\"", "by = \"matrix-model\"\np = 0.94");
+                    fs::write(&file, record).unwrap();
                 } else {
-                    String::new()
-                };
-                fs::write(owner.join("meada.decisions.toml"), format!("[[decision]]\nkind = \"ambiguous-link\"\ncall = \"{CALL}\"\ntarget = \"{OWNER}::http::POST::/run\"\nby = \"matrix-model\"\np = 0.94\n{site}")).unwrap();
+                    fs::write(&file, format!("[[decision]]\nkind = \"ambiguous-link\"\ncall = \"{CALL}\"\ntarget = \"{OWNER}::http::POST::/run\"\nby = \"matrix-model\"\np = 0.94\n")).unwrap();
+                }
                 let status = run(&bin, root, &["status"]);
                 let stderr = String::from_utf8(status.stderr).unwrap();
                 let stdout = String::from_utf8(status.stdout).unwrap();
@@ -369,6 +388,26 @@ fn decision_reader_matrix() {
                         open = json!(count);
                     } else {
                         assert_eq!(membership, [OWNER, OTHER], "{stdout}");
+                        let trace = run(&bin, root, &["trace", "relativeRun"]);
+                        assert!(trace.status.success());
+                        let trace = String::from_utf8(trace.stdout).unwrap();
+                        let chosen = reader == "REFERENCE" || format == "extended";
+                        assert_eq!(
+                            trace.contains("decided by matrix-model"),
+                            chosen,
+                            "{case}: {trace}"
+                        );
+                        if chosen {
+                            assert!(
+                                trace.contains(if reader == "REFERENCE" {
+                                    "svc-b/routes.go"
+                                } else {
+                                    "svc-c/main.go"
+                                }),
+                                "{trace}"
+                            );
+                        }
+                        // Exports list the open items owned by the checkout being queried.
                         let result = run(&bin, &owner, &["export"]);
                         assert!(result.status.success());
                         let export: Value = serde_json::from_slice(&result.stdout).unwrap();

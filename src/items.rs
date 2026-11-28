@@ -193,9 +193,10 @@ pub(crate) fn list(
     let mut retained = HashSet::new();
     for (export, repo) in exports.iter().zip(repos) {
         let mut files = Files::new(&repo.root);
+        let witnesses = crate::decisions::Witnesses::new(export, false, &mut files);
         for d in repo.decisions.items.iter().filter(|d| d.site.is_some()) {
-            let id = d
-                .current(export, &mut files)
+            let id = witnesses
+                .current(d)
                 .map_or_else(|| d.call.clone(), |(id, _)| id);
             retained.insert(id);
         }
@@ -228,6 +229,7 @@ pub(crate) fn list(
             .map(|s| (s.id.as_str(), s))
             .collect();
         let mut files = Files::new(&repo.root);
+        let witnesses = crate::decisions::Witnesses::new(export, for_picker, &mut files);
         let mut nodes: Option<HashMap<String, &crate::iac::Node>> = None;
         for consumer in &export.consumers {
             let (kind, candidates) = match (
@@ -331,9 +333,7 @@ pub(crate) fn list(
                 && candidates
                     .iter()
                     .any(|c| contract::site_choices(&c.contract));
-            let witness = bound
-                .then(|| crate::decisions::witness(export, consumer, &mut files))
-                .flatten();
+            let witness = bound.then(|| witnesses.get(consumer)).flatten();
             let evidence = if bound {
                 crate::decisions::associations(consumer, links, exports, repo)
             } else {

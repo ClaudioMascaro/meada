@@ -560,3 +560,36 @@ fn a_root_host_does_not_claim_another_units_handler_on_ordinary_fallback() {
     std::fs::write(repo.join("openapi.yaml"), "openapi: 3.0.0\nservers:\n  - url: https://b.example.com\npaths:\n  /run:\n    post:\n      responses:\n        '200': {description: ok}\n").unwrap();
     assert!(literal().iter().all(|l| l["level"] != "exact"));
 }
+
+#[test]
+fn an_unscoped_host_cannot_jump_between_independent_route_roots() {
+    let repo = fixture_repo(
+        "http_iac_unscoped_units",
+        "ts-basic",
+        Some("https://example.com/acme/mono.git"),
+    );
+    for dir in ["unit-a", "unit-b"] {
+        std::fs::create_dir(repo.join(dir)).unwrap();
+    }
+    std::fs::write(repo.join("unit-a/server.ts"),"import express from 'express';\nconst app=express();\napp.get('/health',(req,res)=>res.end());\n").unwrap();
+    std::fs::write(repo.join("unit-b/server.ts"),"import express from 'express';\nconst app=express();\napp.get('/orders',(req,res)=>res.end());\n").unwrap();
+    std::fs::write(
+        repo.join("unit-a/client.ts"),
+        "export function localOrders(){ return fetch('https://unit.example.test/orders'); }\n",
+    )
+    .unwrap();
+    std::fs::write(
+        repo.join("meada.toml"),
+        "[serve]\nhosts=['unit.example.test']\n",
+    )
+    .unwrap();
+    std::fs::write(repo.join("unit-a/openapi.yaml"),"openapi: 3.0.0\nservers:\n  - url: https://unit.example.test\npaths:\n  /orders:\n    get:\n      responses:\n        '200': {description: ok}\n").unwrap();
+    let found = links(&repo);
+    assert!(
+        found.iter().all(|l| !l["consumer"]
+            .as_str()
+            .is_some_and(|s| s.contains("::localOrders::"))
+            || l["level"] != "exact"),
+        "{found:?}"
+    );
+}
