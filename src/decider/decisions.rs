@@ -134,8 +134,11 @@ mod tests {
             call: "fetch(url)".into(),
             enclosing: None,
             top_level: true,
+            witness: None,
+            evidence: Vec::new(),
             offers: ["1", "2", "3"]
                 .map(|k| Offer {
+                    site: None,
                     key: k.into(),
                     description: format!("r GET /{k}"),
                     target: format!("r::http::GET::/{k}"),

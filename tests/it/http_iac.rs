@@ -24,6 +24,13 @@ fn http_base_urls_follow_services_and_ingress_to_the_running_repository() {
     let exported = engine.export().unwrap();
     let data: serde_json::Value = serde_json::from_str(&exported).unwrap();
     let links = data["links"].as_array().unwrap();
+    assert!(links.iter().any(|l| {
+        l["consumer"]
+            .as_str()
+            .is_some_and(|c| c.contains("::directOrders::"))
+            && l["level"] == "exact"
+            && l["provider"] == "example.com/http-iac/server::app/orders/route.ts::GET"
+    }));
     assert_eq!(links.len(), 4, "{links:#?}");
     for link in links
         .iter()
@@ -529,4 +536,27 @@ fn overlays_repeating_one_route_to_one_provider_leave_it_inferred() {
     let source = std::fs::read_to_string(&path).unwrap();
     std::fs::write(&path, format!("{source}          - path: /store/(.*)\n            pathType: Prefix\n            backend:\n              service: {{name: orders, port: {{number: 8080}}}}\n")).unwrap();
     assert_eq!(public(&links(&client)), "ambiguous");
+}
+
+#[test]
+fn a_root_host_does_not_claim_another_units_handler_on_ordinary_fallback() {
+    let repo = fixture_repo(
+        "http_iac_ordinary_host_scope",
+        "base-url-mono",
+        Some("https://example.com/acme/mono.git"),
+    );
+    std::fs::write(
+        repo.join("meada.toml"),
+        "[serve]\nhosts = [\"b.example.com\"]\n",
+    )
+    .unwrap();
+    let literal = || {
+        links(&repo)
+            .into_iter()
+            .filter(|l| l["consumer"].as_str().unwrap().contains("::literalHost::"))
+            .collect::<Vec<_>>()
+    };
+    assert!(literal().iter().all(|l| l["level"] != "exact"));
+    std::fs::write(repo.join("openapi.yaml"), "openapi: 3.0.0\nservers:\n  - url: https://b.example.com\npaths:\n  /run:\n    post:\n      responses:\n        '200': {description: ok}\n").unwrap();
+    assert!(literal().iter().all(|l| l["level"] != "exact"));
 }

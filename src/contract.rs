@@ -423,6 +423,14 @@ pub trait ContractKind {
         true
     }
 
+    fn site_choices(&self) -> bool {
+        false
+    }
+
+    fn eligible_site(&self, _exports: &[Export], _site: &str) -> bool {
+        true
+    }
+
     fn consumer_item(&self, _link: &Link, _exports: &[Export]) -> bool {
         self.decidable()
     }
@@ -759,8 +767,24 @@ pub fn serves(provider: &Provider, contract: &str) -> bool {
     })
 }
 
+pub(crate) fn site_choices(contract: &str) -> bool {
+    kind_of(contract).is_some_and(|k| k.site_choices())
+}
+
+pub(crate) fn eligible_site(contract: &str, exports: &[Export], site: &str) -> bool {
+    kind_of(contract).is_none_or(|k| k.eligible_site(exports, site))
+}
+
 pub(crate) fn consumer_item(link: &Link, exports: &[Export]) -> bool {
-    link.level == Level::Ambiguous
+    (link.level == Level::Ambiguous
+        || (link.level != Level::Decided
+            && site_choices(&link.contract)
+            && exports.iter().any(|e| {
+                e.decisions
+                    .items
+                    .iter()
+                    .any(|d| d.site.is_some() && d.call == link.item_site())
+            })))
         && kind_of(&link.contract).is_none_or(|kind| kind.consumer_item(link, exports))
 }
 

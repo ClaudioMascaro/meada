@@ -2914,7 +2914,7 @@ pub(crate) struct Provider {
     pub(crate) gateway: Option<String>,
     pub(crate) shape: Option<Shape>,
     pub(crate) gateways: Vec<Gateway>,
-    pub(crate) hosts: Vec<String>,
+    pub(crate) hosts: Vec<(String, String)>,
     pub(crate) version: Option<String>,
     pub(crate) cap: Option<crate::contract::Level>,
     pub(crate) client: Option<String>,

@@ -40,6 +40,7 @@ pub(crate) struct Environments<'a> {
 pub(crate) struct ScopedValue<'a> {
     pub value: Option<&'a str>,
     pub reason: String,
+    pub container: &'a str,
     pub workload: &'a str,
     pub root: &'a str,
 }
@@ -188,6 +189,7 @@ impl<'a> Environments<'a> {
                     .as_deref()
                     .filter(|_| scope.certain && scope.entry.contract.is_none()),
                 reason: scope.reason(variable),
+                container: &scope.entry.container,
                 workload: &scope.workload,
                 root: scope.root,
             })

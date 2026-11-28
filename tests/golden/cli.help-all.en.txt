@@ -60,14 +60,15 @@ Resolve the open items of this repository, ambiguous links and dynamic URLs, and
 Usage: meada decide [OPTIONS]
 
 Options:
-      --item <ITEM>    Work on this item only, even one already decided, to redo it (a call-site id, as `meada decide --list` or the MCP `search` tool prints it).
-      --dry-run        Print the decisions the run would write and leave the file unchanged.
-      --list           Print the open items; neither ask nor write.
-      --prune          Remove the stale decisions from meada.decisions.toml; keep those waiting on a missing peer.
-      --decider        Ask the model the MEADA_DECIDER_* variables configure instead of a person.
-      --show-request   With --decider: print every request the run would send, and send none.
-      --min-p <MIN_P>  With --decider: write a model decision only from this probability up (default 0.5).
-  -h, --help           Print help
+      --changes <CHANGES>  Inspect saved choices affected by uncommitted changes or BASE..HEAD
+      --item <ITEM>        Work on this item only, even one already decided, to redo it (a call-site id, as `meada decide --list` or the MCP `search` tool prints it).
+      --dry-run            Print the decisions the run would write and leave the file unchanged.
+      --list               Print the open items; neither ask nor write.
+      --prune              Remove the stale decisions from meada.decisions.toml; keep those waiting on a missing peer.
+      --decider            Ask the model the MEADA_DECIDER_* variables configure instead of a person.
+      --show-request       With --decider: print every request the run would send, and send none.
+      --min-p <MIN_P>      With --decider: write a model decision only from this probability up (default 0.5).
+  -h, --help               Print help
 
 $ meada trace --help
 Follow a chain through calls and cross-repository links, down or up, until it ends, as the MCP trace tool answers.

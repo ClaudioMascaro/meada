@@ -302,3 +302,50 @@ fn every_fixture_alone_answers_alike_2() {
 fn every_fixture_alone_answers_alike_3() {
     every_fixture_alone(3);
 }
+
+#[test]
+fn a_displaced_http_expression_keeps_its_consumer_in_the_partial_affected_walk() {
+    let repo = fixture_repo(
+        "partial_http_displaced",
+        "base-url-mono",
+        Some("https://example.com/acme/mono.git"),
+    );
+    let call = "example.com/acme/mono::web/src/api.ts::runJob::fetch#0";
+    fs::write(
+        repo.join("web/src/check.ts"),
+        "import { runJob } from './api';\nexport function check() { return runJob(); }\n",
+    )
+    .unwrap();
+    let (_, err, ok) = common::meada(&repo, &["decide", "--item", call], "2\n", |_| {});
+    assert!(ok, "{err}");
+    let source = repo.join("web/src/api.ts");
+    let text = fs::read_to_string(&source).unwrap();
+    fs::write(
+        source,
+        text.replacen("return fetch", "fetch('/independent');\n  return fetch", 1),
+    )
+    .unwrap();
+    for _ in 0..2 {
+        let prediction = || common::of_files(&repo, &["svc-c/main.go"]);
+        let partial = prediction();
+        assert_eq!(partial, with_every_row(prediction));
+        assert_eq!(
+            common::in_repo(&partial, "example.com/acme/mono", "web/src/check.ts").unwrap()["tier"],
+            "certain"
+        );
+        let export: Value =
+            serde_json::from_str(&Engine::open(&repo).unwrap().export().unwrap()).unwrap();
+        let picked: Vec<_> = export["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|l| l["level"] == "decided")
+            .collect();
+        assert_eq!(picked.len(), 1);
+        assert_eq!(picked[0]["consumer"], call.replace("#0", "#1"));
+        assert_eq!(
+            picked[0]["provider"],
+            "example.com/acme/mono::svc-c/main.go::run"
+        );
+    }
+}

@@ -161,15 +161,7 @@ impl Changes<'_> {
         match *self {
             Changes::Uncommitted => working_tree(root, true),
             Changes::Range { base, head } => {
-                if let Some(rev) = [base, head].into_iter().find(|r| r.starts_with('-')) {
-                    return Err(Msg::TraceChangesValue(rev).text().into());
-                }
-                if !resolves_to_head(root, head) {
-                    return Err(Msg::RangeNotCheckedOut { head }.text().into());
-                }
-                if changed(root)? {
-                    return Err(Msg::TreeNotClean.text().into());
-                }
+                validate_range(root, base, head)?;
                 diff(root, &[base, head], true)
             }
             Changes::Files(paths) => paths
@@ -200,6 +192,146 @@ impl Changes<'_> {
 /// Before the first commit, every file counts as untracked.
 pub fn uncommitted(root: &Path) -> Result<Vec<(String, Change)>> {
     working_tree(root, false)
+}
+
+fn validate_range(root: &Path, base: &str, head: &str) -> Result<()> {
+    if let Some(rev) = [base, head].into_iter().find(|r| r.starts_with('-')) {
+        return Err(Msg::TraceChangesValue(rev).text().into());
+    }
+    if !resolves_to_head(root, head) {
+        return Err(Msg::RangeNotCheckedOut { head }.text().into());
+    }
+    if changed(root)? {
+        return Err(Msg::TreeNotClean.text().into());
+    }
+    Ok(())
+}
+
+/// Inventory for decision review, including names that Git quotes in patch headers.
+pub(crate) fn review_paths(root: &Path, changes: Changes) -> Result<(Option<String>, Vec<String>)> {
+    let mut entries = Vec::new();
+    let base = match changes {
+        Changes::Range { base, head } => {
+            validate_range(root, base, head)?;
+            entries.extend(run_bytes(
+                root,
+                &[
+                    "diff",
+                    "--name-only",
+                    "-z",
+                    "--no-renames",
+                    base,
+                    head,
+                    "--",
+                ],
+            )?);
+            Some(base.to_string())
+        }
+        Changes::Uncommitted => {
+            let head = git(root, &["rev-parse", "--verify", "--quiet", "HEAD"]);
+            if head.is_some() {
+                entries.extend(run_bytes(
+                    root,
+                    &["diff", "--name-only", "-z", "--no-renames", "HEAD", "--"],
+                )?);
+            } else {
+                entries.extend(run_bytes(root, &["ls-files", "--cached", "-z"])?);
+            }
+            entries.extend(run_bytes(
+                root,
+                &["ls-files", "--others", "--exclude-standard", "-z"],
+            )?);
+            head
+        }
+        Changes::Files(_) => {
+            return Err("decision review requires a revision range or uncommitted changes".into());
+        }
+    };
+    let mut paths = Vec::new();
+    for bytes in entries.split(|b| *b == 0).filter(|b| !b.is_empty()) {
+        let path = std::str::from_utf8(bytes)
+            .map_err(|_| "inconclusive inspection: non-UTF-8 Git path")?;
+        if path.split('/').any(|c| matches!(c, "" | "." | "..")) {
+            return Err("inconclusive inspection: unrepresentable Git path".into());
+        }
+        paths.push(path.to_string());
+    }
+    paths.sort();
+    paths.dedup();
+    Ok((base, paths))
+}
+
+pub(crate) struct ReviewCheckout(pub PathBuf);
+
+impl Drop for ReviewCheckout {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+pub(crate) fn review_checkout(root: &Path, base: &str) -> Result<ReviewCheckout> {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let base = run(
+        root,
+        &[
+            "rev-parse",
+            "--verify",
+            "--end-of-options",
+            &format!("{base}^{{commit}}"),
+        ],
+    )?;
+    let scratch = loop {
+        let dir = root.join(".meada").join(format!(
+            "review-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        match std::fs::create_dir(&dir) {
+            Ok(()) => break ReviewCheckout(dir),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e.into()),
+        }
+    };
+    let null = if cfg!(windows) { "NUL" } else { "/dev/null" };
+    let local_git = |dir: &Path, args: &[&str]| -> Result<()> {
+        let out = command(dir)
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env("GIT_CONFIG_GLOBAL", null)
+            .args([
+                "-c",
+                &format!("core.hooksPath={null}"),
+                "-c",
+                "protocol.allow=never",
+                "-c",
+                "protocol.file.allow=always",
+            ])
+            .args(args)
+            .output()?;
+        if !out.status.success() {
+            return Err(format!(
+                "inconclusive base checkout: {}",
+                String::from_utf8_lossy(&out.stderr)
+            )
+            .into());
+        }
+        Ok(())
+    };
+    local_git(
+        &scratch.0,
+        &[
+            "clone",
+            "--local",
+            "--shared",
+            "--no-checkout",
+            "--no-tags",
+            "--",
+            root.to_str().ok_or("inconclusive checkout path")?,
+            ".",
+        ],
+    )?;
+    local_git(&scratch.0, &["checkout", "--detach", base.trim()])?;
+    Ok(scratch)
 }
 
 fn working_tree(root: &Path, whole: bool) -> Result<Vec<(String, Change)>> {

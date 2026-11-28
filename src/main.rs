@@ -45,6 +45,8 @@ enum Command {
         generations: bool,
     },
     Decide {
+        #[arg(long, requires = "list", conflicts_with_all = ["item", "decider", "prune", "dry_run"])]
+        changes: Option<String>,
         #[arg(long)]
         item: Option<String>,
         #[arg(long)]
@@ -687,6 +689,7 @@ fn main() -> ExitCode {
         })
         .mut_subcommand("decide", |c| {
             c.about(Msg::Decide.text())
+                .mut_arg("changes", |a| a.help(Msg::DecideChangesHelp.text()))
                 .mut_arg("item", |a| a.help(Msg::DecideItemHelp.text()))
                 .mut_arg("dry_run", |a| a.help(Msg::DecideDryRunHelp.text()))
                 .mut_arg("list", |a| a.help(Msg::DecideListHelp.text()))
@@ -1162,6 +1165,7 @@ fn main() -> ExitCode {
             .and_then(|engine| engine.export())
             .map(out),
         Command::Decide {
+            changes,
             item,
             dry_run,
             list,
@@ -1171,6 +1175,7 @@ fn main() -> ExitCode {
             min_p,
         } => (|| {
             let options = decide::Options {
+                changes,
                 item,
                 dry_run,
                 list,

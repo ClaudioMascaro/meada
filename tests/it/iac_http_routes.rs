@@ -431,6 +431,7 @@ fn all_declared_routes_link_across_repositories_and_queries_match_every_row() {
         data["links"][1]["provider"],
         "example.com/route-oracle/serverless"
     );
+    assert_eq!(data["links"][1]["level"], "inferred");
     let exported = Engine::open(&repos[1]).unwrap().export().unwrap();
     let data: Value = serde_json::from_str(&exported).unwrap();
     assert_eq!(data["links"].as_array().unwrap().len(), 1, "{exported}");

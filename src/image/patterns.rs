@@ -90,6 +90,7 @@ pub(super) fn prepare(exports: &mut [Export]) {
                         continue;
                     }
                     candidates.push(Candidate {
+                        detail: None,
                         repository: e.repository.clone(),
                         contract: contract.into(),
                         site: c.site.clone(),
@@ -190,6 +191,8 @@ pub(super) fn items(exports: &[Export]) -> Vec<(OpenItem, bool)> {
             let selected = builder.selected().is_some();
             items.push((
                 OpenItem {
+                    witness: None,
+                    evidence: Vec::new(),
                     id: builder.id(),
                     kind: ItemKind::Ambiguous,
                     repository: export.repository.clone(),

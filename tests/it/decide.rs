@@ -168,7 +168,11 @@ fn dry_run_prints_the_file_and_writes_nothing() {
         stdout.contains("dry run, meada.decisions.toml would be:\n[[decision]]\n"),
         "{stdout}"
     );
-    assert!(stdout.ends_with("by = \"human\"\n"), "{stdout}");
+    let (_, proposed) = stdout
+        .split_once("dry run, meada.decisions.toml would be:\n")
+        .unwrap();
+    let file_text: toml::Value = toml::from_str(proposed).unwrap();
+    assert!(file_text["decision"].as_array().unwrap().iter().all(|d| d["by"] == toml::Value::String("human".into()) && d["site"].as_str().is_some()));
     assert_eq!(file(&web), None);
 }
 
@@ -218,15 +222,42 @@ fn item_redoes_a_decided_call_from_the_core_view_and_the_new_pick_replaces_its_e
     );
     let (_, stderr, ok) = decide(&web, "en_US.UTF-8", &["--item", TRACK], "2\n");
     assert!(ok, "{stderr}");
-    assert_eq!(
-        file(&web).unwrap(),
-        format!(
-            "[[decision]]\nkind = \"ambiguous-link\"\ncall = \"{HEALTH}\"\n\
-             target = \"example.com/chain/catalog::http::GET::/api/health\"\nby = \"human\"\n\n\
-             [[decision]]\nkind = \"dynamic-url\"\ncall = \"{TRACK}\"\n\
-             target = \"example.com/chain/gateway::http::POST::/api/events\"\nby = \"human\"\n"
-        )
-    );
+    let saved: toml::Value = toml::from_str(&file(&web).unwrap()).unwrap();
+    let rows = saved["decision"].as_array().unwrap();
+    assert_eq!(rows.len(), 2);
+    for (d, call, kind, target, site) in [
+        (
+            &rows[0],
+            HEALTH,
+            "ambiguous-link",
+            "example.com/chain/catalog::http::GET::/api/health",
+            "example.com/chain/catalog::app/api/health/route.ts::GET",
+        ),
+        (
+            &rows[1],
+            TRACK,
+            "dynamic-url",
+            "example.com/chain/gateway::http::POST::/api/events",
+            "example.com/chain/gateway::src/routes.ts::POST /api/events",
+        ),
+    ] {
+        assert_eq!(
+            (
+                d["call"].as_str(),
+                d["kind"].as_str(),
+                d["target"].as_str(),
+                d["site"].as_str(),
+                d["by"].as_str()
+            ),
+            (
+                Some(call),
+                Some(kind),
+                Some(target),
+                Some(site),
+                Some("human")
+            )
+        );
+    }
 
     let (stdout, _, ok) = decide(&web, "en_US.UTF-8", &[], "");
     assert!(ok);
@@ -579,4 +610,40 @@ export function Count(url: string) {
     let exactly_five = block(read(&["--list"]).0, call);
     assert_eq!(choices(exactly_five.clone()).len(), 5);
     assert!(!exactly_five.contains(" more."), "{exactly_five}");
+}
+
+#[test]
+fn provider_discovery_leads_to_the_saved_record_after_caller_deletion() {
+    let (web, _, catalog) = chain("decide_provider_diff");
+    let (_, err, ok) = decide(&web, "en", &["--item", HEALTH], "1\n");
+    assert!(ok, "{err}");
+    let saved = file(&web).unwrap();
+    let route = catalog.join("app/api/health/route.ts");
+    fs::write(
+        &route,
+        fs::read_to_string(&route)
+            .unwrap()
+            .replace("\"ok\"", "\"changed\""),
+    )
+    .unwrap();
+    let (out, err, ok) = decide(&catalog, "en", &["--list", "--changes", "uncommitted"], "");
+    assert!(
+        ok && out.contains(HEALTH) && out.contains("chain-web"),
+        "{out}\n{err}"
+    );
+    for deleted in [false, true] {
+        if deleted {
+            fs::remove_file(web.join("src/status.ts")).unwrap();
+        }
+        let (out, err, ok) = decide(&web, "en", &["--list", "--item", HEALTH], "");
+        assert!(
+            ok && out.contains("example.com/chain/catalog::app/api/health/route.ts::GET")
+                && out.contains("human"),
+            "{out}\n{err}"
+        );
+        if deleted {
+            assert!(out.contains("gone"), "{out}");
+        }
+        assert_eq!(file(&web).unwrap(), saved);
+    }
 }

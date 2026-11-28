@@ -1,4 +1,4 @@
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::ops::Range;
 
 use crate::contract::{self, Link, kind_of};
@@ -40,6 +40,7 @@ pub struct Candidate {
     pub contract: String,
     /// The provider's site, such as `example.com/web::app/api/health/route.ts::GET`.
     pub site: String,
+    pub(crate) detail: Option<String>,
 }
 
 #[derive(Default)]
@@ -57,7 +58,10 @@ impl Candidate {
 
     /// The candidate as a person or a decider sees it: repository identity and label.
     pub fn describe(&self) -> String {
-        format!("{} {}", self.repository, self.label())
+        let label = format!("{} {}", self.repository, self.label());
+        self.detail.as_ref().map_or(label.clone(), |why| {
+            format!("{label} [{}] {why}", self.site)
+        })
     }
 }
 
@@ -95,6 +99,8 @@ pub struct OpenItem {
     pub literal_coverage: Option<usize>,
     /// For a consumer whose URL starts with a part Meada could not read, why (#801).
     pub limit: Option<Limit>,
+    pub(crate) witness: Option<crate::decisions::Witness>,
+    pub(crate) evidence: Vec<crate::decisions::Association>,
 }
 
 impl OpenItem {
@@ -115,6 +121,19 @@ impl OpenItem {
         targets.dedup();
         let mut item =
             meada_core::export::OpenItem::new(self.id.clone(), self.decision_kind(), targets);
+        let mut sites = BTreeMap::<_, Vec<_>>::new();
+        for c in &self.candidates {
+            sites
+                .entry(crate::decisions::Decision::target(c))
+                .or_default()
+                .push(c.site.clone());
+        }
+        for v in sites.values_mut() {
+            v.sort();
+            v.dedup();
+        }
+        sites.retain(|_, v| v.len() > 1);
+        item.candidate_sites = sites;
         item.limit = self.limit.as_ref().map(Limit::describe);
         item
     }
@@ -168,9 +187,25 @@ pub(crate) fn list(
     exports: &[Export],
     links: &[Link],
     missing: &[Missing],
+    for_picker: bool,
 ) -> Vec<OpenItem> {
     let mut ambiguous: HashMap<String, Vec<&Link>> = HashMap::new();
-    for link in links.iter().filter(|l| contract::consumer_item(l, exports)) {
+    let mut retained = HashSet::new();
+    for (export, repo) in exports.iter().zip(repos) {
+        let mut files = Files::new(&repo.root);
+        for d in repo.decisions.items.iter().filter(|d| d.site.is_some()) {
+            let id = d
+                .current(export, &mut files)
+                .map_or_else(|| d.call.clone(), |(id, _)| id);
+            retained.insert(id);
+        }
+    }
+    for link in links.iter().filter(|l| {
+        contract::consumer_item(l, exports)
+            || (l.level != crate::contract::Level::Decided
+                && contract::site_choices(&l.contract)
+                && retained.contains(l.item_site().as_ref()))
+    }) {
         ambiguous
             .entry(link.item_site().into_owned())
             .or_default()
@@ -218,6 +253,16 @@ pub(crate) fn list(
                         .map(candidate);
                     (ItemKind::Ambiguous, listed.collect())
                 }
+                (Some(contract), None)
+                    if contract::site_choices(contract)
+                        && retained.contains(consumer.item_site().as_ref())
+                        && !links.iter().any(|l| {
+                            l.item_site() == consumer.item_site()
+                                && l.level == crate::contract::Level::Decided
+                        }) =>
+                {
+                    (ItemKind::Ambiguous, Vec::new())
+                }
                 _ => continue,
             };
             let infrastructure;
@@ -254,11 +299,46 @@ pub(crate) fn list(
                     repository: repository.into(),
                     contract: contract.into(),
                     site: site.into(),
+                    detail: None,
                 })
                 .collect();
             candidates.sort_by_cached_key(|c| (c.repository.clone(), c.label(), c.site.clone()));
             let mut listed = HashSet::new();
-            candidates.retain(|c| listed.insert((c.repository.clone(), c.contract.clone())));
+            candidates.retain(|c| {
+                contract::eligible_site(&c.contract, exports, &c.site)
+                    && listed.insert((
+                        c.repository.clone(),
+                        c.contract.clone(),
+                        contract::site_choices(&c.contract).then(|| c.site.clone()),
+                    ))
+            });
+            let mut counts = HashMap::new();
+            for c in &candidates {
+                *counts
+                    .entry(crate::decisions::Decision::target(c))
+                    .or_insert(0) += 1;
+            }
+            for c in &mut candidates {
+                if counts[&crate::decisions::Decision::target(c)] > 1 {
+                    let reason = links
+                        .iter()
+                        .find(|l| l.consumer == consumer.site && l.provider == c.site)
+                        .map_or(c.contract.as_str(), |l| l.reason.as_str());
+                    c.detail = Some(reason.into());
+                }
+            }
+            let bound = for_picker
+                && candidates
+                    .iter()
+                    .any(|c| contract::site_choices(&c.contract));
+            let witness = bound
+                .then(|| crate::decisions::witness(export, consumer, &mut files))
+                .flatten();
+            let evidence = if bound {
+                crate::decisions::associations(consumer, links, exports, repo)
+            } else {
+                Vec::new()
+            };
             let (mut cause, mut literal_coverage) = (None, None);
             if kind == ItemKind::Unresolved {
                 cause = causes.get(&consumer.site).map(|cause| (*cause).to_string());
@@ -285,6 +365,8 @@ pub(crate) fn list(
                     span: range(s.span.start, s.span.end),
                 }),
                 candidates,
+                witness,
+                evidence,
                 cause,
                 literal_coverage,
                 limit: (consumer.contract.is_none())

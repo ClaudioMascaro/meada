@@ -15,6 +15,9 @@ use crate::items::{self, Candidate, OpenItem};
 use crate::msg::Msg;
 use crate::workspace::{Missing, Workspace};
 
+mod continuity;
+pub(crate) use continuity::{associations, digest, witness};
+
 const FILE: &str = "meada.decisions.toml";
 
 #[derive(Deserialize, Serialize, Default, Clone)]
@@ -22,9 +25,84 @@ const FILE: &str = "meada.decisions.toml";
 pub struct Decisions {
     #[serde(default, rename = "decision")]
     pub items: Vec<Decision>,
+    #[serde(
+        default,
+        rename = "move",
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "read_moves"
+    )]
+    pub moves: Vec<ProviderMove>,
 }
 
-#[derive(Deserialize, Serialize, Clone)]
+#[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProviderMove {
+    pub target: String,
+    pub from: String,
+    pub to: String,
+}
+
+fn handler_site(target: &str, site: &str) -> bool {
+    let Some((repo, contract)) = target.split_once("::") else {
+        return false;
+    };
+    contract
+        .strip_prefix("http::")
+        .and_then(|c| c.split_once("::"))
+        .is_some_and(|(method, path)| !method.is_empty() && path.starts_with('/'))
+        && site_repository(site) == Some(repo)
+}
+
+fn site_repository(site: &str) -> Option<&str> {
+    let (repo, rest) = site.split_once("::")?;
+    let (path, name) = rest.split_once("::")?;
+    (!repo.is_empty()
+        && !name.is_empty()
+        && !site.contains('\0')
+        && path.split('/').all(|p| !matches!(p, "" | "." | "..")))
+    .then_some(repo)
+}
+
+fn read_moves<'de, D: serde::Deserializer<'de>>(
+    input: D,
+) -> std::result::Result<Vec<ProviderMove>, D::Error> {
+    let moves = Vec::<ProviderMove>::deserialize(input)?;
+    for m in &moves {
+        for (key, site) in [("from", &m.from), ("to", &m.to)] {
+            if !handler_site(&m.target, site) {
+                return Err(serde::de::Error::custom(format!(
+                    "invalid `{key}` for move target"
+                )));
+            }
+        }
+    }
+    Ok(moves)
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Association {
+    pub site: String,
+    pub source: String,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "lowercase", deny_unknown_fields)]
+pub enum Witness {
+    Expression {
+        scope: String,
+        callee: String,
+        expression: String,
+        group: String,
+        matches: usize,
+    },
+    Declaration {
+        scope: String,
+        binding: String,
+    },
+}
+
+#[derive(Deserialize, Serialize, Clone, Debug, PartialEq)]
 #[serde(try_from = "Raw")]
 pub struct Decision {
     pub kind: Kind,
@@ -38,6 +116,12 @@ pub struct Decision {
     /// The probability a model stated; never set for `human`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub p: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub site: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub witness: Option<Witness>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub evidence: Vec<Association>,
 }
 
 pub use meada_core::export::DecisionKind as Kind;
@@ -50,6 +134,10 @@ struct Raw {
     target: String,
     by: String,
     p: Option<f64>,
+    site: Option<String>,
+    witness: Option<Witness>,
+    #[serde(default)]
+    evidence: Vec<Association>,
 }
 
 impl TryFrom<Raw> for Decision {
@@ -62,7 +150,50 @@ impl TryFrom<Raw> for Decision {
             (false, Some(p)) if !probability(p) => return Err(Msg::DecisionPRange.text()),
             _ => {}
         }
+        if raw
+            .site
+            .as_ref()
+            .is_some_and(|s| !handler_site(&raw.target, s))
+        {
+            return Err("invalid site for decision target".into());
+        }
+        let valid_hash = |s: &str| {
+            s.len() == 64
+                && s.bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        };
+        if raw
+            .evidence
+            .iter()
+            .any(|e| !valid_hash(&e.source) || site_repository(&e.site).is_none())
+        {
+            return Err("invalid evidence site or source".into());
+        }
+        if let Some(witness) = &raw.witness {
+            let valid = match witness {
+                Witness::Declaration { scope, binding } => !scope.is_empty() && valid_hash(binding),
+                Witness::Expression {
+                    scope,
+                    callee,
+                    expression,
+                    group,
+                    matches,
+                } => {
+                    !scope.is_empty()
+                        && !callee.is_empty()
+                        && *matches > 0
+                        && valid_hash(expression)
+                        && valid_hash(group)
+                }
+            };
+            if !valid || raw.site.is_none() {
+                return Err("invalid caller witness".into());
+            }
+        }
         Ok(Self {
+            site: raw.site,
+            witness: raw.witness,
+            evidence: raw.evidence,
             kind: raw.kind,
             call: raw.call,
             target: raw.target,
@@ -102,15 +233,33 @@ pub(crate) fn load_up_to(root: &Path, max: Option<u64>) -> Result<Decisions> {
 }
 
 pub(crate) fn canonical(root: &Path, new: Vec<Decision>) -> Result<String> {
-    let mut all = load(root)?.items;
-    all.retain(|d| new.iter().all(|n| n.call != d.call));
-    all.extend(new);
+    let mut all = load(root)?;
+    if new.iter().any(|picked| picked.site.is_some()) {
+        crate::engine::Engine::open(root)?.validate_picks(&new)?;
+    }
+    for picked in &new {
+        if picked.site.is_some() && picked.witness.is_none() {
+            return Err(format!("{}: caller evidence unavailable", picked.call).into());
+        }
+        if let Some(prior) = all.items.iter().find(|d| d.call == picked.call)
+            && let Some(old @ Witness::Expression { .. }) = &prior.witness
+            && picked.witness.as_ref().is_none_or(|now| !old.matches(now))
+        {
+            return Err(format!(
+                "{}: stored caller identity is displaced; reconcile the saved calls before picking",
+                picked.call
+            )
+            .into());
+        }
+    }
+    all.items.retain(|d| new.iter().all(|n| n.call != d.call));
+    all.items.extend(new);
     render(all)
 }
 
 pub(crate) fn pruned(root: &Path, stale: &[Stale]) -> Result<Option<(String, usize)>> {
-    let mut all = load(root)?.items;
-    let before = all.len();
+    let mut all = load(root)?;
+    let before = all.items.len();
     for s in stale {
         if matches!(
             s.cause,
@@ -118,9 +267,10 @@ pub(crate) fn pruned(root: &Path, stale: &[Stale]) -> Result<Option<(String, usi
         ) {
             continue;
         }
-        all.retain(|d| d.call != s.call || d.target != s.target);
+        all.items
+            .retain(|d| d.call != s.call || d.target != s.target);
     }
-    let removed = before - all.len();
+    let removed = before - all.items.len();
     Ok(if removed == 0 {
         None
     } else {
@@ -128,9 +278,11 @@ pub(crate) fn pruned(root: &Path, stale: &[Stale]) -> Result<Option<(String, usi
     })
 }
 
-fn render(mut all: Vec<Decision>) -> Result<String> {
-    all.sort_by(|a, b| a.call.cmp(&b.call));
-    Ok(toml::to_string(&Decisions { items: all })?)
+pub(crate) fn render(mut all: Decisions) -> Result<String> {
+    all.moves.sort();
+    all.moves.dedup();
+    all.items.sort_by(|a, b| a.call.cmp(&b.call));
+    Ok(toml::to_string(&all)?)
 }
 
 pub(crate) fn writable(root: &Path) -> Result<()> {
@@ -210,6 +362,9 @@ impl Decision {
             kind: item.decision_kind(),
             call: item.id.clone(),
             target: Self::target(candidate),
+            site: contract::site_choices(&candidate.contract).then(|| candidate.site.clone()),
+            witness: item.witness.clone(),
+            evidence: item.evidence.clone(),
             by: "human".into(),
             p: None,
         }
@@ -285,6 +440,7 @@ impl Evaluation {
 
 enum Fate {
     Applies(String, String),
+    Confirm,
     Stale(Cause),
     WrongKind(Kind),
     Waiting(String),
@@ -326,8 +482,6 @@ fn evaluate(
     let Some(repository) = exports.iter().find(|e| e.repository == identity) else {
         return Fate::Stale(Cause::UnknownRepository);
     };
-    // ponytail: a repository serving one contract from several sites links to the first by
-    // site; the target names no site.
     let served: Vec<_> = repository
         .providers
         .iter()
@@ -340,18 +494,20 @@ fn evaluate(
         Kind::DynamicUrl => {
             let consumer = consumer.expect("a dynamic URL has an unresolved consumer");
             let fits = |provider| items::fits(consumer, provider);
-            if let Some(site) = served
+            let eligible: std::collections::BTreeSet<_> = served
                 .iter()
                 .copied()
-                .filter(|p| fits(p))
+                .filter(|p| fits(p) && contract::eligible_site(contract, exports, &p.site))
                 .map(|p| &p.site)
-                .min()
-            {
-                return if owned(consumer) {
-                    Fate::Stale(Cause::NoCandidates)
-                } else {
-                    Fate::Applies(site.clone(), contract.into())
-                };
+                .collect();
+            if let Some(site) = eligible.first() {
+                if owned(consumer) {
+                    return Fate::Stale(Cause::NoCandidates);
+                }
+                if eligible.len() > 1 && contract::site_choices(contract) {
+                    return Fate::Confirm;
+                }
+                return Fate::Applies((*site).clone(), contract.into());
             }
             let any_fit = exports.iter().flat_map(|e| &e.providers).any(fits);
             if any_fit && !owned(consumer) {
@@ -360,14 +516,105 @@ fn evaluate(
                 Fate::Stale(Cause::NoCandidates)
             }
         }
-        Kind::AmbiguousLink => core
-            .iter()
-            .filter(at)
-            .find(|l| (served.iter()).any(|p| contract::link_candidate(p, l, exports)))
-            .map_or(Fate::Stale(Cause::NotCandidate), |l| {
-                Fate::Applies(l.provider.clone(), l.contract.clone())
-            }),
+        Kind::AmbiguousLink => {
+            let mut fitting = core.iter().filter(at).filter(|l| {
+                contract::eligible_site(contract, exports, &l.provider)
+                    && served
+                        .iter()
+                        .any(|p| contract::link_candidate(p, l, exports))
+            });
+            let Some(first) = fitting.next() else {
+                return Fate::Stale(Cause::NotCandidate);
+            };
+            if contract::site_choices(contract) && fitting.any(|l| l.provider != first.provider) {
+                return Fate::Confirm;
+            }
+            Fate::Applies(first.provider.clone(), first.contract.clone())
+        }
     }
+}
+
+fn evaluate_site(
+    d: &Decision,
+    repo: &crate::workspace::Repository,
+    export: &Export,
+    exports: &[Export],
+    core: &[Link],
+    missing: &[Missing],
+    owned: &dyn Fn(&Consumer) -> bool,
+) -> Fate {
+    let Some((identity, contract)) = d.target.split_once("::") else {
+        return Fate::Stale(Cause::UnknownRepository);
+    };
+    if missing.iter().any(|p| p.repo == identity) {
+        return Fate::Waiting(identity.into());
+    }
+    let Some(provider) = exports.iter().find(|e| e.repository == identity) else {
+        return Fate::Stale(Cause::UnknownRepository);
+    };
+    let Some(c) = export.consumers.iter().find(|c| {
+        c.item_site() == d.call && ((d.kind == Kind::DynamicUrl) == c.contract.is_none())
+    }) else {
+        return if export.consumers.iter().any(|c| c.item_site() == d.call) {
+            Fate::Confirm
+        } else {
+            Fate::Stale(Cause::CallGone)
+        };
+    };
+    if c.contract.is_none() && owned(c) {
+        return Fate::Stale(Cause::NoCandidates);
+    }
+    let candidates = continuity::eligible(c, core, exports);
+    if candidates.is_empty() {
+        return Fate::Stale(Cause::NoCandidates);
+    }
+    let original = d.site.as_deref().expect("site-bound decision");
+    let mut site = original;
+    let mut visited = HashSet::new();
+    while !provider.providers.iter().any(|p| p.site == site) {
+        if !visited.insert(site) {
+            return Fate::Confirm;
+        }
+        let successors: std::collections::BTreeSet<_> = repo
+            .decisions
+            .moves
+            .iter()
+            .filter(|m| m.target == d.target && m.from == site)
+            .map(|m| m.to.as_str())
+            .collect();
+        if successors.len() != 1 {
+            return Fate::Confirm;
+        }
+        site = successors.into_iter().next().unwrap();
+    }
+    if repo
+        .decisions
+        .moves
+        .iter()
+        .any(|m| m.target == d.target && m.from == site)
+        || !candidates
+            .iter()
+            .any(|(e, p)| e.repository == identity && p.contract == contract && p.site == site)
+    {
+        return Fate::Confirm;
+    }
+    if !d.evidence.is_empty() {
+        let mut saved = d.evidence.clone();
+        for a in &mut saved {
+            if a.site == original {
+                a.site = site.into();
+            }
+        }
+        saved.sort();
+        saved.dedup();
+        if saved != associations(c, core, exports, repo) {
+            return Fate::Confirm;
+        }
+    }
+    Fate::Applies(
+        site.into(),
+        c.contract.as_deref().unwrap_or(contract).into(),
+    )
 }
 
 pub(crate) fn replay(
@@ -406,11 +653,29 @@ pub(crate) fn replay_repositories(
             stale: Vec::new(),
             waiting: Vec::new(),
         };
-        for d in repo.decisions.items.iter().filter(|d| include(d)) {
-            let fate = evaluate(d, export, exports, &links, missing, &owned);
-            let (call, target) = (d.call.clone(), d.target.clone());
+        let mut files = crate::render::Files::new(&repo.root);
+        for saved in repo.decisions.items.iter().filter(|d| include(d)) {
+            let mut d = saved.clone();
+            let current = d.current(export, &mut files);
+            if let Some((id, _)) = &current {
+                d.call.clone_from(id);
+            }
+            let fate = if d.site.is_some() {
+                if d.witness.is_some()
+                    && current.is_none()
+                    && export.consumers.iter().any(|c| c.item_site() == d.call)
+                {
+                    Fate::Confirm
+                } else {
+                    evaluate_site(&d, repo, export, exports, &links, missing, &owned)
+                }
+            } else {
+                evaluate(&d, export, exports, &links, missing, &owned)
+            };
+            let (call, target) = (saved.call.clone(), saved.target.clone());
             match fate {
                 Fate::Applies(provider, contract) => applied.push((d, provider, contract)),
+                Fate::Confirm => {}
                 Fate::Stale(cause) => evaluation.stale.push(Stale::new(call, target, cause)),
                 Fate::WrongKind(kind) => {
                     let mut stale = Stale::new(call, target, Cause::WrongKind);
@@ -425,9 +690,16 @@ pub(crate) fn replay_repositories(
     for (d, provider, contract) in applied {
         let source = links
             .iter()
-            .find(|l| l.item_site() == d.call)
+            .find(|l| l.item_site() == d.call && (d.site.is_none() || l.contract == contract))
             .map(|l| (l.consumer.clone(), l.root.clone()));
-        links.retain(|l| !(l.item_site() == d.call && l.level == Level::Ambiguous));
+        links.retain(|l| {
+            !(l.item_site() == d.call
+                && if contract::site_choices(&contract) {
+                    l.contract == contract
+                } else {
+                    l.level == Level::Ambiguous
+                })
+        });
         let mut decided = d.link(&provider, &contract);
         if let Some((consumer, root)) = source {
             decided.consumer = consumer;
@@ -444,6 +716,34 @@ mod tests {
     use super::*;
     use crate::index::{Gateway, Provider};
     use std::cell::Cell;
+
+    #[test]
+    fn the_reader_round_trips_conflicting_moves_and_the_original_author() {
+        let text = r#"[[decision]]
+kind = "ambiguous-link"
+call = "local/client::client.ts::main::fetch#0"
+target = "local/api::http::GET::/orders"
+by = "test-model"
+p = 0.91
+site = "local/api::a.ts::list"
+
+[[move]]
+target = "local/api::http::GET::/orders"
+from = "local/api::a.ts::list"
+to = "local/api::b.ts::list"
+
+[[move]]
+target = "local/api::http::GET::/orders"
+from = "local/api::a.ts::list"
+to = "local/api::c.ts::list"
+"#;
+        let parsed: Decisions = toml::from_str(text).unwrap();
+        let saved = toml::to_string(&parsed).unwrap();
+        assert_eq!(
+            toml::from_str::<toml::Value>(text).unwrap(),
+            toml::from_str(&saved).unwrap()
+        );
+    }
 
     #[test]
     fn a_decision_uses_the_first_fitting_site_and_only_reads_causes_when_needed() {
@@ -492,6 +792,9 @@ mod tests {
             kind: Kind::DynamicUrl,
             call: call.into(),
             target: "example.com/api::http::GET::/missing".into(),
+            site: None,
+            witness: None,
+            evidence: Vec::new(),
             by: "human".into(),
             p: None,
         };

@@ -64,7 +64,7 @@ impl Repository {
     }
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Missing {
     /// The missing peer's identity.
     pub repo: String,

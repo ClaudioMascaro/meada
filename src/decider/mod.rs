@@ -134,6 +134,8 @@ pub(crate) struct Question {
     pub enclosing: Option<String>,
     pub top_level: bool,
     pub offers: Vec<Offer>,
+    pub witness: Option<crate::decisions::Witness>,
+    pub evidence: Vec<crate::decisions::Association>,
     pub kind: Kind,
 }
 
@@ -141,6 +143,7 @@ pub(crate) struct Offer {
     pub key: String,
     pub description: String,
     pub target: String,
+    pub site: Option<String>,
 }
 
 impl Question {
@@ -163,11 +166,14 @@ impl Question {
             call: item.expression.clone(),
             enclosing,
             top_level: item.enclosing.is_none(),
+            witness: item.witness.clone(),
+            evidence: item.evidence.clone(),
             offers: (item.candidates.iter().enumerate())
                 .map(|(n, c)| Offer {
                     key: (n + 1).to_string(),
                     description: c.describe(),
                     target: Decision::target(c),
+                    site: crate::contract::site_choices(&c.contract).then(|| c.site.clone()),
                 })
                 .collect(),
             kind: item.decision_kind(),

@@ -520,6 +520,7 @@ impl<'a> Choices<'a> {
                 (*repository, target.identity.as_str())
             };
             let candidate = crate::items::Candidate {
+                detail: None,
                 repository: repository.into(),
                 contract: literal.into(),
                 site: site.into(),
@@ -695,6 +696,8 @@ pub(crate) fn items(
             let (path, line, expression) = source.placement(&locations, &mut files);
             items.push((
                 OpenItem {
+                    witness: None,
+                    evidence: Vec::new(),
                     id: id.clone(),
                     kind: ItemKind::Ambiguous,
                     repository: export.repository.clone(),

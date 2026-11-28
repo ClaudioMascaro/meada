@@ -34,6 +34,18 @@ const ANY: &str = "ANY";
 
 pub struct Http;
 
+fn handler(exports: &[IndexExport], site: &str) -> bool {
+    let Some((repo, rest)) = site.split_once("::") else {
+        return false;
+    };
+    rest.split_once("::")
+        .is_some_and(|(_, handler)| !handler.is_empty())
+        && exports
+            .iter()
+            .find(|e| e.repository == repo)
+            .is_some_and(|e| e.document_of(site).is_none())
+}
+
 pub fn contract(method: &str, path: &str) -> String {
     format!("http::{}::{}", method.to_uppercase(), normalize_path(path))
 }
@@ -107,7 +119,7 @@ const DEFAULT: &str = "|default";
 fn keep_applicable(exports: &mut [IndexExport]) {
     let served: HashSet<String> = (exports.iter().flat_map(|e| &e.providers))
         .flat_map(|p| &p.hosts)
-        .map(|h| h.to_lowercase())
+        .map(|(host, _)| host.to_lowercase())
         .collect();
     let served = |host: &str| {
         host.strip_prefix("host:")
@@ -774,11 +786,30 @@ impl ContractKind for Http {
         }
         export.providers.extend(documented);
         index::sort_providers(&mut export.providers);
-        let mut hosts: Vec<String> = serve.hosts.iter().map(|h| h.to_lowercase()).collect();
-        let servers = export.documents.iter().flat_map(|d| &d.summary.servers);
-        hosts.extend(servers.filter_map(|s| s.host.clone()));
-        hosts.sort();
-        hosts.dedup();
+        let owner =
+            |path: &str| crate::package::owner_of(&export.manifests, path).map(|m| m.path.as_str());
+        let builds: Vec<_> = export
+            .iac
+            .iter()
+            .filter(|n| n.ty == "service")
+            .filter_map(|n| {
+                let build = n.build.as_ref()?;
+                let dir = n.path.rsplit_once('/').map_or("", |(dir, _)| dir);
+                crate::repo::relative(dir, &build.text)
+            })
+            .collect();
+        let boundary = |file: &str| {
+            builds
+                .iter()
+                .filter(|dir| {
+                    dir.is_empty()
+                        || file == *dir
+                        || file
+                            .strip_prefix(dir.as_str())
+                            .is_some_and(|s| s.starts_with('/'))
+                })
+                .max_by_key(|s| s.len())
+        };
         for p in &mut export.providers {
             let Some((_, path)) = route(&p.contract) else {
                 continue;
@@ -799,7 +830,43 @@ impl ContractKind for Http {
                     p.gateways.push(form);
                 }
             }
-            p.hosts = hosts.clone();
+            let Some(file) = path_of(&p.site, &repo.identity)
+                .or_else(|| (p.site == repo.identity).then_some("meada.toml"))
+            else {
+                continue;
+            };
+            let unit = boundary(file);
+            let shares_unit = |origin: &str| {
+                owner(origin) == owner(file)
+                    && boundary(origin) == unit
+                    && (builds.is_empty() || unit.is_some() || owner(file).is_some())
+            };
+            if shares_unit("meada.toml") {
+                p.hosts.extend(
+                    serve
+                        .hosts
+                        .iter()
+                        .map(|h| (h.to_lowercase(), "meada.toml".into())),
+                );
+            }
+            for doc in &export.documents {
+                if shares_unit(&doc.path)
+                    && doc
+                        .summary
+                        .routes
+                        .iter()
+                        .any(|r| r.contract() == p.contract)
+                {
+                    p.hosts.extend(
+                        doc.summary
+                            .servers
+                            .iter()
+                            .filter_map(|s| Some((s.host.clone()?, doc.path.clone()))),
+                    );
+                }
+            }
+            p.hosts.sort();
+            p.hosts.dedup();
         }
     }
 
@@ -866,7 +933,7 @@ impl ContractKind for Http {
             via.and_then(|v| v.strip_prefix("host:"))
         {
             let fits = serving
-                .filter(|(_, p, _)| p.hosts.iter().any(|h| h.eq_ignore_ascii_case(host)))
+                .filter(|(_, p, _)| p.hosts.iter().any(|(h, _)| h.eq_ignore_ascii_case(host)))
                 .collect();
             (
                 fits,
@@ -927,7 +994,9 @@ impl ContractKind for Http {
                 let level = match (ambiguous, gateway) {
                     (true, _) => Level::Ambiguous,
                     (_, Some(_)) => Level::Inferred,
-                    _ if provider.evidence.is_some() => Level::Inferred,
+                    _ if provider.evidence.is_some() || !handler(exports, &provider.site) => {
+                        Level::Inferred
+                    }
                     _ => level,
                 };
                 Link::new(
@@ -942,6 +1011,14 @@ impl ContractKind for Http {
                 )
             })
             .collect()
+    }
+
+    fn site_choices(&self) -> bool {
+        true
+    }
+
+    fn eligible_site(&self, exports: &[IndexExport], site: &str) -> bool {
+        handler(exports, site)
     }
 
     fn calls_from_definition(&self) -> bool {

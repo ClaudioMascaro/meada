@@ -290,3 +290,25 @@ export function Waiting(url: string) { return fetch(url); }
         assert_eq!(kept.contains(call), preserve, "{call}: {kept}");
     }
 }
+
+#[test]
+fn pruning_reloads_a_corrected_decision_under_the_writer_lock() {
+    let (web, _, _) = common::chain("stale_interleaved_prune");
+    let path = web.join("meada.decisions.toml");
+    let old = format!(
+        "[[decision]]\nkind = \"ambiguous-link\"\ncall = \"{}\"\ntarget = \"example.com/chain/catalog::http::GET::/missing\"\nby = \"model-id\"\np = 0.9\n",
+        common::HEALTH
+    );
+    std::fs::write(&path, &old).unwrap();
+    let before = Engine::open(&web).unwrap();
+    assert_eq!(before.local_decisions().unwrap().stale.len(), 1);
+    let corrected = old.replace("/missing", "/api/health")
+        + "site = \"example.com/chain/catalog::app/api/health/route.ts::GET\"\n\n[[move]]\ntarget = \"example.com/chain/catalog::http::GET::/api/health\"\nfrom = \"example.com/chain/catalog::old.ts::GET\"\nto = \"example.com/chain/catalog::app/api/health/route.ts::GET\"\n";
+    std::fs::write(&path, &corrected).unwrap();
+    let options = meada::decide::Options {
+        prune: true,
+        ..Default::default()
+    };
+    meada::decide::run(&before, &options, &mut &[][..], &mut Vec::new()).unwrap();
+    assert_eq!(std::fs::read_to_string(path).unwrap(), corrected);
+}

@@ -17,9 +17,22 @@ const ALIAS_BYTES_MAX: usize = 16 << 20;
 pub(crate) struct Prepared {
     pub(super) links: Vec<Link>,
     explained: BTreeSet<LinkKey>,
+    sources: BTreeMap<LinkKey, BTreeSet<String>>,
 }
 
 impl Prepared {
+    pub(crate) fn sources(
+        &self,
+        call: &str,
+        site: &str,
+        contract: &str,
+    ) -> impl Iterator<Item = &String> {
+        self.sources
+            .get(&(call.into(), site.into(), contract.into()))
+            .into_iter()
+            .flatten()
+    }
+
     pub(super) fn explains(&self, link: &Link) -> bool {
         self.explained.contains(&key(link))
     }
@@ -95,6 +108,7 @@ struct Location<'a> {
 struct Routing<'a> {
     exports: &'a [Export],
     ingress_ready: bool,
+    sources: std::cell::RefCell<BTreeMap<LinkKey, BTreeSet<String>>>,
     providers: Vec<(&'a Repository, &'a Provider)>,
     executions: Vec<Execution>,
     nodes: BTreeMap<(String, String), Location<'a>>,
@@ -158,6 +172,7 @@ impl<'a> Routing<'a> {
         Self {
             exports,
             ingress_ready: true,
+            sources: Default::default(),
             providers,
             executions,
             nodes,
@@ -298,6 +313,7 @@ impl<'a> Routing<'a> {
         service: &Node,
         consumer: &Consumer,
         prefix: Option<&str>,
+        origins: &[&str],
         reason: &str,
     ) -> Vec<Link> {
         let Some(wanted) = consumer.contract.as_deref() else {
@@ -351,6 +367,44 @@ impl<'a> Routing<'a> {
                     } else {
                         reason
                     };
+                    let mut backend_images: Vec<_> = workload
+                        .images
+                        .iter()
+                        .map(|image| (image.container.as_str(), image.image.text.as_str()))
+                        .collect();
+                    backend_images.sort_unstable();
+                    let fields = [
+                        "deployment",
+                        service_export.repository.as_str(),
+                        wanted,
+                        &execution.repository,
+                        &execution.path,
+                    ];
+                    let route = [
+                        service.path.as_str(),
+                        &service.root,
+                        &service.address,
+                        &workload.path,
+                        &workload.address,
+                        workload.image.as_ref().map_or("", |i| i.text.as_str()),
+                        &provider.contract,
+                    ];
+                    let source = crate::decisions::digest(
+                        fields
+                            .into_iter()
+                            .chain(origins.iter().copied())
+                            .chain(route)
+                            .chain(
+                                backend_images
+                                    .into_iter()
+                                    .flat_map(|(name, image)| [name, image]),
+                            ),
+                    );
+                    self.sources
+                        .borrow_mut()
+                        .entry((consumer.site.clone(), provider.site.clone(), wanted.into()))
+                        .or_default()
+                        .insert(source);
                     candidates.push(Link::new(
                         consumer.site.clone(),
                         provider.site.clone(),
@@ -435,7 +489,7 @@ impl<'a> Routing<'a> {
                         .find(|s| s.root == n.root && s.address == r.service && s.ty == "Service");
                     service
                         .into_iter()
-                        .flat_map(move |s| {
+                        .flat_map(|s| {
                             let mut reason = format!(
                                 "Ingress {} (root {}) prefix {} through Service {} (root {})",
                                 n.identity(&e.repository),
@@ -447,7 +501,14 @@ impl<'a> Routing<'a> {
                             if let Some(evidence) = evidence {
                                 reason.push_str(&format!("; {evidence}"));
                             }
-                            self.through_service(e, s, consumer, Some(&r.prefix), &reason)
+                            self.through_service(
+                                e,
+                                s,
+                                consumer,
+                                Some(&r.prefix),
+                                &[&host, &n.path, &n.root, &n.address, &r.prefix, &r.service],
+                                &reason,
+                            )
                         })
                         .collect::<Vec<_>>()
                 })
@@ -471,7 +532,7 @@ impl<'a> Routing<'a> {
                 if let Some(evidence) = evidence {
                     reason.push_str(&format!("; {evidence}"));
                 }
-                self.through_service(export, node, consumer, None, &reason)
+                self.through_service(export, node, consumer, None, &[&host], &reason)
             })
             .collect();
         settle(routes)
@@ -528,9 +589,7 @@ fn collapse(mut links: Vec<Link>) -> Vec<Link> {
         let entry = grouped
             .entry(key(&link))
             .or_insert_with(|| (link.clone(), BTreeSet::new()));
-        if link.level == Level::Ambiguous {
-            entry.0.level = Level::Ambiguous;
-        }
+        entry.0.level = entry.0.level.min(link.level);
         entry.1.insert(reason);
     }
     let mut links = grouped
@@ -591,12 +650,15 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
             let (via, proxy) = via
                 .split_once(PROXY_VIA)
                 .map_or((via, None), |(v, p)| (v, Some(p)));
-            let undeclared = |v: &&str| repo.config.declared_dir(v).is_none();
-            if let Some(variable) = via.strip_prefix("env:").filter(undeclared) {
+            if let Some(variable) = via.strip_prefix("env:") {
                 let scoped =
                     environments.scoped_values(&export.repository, &consumer.site, variable);
                 if !scoped.is_empty() {
-                    let mut links = Vec::new();
+                    let mut links = if repo.config.declared_dir(variable).is_some() {
+                        Http.link(consumer, repo, &routing.providers, exports)
+                    } else {
+                        Vec::new()
+                    };
                     let mut resolved = Vec::new();
                     for value in scoped {
                         let Some((method, host, path)) =
@@ -626,6 +688,24 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
                                     })
                                     .collect()
                             });
+                        for link in &found {
+                            let source = crate::decisions::digest([
+                                "workload-env",
+                                value.workload,
+                                value.root,
+                                value.container,
+                                variable,
+                                &link.contract,
+                                &host,
+                                &path,
+                            ]);
+                            routing
+                                .sources
+                                .borrow_mut()
+                                .entry(key(link))
+                                .or_default()
+                                .insert(source);
+                        }
                         links.extend(found);
                         resolved.push(consumer);
                     }
@@ -664,6 +744,7 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
                     }
                 }
                 if inferred {
+                    links.extend(Http.link(consumer, repo, &routing.providers, exports));
                     collapse(links)
                 } else {
                     Http.link(consumer, repo, &routing.providers, exports)
@@ -677,6 +758,7 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
             out.links.extend(links);
         }
         crate::index::sort_consumers(&mut consumers);
+        out.sources = routing.sources.take();
         prepared.push(out);
         replacements.push(consumers);
     }

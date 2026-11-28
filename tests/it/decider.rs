@@ -1160,3 +1160,102 @@ fn a_failed_second_save_keeps_the_first_answer() {
     assert_eq!(fs::read(file).unwrap(), during);
     assert!(std::str::from_utf8(&during).unwrap().contains(HEALTH));
 }
+
+#[test]
+fn both_protocols_bind_each_number_to_its_handler_and_model_tier() {
+    for protocol in ["chat", "decisions"] {
+        for pick in [1, 2] {
+            let repo = fixture_repo(
+                &format!("decider_same_target_{protocol}_{pick}"),
+                "base-url-mono",
+                Some("https://example.com/acme/mono.git"),
+            );
+            std::fs::write(
+                repo.join("web/src/probe.ts"),
+                "import {runJob} from './api';\nexport function probe() { return runJob(); }\n",
+            )
+            .unwrap();
+            let id = "example.com/acme/mono::web/src/api.ts::runJob::fetch#0";
+            let (file, provider) = if pick == 1 {
+                ("svc-b/routes.go", "Routes.run")
+            } else {
+                ("svc-c/main.go", "run")
+            };
+            let selected = format!("example.com/acme/mono::{file}::{provider}");
+            let reply = if protocol == "chat" {
+                Reply::chat("local/offer-model", answer(&pick.to_string(), 0.92))
+            } else {
+                let probabilities = if pick == 1 {
+                    serde_json::json!({"1":0.92,"2":0.08})
+                } else {
+                    serde_json::json!({"1":0.08,"2":0.92})
+                };
+                Reply::ok(verdict(
+                    serde_json::json!({"item1":choice(&pick.to_string(),0.89,probabilities)}),
+                ))
+            };
+            let stub = Stub::start(vec![reply]);
+            let env = if protocol == "chat" {
+                chat(&stub)
+            } else {
+                decisions(&stub)
+            };
+            let (preview, err, ok) = meada(
+                &repo,
+                &["decide", "--decider", "--item", id, "--show-request"],
+                &env,
+                "",
+                Some(&stub),
+            );
+            assert!(
+                ok && preview.contains("svc-b/routes.go")
+                    && preview.contains("svc-c/main.go")
+                    && preview.contains("Compose service"),
+                "{preview} {err}"
+            );
+            let (out, err, ok) = meada(
+                &repo,
+                &["decide", "--decider", "--item", id],
+                &env,
+                "",
+                Some(&stub),
+            );
+            assert!(ok, "{out} {err}");
+            let saved: toml::Value = toml::from_str(&written(&repo).unwrap()).unwrap();
+            let d = &saved["decision"][0];
+            let by = if protocol == "chat" {
+                "local/offer-model"
+            } else {
+                "typesafe/jev-1.13-20260301"
+            };
+            assert_eq!(d["site"].as_str(), Some(selected.as_str()));
+            assert_eq!(d["by"].as_str(), Some(by));
+            assert_eq!(d["p"].as_float(), Some(0.92));
+            let e: serde_json::Value =
+                serde_json::from_str(&Engine::open(&repo).unwrap().export().unwrap()).unwrap();
+            let links: Vec<_> = e["links"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|l| l["consumer"] == id)
+                .collect();
+            assert_eq!(links.len(), 1);
+            assert_eq!(links[0]["provider"], selected);
+            assert_eq!(links[0]["level"], "decided");
+            assert_eq!(links[0]["by"], by);
+            assert_eq!(links[0]["p"], 0.92);
+            let affected = crate::common::of_files(&repo, &[file]);
+            let dependent =
+                crate::common::in_repo(&affected, "example.com/acme/mono", "web/src/probe.ts")
+                    .unwrap();
+            assert_eq!(dependent["tier"], "model", "{dependent}");
+            assert!(
+                e["open_items"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .all(|i| i["call"] != id)
+            );
+        }
+    }
+}

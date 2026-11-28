@@ -1,5 +1,7 @@
 //! The query engine: opens a workspace from a directory and answers over its indexes.
 
+mod decision_review;
+
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
@@ -218,6 +220,7 @@ impl Engine {
             &exports,
             &all,
             &self.workspace.missing,
+            false,
         );
         let open_items = self
             .items_from(&exports, items, &all)
@@ -312,6 +315,15 @@ impl Engine {
                 .map(|d| d.call.as_str())
                 .collect();
             partial.calls(Some(n), &decided)?;
+            let scopes: std::collections::BTreeSet<_> = repo
+                .decisions
+                .items
+                .iter()
+                .filter_map(|d| d.witness.as_ref().map(|w| w.scope()))
+                .collect();
+            let scopes = scopes.into_iter().collect::<Vec<_>>();
+            partial.symbols(Some(n), &scopes)?;
+            partial.callees(Some(n), &scopes)?;
             for kind in contract::KINDS {
                 kind.declare(repo, &mut partial.exports[n]);
             }
@@ -534,12 +546,21 @@ impl Engine {
         let mut sites = items::sites(&partial.exports, &core);
         sites.extend(iac::provision::item_sites(&partial.exports));
         partial.sites(sites)?;
+        for n in 0..partial.exports.len() {
+            let scopes: std::collections::BTreeSet<_> = partial.exports[n]
+                .calls
+                .iter()
+                .map(|c| c.caller.clone())
+                .collect();
+            partial.callees(Some(n), &scopes.into_iter().collect::<Vec<_>>())?;
+        }
         let exports = partial.exports;
         let items = items::list(
             &self.workspace.repos,
             &exports,
             &core,
             &self.workspace.missing,
+            true,
         );
         let (links, _) = decisions::replay(core, &self.workspace, &exports, |d| {
             !iac::provision::handles(d) && !KINDS.iter().any(|k| k.owns_decision(d))

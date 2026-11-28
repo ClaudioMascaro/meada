@@ -4,6 +4,23 @@ call = "example.com/chain/web::src/status.ts::health::fetch#0"
 target = "example.com/chain/gateway::http::GET::/api/health"
 by = "local/test-model-2026"
 p = 0.9
+site = "example.com/chain/gateway::src/server.ts::GET /api/health"
+
+[decision.witness]
+kind = "expression"
+scope = "example.com/chain/web::src/status.ts::health"
+callee = "fetch"
+expression = "be720cf08a7ecc44dad7846c1c0d789dc0ca483854e1c403a619c764d3848e34"
+group = "6bc2fc1f44f6e5f63bc849199244479d7f21bcb2170f7158e895589c1783feff"
+matches = 1
+
+[[decision.evidence]]
+site = "example.com/chain/catalog::app/api/health/route.ts::GET"
+source = "22188e5b9f446daf718b04b89531b59ebf82bb3b73e768e2c651122862214742"
+
+[[decision.evidence]]
+site = "example.com/chain/gateway::src/server.ts::GET /api/health"
+source = "d6dd80c0b80a3f5a1dc0c170e38dc16d5e3db039473cea6719b9b2f2db2f4979"
 
 [[decision]]
 kind = "dynamic-url"
@@ -11,3 +28,20 @@ call = "example.com/chain/web::src/status.ts::track::fetch#0"
 target = "example.com/chain/catalog::http::POST::/api/events"
 by = "local/test-model-2026"
 p = 0.62
+site = "example.com/chain/catalog::app/api/events/route.ts::POST"
+
+[decision.witness]
+kind = "expression"
+scope = "example.com/chain/web::src/status.ts::track"
+callee = "fetch"
+expression = "bed58746cd462a250492f0f9f1253d28738fe6126bae90827edf4be193d2962c"
+group = "c826843b823af6437c15c9974a31d4a2390234ec9277cbe904564353b0039889"
+matches = 1
+
+[[decision.evidence]]
+site = "example.com/chain/catalog::app/api/events/route.ts::POST"
+source = "3016b6022a12726ef4873af161592d47ee09e0ed41695d8a87c31e9ff76d2261"
+
+[[decision.evidence]]
+site = "example.com/chain/gateway::src/routes.ts::POST /api/events"
+source = "54893081203d59c3ce92eb82d64d30fd80bf40e91d87e987981a33475fb76a43"

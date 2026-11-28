@@ -15,6 +15,7 @@ use crate::msg::Msg;
 /// What the command line asked for.
 #[derive(Default)]
 pub struct Options {
+    pub changes: Option<String>,
     /// Work on this one item only.
     pub item: Option<String>,
     /// Print the decisions the run would write and leave the file as it is.
@@ -106,13 +107,16 @@ fn show(item: &OpenItem, out: &mut impl Write, overview: bool) -> Result<()> {
     Ok(())
 }
 
-pub(crate) fn ask(
+fn ask(
+    engine: &Engine,
+    dry_run: bool,
     items: &[OpenItem],
     input: &mut impl BufRead,
     out: &mut impl Write,
-) -> Result<Vec<Decision>> {
+) -> Result<(Vec<Decision>, bool)> {
     let mut picks = Vec::new();
     let mut line = String::new();
+    let mut moved_any = false;
     'items: for (n, item) in items.iter().enumerate() {
         if n > 0 {
             writeln!(out)?;
@@ -123,6 +127,10 @@ pub(crate) fn ask(
             writeln!(out, "{}", Msg::DecideNoCandidates.text())?;
             continue;
         }
+        let moved = engine.move_from(&item.id)?;
+        if moved.is_some() {
+            writeln!(out, "{}", Msg::DecideMovePrompt.text())?;
+        }
         writeln!(out, "{}", Msg::DecidePrompt(count).text())?;
         loop {
             line.clear();
@@ -132,6 +140,46 @@ pub(crate) fn ask(
             }
             match line.trim() {
                 "" | "s" => break,
+                answer if moved.is_some() && answer.starts_with("m ") => {
+                    let candidate = answer[2..]
+                        .trim()
+                        .parse::<usize>()
+                        .ok()
+                        .and_then(|n| n.checked_sub(1))
+                        .and_then(|n| item.candidates.get(n));
+                    let saved = moved.unwrap();
+                    if let Some(c) = candidate
+                        && Decision::target(c) == saved.target
+                    {
+                        let movement = decisions::ProviderMove {
+                            target: saved.target.clone(),
+                            from: saved.site.clone().unwrap(),
+                            to: c.site.clone(),
+                        };
+                        writeln!(
+                            out,
+                            "{} ({}) {}: {} -> {}",
+                            item.repository,
+                            engine.root().display(),
+                            movement.target,
+                            movement.from,
+                            movement.to
+                        )?;
+                        if confirm(input, out)? {
+                            moved_any = true;
+                            let update = || Engine::open(engine.root())?.move_text(saved, movement);
+                            if dry_run {
+                                write!(out, "{}", update()?)?;
+                            } else {
+                                decisions::locked(engine.root(), || {
+                                    decisions::save(engine.root(), &update()?)
+                                })?;
+                            }
+                        }
+                        break;
+                    }
+                    writeln!(out, "{}", Msg::DecideRetry(count).text())?;
+                }
                 answer => match answer.parse::<usize>() {
                     Ok(pick) if (1..=count).contains(&pick) => {
                         picks.push(Decision::human(item, &item.candidates[pick - 1]));
@@ -142,7 +190,7 @@ pub(crate) fn ask(
             }
         }
     }
-    Ok(picks)
+    Ok((picks, moved_any))
 }
 
 /// Runs the command: `--list` shows the items; otherwise it asks a person, or the decider with
@@ -167,6 +215,91 @@ pub fn run(
         true => Some((decider::Config::from_env()?, min_p)),
         false => None,
     };
+    if let Some(input) = options.changes.as_deref() {
+        let changes = if input == "uncommitted" {
+            crate::repo::Changes::Uncommitted
+        } else {
+            let (base, head) = input
+                .split_once("..")
+                .filter(|(b, h)| !b.is_empty() && !h.is_empty())
+                .ok_or_else(|| Msg::TraceChangesValue(input).text())?;
+            crate::repo::Changes::Range { base, head }
+        };
+        return engine.review_changes(changes, out);
+    }
+    if options.list
+        && let Some(id) = options.item.as_deref()
+        && let Some(saved) = engine.saved(id)
+    {
+        writeln!(
+            out,
+            "{} {} -> {} ({})",
+            Msg::DecideStored.text(),
+            saved.call,
+            saved.site.as_ref().unwrap_or(&saved.target),
+            saved.reason()
+        )?;
+        if let Some(p) = saved.p {
+            writeln!(out, "p = {p}")?;
+        }
+        if let Some(mut item) = engine.local_item(id)? {
+            item.rank_candidates();
+            writeln!(out, "{}:", Msg::DecideCurrent.text())?;
+            show(&item, out, false)?;
+        }
+        for line in engine.local_decisions()?.lines().filter(|s| s.contains(id)) {
+            writeln!(out, "{line}")?;
+        }
+        return Ok(());
+    }
+    if !options.list && !options.decider {
+        let batch = engine.relocations()?;
+        if !batch.is_empty()
+            && options
+                .item
+                .as_ref()
+                .is_none_or(|id| batch.iter().any(|r| r.saved.call == *id || r.id == *id))
+        {
+            writeln!(out, "{}", Msg::DecideReconcile.text())?;
+            for r in &batch {
+                writeln!(
+                    out,
+                    "{} -> {}  {}  {} ({})",
+                    r.saved.call,
+                    r.id,
+                    r.expression,
+                    r.saved.site.as_ref().unwrap_or(&r.saved.target),
+                    r.saved.reason()
+                )?;
+            }
+            if confirm(input, out)? {
+                let update = || -> Result<String> {
+                    let fresh = Engine::open(engine.root())?;
+                    if fresh.relocations()? != batch {
+                        return Err("caller mappings changed before confirmation".into());
+                    }
+                    let mut file = decisions::load(engine.root())?;
+                    file.items
+                        .retain(|d| !batch.iter().any(|r| r.saved.call == d.call));
+                    for r in batch {
+                        let mut d = r.saved;
+                        d.call = r.id;
+                        d.witness = Some(r.witness);
+                        file.items.push(d);
+                    }
+                    decisions::render(file)
+                };
+                if options.dry_run {
+                    write!(out, "{}", update()?)?;
+                } else {
+                    decisions::locked(engine.root(), || {
+                        decisions::save(engine.root(), &update()?)
+                    })?;
+                }
+            }
+            return Ok(());
+        }
+    }
     let items = items(engine, options.item.as_deref())?;
     if options.list {
         return list(engine, &items, options.item.is_none(), out);
@@ -216,7 +349,13 @@ pub fn run(
             outcome.failed
         }
         None => {
-            finish(engine, ask(&items, input, out)?, options.dry_run, out)?;
+            let (picks, moved) = ask(engine, options.dry_run, &items, input, out)?;
+            if moved && !options.dry_run {
+                writeln!(out, "{}", Msg::DecideMoveSaved.text())?;
+            }
+            if !picks.is_empty() || !moved {
+                finish(engine, picks, options.dry_run, out)?;
+            }
             0
         }
     };
@@ -224,6 +363,14 @@ pub fn run(
         0 => Ok(()),
         n => Err(Msg::DecideFailures(n).text().into()),
     }
+}
+
+fn confirm(input: &mut impl BufRead, out: &mut impl Write) -> Result<bool> {
+    writeln!(out, "{}", Msg::DecideConfirm.text())?;
+    out.flush()?;
+    let mut line = String::new();
+    input.read_line(&mut line)?;
+    Ok(line.trim() == "yes")
 }
 
 fn list(engine: &Engine, items: &[OpenItem], overview: bool, out: &mut impl Write) -> Result<()> {
@@ -247,8 +394,8 @@ fn list(engine: &Engine, items: &[OpenItem], overview: bool, out: &mut impl Writ
 }
 
 fn prune(engine: &Engine, out: &mut impl Write) -> Result<()> {
-    let stale = engine.local_decisions()?.stale;
     decisions::locked(engine.root(), || {
+        let stale = Engine::open(engine.root())?.local_decisions()?.stale;
         match decisions::pruned(engine.root(), &stale)? {
             Some((text, removed)) => {
                 decisions::save(engine.root(), &text)?;

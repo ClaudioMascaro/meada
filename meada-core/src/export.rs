@@ -924,6 +924,8 @@ pub struct OpenItem {
     pub call: String,
     pub kind: DecisionKind,
     pub candidates: Vec<String>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub candidate_sites: BTreeMap<String, Vec<String>>,
     /// Why the call's base could not be read, where the index has that evidence.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<String>,
@@ -935,6 +937,7 @@ impl OpenItem {
             call,
             kind,
             candidates,
+            candidate_sites: BTreeMap::new(),
             limit: None,
         }
     }

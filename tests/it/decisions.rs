@@ -196,3 +196,71 @@ fn a_changed_decisions_file_is_picked_up_and_exports_what_a_cold_copy_does() {
     assert_ne!(refreshed, before);
     assert_eq!(refreshed, Engine::open(&cold).unwrap().export().unwrap());
 }
+
+#[test]
+fn declaration_and_top_level_choices_survive_unrelated_lines() {
+    let (_, api) = common::xlang_java_mirror(
+        "decisions_declaration_witness",
+        &["app/api/catalog/route.ts"],
+    );
+    let root = fixture_repo(
+        "decisions_file_witness",
+        "base-url-mono",
+        Some("https://example.com/acme/mono.git"),
+    );
+    let top = "web/src/top.ts";
+    fs::write(root.join(top), "fetch('/run', {method: 'POST'});\n").unwrap();
+    for (repo, path, kind) in [
+        (
+            &api,
+            "src/main/java/com/example/api/CatalogClient.java",
+            "declaration",
+        ),
+        (&root, top, "expression"),
+    ] {
+        let item = Engine::open(repo)
+            .unwrap()
+            .local_items()
+            .unwrap()
+            .into_iter()
+            .find(|i| i.path == path && i.candidates.len() >= 2)
+            .unwrap();
+        let selected = item.candidates[1].site.clone();
+        let (_, error, ok) = common::meada(repo, &["decide", "--item", &item.id], "2\n", |_| {});
+        assert!(ok, "{error}");
+        let record: toml::Value = toml::from_str(&common::written(repo).unwrap()).unwrap();
+        assert_eq!(
+            record["decision"][0]["witness"]["kind"].as_str(),
+            Some(kind)
+        );
+        let file = repo.join(path);
+        let source = fs::read_to_string(&file).unwrap();
+        fs::write(&file, format!("// unrelated line\n{source}")).unwrap();
+        let export = || {
+            serde_json::from_str::<serde_json::Value>(
+                &Engine::open(repo).unwrap().export().unwrap(),
+            )
+            .unwrap()
+        };
+        let result = export();
+        let links: Vec<_> = result["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|l| l["consumer"] == item.id && l["level"] == "decided")
+            .collect();
+        assert_eq!(links.len(), 1);
+        assert_eq!(links[0]["provider"], selected);
+        assert_eq!(links[0]["by"], "human");
+        if kind == "declaration" {
+            fs::write(file, source.replace("/api/catalog", "/api/orders")).unwrap();
+            assert!(
+                export()["links"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .all(|l| l["consumer"] != item.id || l["level"] != "decided")
+            );
+        }
+    }
+}
