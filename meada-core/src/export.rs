@@ -107,7 +107,7 @@ pub struct Export {
     /// identity, then root.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub iac_nodes: Vec<IacNode>,
-    /// Workloads that run code from a path in their own repository, without an image link.
+    /// Direct workload paths and the code reached through a local chart runner's image links.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub executions: Vec<Execution>,
     /// The provisioner sides of the repository (ADR 0026, #656), by contract, node, root.
@@ -583,8 +583,7 @@ pub struct IacNode {
     pub end_line: usize,
 }
 
-/// A workload runs code in a repository. Image links derive this at query time; only direct
-/// same-repository paths are written in `executions`.
+/// A workload runs code in a repository. Chart image paths are derived at query time.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Execution {
     pub workload: String,

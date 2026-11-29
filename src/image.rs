@@ -17,6 +17,7 @@ mod dockerfile;
 pub(crate) mod environment;
 mod jib;
 mod patterns;
+mod rows;
 
 pub(crate) use config::named_file;
 
@@ -506,42 +507,11 @@ impl ContractKind for Image {
         rows.into_iter().collect()
     }
     fn executions(&self, exports: &[Export], links: &[Link]) -> Vec<meada_core::export::Execution> {
-        let mut out = exports
+        let mut out: Vec<_> = exports
             .iter()
             .flat_map(|e| e.executions.iter().cloned())
-            .collect::<Vec<_>>();
-        // The CI steps of one repository that build an image run its code once, at the best
-        // level of their links.
-        let mut run = std::collections::HashMap::new();
-        for link in links.iter().filter(|l| l.contract.starts_with("image::")) {
-            for e in exports {
-                for n in &e.iac {
-                    let identity = n.identity(&e.repository);
-                    if link.consumer == identity
-                        && link.root.as_deref().is_none_or(|r| r == n.root)
-                        && runs(e, n, &link.contract)
-                    {
-                        let repository = repository(&link.provider);
-                        let key = (identity.clone(), &n.root, repository, &link.contract);
-                        let at = *run.entry(key).or_insert(out.len());
-                        let execution = meada_core::export::Execution {
-                            workload: identity,
-                            root: n.root.clone(),
-                            repository: repository.into(),
-                            path: ".".into(),
-                            level: link.level,
-                            reason: link.reason.clone(),
-                        };
-                        match out.get_mut(at) {
-                            Some(prior)
-                                if (prior.level, &prior.reason) <= (link.level, &link.reason) => {}
-                            Some(prior) => *prior = execution,
-                            None => out.push(execution),
-                        }
-                    }
-                }
-            }
-        }
+            .collect();
+        out.extend(rows::image_rows(exports, links));
         out
     }
     fn context_at(

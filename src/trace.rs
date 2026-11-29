@@ -96,6 +96,37 @@ impl<'a> Graph<'a> {
         self.callees.get(owner).map_or(&[], Vec::as_slice)
     }
 
+    /// Rows for the local chart image runners are projected only after their image links resolve.
+    pub(crate) fn into_chart_image_rows(
+        self,
+        local: &Export,
+    ) -> Vec<meada_core::export::Execution> {
+        let mut sites = std::collections::HashMap::new();
+        for n in local
+            .iac
+            .iter()
+            .filter(|n| n.ty == "HelmValues" && n.block == "image")
+        {
+            sites
+                .entry(n.identity(&local.repository))
+                .or_insert_with(std::collections::HashSet::new)
+                .insert(n.root.as_str());
+        }
+        let direct: std::collections::HashSet<_> = local
+            .executions
+            .iter()
+            .map(|e| (e.workload.as_str(), e.root.as_str()))
+            .collect();
+        self.executions
+            .into_iter()
+            .filter(|row| {
+                let key = (row.workload.as_str(), row.root.as_str());
+                sites.get(key.0).is_some_and(|roots| roots.contains(key.1))
+                    && !direct.contains(&key)
+            })
+            .collect()
+    }
+
     /// `exports` in workspace order, and every link between them.
     pub(crate) fn new(workspace: &'a Workspace, exports: &'a [Export], links: &'a [Link]) -> Self {
         let mut graph = Self {

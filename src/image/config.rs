@@ -15,6 +15,8 @@ use std::path::Path;
 pub(super) struct Summary {
     pub builders: Vec<Builder>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub built: Vec<Built>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub refused: Vec<Refused>,
     pub runners: Vec<Runner>,
     #[serde(default)]
@@ -39,6 +41,16 @@ pub(super) struct ChartEnv {
     pub key: String,
     pub line: usize,
     pub entries: Vec<(String, String)>,
+}
+
+#[derive(Serialize, Deserialize)]
+pub(super) struct Built {
+    pub at: String,
+    pub dockerfile: String,
+    pub paths: Vec<String>,
+    pub inferred: bool,
+    pub reason: String,
+    pub missing: Vec<String>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -253,6 +265,37 @@ pub(super) fn read(
                     );
                 }
             }
+        }
+    }
+    let mut seen = std::collections::HashSet::new();
+    for b in &out.builders {
+        let (Some(context), Some(file)) = (&b.context, &b.dockerfile) else {
+            continue;
+        };
+        if !seen.insert(&b.at) {
+            continue;
+        }
+        match super::dockerfile::built(root, &b.at, context, file) {
+            Ok(row) => {
+                let cost: usize = row
+                    .paths
+                    .iter()
+                    .chain(&row.missing)
+                    .map(|s| s.len() + 8)
+                    .sum::<usize>()
+                    + row.at.len()
+                    + row.dockerfile.len()
+                    + row.reason.len()
+                    + 128;
+                if cost <= IMAGE_STORED_MAX.saturating_sub(out.bytes) {
+                    out.bytes += cost;
+                    out.built.push(row);
+                }
+            }
+            Err(why) => out.refused.push(Refused {
+                at: b.at.clone(),
+                why,
+            }),
         }
     }
     out
@@ -782,6 +825,24 @@ mod tests {
         assert!((1..10_000).contains(&summary.runners.len()));
         assert!(serde_json::to_vec(&summary).unwrap().len() <= IMAGE_STORED_MAX);
         assert!(start.elapsed() < std::time::Duration::from_secs(5));
+    }
+
+    #[test]
+    fn the_build_summary_distinguishes_a_missing_input_from_a_missing_dockerfile() {
+        let root = Path::new("tests/fixtures/image-build-output");
+        let workflow = ".github/workflows/build.yml";
+        let source = std::fs::read_to_string(root.join(workflow)).unwrap();
+        let summary = |text: &str| read(workflow, text.as_bytes(), root, &Default::default());
+        let built = summary(&source);
+        assert_eq!(built.built.len(), 1);
+        assert_eq!(built.built[0].missing, ["svc/target/app.jar"]);
+        assert!(built.refused.is_empty());
+
+        let absent = summary(&source.replace("file: ./svc/Dockerfile", "file: ./svc/absent"));
+        assert!(absent.built.is_empty());
+        assert!(
+            matches!(absent.refused.as_slice(), [Refused { why: Why::NoDockerfile(path), .. }] if path == "svc/absent")
+        );
     }
 
     #[test]

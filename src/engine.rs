@@ -244,6 +244,7 @@ impl Engine {
         let processes = (exports[0].entry_points.iter())
             .map(|e| graph.export_process(e))
             .collect();
+        let chart_image_rows = graph.into_chart_image_rows(&exports[0]);
         let items = items::list(
             &self.workspace.repos,
             &exports,
@@ -283,6 +284,7 @@ impl Engine {
         export.links = links.collect();
         export.stale_decisions = evaluations.swap_remove(0).stale;
         let mut written = export.written();
+        written.executions.extend(chart_image_rows);
         written.open_items = open_items;
         if let Some((commit, dirty)) = commit {
             (written.commit, written.dirty) = (Some(commit), Some(dirty));

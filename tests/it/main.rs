@@ -61,6 +61,7 @@ mod http_bases;
 mod http_iac;
 mod iac;
 mod iac_http_routes;
+mod image_code;
 mod images;
 mod index;
 mod indexed_commit;

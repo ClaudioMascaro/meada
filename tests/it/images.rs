@@ -1583,6 +1583,7 @@ fn a_dockerfile_the_reader_cannot_read_leaves_the_whole_context_inferred() {
             linked.as_slice(),
             &[
                 run("services.missing", "missing", "inferred"),
+                run("services.taking", "taking", "inferred"),
                 run("services.variable", "variable", "inferred"),
             ]
         ]
@@ -1600,8 +1601,7 @@ fn a_dockerfile_the_reader_cannot_read_leaves_the_whole_context_inferred() {
     }
     #[cfg(unix)]
     assert!(reasons(&parsed, "services.linked")[0].ends_with("not read: a symbolic link"));
-    // A Dockerfile that takes nothing runs no code directly: the image side stays.
-    assert!(!runs(&parsed).iter().any(|(w, ..)| w == "services.taking"));
+    assert!(reasons(&parsed, "services.taking")[0].contains("no local source"));
 }
 
 #[test]
@@ -1643,6 +1643,7 @@ fn every_stage_and_every_bind_mount_with_no_from_is_run() {
     assert_eq!(
         runs(&export(&repo)),
         [
+            run("services.cached", "cached", "inferred"),
             run("services.mounted", "mounted/src", "exact"),
             run("services.staged", "staged/web", "exact"),
             run("services.whole", "whole", "exact"),
@@ -1890,4 +1891,47 @@ fn an_upward_trace_writes_each_workload_once_under_the_first_node_it_runs() {
         at("services.x") < at("mid.py:") && at("services.y") < at("mid.py:"),
         "{up}"
     );
+}
+
+#[test]
+fn missing_or_upstream_only_sources_run_the_compose_context() {
+    let dir = repo(
+        "images_compose_context_fallbacks",
+        &[
+            (
+                "compose.yaml",
+                r#"services:
+  known:
+    build: ./known
+  missing:
+    build: ./missing
+  upstream:
+    build:
+      context: ./upstream
+      dockerfile_inline: |
+        FROM registry.example.com/acme/base:1
+        COPY --from=assets /files /files
+"#,
+            ),
+            ("known/Dockerfile", "FROM scratch\nCOPY src/ /app/\n"),
+            ("known/src/a.py", "pass\n"),
+            (
+                "missing/Dockerfile",
+                "FROM scratch\nCOPY src/ /app/\nCOPY target/*.jar /app/\n",
+            ),
+            ("missing/src/a.py", "pass\n"),
+            ("upstream/main.py", "pass\n"),
+        ],
+    );
+    let parsed = export(&dir);
+    assert_eq!(
+        runs(&parsed),
+        [
+            run("services.known", "known/src", "exact"),
+            run("services.missing", "missing", "inferred"),
+            run("services.upstream", "upstream", "inferred"),
+        ]
+    );
+    assert!(reasons(&parsed, "services.missing")[0].contains("missing/target/*.jar"));
+    assert!(reasons(&parsed, "services.upstream")[0].ends_with("no local source"));
 }

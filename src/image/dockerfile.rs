@@ -485,6 +485,7 @@ fn join(dir: &str, name: &str) -> String {
 /// directory one segment at a time, as Docker matches: a segment with a wildcard lists its
 /// directory, any other is probed. A path that is not there reaches nothing.
 struct Walk<'a> {
+    matches: usize,
     root: &'a Path,
     work: usize,
     found: BTreeSet<String>,
@@ -526,6 +527,7 @@ impl Walk<'_> {
         match (kind, rest.is_empty()) {
             (Probe::Link, _) => Err("a symbolic link"),
             (Probe::Dir | Probe::File, true) => {
+                self.matches += 1;
                 self.found.insert(path);
                 match self.found.len() > PATHS_MAX {
                     true => Err("more paths than the reader keeps"),
@@ -578,11 +580,17 @@ fn load(
 
 /// The repository paths the Dockerfile `text` takes from the context `context` (`.` for the
 /// root), or why it is not read.
-fn taken(root: &Path, context: &str, text: &str) -> Result<BTreeSet<String>, Unread> {
+fn taken(
+    root: &Path,
+    context: &str,
+    text: &str,
+) -> Result<(BTreeSet<String>, Vec<String>), Unread> {
+    let mut missing = Vec::new();
     let dir = if context == "." { "" } else { context };
     let mut walk = Walk {
         root,
         work: 0,
+        matches: 0,
         found: BTreeSet::new(),
     };
     for source in sources(text)? {
@@ -590,15 +598,79 @@ fn taken(root: &Path, context: &str, text: &str) -> Result<BTreeSet<String>, Unr
             "." => {
                 walk.found.insert(context.to_string());
             }
-            _ => walk.step(dir, &source.split('/').collect::<Vec<_>>())?,
+            _ => {
+                let before = walk.matches;
+                walk.step(dir, &source.split('/').collect::<Vec<_>>())?;
+                if before == walk.matches {
+                    missing.push(join(dir, &source));
+                }
+            }
         }
     }
-    Ok(walk.found)
+    Ok((walk.found, missing))
+}
+
+fn footprint(
+    root: &Path,
+    context: &str,
+    text: Result<String, Unread>,
+    label: &str,
+    include_file: bool,
+) -> (BTreeSet<String>, bool, String, Vec<String>) {
+    let mut missing = Vec::new();
+    let why = match text.and_then(|s| taken(root, context, &s)) {
+        Err(reason) => format!("Dockerfile {label} not read: {reason}"),
+        Ok((_, absent)) if !absent.is_empty() => {
+            let why = format!(
+                "Dockerfile {label}: missing local source {}",
+                absent.join(", ")
+            );
+            missing = absent;
+            why
+        }
+        Ok((paths, _)) if paths.is_empty() => format!("Dockerfile {label}: no local source"),
+        Ok((mut paths, _)) => {
+            if include_file
+                && !paths.iter().any(|p| {
+                    p == "."
+                        || p == label
+                        || label.strip_prefix(p).is_some_and(|s| s.starts_with('/'))
+                })
+            {
+                paths.insert(label.into());
+            }
+            return (paths, false, format!("Dockerfile {label}"), missing);
+        }
+    };
+    (BTreeSet::from([context.into()]), true, why, missing)
+}
+
+pub(super) fn built(
+    root: &Path,
+    at: &str,
+    context: &str,
+    dockerfile: &str,
+) -> Result<super::config::Built, super::config::Why> {
+    if reach(root, context) != Probe::Dir || reach(root, dockerfile) != Probe::File {
+        return Err(super::config::Why::NoDockerfile(dockerfile.into()));
+    }
+    let text = contract::read(root, dockerfile)
+        .and_then(|b| String::from_utf8(b).ok())
+        .ok_or("unreadable, too large or not UTF-8");
+    let (paths, inferred, reason, missing) = footprint(root, context, text, dockerfile, true);
+    Ok(super::config::Built {
+        at: at.into(),
+        dockerfile: dockerfile.into(),
+        paths: paths.into_iter().collect(),
+        inferred,
+        reason,
+        missing,
+    })
 }
 
 /// The executions of a Compose service that builds from a context of the repository: one per path
 /// its Dockerfile takes, or one of the whole context at `inferred` when the Dockerfile is not
-/// read. A service whose Dockerfile takes nothing runs no code directly. `room` is what the
+/// read. A service whose Dockerfile has no local source runs its context at inferred. `room` is what the
 /// summary may still store; a build whose paths do not fit is not read, and one that cannot store
 /// even that runs nothing here.
 pub(super) fn executions(root: &Path, node: &Node, room: usize) -> Vec<Code> {
@@ -636,11 +708,8 @@ pub(super) fn executions(root: &Path, node: &Node, room: usize) -> Vec<Code> {
         let reason = format!("{base}; Dockerfile {label} not read: {why}");
         made(BTreeSet::from([context.text.clone()]), reason, true)
     };
-    let read = text.and_then(|text| taken(root, &context.text, &text));
-    let codes = match read {
-        Ok(paths) => made(paths, format!("{base}; Dockerfile {label}"), overridable),
-        Err(why) => unread(why),
-    };
+    let (paths, inferred, why, _) = footprint(root, &context.text, text, &label, false);
+    let codes = made(paths, format!("{base}; {why}"), inferred || overridable);
     if cost(&codes) <= room {
         return codes;
     }
@@ -1036,7 +1105,9 @@ mod tests {
             paths(&run("COPY */package.json ./")),
             ["x1/package.json", "x2/package.json"]
         );
-        assert_eq!(paths(&run("COPY app/*.go /x")), Vec::<&str>::new());
+        let rows = run("COPY app/*.go /x");
+        assert_eq!(paths(&rows), ["."]);
+        assert!(rows[0].inferred && rows[0].reason.contains("app/*.go"));
         assert_eq!(paths(&run("COPY a*/*/b.py /x")), ["app/sub/b.py"]);
         // The listings are recorded, so a file that arrives is seen by the refresh.
         let (_, seen) = contract::probed(|| run("COPY app/*.py /x"));
@@ -1066,28 +1137,36 @@ mod tests {
             &node("svc", Some(("Dockerfile.dev", false))),
             usize::MAX,
         );
-        assert_eq!(paths(&codes), ["svc/lib", "svc/pkg.json", "svc/src"]);
+        assert_eq!(paths(&codes), ["svc"]);
+        assert!(codes[0].inferred && codes[0].reason.contains("svc/missing.txt"));
+        std::fs::write(root.join("svc/missing.txt"), "").unwrap();
+        let complete = executions(
+            &root,
+            &node("svc", Some(("Dockerfile.dev", false))),
+            usize::MAX,
+        );
+        assert_eq!(
+            paths(&complete),
+            ["svc/lib", "svc/missing.txt", "svc/pkg.json", "svc/src"]
+        );
         assert!(
-            codes
+            complete
                 .iter()
                 .all(|c| !c.inferred && c.address == "services.app")
         );
-        assert_eq!(
-            codes[0].reason,
-            "Compose build compose.yaml#services.app.build; Dockerfile svc/Dockerfile.dev"
-        );
-        // A path the Dockerfile climbs out of its context for stays in the repository.
+        // Sources are still relative to the build context when the Dockerfile is outside it.
         let codes = executions(
             &root,
             &node("svc/src", Some(("../Dockerfile.dev", false))),
             usize::MAX,
         );
-        assert_eq!(paths(&codes), Vec::<&str>::new());
+        assert_eq!(paths(&codes), ["svc/src"]);
+        assert!(codes[0].inferred && codes[0].reason.contains("svc/src/pkg.json"));
         let _ = std::fs::remove_dir_all(root);
     }
 
     #[test]
-    fn an_inline_dockerfile_is_read_and_a_dockerfile_taking_nothing_runs_no_code() {
+    fn an_inline_dockerfile_is_read_and_a_dockerfile_taking_nothing_runs_the_context() {
         let root = repo("inline", &["src/a.py", "Dockerfile"]);
         let inline = |text: &str| executions(&root, &node(".", Some((text, true))), usize::MAX);
         let codes = inline("FROM x\nCOPY src /app\n");
@@ -1097,14 +1176,15 @@ mod tests {
             "{}",
             codes[0].reason
         );
-        assert_eq!(
-            paths(&inline("FROM scratch\nCOPY --from=build /a /b\n")),
-            Vec::<&str>::new()
-        );
-        assert_eq!(paths(&inline("FROM scratch\n")), Vec::<&str>::new());
+        for text in ["FROM scratch\nCOPY --from=build /a /b\n", "FROM scratch\n"] {
+            let rows = inline(text);
+            assert_eq!(paths(&rows), ["."]);
+            assert!(rows[0].inferred && rows[0].reason.contains("no local source"));
+        }
         std::fs::write(root.join("Dockerfile"), "FROM scratch\nRUN make\n").unwrap();
         let codes = executions(&root, &node(".", None), usize::MAX);
-        assert_eq!(paths(&codes), Vec::<&str>::new());
+        assert_eq!(paths(&codes), ["."]);
+        assert!(codes[0].inferred);
         assert!(
             inline("   \n")[0]
                 .reason
@@ -1432,7 +1512,8 @@ mod tests {
             &node(".", Some(("COPY big/*.none /x", true))),
             usize::MAX,
         );
-        assert!(codes.is_empty());
+        assert_eq!(paths(&codes), ["."]);
+        assert!(codes[0].inferred && codes[0].reason.contains("big/*.none"));
         let _ = std::fs::remove_dir_all(root);
     }
 }
