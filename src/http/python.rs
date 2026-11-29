@@ -175,6 +175,7 @@ fn decorated<'a>(code: &Code<'a>) -> Vec<Found> {
         let elsewhere = (unread.iter()).any(|&(at, f)| at != router && std::ptr::eq(f, kind));
         (app && !elsewhere).then(|| own(router)).flatten()
     };
+    let mut applications = std::collections::HashMap::new();
     let mut found = Vec::new();
     for (path, n, at, kind, member, def) in routes {
         let Some(call) = code.call(path, n) else {
@@ -205,7 +206,22 @@ fn decorated<'a>(code: &Code<'a>) -> Vec<Found> {
                     path: path.into(),
                     name: def.clone(),
                 };
-                found.push(provider(site, contract(method, &full)));
+                let mut found_route = provider(site, contract(method, &full));
+                if framework(at).is_some_and(|(_, app)| app) {
+                    let single = applications.entry(at.0).or_insert_with(|| {
+                        (0..code.files()[at.0].calls.len())
+                            .filter(|&n| framework((at.0, n)).is_some_and(|(_, app)| app))
+                            .take(2)
+                            .count()
+                            == 1
+                    });
+                    found_route.identity =
+                        Some(crate::contract::ReceiverIdentity::HttpApplication {
+                            application_file: at.0.into(),
+                            single_application: *single,
+                        });
+                }
+                found.push(found_route);
             }
         }
     }

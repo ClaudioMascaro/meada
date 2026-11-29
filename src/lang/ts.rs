@@ -3565,13 +3565,16 @@ mod tests {
             (def.return_values.iter())
                 .map(|v| match v {
                     Value::Ref(r) => r.clone(),
+                    Value::Function(name) if facts.defs.iter().any(|d| d.name == *name) => {
+                        "function".into()
+                    }
                     Value::Scalar(_) => "scalar".into(),
                     Value::Unknown => "?".into(),
                     _ => "other".into(),
                 })
                 .collect()
         };
-        assert_eq!(returned("make"), ["r", "?"]);
+        assert_eq!(returned("make"), ["r", "function"]);
         assert_eq!(returned("make.inner"), ["scalar"]);
         let facts = parse(
             "function* make() {\n  return new Storage();\n}\nclass A {\n  *each() { return 1; }\n}\n",

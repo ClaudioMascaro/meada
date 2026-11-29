@@ -249,6 +249,7 @@ fn express(code: &Code, literals: &mut Literals) -> (Vec<Found>, Vec<(String, St
         }
     }
     let mut found = unmounted;
+    let mut applications = std::collections::HashMap::new();
     let mut served = Vec::new();
     let plugin = |n: CallAt| plugins.contains(&n).then(String::new);
     for (path, n, at, method) in routes {
@@ -285,8 +286,22 @@ fn express(code: &Code, literals: &mut Literals) -> (Vec<Found>, Vec<(String, St
                 },
                 (_, None) => Site::File(path.into()),
             };
+            let count = applications.entry(at.0).or_insert_with(|| {
+                code.files()[at.0]
+                    .calls
+                    .iter()
+                    .enumerate()
+                    .filter(|(n, call)| call.callee == "express" && is_express(code, (at.0, *n)))
+                    .take(2)
+                    .count()
+            });
             found.push(Found {
-                identity: None,
+                identity: (*count > 0).then_some(
+                    crate::contract::ReceiverIdentity::HttpApplication {
+                        application_file: at.0.into(),
+                        single_application: *count == 1,
+                    },
+                ),
                 shape: shape.clone(),
                 ..provider(site, contract(&method, &full))
             });

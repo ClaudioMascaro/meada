@@ -921,6 +921,13 @@ export function WithCandidate(base: string) { return fetch(`${base}/orders`); }
                 .unwrap()
                 .replace("/api/orders:", "/orders:");
             fs::write(openapi, content).unwrap();
+            let handler = api.join("app/orders");
+            fs::create_dir_all(&handler).unwrap();
+            fs::write(
+                handler.join("route.ts"),
+                "export function GET() { return new Response('orders'); }\n",
+            )
+            .unwrap();
         }
         let engine = Engine::open(&repo).unwrap();
         let items = engine.local_items().unwrap();

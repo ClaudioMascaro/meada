@@ -144,7 +144,6 @@
       "call": "example.com/acme/client::src/client.ts::dynamic::fetch#0",
       "kind": "dynamic-url",
       "candidates": [
-        "example.com/acme/api::http::GET::/api/health",
         "example.com/acme/api::http::GET::/api/reports/{}",
         "example.com/acme/api::http::GET::/api/users",
         "example.com/acme/api::http::GET::/api/users/{}",
@@ -155,13 +154,18 @@
         "example.com/acme/backend::http::GET::/orders/{}",
         "example.com/acme/backend::http::GET::/v1/old"
       ],
+      "candidate_sites": {
+        "example.com/acme/backend::http::GET::/api/users/{}": [
+          "example.com/acme/backend::src/routes/users.ts::register.GET /api/users/{}",
+          "example.com/acme/backend::src/routes/users.ts::register.GET /api/users/{}#1"
+        ]
+      },
       "limit": "base from the parameter endpoint"
     },
     {
       "call": "example.com/acme/client::src/client.ts::origin::fetch#0",
       "kind": "dynamic-url",
       "candidates": [
-        "example.com/acme/api::http::GET::/api/health",
         "example.com/acme/backend::http::GET::/health"
       ],
       "limit": "base Meada could not read"

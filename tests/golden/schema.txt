@@ -1,4 +1,4 @@
-extraction revision 11
+extraction revision 12
 
 CREATE TABLE meta (identity TEXT NOT NULL, configs TEXT NOT NULL);
 CREATE TABLE files (
@@ -98,6 +98,10 @@ CREATE INDEX resolved_lockfile ON resolved (lockfile);
 
 receiver_identity
 [
+  {
+    "application_file": "server.py",
+    "single_application": true
+  },
   {
     "kind": "subscription",
     "parts": [

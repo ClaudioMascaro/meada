@@ -9,6 +9,10 @@ pub enum ReceiverIdentity {
         kind: String,
         parts: Vec<Argument>,
     },
+    HttpApplication {
+        application_file: String,
+        single_application: bool,
+    },
     HttpBase {
         strips: Vec<crate::lang::SlashStrip>,
         suffix: String,

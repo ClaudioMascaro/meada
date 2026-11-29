@@ -322,7 +322,20 @@ pub(super) fn providers(code: &Code, dialect: &Dialect) -> Vec<Found> {
                 }
                 handler => handler_site(code, route.path, scope, handler, &route.method, &full),
             };
-            found.push(provider(site, contract(&route.method, &full)));
+            let mut found_route = provider(site, contract(&route.method, &full));
+            found_route.identity = Some(crate::contract::ReceiverIdentity::HttpApplication {
+                application_file: vapor
+                    .roots
+                    .first()
+                    .and_then(|id| match &vapor.nodes[*id] {
+                        Node::Call((path, _), _) => Some(*path),
+                        Node::Boot(..) => None,
+                    })
+                    .unwrap_or(route.path)
+                    .into(),
+                single_application: vapor.roots.len() == 1,
+            });
+            found.push(found_route);
         }
     }
     found

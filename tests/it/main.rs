@@ -107,7 +107,8 @@ fn every_file_here_is_a_module() {
         let name = entry.unwrap().file_name().into_string().unwrap();
         let module = name.strip_suffix(".rs").unwrap_or(&name);
         if module != "main" {
-            assert!(main.contains(&format!("\nmod {module};\n")), "{name}");
+            let declaration = format!("mod {module};");
+            assert!(main.lines().any(|line| line == declaration), "{name}");
         }
     }
 }

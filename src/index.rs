@@ -35,7 +35,7 @@ pub(crate) use meada_core::export::{Binding, CallSite, File, Process, Publish, S
 mod values;
 
 #[cfg(test)]
-const EXTRACTION_REVISION: u32 = 11;
+const EXTRACTION_REVISION: u32 = 12;
 
 pub(crate) fn schema_version() -> i32 {
     let hash = blake3::hash(include_bytes!("../tests/golden/schema.txt"));
@@ -4464,6 +4464,10 @@ mod tests {
             SCHEMA.trim_start()
         );
         let identity = [
+            crate::contract::ReceiverIdentity::HttpApplication {
+                application_file: "server.py".into(),
+                single_application: true,
+            },
             crate::contract::ReceiverIdentity::Sdk {
                 kind: "subscription".into(),
                 parts: vec![

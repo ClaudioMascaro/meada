@@ -22,6 +22,52 @@ fn both_repositories_link_to_each_other_through_a_variable_and_a_host() {
 }
 
 #[test]
+fn a_root_host_cannot_select_between_two_python_applications() {
+    let (storefront, inventory) = xlang("xlang_independent_apps");
+    let exported = || Engine::open(&storefront).unwrap().export().unwrap();
+    let reserve = |export: &str| {
+        let graph: serde_json::Value = serde_json::from_str(export).unwrap();
+        graph["links"].as_array().unwrap().iter().any(|link| {
+            link["provider"]
+                .as_str()
+                .is_some_and(|s| s.ends_with("::inventory/main.py::reserve"))
+                && link["reason"]
+                    .as_str()
+                    .is_some_and(|s| s.contains("inventory.example.com"))
+                && link["level"] == "exact"
+        })
+    };
+    assert!(reserve(&exported()));
+    let main = inventory.join("inventory/main.py");
+    let original = fs::read_to_string(&main).unwrap();
+    fs::write(&main, format!("{original}\nbilling = FastAPI()\n@billing.get('/billing')\ndef billing_status():\n    return 'ok'\n")).unwrap();
+    fs::write(
+        storefront.join("src/billing.ts"),
+        "export function billing(){return fetch('https://inventory.example.com/billing');}\n",
+    )
+    .unwrap();
+    let shared = exported();
+    assert!(!reserve(&shared));
+    let shared: serde_json::Value = serde_json::from_str(&shared).unwrap();
+    assert!(shared["links"].as_array().unwrap().iter().all(|l| {
+        !l["provider"]
+            .as_str()
+            .is_some_and(|s| s.ends_with("::billing_status"))
+            || l["level"] != "exact"
+    }));
+    fs::write(&main, original).unwrap();
+    let source = "from fastapi import FastAPI\napp = FastAPI()\n@app.get('/health')\ndef health():\n    return 'ok'\n";
+    let sibling = inventory.join("inventory/notifications.py");
+    fs::write(&sibling, source).unwrap();
+    assert!(!reserve(&exported()));
+    let other = inventory.join("notifications");
+    fs::create_dir(&other).unwrap();
+    fs::write(other.join("__init__.py"), "").unwrap();
+    fs::rename(sibling, other.join("main.py")).unwrap();
+    assert!(!reserve(&exported()));
+}
+
+#[test]
 fn two_exports_of_the_cross_language_fixture_are_byte_identical() {
     let export = |case| {
         let (storefront, inventory) = xlang(case);

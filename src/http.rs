@@ -784,10 +784,35 @@ impl ContractKind for Http {
                 }
             }
         }
+        let mut route_files = export
+            .providers
+            .iter()
+            .filter(|p| route(&p.contract).is_some())
+            .filter_map(|p| path_of(&p.site, &repo.identity));
+        let single_route_file = route_files
+            .next()
+            .filter(|file| route_files.all(|other| other == *file))
+            .map(str::to_owned);
         export.providers.extend(documented);
         index::sort_providers(&mut export.providers);
-        let owner =
-            |path: &str| crate::package::owner_of(&export.manifests, path).map(|m| m.path.as_str());
+        // A package without a build manifest can still contain the entire application.
+        let flat_source_dir = export
+            .files
+            .first()
+            .map(|f| directory(&f.path))
+            .filter(|dir| {
+                !dir.is_empty()
+                    && !dir.contains('/')
+                    && export.files.iter().all(|f| directory(&f.path) == *dir)
+                    && ((*dir == "Sources"
+                        && export.files.iter().all(|f| f.path.ends_with(".swift")))
+                        || export
+                            .files
+                            .iter()
+                            .any(|f| f.path.ends_with("/__init__.py"))
+                            && export.files.iter().all(|f| f.path.ends_with(".py")))
+            });
+        let owner = |path: &str| crate::package::owner_of(&export.manifests, path);
         let builds: Vec<_> = export
             .iac
             .iter()
@@ -810,6 +835,22 @@ impl ContractKind for Http {
                 })
                 .max_by_key(|s| s.len())
         };
+        let service = |file: &str| (owner(file).map(|m| m.path.as_str()), boundary(file));
+        let mut applications = HashMap::new();
+        for p in &export.providers {
+            if let Some(crate::contract::ReceiverIdentity::HttpApplication {
+                application_file,
+                single_application,
+            }) = &p.identity
+            {
+                let unique = applications
+                    .entry(service(application_file))
+                    .or_insert_with(|| Some(application_file.clone()));
+                if !single_application || unique.as_ref() != Some(application_file) {
+                    *unique = None;
+                }
+            }
+        }
         for p in &mut export.providers {
             let Some((_, path)) = route(&p.contract) else {
                 continue;
@@ -836,14 +877,24 @@ impl ContractKind for Http {
                 continue;
             };
             let unit = boundary(file);
+            let project = owner(file);
             let shares_unit = |origin: &str| {
-                if owner(origin) != owner(file) || boundary(origin) != unit {
+                let local = (project.map(|m| m.path.as_str()), unit);
+                if service(origin) != local || applications.get(&local).is_some_and(Option::is_none)
+                {
+                    return false;
+                }
+                if let Some(crate::contract::ReceiverIdentity::HttpApplication {
+                    application_file,
+                    ..
+                }) = &p.identity
+                    && service(application_file) != local
+                {
                     return false;
                 }
                 if !builds.is_empty() {
                     return unit.is_some();
                 }
-                let directory = |p: &str| p.rsplit_once('/').map_or("", |(dir, _)| dir).to_owned();
                 let origin_dir = directory(origin);
                 if p.registrations.iter().any(|r| directory(r) == origin_dir) {
                     return true;
@@ -853,9 +904,36 @@ impl ContractKind for Http {
                 }
                 // A common ancestor manifest cannot assign unrelated nested servers to one unit.
                 let source_dir = directory(file);
-                source_dir == origin_dir
-                    || source_dir.strip_suffix("/src") == Some(origin_dir.as_str())
+                if source_dir == origin_dir
+                    || source_dir.strip_suffix("/src") == Some(origin_dir)
                     || origin_dir.is_empty() && source_dir == "src"
+                {
+                    return true;
+                }
+                if !origin_dir.is_empty() || single_route_file.as_deref() != Some(file) {
+                    return false;
+                }
+                match file.rsplit_once('.').map(|(_, ext)| ext) {
+                    Some("java" | "kt") => project.is_some_and(|m| {
+                        directory(&m.path).is_empty() && m.jvm_test_source(file) == Some(false)
+                    }),
+                    Some("cs") => {
+                        source_dir == "Controllers"
+                            && project
+                                .is_some_and(|m| directory(&m.path).is_empty() && m.summary.project)
+                    }
+                    Some("py" | "swift") => {
+                        flat_source_dir == Some(source_dir)
+                            && matches!(
+                                p.identity,
+                                Some(crate::contract::ReceiverIdentity::HttpApplication {
+                                    single_application: true,
+                                    ..
+                                })
+                            )
+                    }
+                    _ => false,
+                }
             };
             if shares_unit("meada.toml") {
                 p.hosts.extend(
@@ -1156,6 +1234,10 @@ impl ContractKind for Http {
 fn under(site: &str, identity: &str, dir: &str) -> bool {
     (path_of(site, identity).and_then(|p| p.strip_prefix(dir)))
         .is_some_and(|rest| rest.starts_with('/'))
+}
+
+fn directory(path: &str) -> &str {
+    path.rsplit_once('/').map_or("", |(dir, _)| dir)
 }
 
 fn path_of<'s>(site: &'s str, identity: &str) -> Option<&'s str> {

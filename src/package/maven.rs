@@ -153,19 +153,28 @@ impl Classes<'_> {
     }
 }
 
+impl Manifest {
+    pub(crate) fn jvm_test_source(&self, file: &str) -> Option<bool> {
+        let relative = match bare_directory(&self.path) {
+            "" => file,
+            dir => file.strip_prefix(dir)?.strip_prefix('/')?,
+        };
+        let root = self
+            .summary
+            .roots
+            .iter()
+            .filter(|root| {
+                relative
+                    .strip_prefix(root.as_str())
+                    .is_some_and(|r| r.starts_with('/'))
+            })
+            .max_by_key(|root| root.len())?;
+        Some(self.summary.test_roots.contains(root))
+    }
+}
+
 fn tested(manifest: &Manifest, file: &str) -> bool {
-    let relative = match bare_directory(&manifest.path) {
-        "" => Some(file),
-        dir => (file.strip_prefix(dir)).and_then(|rest| rest.strip_prefix('/')),
-    };
-    let summary = &manifest.summary;
-    let root = (summary.roots.iter())
-        .filter(|root| {
-            (relative.and_then(|f| f.strip_prefix(root.as_str())))
-                .is_some_and(|r| r.starts_with('/'))
-        })
-        .max_by_key(|root| root.len());
-    root.is_some_and(|root| summary.test_roots.contains(root))
+    manifest.jvm_test_source(file) == Some(true)
 }
 
 fn declaring<'e>(at: &Provided<'e>, manifest: &Manifest, class: &str) -> Vec<(&'e str, &'e str)> {

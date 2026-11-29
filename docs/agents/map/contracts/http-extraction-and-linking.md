@@ -42,15 +42,18 @@ An Express factory call identifies its returned handler when a synchronous local
   document by path listed adds nothing. Each provider of a documented contract, merged or not,
   takes `Provider::shape` from the first document by path that lists it, when that
   document's route has one (else the provider keeps the shape its code gives, if any; none when that
-  document's route has no shape). A document provider is a written contract: it lowers
-  no level (a host match is `exact`). A route also matches by its gateway paths: `declare`
+  document's route has no shape). A document-only route identifies a written contract.
+  A handler-specific choice or an exact handler link requires a source handler. A route also matches by its gateway paths: `declare`
   fills `Provider::gateways` (`Gateway {path, reason}`, not exported; the `[serve]` form, which
   is also the exported `Provider::gateway`, first, then the forms of each document listing the
   route: one per server path of the document, with `[serve] strip`, or the `[serve]` form when
   the document has no server path; a code route always has its `[serve]` form, a route only
   documents list has it only through a document without server paths), `Provider::hosts` (not
-  exported: `[serve] hosts` plus the host of every `servers` URL of the repository's documents,
-  checked by `link` for a `host:` consumer). `shape`, `gateways` and `hosts` are set on HTTP
+  exported). A literal host needs the serving unit that owns the route. A document must also list
+  the route. Compose builds and project ownership delimit units. A dedicated JVM source set,
+  .NET controller project or single Python package or Swift source directory can contain the
+  application's handlers. Distinct application roots inside one project or build boundary cannot identify which
+  application serves a declared host, including two constructors in the same file. `shape`, `gateways` and `hosts` are set on HTTP
   providers only; `http::gateway_contracts(provider)` yields each as
   `(contract, reason)` and `http::serves(provider, contract)`, HTTP's `serves`, is the one check of any path, through `fits` (also
   reached by open items and decision replay through the seam's `serves`, so a gateway candidate carries the provider's own

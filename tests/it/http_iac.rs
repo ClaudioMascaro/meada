@@ -717,3 +717,51 @@ fn an_unscoped_host_cannot_jump_between_independent_route_roots() {
         "{found:?}"
     );
 }
+
+#[test]
+fn two_express_applications_in_one_serving_unit_do_not_share_the_declared_host() {
+    let repo = fixture_repo(
+        "http_iac_shared_express_file",
+        "ts-basic",
+        Some("https://example.com/acme/mono.git"),
+    );
+    std::fs::write(
+        repo.join("meada.toml"),
+        "[serve]\nhosts=['shop.example.test']\n",
+    )
+    .unwrap();
+    let file = repo.join("server.ts");
+    let source = "import express from 'express';\nconst shop=express();\nshop.get('/orders',(req,res)=>res.end());\n";
+    std::fs::write(&file, source).unwrap();
+    std::fs::write(
+        repo.join("client.ts"),
+        "export function orders(){return fetch('https://shop.example.test/orders');}\n",
+    )
+    .unwrap();
+    let exact = || {
+        links(&repo).iter().any(|l| {
+            l["consumer"]
+                .as_str()
+                .is_some_and(|s| s.contains("::orders::fetch"))
+                && l["level"] == "exact"
+        })
+    };
+    assert!(exact());
+    std::fs::write(
+        &file,
+        format!(
+            "{source}\nconst billing=express();\nbilling.get('/billing',(req,res)=>res.end());\n"
+        ),
+    )
+    .unwrap();
+    assert!(!exact());
+    std::fs::write(
+        repo.join("client.ts"),
+        "export function orders(){return fetch('https://shop.example.test/billing');}\n",
+    )
+    .unwrap();
+    assert!(!exact());
+    std::fs::write(&file, source).unwrap();
+    std::fs::write(repo.join("billing.ts"),"import express from 'express';\nconst billing=express();\nbilling.get('/billing',(req,res)=>res.end());\n").unwrap();
+    assert!(!exact());
+}
