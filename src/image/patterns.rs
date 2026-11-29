@@ -30,7 +30,8 @@ impl Builder<'_> {
     }
 
     fn ambiguous(&self) -> bool {
-        self.names().is_some_and(|names| names.distinct > 1)
+        self.provider.cap != Some(crate::contract::Level::Declared)
+            && self.names().is_some_and(|names| names.distinct > 1)
     }
 
     fn evaluate<'a>(&self, decision: &'a Decision, exports: &[Export]) -> Result<&'a str, Cause> {
@@ -151,9 +152,13 @@ pub(super) fn active_match(exports: &[Export], provider: &Provider, contract: &s
 
 fn builders(export: &Export) -> Vec<Builder<'_>> {
     let mut seen = BTreeSet::new();
+    // A template shares candidate names with an expression but never owns its decision.
+    let declared = |p: &&Provider| p.cap == Some(crate::contract::Level::Declared);
     export
         .providers
         .iter()
+        .filter(|p| !declared(p))
+        .chain(export.providers.iter().filter(declared))
         .filter(|p| p.contract.starts_with("image::") && seen.insert(&p.contract))
         .map(|provider| Builder { export, provider })
         .collect()
@@ -164,6 +169,26 @@ pub(super) fn builder<'a>(exports: &'a [Export], provider: &'a Provider) -> Opti
     let export = exports.iter().find(|e| e.repository == repository)?;
     let builder = Builder { export, provider };
     builder.ambiguous().then_some(builder)
+}
+
+pub(super) fn several(exports: &[Export], provider: &Provider) -> Option<Vec<String>> {
+    if provider.cap != Some(crate::contract::Level::Declared) {
+        return None;
+    }
+    let export = exports
+        .iter()
+        .find(|e| e.repository == super::repository(&provider.site))?;
+    let b = Builder { export, provider };
+    let names = b.names().filter(|n| n.distinct > 1)?;
+    Some(
+        names
+            .candidates
+            .iter()
+            .map(|c| c.contract.clone())
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect(),
+    )
 }
 
 pub(super) fn handles(decision: &Decision) -> bool {

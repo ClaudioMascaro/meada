@@ -1,0 +1,12 @@
+name: images
+on: push
+jobs:
+  orders:
+    uses: acme/ci/.github/workflows/build.yml@v1
+    with: {image_name: acme/orders, context: services/orders}
+  jobs:
+    uses: acme/ci/.github/workflows/build.yml@v1
+    with: {image_name: acme/jobs, context: services/jobs}
+  shop:
+    uses: acme/ci/.github/workflows/build.yml@v1
+    with: {image_name: acme/shop, context: services/shop}

@@ -14,6 +14,8 @@ use std::path::Path;
 #[derive(Default, Serialize, Deserialize)]
 pub(super) struct Summary {
     pub builders: Vec<Builder>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub refused: Vec<Refused>,
     pub runners: Vec<Runner>,
     #[serde(default)]
     pub code: Vec<super::code::Code>,
@@ -40,7 +42,24 @@ pub(super) struct ChartEnv {
 }
 
 #[derive(Serialize, Deserialize)]
+pub(super) struct Refused {
+    pub at: String,
+    pub why: Why,
+}
+#[derive(Serialize, Deserialize)]
+pub(super) enum Why {
+    NoImageInput(String),
+    NoDockerfile(String),
+}
+
+#[derive(Serialize, Deserialize)]
 pub(super) struct Builder {
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub template: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub context: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dockerfile: Option<String>,
     pub image: String,
     pub at: String,
     pub inferred: bool,
@@ -91,6 +110,9 @@ fn builder(out: &mut Summary, image: &str, at: &str, inferred: bool) {
     if let Some(image) = evaluated(image) {
         out.bytes += cost;
         out.builders.push(Builder {
+            template: false,
+            context: None,
+            dockerfile: None,
             inferred: inferred || image.contains('*'),
             image,
             at: at.into(),
@@ -119,7 +141,9 @@ pub(super) fn read(
             out.code.push(code);
         }
     }
-    if !legacy_file(path) {
+    let templates = &facts.declared.builders;
+    let yaml = path.ends_with(".yaml") || path.ends_with(".yml");
+    if !legacy_file(path) && (templates.is_empty() || !yaml) {
         return out;
     }
     if path.ends_with("pom.xml") {
@@ -159,6 +183,34 @@ pub(super) fn read(
     }) else {
         return out;
     };
+    if yaml && !templates.is_empty() {
+        for call in super::builder::calls(
+            path,
+            &docs,
+            templates,
+            IMAGE_STORED_MAX.saturating_sub(out.bytes),
+        ) {
+            out.bytes += 128
+                + call.at.len() * 2
+                + call.image.as_ref().map_or_else(String::len, String::len)
+                + call.context.as_ref().map_or(0, String::len)
+                + call.dockerfile.as_ref().map_or(0, String::len);
+            match call.image {
+                Ok(image) => out.builders.push(Builder {
+                    image,
+                    at: call.at,
+                    inferred: call.inferred,
+                    template: true,
+                    context: call.context,
+                    dockerfile: call.dockerfile,
+                }),
+                Err(name) => out.refused.push(Refused {
+                    at: call.at,
+                    why: Why::NoImageInput(name),
+                }),
+            }
+        }
+    }
     if values {
         chart_values(
             root,
@@ -595,7 +647,30 @@ fn workflow(path: &str, doc: &Value, out: &mut Summary) {
             let at = format!("{path}#{}", config_values::key_path(&steps));
             if key == "tags" {
                 for tag in tags.split([',', '\n']).map(str::trim) {
+                    let n = out.builders.len();
                     builder(out, tag, &at, false);
+                    if let Some(b) = out.builders.get_mut(n) {
+                        let input = &step["with"];
+                        if input.get("build-contexts").is_none() {
+                            let context = input
+                                .get("context")
+                                .map_or(Some("."), Value::as_str)
+                                .and_then(super::builder::repo_path);
+                            let dockerfile =
+                                context.as_ref().and_then(|c| match input.get("file") {
+                                    Some(v) => super::builder::repo_path(v.as_str()?),
+                                    None => super::builder::repo_path(&format!("{c}/Dockerfile")),
+                                });
+                            if let (Some(context), Some(dockerfile)) = (context, dockerfile) {
+                                let bytes = context.len() + dockerfile.len();
+                                if bytes <= IMAGE_STORED_MAX.saturating_sub(out.bytes) {
+                                    out.bytes += bytes;
+                                    b.context = Some(context);
+                                    b.dockerfile = Some(dockerfile);
+                                }
+                            }
+                        }
+                    }
                 }
             } else {
                 for line in tags.lines().map(str::trim) {

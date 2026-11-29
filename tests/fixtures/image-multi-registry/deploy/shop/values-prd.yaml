@@ -1,0 +1,2 @@
+image: {repository: registry-b.example.com/acme/shop}
+ingress: {enabled: true, hosts: [{host: shop.example.com}]}

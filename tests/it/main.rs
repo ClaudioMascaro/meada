@@ -13,6 +13,7 @@ mod azure;
 mod azure_sdk;
 mod base_url;
 mod benchmark;
+mod builders;
 mod cargo;
 mod channel_clients;
 mod channel_queries;

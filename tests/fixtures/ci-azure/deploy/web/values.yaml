@@ -1,0 +1,2 @@
+image: {repository: acr.example.com/acme/web}
+ingress: {enabled: true, hosts: [web.example.com]}

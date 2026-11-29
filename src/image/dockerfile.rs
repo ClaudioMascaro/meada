@@ -440,6 +440,19 @@ fn fits(tokens: &[Tok], name: &str) -> bool {
 
 /// What is at `path`: the kind of its first step that is missing, a link or no directory, else of
 /// its last. Every step is probed, so a refresh sees one change.
+pub(super) fn file_matches(pattern: &str, file: &str) -> bool {
+    let mut names = file.split('/');
+    pattern.split('/').all(|segment| {
+        names.next().is_some_and(|name| {
+            if segment.contains(['*', '?', '[']) {
+                compile(segment).is_some_and(|tokens| fits(&tokens, name))
+            } else {
+                segment == name
+            }
+        })
+    }) && names.next().is_none()
+}
+
 fn reach(root: &Path, path: &str) -> Probe {
     let (mut at, mut last) = (String::new(), Probe::Dir);
     let mut steps = path

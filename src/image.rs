@@ -9,6 +9,7 @@ use crate::workspace::Repository;
 use serde_json::Value;
 use std::collections::HashSet;
 
+mod builder;
 mod chart;
 pub(crate) mod code;
 mod config;
@@ -97,12 +98,33 @@ impl ContractKind for Image {
             .filter(|n| builds && n.ty == crate::iac::actions::STEP)
             .map(|n| (n.path.as_str(), n.address.as_str()))
             .collect();
+        let sites: HashSet<_> = export
+            .iac
+            .iter()
+            .filter(|n| {
+                builds
+                    && matches!(
+                        n.ty.as_str(),
+                        crate::iac::actions::JOB | crate::iac::actions::STEP
+                    )
+            })
+            .map(|n| (n.path.as_str(), n.address.as_str()))
+            .collect();
         for (_, summary) in &mut read {
             for side in summary.builders.drain(..) {
+                let site = if side.template {
+                    side.at
+                        .split_once('#')
+                        .filter(|at| sites.contains(at))
+                        .map(|(file, key)| format!("{}::{file}::{key}", repo.identity))
+                } else {
+                    step(&steps, &export.repository, &side.at)
+                };
                 export.providers.push(Provider {
+                    cap: (side.template && !side.inferred && side.image.contains('*'))
+                        .then_some(Level::Declared),
                     contract: format!("image::{}", side.image),
-                    site: step(&steps, &export.repository, &side.at)
-                        .unwrap_or_else(|| repo.identity.clone()),
+                    site: site.unwrap_or_else(|| repo.identity.clone()),
                     at: Some(side.at.clone()),
                     evidence: side.inferred.then_some(side.at),
                     ..Provider::default()
@@ -278,10 +300,14 @@ impl ContractKind for Image {
             } else {
                 Level::Exact
             });
-            let builder_level = if p.evidence.is_some() || pattern {
+            let builder_level = if p.evidence.is_some() || contract.contains('*') {
                 Level::Inferred
             } else {
-                Level::Exact
+                p.cap.unwrap_or(if p.contract.contains('*') {
+                    Level::Inferred
+                } else {
+                    Level::Exact
+                })
             };
             let mut level = runner.max(builder_level);
             let mut reason: String = if evidence.is_empty() {
@@ -293,7 +319,10 @@ impl ContractKind for Image {
                 reason.push_str(&format!("; pattern {} on {contract}", p.contract));
             }
             let mut attribution = None;
-            if let Some(choice) = patterns::builder(exports, p) {
+            if patterns::several(exports, p).is_some() {
+                level = Level::Inferred;
+                reason.push_str("; multiple literal runner names");
+            } else if let Some(choice) = patterns::builder(exports, p) {
                 match choice.selected() {
                     Some((selected, decision)) => {
                         if selected != contract {
@@ -331,9 +360,9 @@ impl ContractKind for Image {
                 p.contract.clone(),
             );
             // With whether the builder's own name is evidence, not a literal.
-            let found = (p.evidence.is_some(), link);
+            let found = (p.evidence.is_some(), p.cap == Some(Level::Declared), link);
             let prior = candidates.entry(key).or_insert_with(|| found.clone());
-            if (found.1.level, &found.1.reason) < (prior.1.level, &prior.1.reason) {
+            if (found.2.level, &found.2.reason) < (prior.2.level, &prior.2.reason) {
                 *prior = found;
             }
         }
@@ -346,21 +375,23 @@ impl ContractKind for Image {
             .retain(|(repository, _, c), _| !c.contains('*') || !literal.contains(repository));
         // Of the sites of one repository that build one image, those on its best evidence
         // link: a Compose default beside a CI step that names the image adds no link.
-        let rank = |(weak, link): &(bool, Link)| (link.level, *weak);
+        // A declared wildcard and a wildcard supplied by an expression have independent evidence.
+        let rank = |(weak, _, link): &(bool, bool, Link)| (link.level, *weak);
         let mut best = std::collections::HashMap::new();
         for ((repository, _, contract), found) in &candidates {
-            let held = (best.entry((*repository, contract.clone()))).or_insert(rank(found));
+            let held =
+                (best.entry((*repository, contract.clone(), found.1))).or_insert(rank(found));
             *held = rank(found).min(*held);
         }
         candidates.retain(|(repository, _, contract), found| {
-            best[&(*repository, contract.clone())] == rank(found)
+            best[&(*repository, contract.clone(), found.1)] == rank(found)
         });
         // Several CI steps of a repository that build one image are one candidate.
         let builders = (candidates.keys())
             .map(|(repository, _, contract)| (*repository, contract.as_str()))
             .collect::<std::collections::BTreeSet<_>>()
             .len();
-        let mut links: Vec<Link> = candidates.into_values().map(|(_, link)| link).collect();
+        let mut links: Vec<Link> = candidates.into_values().map(|(_, _, link)| link).collect();
         if builders > 1 {
             for l in &mut links {
                 l.level = Level::Ambiguous;

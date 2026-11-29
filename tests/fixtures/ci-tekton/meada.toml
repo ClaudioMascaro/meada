@@ -1,0 +1,16 @@
+[[helm_image]]
+key = "image"
+[[helm_host]]
+key = "ingress.hosts"
+[[helm_env]]
+key = "env"   # a name-to-value mapping or a Kubernetes env list
+
+[[builder]]
+files = "tekton/*.yaml"
+at = "spec.tasks[*]"
+callee = "taskRef.name"
+calls = "kaniko"
+inputs = "params"
+image = "{IMAGE}"
+context = "{CONTEXT|.}"
+dockerfile = "{DOCKERFILE|Dockerfile}"
