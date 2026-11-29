@@ -26,6 +26,8 @@ pub(super) struct Summary {
     pub chart: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hosts: Vec<(String, String)>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub skip_chart_status: bool,
     #[serde(skip)]
     bytes: usize,
 }
@@ -93,8 +95,6 @@ fn legacy_file(path: &str) -> bool {
             && (name.ends_with(".yaml") || name.ends_with(".yml")))
 }
 
-/// Whether the file at `path` is, by its name alone, a GitHub workflow, a Compose or Skaffold
-/// file, or a Maven or Gradle build. The reader also inspects Helm values files (`legacy_file`).
 pub(crate) fn named_file(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
     (path.starts_with(".github/workflows/") && (path.ends_with(".yml") || path.ends_with(".yaml")))
@@ -427,6 +427,8 @@ fn chart_values(
         );
     }
     let active = chart_doc.is_some() && !vendored;
+    out.skip_chart_status = !out.chart.is_empty()
+        && (vendored || chart_doc.as_ref().is_some_and(|c| c["type"] == "library"));
     let keys = if active {
         declared.helm_image.as_slice()
     } else {

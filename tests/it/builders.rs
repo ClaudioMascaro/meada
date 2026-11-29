@@ -159,39 +159,74 @@ jobs:
 
 #[test]
 fn a_template_star_over_one_literal_name_links_declared_and_expressions_are_inferred() {
-    let repo = fixture_repo("builder_provenance", "helm-umbrella", None);
-    let values = repo.join("charts/shop-stack/values.yaml");
-    let only_orders = std::fs::read_to_string(&values)
-        .unwrap()
-        .replace("repository: acme/jobs", "repository: ''");
-    std::fs::write(values, only_orders).unwrap();
+    let repo = fixture_repo("builder_provenance", "ci-step-action", None);
     let workflow = repo.join(".github/workflows/build.yml");
     let original = std::fs::read_to_string(&workflow).unwrap();
     for (input, want) in [
-        ("acme/orders", "declared"),
+        ("acme/web", "declared"),
         ("acme/${{ inputs.n }}", "inferred"),
     ] {
         std::fs::write(
             &workflow,
-            original.replace("acme/orders", &format!("'{input}'")),
+            original.replace("acme/web", &format!("'{input}'")),
         )
         .unwrap();
         let e: Value =
             serde_json::from_str(&Engine::open(&repo).unwrap().export().unwrap()).unwrap();
+        let images: Vec<_> = e["consumers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|c| c["contract"].as_str())
+            .filter(|c| c.starts_with("image::"))
+            .collect();
+        assert_eq!(images, ["image::registry.example.com/acme/web"]);
         let links: Vec<_> = e["links"]
             .as_array()
             .unwrap()
             .iter()
-            .filter(|row| {
-                row["provider"]
-                    .as_str()
-                    .is_some_and(|p| p.ends_with("::jobs.orders"))
-                    && row["consumer"].as_str().is_some_and(|p| {
-                        p.ends_with("::charts/shop-stack/values-stg.yaml::api.image.repository")
-                    })
-            })
+            .filter(|row| row["contract"] == images[0])
             .collect();
         assert_eq!(links.len(), 1, "{input}: {links:?}");
         assert_eq!(links[0]["level"], want, "{input}: {links:?}");
     }
+}
+
+#[test]
+fn status_names_build_inputs_and_ambiguous_names() {
+    let repo = fixture_repo("builder_status_inputs", "helm-umbrella", None);
+    let path = repo.join(".github/workflows/build.yml");
+    let text = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(&path, text.replace("image_name: acme/orders, ", "")).unwrap();
+    let lines = Engine::open(&repo)
+        .unwrap()
+        .status_report()
+        .unwrap()
+        .1
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>();
+    assert!(
+        lines
+            .iter()
+            .any(|line| line.contains("jobs.orders") && line.contains("image_name")),
+        "{lines:?}"
+    );
+    let repo = fixture_repo("builder_status_names", "image-multi-registry", None);
+    let lines = Engine::open(&repo)
+        .unwrap()
+        .status_report()
+        .unwrap()
+        .1
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>();
+    assert!(
+        lines
+            .iter()
+            .any(|line| line.contains("registry-a.example.com/acme/shop")
+                && line.contains("registry-b.example.com/acme/shop")
+                && line.contains("jobs.shop")),
+        "{lines:?}"
+    );
 }

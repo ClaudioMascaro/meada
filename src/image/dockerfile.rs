@@ -592,11 +592,7 @@ pub(super) fn built(
     })
 }
 
-/// The executions of a Compose service that builds from a context of the repository: one per path
-/// its Dockerfile takes, or one of the whole context at `inferred` when the Dockerfile is not
-/// read. A service whose Dockerfile has no local source runs its context at inferred. `room` is what the
-/// summary may still store; a build whose paths do not fit is not read, and one that cannot store
-/// even that runs nothing here.
+/// A partial or upstream-only build falls back to its context at inferred.
 pub(super) fn executions(root: &Path, node: &Node, room: usize) -> Vec<Code> {
     let Some(context) = node.build.as_ref().filter(|_| {
         node.ty == "service"

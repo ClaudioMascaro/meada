@@ -363,8 +363,6 @@ impl ContractKind for Image {
             .collect::<std::collections::BTreeSet<_>>();
         candidates
             .retain(|(repository, _, c), _| !c.contains('*') || !literal.contains(repository));
-        // Of the sites of one repository that build one image, those on its best evidence
-        // link: a Compose default beside a CI step that names the image adds no link.
         // A declared wildcard and a wildcard supplied by an expression have independent evidence.
         let rank = |(weak, _, link): &(bool, bool, Link)| (link.level, *weak);
         let mut best = std::collections::HashMap::new();
@@ -431,7 +429,7 @@ impl ContractKind for Image {
         _: &Repository,
         export: &Export,
         exports: &[Export],
-        _: &[Link],
+        links: &[Link],
     ) -> Vec<String> {
         let mut asked = std::collections::HashMap::<String, (bool, bool)>::new();
         let mut scoped = |contract: &str| {
@@ -490,6 +488,7 @@ impl ContractKind for Image {
                 );
             }
         }
+        rows.extend(chain_status(export, exports, links));
         rows.into_iter().collect()
     }
     fn executions(&self, exports: &[Export], links: &[Link]) -> Vec<meada_core::export::Execution> {
@@ -594,6 +593,99 @@ impl ContractKind for Image {
         }
         lines
     }
+}
+
+fn chain_status(export: &Export, exports: &[Export], links: &[Link]) -> Vec<String> {
+    use crate::msg::Msg;
+    use std::collections::{BTreeMap, BTreeSet};
+    let mut lines = Vec::new();
+    let mut charts = BTreeMap::new();
+    for (file, summary) in summaries(export) {
+        if !summary.chart.is_empty() && !summary.skip_chart_status {
+            let chart = crate::config_values::parent(&file).to_owned();
+            let runners = charts.entry(chart).or_insert_with(Vec::new);
+            runners.extend(
+                summary
+                    .runners
+                    .iter()
+                    .map(|r| format!("{}::{file}::{}", export.repository, r.key)),
+            );
+        }
+        let template_sites: BTreeSet<_> = summary
+            .builders
+            .iter()
+            .filter(|builder| builder.template)
+            .map(|builder| builder.at.as_str())
+            .collect();
+        for refused in summary.refused {
+            let at = &refused.at;
+            let line = match &refused.why {
+                config::Why::NoImageInput(input) => Msg::BuilderNoImage { at, input }.text(),
+                config::Why::NoDockerfile(dockerfile) if template_sites.contains(at.as_str()) => {
+                    Msg::BuilderNoDockerfile { at, dockerfile }.text()
+                }
+                config::Why::NoDockerfile(_) => continue,
+            };
+            lines.push(line);
+        }
+        for built in summary.built {
+            for source in &built.missing {
+                lines.push(
+                    Msg::DockerfileSourceMissing {
+                        dockerfile: &built.dockerfile,
+                        source,
+                    }
+                    .text(),
+                );
+            }
+        }
+    }
+    if !charts.is_empty() {
+        let running: BTreeSet<_> = rows::image_rows(exports, links)
+            .into_iter()
+            .map(|r| r.workload)
+            .collect();
+        for (chart, runners) in charts {
+            if !runners.iter().any(|site| running.contains(site)) {
+                lines.push(Msg::ChartRunsNoCode { chart: &chart }.text());
+            }
+        }
+    }
+    for provider in &export.providers {
+        if let Some(names) = patterns::several(exports, provider) {
+            let at = provider.at.as_deref().unwrap_or(&provider.site);
+            lines.push(
+                Msg::TemplateNames {
+                    at,
+                    names: &names.join(", "),
+                }
+                .text(),
+            );
+        }
+    }
+    let mut images = BTreeMap::new();
+    for link in links.iter().filter(|l| {
+        l.contract.starts_with("image::") && repository(&l.provider) == export.repository
+    }) {
+        images
+            .entry(&link.contract)
+            .or_insert_with(Vec::new)
+            .push(link);
+    }
+    for (image, links) in images {
+        if let Err(rows::NoDir::Packages(dirs)) =
+            rows::provider_dir(exports, &export.repository, &links)
+        {
+            lines.push(
+                Msg::ImagePackages {
+                    image,
+                    packages: &dirs.join(", "),
+                }
+                .text(),
+            );
+        }
+    }
+    lines
 }
 
 fn chart_envs(repo: &Repository, export: &mut Export, path: &str, envs: Vec<config::ChartEnv>) {

@@ -16,7 +16,7 @@ pub(crate) struct Pair {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) enum Unpaired {
+pub enum Unpaired {
     Disagree {
         env: String,
     },

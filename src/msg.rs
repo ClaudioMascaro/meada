@@ -256,6 +256,33 @@ pub enum Msg<'a> {
         path: &'a str,
     },
     /// A Client declaration (`[[channel_client]]`) whose `call` no call of the repository
+    BaseUrlUnpaired {
+        variable: &'a str,
+        cause: &'a crate::image::pairing::Unpaired,
+    },
+    BuilderNoImage {
+        at: &'a str,
+        input: &'a str,
+    },
+    BuilderNoDockerfile {
+        at: &'a str,
+        dockerfile: &'a str,
+    },
+    ImagePackages {
+        image: &'a str,
+        packages: &'a str,
+    },
+    DockerfileSourceMissing {
+        dockerfile: &'a str,
+        source: &'a str,
+    },
+    TemplateNames {
+        at: &'a str,
+        names: &'a str,
+    },
+    ChartRunsNoCode {
+        chart: &'a str,
+    },
     /// resolves to: it makes no side.
     ChannelClientUnmatched {
         call: &'a str,
@@ -2133,6 +2160,141 @@ impl Msg<'_> {
                 format!("{path}: left out, the grammar misreads it: no symbols or calls"),
                 format!("{path}: deixado de fora, a gramática o lê errado: sem símbolos nem chamadas"),
                 format!("{path}: dejado fuera, la gramática lo lee mal: sin símbolos ni llamadas"),
+            ),
+            Msg::BaseUrlUnpaired { variable, cause } => {
+                use crate::image::pairing::Unpaired;
+                match cause {
+                    Unpaired::Disagree { env } => pick(
+                        format!(
+                            "Base URL {variable}: charts disagree on the host or path in {env}"
+                        ),
+                        format!(
+                            "URL base {variable}: os charts divergem sobre o host ou caminho em {env}"
+                        ),
+                        format!(
+                            "URL base {variable}: los charts difieren en el host o la ruta en {env}"
+                        ),
+                    ),
+                    Unpaired::Unlisted { env, host } => pick(
+                        format!("Base URL {variable}: no chart lists {host} in {env}"),
+                        format!("URL base {variable}: nenhum chart lista {host} em {env}"),
+                        format!("URL base {variable}: ningún chart enumera {host} en {env}"),
+                    ),
+                    Unpaired::ListedTwice { env, host, charts } => {
+                        let charts = charts.join(", ");
+                        pick(
+                            format!(
+                                "Base URL {variable}: several charts list {host} in {env} ({charts})"
+                            ),
+                            format!(
+                                "URL base {variable}: vários charts listam {host} em {env} ({charts})"
+                            ),
+                            format!(
+                                "URL base {variable}: varios charts enumeran {host} en {env} ({charts})"
+                            ),
+                        )
+                    }
+                    Unpaired::ProviderLacks { env, chart } => pick(
+                        format!("Base URL {variable}: chart {chart} has no values file for {env}"),
+                        format!(
+                            "URL base {variable}: o chart {chart} não tem arquivo de valores para {env}"
+                        ),
+                        format!(
+                            "URL base {variable}: el chart {chart} carece de archivo de valores para {env}"
+                        ),
+                    ),
+                    Unpaired::Apart { dirs } => {
+                        let dirs = dirs.join(", ");
+                        pick(
+                            format!(
+                                "Base URL {variable}: chart environments resolve to different directories or paths ({dirs})"
+                            ),
+                            format!(
+                                "URL base {variable}: os ambientes dos charts resolvem para diretórios ou caminhos diferentes ({dirs})"
+                            ),
+                            format!(
+                                "URL base {variable}: los entornos de los charts resuelven a directorios o rutas diferentes ({dirs})"
+                            ),
+                        )
+                    }
+                    Unpaired::NoHost => pick(
+                        format!("Base URL {variable}: the chart values give no literal host"),
+                        format!(
+                            "URL base {variable}: os valores do chart não fornecem host literal"
+                        ),
+                        format!(
+                            "URL base {variable}: los valores del chart carecen de un host literal"
+                        ),
+                    ),
+                    Unpaired::Infrastructure => pick(
+                        format!(
+                            "Base URL {variable}: a workload supplies an unread or different base URL"
+                        ),
+                        format!(
+                            "URL base {variable}: um workload fornece uma URL base ilegível ou diferente"
+                        ),
+                        format!(
+                            "URL base {variable}: una carga de trabajo proporciona una URL base ilegible o diferente"
+                        ),
+                    ),
+                    Unpaired::Peer => pick(
+                        format!("Base URL {variable}: a peer names this variable as base_url_env"),
+                        format!("URL base {variable}: um peer declara a variável em base_url_env"),
+                        format!("URL base {variable}: un peer declara la variable en base_url_env"),
+                    ),
+                    Unpaired::Uncertain { missing, image } => pick(
+                        format!(
+                            "Base URL {variable}: image {image} lacks declared {missing} evidence"
+                        ),
+                        format!(
+                            "URL base {variable}: a imagem {image} carece de evidência declarada de {missing}"
+                        ),
+                        format!(
+                            "URL base {variable}: la imagen {image} carece de evidencia declarada de {missing}"
+                        ),
+                    ),
+                    Unpaired::NoDirectory { image } => pick(
+                        format!(
+                            "Base URL {variable}: the build for {image} has no single provider directory"
+                        ),
+                        format!(
+                            "URL base {variable}: o build de {image} não identifica um único diretório provedor"
+                        ),
+                        format!(
+                            "URL base {variable}: la compilación de {image} no identifica un único directorio proveedor"
+                        ),
+                    ),
+                }
+            }
+            Msg::BuilderNoImage { at, input } => pick(
+                format!("Builder {at} lacks image input {input}"),
+                format!("O builder {at} não recebeu a entrada de imagem {input}"),
+                format!("Al builder {at} le falta la entrada de imagen {input}"),
+            ),
+            Msg::BuilderNoDockerfile { at, dockerfile } => pick(
+                format!("Builder {at} cannot find Dockerfile {dockerfile}"),
+                format!("O builder {at} não encontrou o Dockerfile {dockerfile}"),
+                format!("El builder {at} no encontró el Dockerfile {dockerfile}"),
+            ),
+            Msg::ImagePackages { image, packages } => pick(
+                format!("Image {image} is built from several packages ({packages})"),
+                format!("A imagem {image} é construída a partir de vários pacotes ({packages})"),
+                format!("La imagen {image} se construye desde varios paquetes ({packages})"),
+            ),
+            Msg::DockerfileSourceMissing { dockerfile, source } => pick(
+                format!("Dockerfile {dockerfile} copies a missing local source ({source})"),
+                format!("O Dockerfile {dockerfile} copia uma origem local ausente ({source})"),
+                format!("El Dockerfile {dockerfile} copia un origen local ausente ({source})"),
+            ),
+            Msg::TemplateNames { at, names } => pick(
+                format!("Builder {at} matches several literal image names ({names})"),
+                format!("O builder {at} corresponde a várias imagens literais ({names})"),
+                format!("El builder {at} coincide con varias imágenes literales ({names})"),
+            ),
+            Msg::ChartRunsNoCode { chart } => pick(
+                format!("The images of chart {chart} reach no code"),
+                format!("As imagens do chart {chart} não alcançam código"),
+                format!("Las imágenes del chart {chart} no llegan a ningún código"),
             ),
             Msg::ChannelClientUnmatched { call } => pick(
                 format!("meada.toml channel_client {call}: no call of the repository resolves to it, so it makes no channel side"),

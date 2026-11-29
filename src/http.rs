@@ -1175,6 +1175,12 @@ impl ContractKind for Http {
             }
             .text()
         }));
+        lines.extend(
+            export
+                .unpaired
+                .iter()
+                .map(|(variable, cause)| Msg::BaseUrlUnpaired { variable, cause }.text()),
+        );
         lines
     }
 

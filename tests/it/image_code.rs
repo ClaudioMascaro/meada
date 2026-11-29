@@ -138,3 +138,81 @@ fn two_dockerfiles_in_one_package_keep_one_directory() {
         )
     );
 }
+
+#[test]
+fn status_names_broken_image_inputs_and_charts_without_code() {
+    let status = |repo: &Path| {
+        Engine::open(repo)
+            .unwrap()
+            .status_report()
+            .unwrap()
+            .1
+            .into_iter()
+            .flatten()
+            .collect::<Vec<_>>()
+    };
+    for (fixture, fields) in [
+        (
+            "image-build-output",
+            vec!["svc/Dockerfile", "svc/target/app.jar"],
+        ),
+        (
+            "image-two-packages",
+            vec!["ghcr.io/acme/app", "apps/a", "apps/b"],
+        ),
+    ] {
+        let repo = fixture_repo("image_status_explanation", fixture, None);
+        let lines = status(&repo);
+        assert!(
+            lines
+                .iter()
+                .any(|line| fields.iter().all(|field| line.contains(*field))),
+            "{fixture}: {lines:?}"
+        );
+    }
+    let repo = fixture_repo("builder_status_dockerfile", "helm-umbrella", None);
+    fs::remove_file(repo.join("services/orders/Dockerfile")).unwrap();
+    let lines = status(&repo);
+    assert!(
+        lines
+            .iter()
+            .any(|line| line.contains("services/orders/Dockerfile")
+                && line.contains(".github/workflows/build.yml#jobs.orders")),
+        "{lines:?}"
+    );
+    for part in ["builder", "image"] {
+        let repo = fixture_repo("chart_status_no_code", "helm-env-root", None);
+        if part == "builder" {
+            fs::remove_file(repo.join(".github/workflows/build.yml")).unwrap();
+        } else {
+            let path = repo.join("chart/api/values.yaml");
+            let text = fs::read_to_string(&path)
+                .unwrap()
+                .replace("repository: ghcr.io/acme/svc", "repository: ''");
+            fs::write(path, text).unwrap();
+        }
+        let lines = status(&repo);
+        assert!(
+            lines
+                .iter()
+                .any(|l| l.contains("chart/api ") && l.contains("reach no code")),
+            "{part}: {lines:?}"
+        );
+    }
+    let library = fixture_repo("chart_status_library", "helm-env-root", None);
+    fs::remove_file(library.join(".github/workflows/build.yml")).unwrap();
+    let chart = library.join("chart/api/Chart.yaml");
+    let manifest = fs::read_to_string(&chart).unwrap();
+    fs::write(&chart, format!("{manifest}\ntype: library\n")).unwrap();
+    assert!(
+        !status(&library)
+            .iter()
+            .any(|line| line.contains("chart/api ") && line.contains("reach no code"))
+    );
+    let repo = fixture_repo("chart_status_vendored", "helm-umbrella", None);
+    assert!(
+        !status(&repo)
+            .iter()
+            .any(|l| l.contains("charts/shop-stack/charts/app ") && l.contains("reach no code"))
+    );
+}

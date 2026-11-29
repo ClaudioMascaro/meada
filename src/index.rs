@@ -2266,10 +2266,6 @@ fn contract_found(
     config_values::unshadowed(found.cloned().collect()).0
 }
 
-/// What a contract configuration's summary read beside the file's bytes (`contract_configs.inputs`):
-/// the BLAKE3 of the IaC nodes evaluated for it, what was at each path it probed, the
-/// fingerprint of each file it read or directory it listed (`contract::fingerprint`, #744) and
-/// the repository declarations supplied to its reader.
 #[derive(Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Inputs {
