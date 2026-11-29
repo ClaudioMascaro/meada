@@ -54,6 +54,7 @@ mod github_app;
 mod gopkg;
 mod grammar;
 mod helm_env;
+mod helm_images;
 mod hostile;
 mod http_bases;
 mod http_iac;

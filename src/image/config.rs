@@ -21,9 +21,11 @@ pub(super) struct Summary {
     /// chart's environments (`helm_env`, `chart_envs`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub envs: Vec<ChartEnv>,
-    /// The values files that are its chart's environments, when `envs` holds any.
+    /// Sibling environments of the chart this values file belongs to.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub chart: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub hosts: Vec<(String, String)>,
     #[serde(skip)]
     bytes: usize,
 }
@@ -46,6 +48,10 @@ pub(super) struct Builder {
 
 #[derive(Serialize, Deserialize)]
 pub(super) struct Runner {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub scope: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub declared: Option<String>,
     pub image: String,
     pub key: String,
     pub line: usize,
@@ -63,8 +69,7 @@ fn legacy_file(path: &str) -> bool {
 }
 
 /// Whether the file at `path` is, by its name alone, a GitHub workflow, a Compose or Skaffold
-/// file, or a Maven or Gradle build: the image reader reads each whole. A Helm values file it
-/// reads too (`legacy_file`), for its `image` key alone.
+/// file, or a Maven or Gradle build. The reader also inspects Helm values files (`legacy_file`).
 pub(crate) fn named_file(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
     (path.starts_with(".github/workflows/") && (path.ends_with(".yml") || path.ends_with(".yaml")))
@@ -127,7 +132,9 @@ pub(super) fn read(
         }
         return out;
     }
-    let mut image_line = 1;
+    let values = config_values::helm_values(path.rsplit('/').next().unwrap_or(path));
+    let mut image_lines = std::collections::BTreeMap::new();
+    let mut line_budget = IMAGE_STORED_MAX;
     let mut key_lines = std::collections::BTreeMap::new();
     let prefixes = prefixes(&facts.declared.helm_env);
     let longest = facts
@@ -138,10 +145,13 @@ pub(super) fn read(
         .max()
         .unwrap_or(0);
     let Ok(docs) = events::read(Syntax::of(path), src, |s| {
-        if s.document == 0
-            && matches!(s.path, [Step::Key(a), Step::Key(b)] if a == "image" && b == "repository")
-        {
-            image_line = s.line;
+        if values && line_budget > 0 {
+            let key = config_values::key_path(s.path);
+            let cost = key.len() + 64;
+            if cost <= line_budget {
+                line_budget -= cost;
+                image_lines.entry((s.document, key)).or_insert(s.line);
+            }
         }
         if s.document == 0 && !prefixes.is_empty() {
             key_line((&prefixes, longest), s.path, s.line, &mut key_lines);
@@ -149,49 +159,23 @@ pub(super) fn read(
     }) else {
         return out;
     };
-    // An empty or comment-only file holds no document: Helm reads it as an empty map.
-    let empty = Value::Object(Default::default());
-    let lines = &key_lines;
-    chart_envs(
-        path,
-        docs.first().unwrap_or(&empty),
-        root,
-        &facts.declared.helm_env,
-        lines,
-        &mut out,
-    );
+    if values {
+        chart_values(
+            root,
+            path,
+            &docs,
+            facts.declared,
+            &key_lines,
+            &image_lines,
+            &mut out,
+        );
+    }
     let Some(doc) = docs.first() else {
         return out;
     };
     let name = path.rsplit('/').next().unwrap_or(path);
     if path.starts_with(".github/workflows/") {
         workflow(path, doc, &mut out);
-    }
-    if crate::config_values::helm_values(name)
-        && let Some(written) = doc.get("image")
-        && let Some(repository) = written.get("repository").and_then(Value::as_str)
-        && let Some(image) = evaluated(&match (written.get("registry").and_then(Value::as_str))
-            .map(|registry| registry.trim_end_matches('/'))
-        {
-            Some(registry)
-                if !registry.is_empty() && !repository.starts_with(&format!("{registry}/")) =>
-            {
-                // A templated registry is an unresolved segment, as `${REGISTRY}` is.
-                let registry = if registry.contains("{{") {
-                    "${registry}"
-                } else {
-                    registry
-                };
-                format!("{registry}/{repository}")
-            }
-            _ => repository.into(),
-        })
-    {
-        out.runners.push(Runner {
-            image,
-            key: "image.repository".into(),
-            line: image_line,
-        });
     }
     if matches!(name, "skaffold.yaml" | "skaffold.yml") {
         for (document, doc) in docs.iter().enumerate() {
@@ -278,70 +262,152 @@ fn environment(name: &str) -> Option<Option<&str>> {
     }
 }
 
-/// Goal 2 of the Chart environment declaration: a chart is the directory of a `Chart.yaml`, its
-/// environments its `values-<env>.yaml` files, each laid over the chart's `values.yaml`, or
-/// `values.yaml` alone when it has no other. When the values file at `path` (document `doc`) is
-/// one, each declared key holding a mapping gives its scalar entries, and the summary lists the
-/// chart's environments. The directory listing and the base file are inputs of the summary, so
-/// a sibling that comes or goes, or a base edit, summarizes it again.
-fn chart_envs(
-    path: &str,
-    doc: &Value,
+fn chart_values(
     root: &Path,
+    path: &str,
+    docs: &[Value],
+    declared: &crate::contract::Declared,
+    key_lines: &std::collections::BTreeMap<String, usize>,
+    image_lines: &std::collections::BTreeMap<(usize, String), usize>,
+    out: &mut Summary,
+) {
+    use super::chart;
+    let (dir, name) = path.rsplit_once('/').unwrap_or(("", path));
+    let at = |n: &str| {
+        if dir.is_empty() {
+            n.to_owned()
+        } else {
+            format!("{dir}/{n}")
+        }
+    };
+    let yaml = |f: &str| {
+        let bytes = crate::contract::read(root, f)?;
+        let docs = events::read(Syntax::of(f), &bytes, |_| {}).ok()?;
+        Some(
+            docs.into_iter()
+                .next()
+                .unwrap_or_else(|| Value::Object(Default::default())),
+        )
+    };
+    let chart_file = at("Chart.yaml");
+    let chart_doc = environment(name).and_then(|_| yaml(&chart_file));
+    let scopes = chart_doc.as_ref().map(chart::scopes).unwrap_or_default();
+    let parent = dir
+        .rsplit_once("/charts/")
+        .map(|(parent, _)| format!("{parent}/Chart.yaml"))
+        .or_else(|| dir.strip_prefix("charts/").map(|_| "Chart.yaml".to_owned()));
+    let vendored = parent
+        .as_ref()
+        .is_some_and(|p| crate::contract::probe(root, p) == crate::contract::Probe::File);
+    let mut base = None;
+    if chart_doc.is_some() {
+        let listed = crate::contract::list(root, dir).unwrap_or_default();
+        let files = listed
+            .iter()
+            .filter(|(_, kind)| *kind == crate::contract::Probe::File);
+        let base_path = files
+            .clone()
+            .find(|(n, _)| environment(n) == Some(None))
+            .map(|(n, _)| at(n));
+        out.chart = files
+            .filter(|(n, _)| environment(n).is_some_and(|e| e.is_some()))
+            .map(|(n, _)| at(n))
+            .collect();
+        if out.chart.is_empty() {
+            out.chart.extend(base_path.clone());
+        }
+        if !out.chart.iter().any(|f| f == path) {
+            out.chart.clear();
+        } else if let Some(f) = base_path.filter(|p| p != path) {
+            base = yaml(&f);
+            if base.is_none() {
+                out.chart.clear();
+            }
+        }
+    }
+    let listing_bytes = out.chart.iter().map(|p| p.len() * 2 + 16).sum::<usize>();
+    if listing_bytes > IMAGE_STORED_MAX.saturating_sub(out.bytes) {
+        out.chart.clear();
+    } else {
+        out.bytes += listing_bytes;
+    }
+    let empty = Value::Object(Default::default());
+    let doc = docs.first().unwrap_or(&empty);
+    if !out.chart.is_empty() {
+        chart_envs(base.as_ref(), doc, &declared.helm_env, key_lines, out);
+    }
+    let over = (!out.chart.is_empty() && base.is_some()).then(|| chart::merged(base.as_ref(), doc));
+    let active = chart_doc.is_some() && !vendored;
+    let keys = if active {
+        declared.helm_image.as_slice()
+    } else {
+        &[]
+    };
+    if !out.chart.is_empty() && active {
+        out.hosts = chart::hosts(
+            over.as_ref().unwrap_or(doc),
+            &scopes,
+            &declared.helm_host,
+            IMAGE_STORED_MAX.saturating_sub(out.bytes),
+        );
+        out.bytes += out
+            .hosts
+            .iter()
+            .map(|(scope, host)| chart::host_bytes(scope, host))
+            .sum::<usize>();
+    }
+    for (n, value) in docs
+        .iter()
+        .chain((docs.is_empty()).then_some(&empty))
+        .enumerate()
+    {
+        let value = if n == 0 {
+            over.as_ref().unwrap_or(value)
+        } else {
+            value
+        };
+        for row in chart::images(
+            value,
+            &scopes,
+            keys,
+            IMAGE_STORED_MAX.saturating_sub(out.bytes),
+        ) {
+            let key = if docs.len() > 1 {
+                config_values::prefixed(n, &row.key)
+            } else {
+                row.key.clone()
+            };
+            let line = image_lines.get(&(n, row.key)).copied().unwrap_or(1);
+            let cost = 192
+                + key.len() * 2
+                + row.image.len()
+                + row.scope.len()
+                + row.declared.as_ref().map_or(0, String::len);
+            if cost > IMAGE_STORED_MAX.saturating_sub(out.bytes) {
+                break;
+            }
+            out.bytes += cost;
+            out.runners.push(Runner {
+                image: row.image,
+                key,
+                line,
+                scope: row.scope,
+                declared: row.declared,
+            });
+        }
+    }
+}
+
+fn chart_envs(
+    base: Option<&Value>,
+    doc: &Value,
     keys: &[String],
     lines: &std::collections::BTreeMap<String, usize>,
     out: &mut Summary,
 ) {
-    let (dir, name) = path.rsplit_once('/').unwrap_or(("", path));
-    if keys.is_empty() || environment(name).is_none() {
-        return;
-    }
-    let Some(listed) = crate::contract::list(root, dir) else {
-        return;
-    };
-    let file = |n: &str| (listed.iter()).any(|(f, k)| f == n && *k == crate::contract::Probe::File);
-    if !file("Chart.yaml") {
-        return;
-    }
-    let at = |n: &str| match dir {
-        "" => n.to_string(),
-        dir => format!("{dir}/{n}"),
-    };
-    let files = (listed.iter()).filter(|(_, k)| *k == crate::contract::Probe::File);
-    let mut chart: Vec<String> = (files.clone())
-        .filter(|(n, _)| environment(n).is_some_and(|env| env.is_some()))
-        .map(|(n, _)| at(n))
-        .collect();
-    let base = files
-        .filter(|(n, _)| environment(n) == Some(None))
-        .map(|(n, _)| at(n))
-        .next();
-    if chart.is_empty() {
-        chart.extend(base.clone());
-    }
-    if !chart.iter().any(|c| c == path) {
-        return;
-    }
-    // A chart whose base does not read cannot be rendered; it gives no environment.
-    let base = match base.filter(|b| b != path) {
-        None => None,
-        Some(base) => {
-            let read = crate::contract::read(root, &base)
-                .and_then(|src| events::read(Syntax::of(&base), &src, |_| {}).ok());
-            let Some(docs) = read else {
-                return;
-            };
-            // An empty or comment-only base is Helm's empty map.
-            Some(
-                docs.into_iter()
-                    .next()
-                    .unwrap_or(Value::Object(Default::default())),
-            )
-        }
-    };
     let (mut envs, mut bytes) = (Vec::new(), out.bytes);
     for key in keys {
-        let Some(entries) = laid(base.as_ref(), doc, key) else {
+        let Some(entries) = laid(base, doc, key) else {
             continue;
         };
         let cost: usize = (entries.iter())
@@ -360,7 +426,7 @@ fn chart_envs(
         });
     }
     if !envs.is_empty() {
-        (out.bytes, out.envs, out.chart) = (bytes, envs, chart);
+        (out.bytes, out.envs) = (bytes, envs);
     }
 }
 
@@ -582,7 +648,6 @@ mod tests {
     /// would agree vacuously with the environments that set it.
     #[test]
     fn a_chart_environment_past_the_storage_ceiling_is_dropped_whole() {
-        let root = Path::new("tests/fixtures/helm-env");
         let doc = serde_json::json!({
             "a": { "envs": { "T": "orders.created" } },
             "b": { "envs": { "U": "x".repeat(64) } },
@@ -593,12 +658,30 @@ mod tests {
                 bytes,
                 ..Default::default()
             };
-            let path = "svc/chart/api/values-stg.yaml";
-            chart_envs(path, &doc, root, &keys, &Default::default(), &mut out);
-            (out.envs.len(), out.chart.len())
+            chart_envs(None, &doc, &keys, &Default::default(), &mut out);
+            out.envs.len()
         };
-        assert_eq!(stored(0), (2, 2));
-        assert_eq!(stored(IMAGE_STORED_MAX - 40), (0, 0));
+        assert_eq!(stored(0), 2);
+        assert_eq!(stored(IMAGE_STORED_MAX - 40), 0);
+    }
+
+    #[test]
+    fn many_image_keys_stop_at_the_storage_ceiling() {
+        use std::fmt::Write;
+        let mut values = format!("{}:\n", "k".repeat(200));
+        for i in 0..10_000 {
+            writeln!(values, "  svc{i}: {{image: {{repository: acme/web}}}}").unwrap();
+        }
+        let start = std::time::Instant::now();
+        let summary = read(
+            "values.yaml",
+            values.as_bytes(),
+            Path::new("."),
+            &Default::default(),
+        );
+        assert!((1..10_000).contains(&summary.runners.len()));
+        assert!(serde_json::to_vec(&summary).unwrap().len() <= IMAGE_STORED_MAX);
+        assert!(start.elapsed() < std::time::Duration::from_secs(5));
     }
 
     #[test]

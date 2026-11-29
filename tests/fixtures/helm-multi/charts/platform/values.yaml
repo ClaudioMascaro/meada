@@ -1,0 +1,15 @@
+global:
+  image:
+    repository: acme/server
+controller:
+  image:
+    registry: registry.example.com
+    image: acme/controller
+    digest: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+webhook:
+  image:
+    repository: ghcr.io/acme/webhook
+sidecarImage: quay.io/acme/sidecar:1.2
+server:
+  image:
+    repository: ""

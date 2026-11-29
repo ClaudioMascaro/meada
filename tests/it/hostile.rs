@@ -124,6 +124,18 @@ fn run(pack: &str, cases: Vec<Case>, part: usize) {
     }
 }
 
+#[test]
+fn chart_image_paths_stay_within_the_indexing_budget() {
+    let values = format!(
+        "group:\n{}\ndeep: {}\n",
+        lines(10_000, |i| format!(
+            "  svc{i}: {{image: {{repository: acme/web}}}}"
+        )),
+        nest("{child: ", "{image: acme/web}", "}", 200)
+    );
+    index("chart", "image-keys", &one("values.yaml", values));
+}
+
 fn ts() -> Vec<Case> {
     let t = |name, body: String| (name, one("src/a.ts", body));
     let x = |body: String| format!("function f(a) {{ return a; }}\nexport const x = {body};\n");

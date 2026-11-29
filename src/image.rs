@@ -9,6 +9,7 @@ use crate::workspace::Repository;
 use serde_json::Value;
 use std::collections::HashSet;
 
+mod chart;
 pub(crate) mod code;
 mod config;
 mod dockerfile;
@@ -111,7 +112,7 @@ impl ContractKind for Image {
         for (path, summary) in read {
             chart_envs(repo, export, &path, summary.envs);
             for side in summary.runners {
-                export.consumers.push(runner(
+                let mut consumer = runner(
                     &repo.identity,
                     &path,
                     &side.key,
@@ -121,8 +122,16 @@ impl ContractKind for Image {
                     } else {
                         crate::config_values::parent(&path)
                     },
-                    Some(format!("image: {path}#{} (Helm value)", side.key)),
-                ));
+                    Some(format!(
+                        "image: {path}#{} ({})",
+                        side.key,
+                        side.declared
+                            .as_ref()
+                            .map_or_else(|| "Helm value".into(), |k| format!("helm_image {k}"))
+                    )),
+                );
+                consumer.cap = side.declared.map(|_| Level::Declared);
+                export.consumers.push(consumer);
                 export.iac.push(crate::iac::Node {
                     address: side.key.clone(),
                     root: if crate::config_values::parent(&path).is_empty() {
@@ -264,11 +273,17 @@ impl ContractKind for Image {
                 .chain(p.evidence.as_deref())
                 .collect::<Vec<_>>();
             let pattern = p.contract.contains('*') || contract.contains('*');
-            let mut level = if evidence.is_empty() && !pattern {
-                Level::Exact
-            } else {
+            let runner = consumer.cap.unwrap_or(if consumer.via.is_some() {
                 Level::Inferred
+            } else {
+                Level::Exact
+            });
+            let builder_level = if p.evidence.is_some() || pattern {
+                Level::Inferred
+            } else {
+                Level::Exact
             };
+            let mut level = runner.max(builder_level);
             let mut reason: String = if evidence.is_empty() {
                 contract.into()
             } else {

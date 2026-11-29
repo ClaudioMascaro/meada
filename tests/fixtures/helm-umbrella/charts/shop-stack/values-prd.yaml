@@ -1,0 +1,5 @@
+api:
+  ingress:
+    hosts:
+      - host: orders.example.com
+        paths: [{path: /, pathType: Prefix}]

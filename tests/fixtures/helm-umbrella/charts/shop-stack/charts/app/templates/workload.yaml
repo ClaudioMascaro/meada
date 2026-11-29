@@ -1,0 +1,47 @@
+{{- $registry := (default dict .Values.global).imageRegistry | default .Values.image.registry }}
+{{- $repository := .Values.image.repository | default "nginx" }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-{{ .Chart.Name }}
+spec:
+  selector:
+    matchLabels: {app: {{ .Chart.Name }}}
+  template:
+    metadata:
+      labels: {app: {{ .Chart.Name }}}
+    spec:
+      containers:
+        - name: app
+          image: {{ if $registry }}{{ printf "%s/%s" $registry $repository | quote }}{{ else }}{{ $repository | quote }}{{ end }}
+          {{- with .Values.env }}
+          env:
+            {{- if kindIs "map" . }}
+            {{- range $k,$v := . }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+            {{- else }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- end }}
+{{- if and .Values.ingress.enabled .Values.ingress.hosts }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}-{{ .Chart.Name }}
+spec:
+  rules:
+    {{- range .Values.ingress.hosts }}
+    - host: {{ .host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: app
+                port: {number: 80}
+    {{- end }}
+{{- end }}

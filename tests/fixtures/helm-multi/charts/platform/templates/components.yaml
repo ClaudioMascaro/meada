@@ -1,0 +1,22 @@
+{{- $root := . }}
+{{- range $name, $image := dict "server" .Values.global.image.repository "controller" (printf "%s/%s@%s" .Values.controller.image.registry .Values.controller.image.image .Values.controller.image.digest) "webhook" .Values.webhook.image.repository }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $.Release.Name }}-{{ $name }}
+spec:
+  selector:
+    matchLabels: {app: {{ $name }}}
+  template:
+    metadata:
+      labels: {app: {{ $name }}}
+    spec:
+      containers:
+        - name: {{ $name }}
+          image: {{ $image | quote }}
+        {{- if eq $name "server" }}
+        - name: sidecar
+          image: {{ $root.Values.sidecarImage | quote }}
+        {{- end }}
+{{- end }}
