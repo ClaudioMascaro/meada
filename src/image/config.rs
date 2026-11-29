@@ -333,10 +333,16 @@ fn chart_values(
     }
     let empty = Value::Object(Default::default());
     let doc = docs.first().unwrap_or(&empty);
-    if !out.chart.is_empty() {
-        chart_envs(base.as_ref(), doc, &declared.helm_env, key_lines, out);
-    }
     let over = (!out.chart.is_empty() && base.is_some()).then(|| chart::merged(base.as_ref(), doc));
+    if !out.chart.is_empty() {
+        chart_envs(
+            over.as_ref().unwrap_or(doc),
+            &scopes,
+            &declared.helm_env,
+            key_lines,
+            out,
+        );
+    }
     let active = chart_doc.is_some() && !vendored;
     let keys = if active {
         declared.helm_image.as_slice()
@@ -399,17 +405,37 @@ fn chart_values(
 }
 
 fn chart_envs(
-    base: Option<&Value>,
     doc: &Value,
+    scopes: &[String],
     keys: &[String],
     lines: &std::collections::BTreeMap<String, usize>,
     out: &mut Summary,
 ) {
     let (mut envs, mut bytes) = (Vec::new(), out.bytes);
     for key in keys {
-        let Some(entries) = laid(base, doc, key) else {
+        let mut vars = std::collections::BTreeMap::new();
+        let mut present = false;
+        for (_, val) in super::chart::at_key(doc, scopes, key) {
+            if let Some(entries) = entries(val) {
+                present = true;
+                for (name, value) in entries {
+                    vars.entry(name)
+                        .and_modify(|v: &mut Option<String>| {
+                            if v.as_ref() != Some(&value) {
+                                *v = None;
+                            }
+                        })
+                        .or_insert(Some(value));
+                }
+            }
+        }
+        if !present {
             continue;
-        };
+        }
+        let entries: Vec<_> = vars
+            .into_iter()
+            .filter_map(|(n, v)| Some((n, v?)))
+            .collect();
         let cost: usize = (entries.iter())
             .map(|(name, value)| name.len() + value.len() + 8)
             .sum::<usize>()
@@ -430,40 +456,39 @@ fn chart_envs(
     }
 }
 
-/// The scalar entries of the mapping at the dotted `key` in `over` laid on `base` as Helm
-/// merges values files: an absent key keeps the base's, a null removes it, anything else
-/// replaces it, and mappings merge by key. A key through a list or a scalar holds nothing; a
-/// nested mapping or a list at a name is skipped.
-fn laid(base: Option<&Value>, over: &Value, key: &str) -> Option<Vec<(String, String)>> {
-    let (mut base, mut over) = (base, Some(over));
-    for step in key.split('.') {
-        match over {
-            // The file replaced what would hold the key with a scalar, a list or a null.
-            Some(value) if !value.is_object() => return None,
-            Some(value) => over = value.get(step),
-            None => {}
-        }
-        base = base.and_then(|b| b.get(step));
-    }
-    // Where the file does not reach the key, the base stands.
-    let held = over.or(base)?.as_object()?;
-    let mut merged = std::collections::BTreeMap::<&str, &Value>::new();
-    let base = base
-        .and_then(Value::as_object)
-        .filter(|_| over.is_none_or(Value::is_object));
-    for map in [base, Some(held)].into_iter().flatten() {
-        merged.extend(map.iter().map(|(name, value)| (name.as_str(), value)));
-    }
-    let text = |value: &Value| match value {
+fn entries(val: &Value) -> Option<Vec<(String, String)>> {
+    let scalar = |v: &Value| match v {
         Value::String(s) => Some(s.clone()),
         Value::Number(n) => Some(n.to_string()),
         Value::Bool(b) => Some(b.to_string()),
         _ => None,
     };
+    if let Some(map) = val.as_object() {
+        return Some(
+            map.iter()
+                .filter_map(|(k, v)| Some((k.clone(), scalar(v)?)))
+                .collect(),
+        );
+    }
+    let mut values = std::collections::BTreeMap::new();
+    for item in val.as_array()? {
+        let Some(name) = item["name"].as_str().filter(|s| !s.is_empty()) else {
+            continue;
+        };
+        let value = item
+            .get("valueFrom")
+            .is_none()
+            .then(|| scalar(&item["value"]))
+            .flatten();
+        values
+            .entry(name)
+            .and_modify(|v| *v = None)
+            .or_insert(value);
+    }
     Some(
-        merged
+        values
             .into_iter()
-            .filter_map(|(name, value)| Some((name.to_string(), text(value)?)))
+            .filter_map(|(n, v)| Some((n.into(), v?)))
             .collect(),
     )
 }
@@ -658,7 +683,7 @@ mod tests {
                 bytes,
                 ..Default::default()
             };
-            chart_envs(None, &doc, &keys, &Default::default(), &mut out);
+            chart_envs(&doc, &[], &keys, &Default::default(), &mut out);
             out.envs.len()
         };
         assert_eq!(stored(0), 2);

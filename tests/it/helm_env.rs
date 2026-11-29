@@ -469,3 +469,100 @@ fn an_unreadable_values_file_gives_no_node() {
     assert_eq!(consumed(&export, "svc/consumer.go"), ["channel::kafka"]);
     assert!(helm_rows(&export).is_empty(), "{export}");
 }
+
+#[test]
+fn a_kubernetes_env_list_names_the_topic_and_duplicate_names_do_not() {
+    for (n, extra, expected) in [
+        ("list", "", "declared"),
+        (
+            "duplicate",
+            "    - {name: ORDERS_TOPIC, value: orders.created}\n",
+            "",
+        ),
+        (
+            "secret",
+            "    - {name: ORDERS_TOPIC, valueFrom: {secretKeyRef: {name: orders}}}\n",
+            "",
+        ),
+        ("nested", "    - {name: ORDERS_TOPIC, value: {a: b}}\n", ""),
+    ] {
+        let e = export(&format!("helm_env_list_{n}"), |repo| {
+            for env in ["stg", "prd"] {
+                write(
+                    repo,
+                    &format!("{CHART}/values-{env}.yaml"),
+                    &format!(
+                        "lib-chart:\n  envs:\n    - {{name: ORDERS_TOPIC, value: orders.created}}\n{extra}"
+                    ),
+                );
+            }
+        });
+        if expected.is_empty() {
+            assert_eq!(consumed(&e, "svc/consumer.go"), ["channel::kafka"]);
+        } else {
+            assert_eq!(level_from(&e, "Created"), expected);
+        }
+    }
+}
+
+#[test]
+fn an_environment_list_replaces_the_base_list_whole() {
+    let owned = fixture("helm_env_list_replace");
+    let repo = &owned;
+    write(
+        repo,
+        &format!("{CHART}/values.yaml"),
+        "lib-chart:\n  envs: [{name: ORDERS_TOPIC, value: orders.created}]\n",
+    );
+    write(
+        repo,
+        &format!("{CHART}/values-stg.yaml"),
+        "lib-chart:\n  envs: [{name: LOG_LEVEL, value: info}]\n",
+    );
+    write(repo, &format!("{CHART}/values-prd.yaml"), "{}\n");
+    let engine = Engine::open(repo).unwrap();
+    assert_eq!(level_from(&export_of(&engine), "Created"), "inferred");
+    let node = "example.com/acme/helm-env::svc/chart/api/values-stg.yaml::lib-chart.envs";
+    let context = engine.context(node, None).unwrap();
+    assert!(context.contains("LOG_LEVEL"), "{context}");
+    assert!(!context.contains("ORDERS_TOPIC"), "{context}");
+}
+
+#[test]
+fn values_in_two_scopes_add_up_and_a_conflict_gives_nothing() {
+    for conflict in [false, true] {
+        let owned = fixture(&format!("helm_env_two_scopes_{conflict}"));
+        let repo = &owned;
+        write(repo, "meada.toml", "[[helm_env]]\nkey='envs'\n");
+        write(
+            repo,
+            &format!("{CHART}/Chart.yaml"),
+            "apiVersion: v2\nname: api\nversion: 1.0.0\ndependencies:\n  - {name: lib-chart, alias: a}\n  - {name: lib-chart, alias: b}\n",
+        );
+        let other = if conflict {
+            "ORDERS_TOPIC: orders.other"
+        } else {
+            "SHIPPED_TOPIC: orders.shipped"
+        };
+        let values =
+            format!("a: {{envs: {{ORDERS_TOPIC: orders.created}}}}\nb: {{envs: {{{other}}}}}\n");
+        for env in ["stg", "prd"] {
+            write(repo, &format!("{CHART}/values-{env}.yaml"), &values);
+        }
+        let engine = Engine::open(repo).unwrap();
+        let e = export_of(&engine);
+        let node = "example.com/acme/helm-env::svc/chart/api/values-stg.yaml::envs";
+        let context = engine.context(node, None).unwrap();
+        if !conflict {
+            for name in ["ORDERS_TOPIC", "SHIPPED_TOPIC"] {
+                assert!(context.contains(name), "{name}: {context}");
+            }
+        }
+        let actual = consumed(&e, "svc/consumer.go");
+        if conflict {
+            assert_eq!(actual, ["channel::kafka"]);
+        } else {
+            assert_eq!(actual, ["channel::kafka::orders.created"]);
+        }
+    }
+}
