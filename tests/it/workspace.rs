@@ -295,6 +295,12 @@ fn decision_reader_matrix() {
                     "base-url-mono",
                     Some("https://example.com/matrix/consumer.git"),
                 );
+                // Both binaries read the same legacy manifest while this matrix varies the decisions file.
+                fs::write(
+                    owner.join("meada.toml"),
+                    "[[base_url]]\nenv = ['B_URL', 'B_BASE_URL']\ndir = 'svc-b'\n",
+                )
+                .unwrap();
                 let peer = fixture_repo(
                     &case,
                     "ts-basic",

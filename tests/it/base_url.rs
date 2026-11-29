@@ -13,6 +13,7 @@ fn mono(case: &str) -> PathBuf {
         Some("https://example.com/acme/mono.git"),
     );
     std::fs::remove_file(repo.join("docker-compose.yml")).unwrap();
+    std::fs::remove_file(repo.join(".github/workflows/chart.yml")).unwrap();
     repo
 }
 
@@ -1553,5 +1554,284 @@ mod chart_pair {
     fn a_template_matching_two_registry_names_keeps_todays_answer() {
         let repo = setup("chart_pair_multi_registry", "image-multi-registry");
         same_as_without_host(&repo, "apps/web/client.go::Orders");
+    }
+}
+
+mod chart_decisions {
+    use super::*;
+    use std::fs;
+    const CALL: &str = "example.com/acme/mono::web/src/api.ts::runJob::fetch#0";
+    const B: &str = "example.com/acme/mono::svc-b/routes.go::Routes.run";
+    const C: &str = "example.com/acme/mono::svc-c/main.go::run";
+    const VALUES: &str = "charts/service/values.yaml";
+    fn setup(case: &str, prepared: bool) -> PathBuf {
+        let repo = fixture_repo(
+            case,
+            "base-url-mono",
+            Some("https://example.com/acme/mono.git"),
+        );
+        fs::remove_file(repo.join("docker-compose.yml")).unwrap();
+        if prepared {
+            fs::write(repo.join("extra.yaml"),"apiVersion: v1\nkind: Service\nmetadata: {name: unrelated}\nspec:\n  selector: {app: other}\n  ports: [{port: 8000, targetPort: 8000}]\n").unwrap();
+        }
+        repo
+    }
+    fn capture(repo: &Path) -> (Vec<Value>, Vec<Value>) {
+        let e: Value =
+            serde_json::from_str(&Engine::open(repo).unwrap().export().unwrap()).unwrap();
+        (
+            e["links"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(|r| r["consumer"] == CALL)
+                .cloned()
+                .collect(),
+            e["open_items"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(|r| r["call"] == CALL)
+                .cloned()
+                .collect(),
+        )
+    }
+    fn no_direct(repo: &Path) {
+        let p = repo.join("meada.toml");
+        let mut cfg: toml::Table = toml::from_str(&fs::read_to_string(&p).unwrap()).unwrap();
+        assert!(cfg.remove("base_url").is_some());
+        fs::write(p, toml::to_string(&cfg).unwrap()).unwrap();
+    }
+    fn replace(repo: &Path, path: &str, old: &str, new: &str) {
+        let p = repo.join(path);
+        let s = fs::read_to_string(&p).unwrap();
+        assert_eq!(s.matches(old).count(), 1, "{path}");
+        fs::write(p, s.replace(old, new)).unwrap();
+    }
+    fn chosen(repo: &Path, site: &str) {
+        let (edges, items) = capture(repo);
+        assert!(items.is_empty(), "{items:?}");
+        assert_eq!(edges.len(), 1, "{edges:?}");
+        assert_eq!(edges[0]["provider"], site);
+        assert_eq!(edges[0]["level"], "decided");
+        assert_eq!(edges[0]["by"], "human");
+    }
+    fn review(repo: &Path, mode: &str) -> Vec<String> {
+        let (out, err, ok) =
+            crate::common::meada(repo, &["decide", "--list", "--changes", mode], "", |_| {});
+        assert!(ok, "{out}\n{err}");
+        out.lines()
+            .filter(|line| line.contains(CALL))
+            .map(str::to_string)
+            .collect()
+    }
+
+    #[test]
+    fn chart_only_evidence_requires_its_chart_and_builder() {
+        for remove in [VALUES, ".github/workflows/chart.yml"] {
+            let case = if remove == VALUES {
+                "chart_source_removed"
+            } else {
+                "chart_build_removed"
+            };
+            let repo = setup(case, false);
+            no_direct(&repo);
+            let (edges, items) = capture(&repo);
+            assert!(items.is_empty());
+            assert_eq!(edges.len(), 1, "{edges:?}");
+            assert_eq!(edges[0]["provider"], C);
+            assert_eq!(edges[0]["level"], "declared");
+            assert!(
+                edges[0]["reason"]
+                    .as_str()
+                    .unwrap()
+                    .contains("charts/service")
+            );
+            fs::remove_file(repo.join(remove)).unwrap();
+            let (edges, _) = capture(&repo);
+            assert!(
+                edges.iter().all(|e| e["level"] != "declared"
+                    && !e["reason"].as_str().unwrap().contains("charts/service")),
+                "{edges:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_unmatched_chart_prefix_preserves_the_original_direct_request() {
+        let repo = setup("chart_unmatched_prefix", false);
+        replace(
+            &repo,
+            "charts/web/values.yaml",
+            "https://service.example.com",
+            "https://service.example.com/v1",
+        );
+        let (edges, items) = capture(&repo);
+        assert_eq!(edges.len(), 1, "{edges:?}");
+        assert_eq!(edges[0]["provider"], B);
+        assert_eq!(edges[0]["contract"], "http::POST::/run");
+        assert_eq!(edges[0]["level"], "declared");
+        assert!(items.is_empty(), "{items:?}");
+        let e: Value =
+            serde_json::from_str(&Engine::open(&repo).unwrap().export().unwrap()).unwrap();
+        let requests: Vec<_> = e["consumers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|r| r["site"] == CALL)
+            .map(|r| r["contract"].as_str().unwrap())
+            .collect();
+        assert_eq!(requests, ["http::POST::/run"]);
+    }
+
+    #[test]
+    fn two_registrations_of_the_same_handler_preserve_one_choice_and_both_sources() {
+        let repo = setup("chart_same_handler_alias", false);
+        replace(
+            &repo,
+            VALUES,
+            "ghcr.io/acme/service-c",
+            "ghcr.io/acme/service-b",
+        );
+        replace(
+            &repo,
+            "charts/web/values.yaml",
+            "https://service.example.com",
+            "https://service.example.com/v1",
+        );
+        replace(
+            &repo,
+            "svc-b/routes.go",
+            "g.POST(\"/run\", r.run)",
+            "g.POST(\"/run\", r.run)\n\tg.POST(\"/v1/run\", r.run)",
+        );
+        let (edges, items) = capture(&repo);
+        assert_eq!(edges.len(), 1, "{edges:?}");
+        assert_eq!(edges[0]["provider"], B);
+        assert_eq!(edges[0]["level"], "declared");
+        let why = edges[0]["reason"].as_str().unwrap();
+        assert!(
+            why.contains("meada.toml") && why.contains("charts/service"),
+            "{why}"
+        );
+        assert!(items.is_empty(), "{items:?}");
+    }
+
+    #[test]
+    fn agreeing_direct_and_chart_sources_share_one_declared_handler() {
+        let repo = setup("chart_agrees", false);
+        replace(&repo, "meada.toml", "dir = \"svc-b\"", "dir = \"svc-c\"");
+        let (edges, items) = capture(&repo);
+        assert!(items.is_empty());
+        assert_eq!(edges.len(), 1, "{edges:?}");
+        assert_eq!(edges[0]["provider"], C);
+        assert_eq!(edges[0]["level"], "declared");
+        let reason = edges[0]["reason"].as_str().unwrap();
+        assert!(
+            reason.contains("declared for svc-c/") && reason.contains("charts/service"),
+            "{reason}"
+        );
+        fs::remove_file(repo.join(".github/workflows/chart.yml")).unwrap();
+        let (direct, items) = capture(&repo);
+        assert!(items.is_empty());
+        assert_eq!(direct.len(), 1);
+        assert_eq!(direct[0]["provider"], C);
+        assert_eq!(direct[0]["level"], "declared");
+        assert!(
+            !direct[0]["reason"]
+                .as_str()
+                .unwrap()
+                .contains("charts/service")
+        );
+    }
+
+    #[test]
+    fn picking_either_helm_conflict_candidate_reopens_at_the_original_site_and_author() {
+        let target = format!("{MONO}::http::POST::/run");
+        for (index, site) in [(1, B), (2, C)] {
+            let repo = setup(&format!("chart_human_{index}"), false);
+            fs::write(repo.join("web/src/picked.ts"), "import { runJob } from './api';\nexport function runPicked() { return runJob(); }\n").unwrap();
+            assert!(!repo.join("docker-compose.yml").exists());
+            let (edges, items) = capture(&repo);
+            assert_eq!(items.len(), 1, "{items:?}");
+            assert_eq!(
+                items[0]["candidate_sites"][&target],
+                serde_json::json!([B, C])
+            );
+            assert_eq!(edges.len(), 2, "{edges:?}");
+            assert!(edges.iter().all(|e| e["level"] == "ambiguous"));
+            let chart = edges.iter().find(|e| e["provider"] == C).unwrap();
+            assert!(chart["reason"].as_str().unwrap().contains("charts/service"));
+            run_pick(&repo, CALL, "s\n");
+            assert_eq!(capture(&repo).1, items);
+            let prompt = run_pick(&repo, CALL, &format!("{index}\n"));
+            assert!(prompt.contains(B) && prompt.contains(C), "{prompt}");
+            let saved = fs::read_to_string(repo.join("meada.decisions.toml")).unwrap();
+            let file: toml::Value = toml::from_str(&saved).unwrap();
+            assert_eq!(file["decision"][0]["by"].as_str(), Some("human"));
+            assert_eq!(file["decision"][0]["site"].as_str(), Some(site));
+            chosen(&repo, site);
+            let handler_path = if site == B {
+                "svc-b/routes.go"
+            } else {
+                "svc-c/main.go"
+            };
+            let predict = || crate::common::of_files(&repo, &[handler_path]);
+            let prediction = predict();
+            assert_eq!(prediction, meada::engine::with_every_row(predict));
+            let (stdout, stderr, ok) = crate::common::meada(
+                &repo,
+                &["trace", "--files", handler_path, "--affected"],
+                "",
+                |_| {},
+            );
+            assert!(ok, "{stderr}");
+            assert_eq!(serde_json::from_str::<Value>(&stdout).unwrap(), prediction);
+            let picked = crate::common::in_repo(&prediction, MONO, "web/src/picked.ts").unwrap();
+            assert_eq!(picked["tier"], "certain", "{picked}");
+        }
+    }
+
+    #[test]
+    fn a_chart_redirect_reviews_the_saved_call_once_and_keeps_its_author() {
+        for prepared in [false, true] {
+            let repo = setup(&format!("chart_redirect_{prepared}"), prepared);
+            run_pick(&repo, CALL, "2\n");
+            chosen(&repo, C);
+            crate::common::commit_all(&repo, "record handler");
+            let saved = fs::read(repo.join("meada.decisions.toml")).unwrap();
+            let p = repo.join(VALUES);
+            let chart = fs::read_to_string(&p).unwrap();
+            fs::write(&p, chart + "\nunrelated: true\n").unwrap();
+            chosen(&repo, C);
+            assert!(review(&repo, "uncommitted").is_empty());
+            crate::common::commit_all(&repo, "edit unrelated value");
+            chosen(&repo, C);
+            assert!(review(&repo, "HEAD~1..HEAD").is_empty());
+            replace(
+                &repo,
+                VALUES,
+                "ghcr.io/acme/service-c",
+                "ghcr.io/acme/service-b",
+            );
+            assert!(repo.join("svc-b/routes.go").is_file() && repo.join("svc-c/main.go").is_file());
+            for mode in ["uncommitted", "HEAD~1..HEAD"] {
+                if mode != "uncommitted" {
+                    crate::common::commit_all(&repo, "redirect chart");
+                }
+                let (edges, items) = capture(&repo);
+                assert!(edges.iter().all(|e| e["level"] != "decided"), "{edges:?}");
+                assert!(edges.iter().any(|e| e["provider"] == B), "{edges:?}");
+                assert_eq!(items.len(), 1, "{items:?}");
+                let lines = review(&repo, mode);
+                assert_eq!(lines.len(), 1, "{lines:?}");
+                assert!(lines[0].contains("human"), "{lines:?}");
+                assert!(
+                    lines[0].contains("eligible handlers or routing evidence changed"),
+                    "{lines:?}"
+                );
+                assert_eq!(fs::read(repo.join("meada.decisions.toml")).unwrap(), saved);
+            }
+        }
     }
 }

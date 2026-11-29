@@ -694,14 +694,30 @@ fn configured(
     {
         let mut request = consumer.clone();
         request.contract = Some(contract(method, &path));
-        for link in super::match_routes(&request, repo, providers, exports, Some(pair)) {
+        let chart = super::match_routes(&request, repo, providers, exports, Some(pair));
+        // One handler may register both /run and /v1/run for the same expression.
+        let agreement = !chart.is_empty()
+            && links.len() == 1
+            && chart
+                .iter()
+                .all(|candidate| candidate.provider == links[0].provider);
+        if !direct || (!chart.is_empty() && !agreement) {
+            resolved.push(request);
+        }
+        for mut link in chart {
             sources
                 .entry(key(&link))
                 .or_default()
                 .extend(pair.sources.iter().cloned());
+            if agreement && links[0].contract != link.contract {
+                link.contract.clone_from(&links[0].contract);
+                sources
+                    .entry(key(&link))
+                    .or_default()
+                    .extend(pair.sources.iter().cloned());
+            }
             links.push(link);
         }
-        resolved.push(request);
     }
     (links, direct, resolved)
 }

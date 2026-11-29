@@ -647,6 +647,15 @@ A `meada.toml` entry (`[[base_url]]`) that says a base URL variable reaches the 
 under one directory of the same repository; a link through it is `declared`.
 _Avoid_: alias, mapping, route table
 
+**Chart base URL pairing**:
+A link from a base URL variable to a route through a Helm chart. For each environment, the
+chart value gives a host and path, the host identifies one chart, and its image identifies
+the package that serves the route through the image builder.
+
+**Builder declaration**:
+A `meada.toml` entry (`[[builder]]`) that identifies a CI call and reads its inputs to find
+the published image, build context and Dockerfile.
+
 **Provider document**:
 An OpenAPI or AsyncAPI file of a repository with a `[serve]` table, found by its name or listed
 in `[serve] documents`. Its routes and channel sides are provider contracts of the repository,
