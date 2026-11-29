@@ -35,7 +35,7 @@ pub(crate) use meada_core::export::{Binding, CallSite, File, Process, Publish, S
 mod values;
 
 #[cfg(test)]
-const EXTRACTION_REVISION: u32 = 12;
+const EXTRACTION_REVISION: u32 = 13;
 
 pub(crate) fn schema_version() -> i32 {
     let hash = blake3::hash(include_bytes!("../tests/golden/schema.txt"));
@@ -56,12 +56,13 @@ CREATE INDEX symbols_hash ON symbols (hash);
 CREATE TABLE calls (
     id TEXT NOT NULL, caller TEXT NOT NULL, target TEXT, level TEXT,
     path TEXT NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL, narrowed INTEGER NOT NULL,
-    decorates TEXT, kind TEXT, holder TEXT
+    decorates TEXT, kind TEXT, holder TEXT, legacy_id TEXT
 );
 CREATE INDEX calls_path ON calls (path);
 CREATE INDEX calls_id ON calls (id);
 CREATE INDEX calls_caller ON calls (caller);
 CREATE INDEX calls_target ON calls (target);
+CREATE INDEX calls_legacy ON calls (legacy_id) WHERE legacy_id IS NOT NULL;
 CREATE TABLE candidates (call TEXT NOT NULL, target TEXT NOT NULL);
 CREATE INDEX candidates_call ON candidates (call);
 CREATE INDEX candidates_target ON candidates (target);
@@ -516,6 +517,8 @@ struct Resolved {
     kind: Option<&'static str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     holder: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    legacy_id: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -1321,7 +1324,7 @@ fn refresh_attempt(
         }
         for row in &rows.calls {
             tx.execute(
-                "INSERT INTO calls VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+                "INSERT INTO calls VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
                 params![
                     row.id,
                     row.caller,
@@ -1333,7 +1336,8 @@ fn refresh_attempt(
                     row.narrowed,
                     row.decorates,
                     row.kind,
-                    row.holder
+                    row.holder,
+                    row.legacy_id
                 ],
             )?;
             for candidate in &row.candidates {
@@ -1386,6 +1390,9 @@ fn refresh_attempt(
         let (path, site) = match &f.site {
             Site::Def { path, name }
             | Site::Inline {
+                path, def: name, ..
+            }
+            | Site::Returned {
                 path, def: name, ..
             } => match names.scope(path, name) {
                 name if name.is_empty() => (path, format!("{identity}::{path}")),
@@ -2555,6 +2562,9 @@ fn resolve_file<'a>(
                 }),
         )
         .collect();
+    let legacy = names
+        .before_returned_handlers(path)
+        .map(|old| call_ids(identity, path, facts, old));
     let calls = facts
         .calls
         .iter()
@@ -2574,6 +2584,11 @@ fn resolve_file<'a>(
                 Resolution::Unresolved => (None, None, Vec::new()),
             };
             Resolved {
+                legacy_id: legacy
+                    .as_ref()
+                    .map(|ids| &ids[index].1)
+                    .filter(|old| *old != &call_id)
+                    .cloned(),
                 id: call_id,
                 caller,
                 target,
@@ -2617,6 +2632,7 @@ fn reference_rows(
         rows.push(Resolved {
             id,
             caller,
+            legacy_id: None,
             level: target.is_some().then_some(Level::Exact),
             target,
             start: r.range.start as i64,
@@ -2707,6 +2723,7 @@ pub(crate) struct Export {
     pub(crate) commit: Option<String>,
     pub(crate) decisions: crate::decisions::Decisions,
     pub(crate) legacy: HashMap<String, crate::decisions::LegacyCaller>,
+    pub(crate) legacy_calls: HashMap<String, String>,
     pub(crate) name_candidates: std::collections::BTreeMap<String, crate::items::NameCandidates>,
     pub(crate) files: Vec<File>,
     pub(crate) dropped: Vec<(String, Dropped)>,
@@ -2778,6 +2795,16 @@ pub(crate) fn sort_consumers(consumers: &mut [Consumer]) {
 }
 
 impl Export {
+    pub(crate) fn decision_call<'a>(&'a self, saved: &'a crate::decisions::Decision) -> &'a str {
+        if saved.site.is_none()
+            && saved.witness.is_none()
+            && let Some(id) = self.legacy_calls.get(&saved.call)
+        {
+            return id;
+        }
+        &saved.call
+    }
+
     pub(crate) fn written(self) -> written::Export {
         let mut out = written::Export::default();
         out.repository = self.repository;
@@ -2986,6 +3013,13 @@ fn stored_level(name: Option<String>) -> Option<crate::contract::Level> {
 
 fn stored_identity(json: Option<String>) -> Option<crate::contract::ReceiverIdentity> {
     serde_json::from_str(&json?).ok()
+}
+
+pub(crate) fn legacy_calls(db: &Connection) -> Result<HashMap<String, String>> {
+    Ok(db
+        .prepare_cached("SELECT legacy_id, id FROM calls WHERE legacy_id IS NOT NULL")?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?)
 }
 
 pub fn export(db: &Connection, identity: &str) -> Result<Export> {
@@ -3261,6 +3295,7 @@ pub(crate) fn contracts(db: &Connection, identity: &str) -> Result<Export> {
     Ok(Export {
         repository: identity.to_string(),
         legacy: Default::default(),
+        legacy_calls: legacy_calls(db)?,
         root: PathBuf::new(),
         commit: None,
         files,

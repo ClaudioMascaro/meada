@@ -32,6 +32,25 @@ impl Engine {
             .find(|d| d.call == id)
     }
 
+    pub(crate) fn saved_for_inspection(&self, id: &str) -> Result<Option<&Decision>> {
+        let saved = self.saved(id);
+        let choices = &self.workspace.repos[0].decisions.items;
+        if saved.is_some()
+            || !choices
+                .iter()
+                .any(|d| d.site.is_none() && d.witness.is_none())
+        {
+            return Ok(saved);
+        }
+        self.refresh()?;
+        let aliases = index::legacy_calls(&self.dbs[0])?;
+        Ok(choices.iter().find(|d| {
+            d.site.is_none()
+                && d.witness.is_none()
+                && aliases.get(&d.call).is_some_and(|current| current == id)
+        }))
+    }
+
     pub(super) fn check_legacy_callers(&self, exports: &mut [Export]) {
         for (e, r) in exports.iter_mut().zip(&self.workspace.repos) {
             let legacy: BTreeMap<_, _> = r
@@ -75,8 +94,7 @@ impl Engine {
                 let prior = repo::show_up_to(&r.root, &rev, path, Some(crate::render::SOURCE_MAX))
                     .ok()
                     .flatten();
-                let current =
-                    witnesses.get_or_init(|| decisions::Witnesses::new(e, true, &mut files));
+                let current = witnesses.get_or_init(|| decisions::Witnesses::legacy(e, &mut files));
                 let facts = prior.as_deref().and_then(|bytes| {
                     crate::lang::pack(crate::lang::pack_for(path)?)
                         .parse(path, bytes)
@@ -87,12 +105,20 @@ impl Engine {
                     .filter(|f| !f.misparsed && f.budget.is_none())
                     .and_then(|f| Some((f, index::historical_names(path, f)?, prior.as_deref()?)));
                 for id in ids {
-                    let Some(c) = e.consumers.iter().find(|c| c.item_site() == id) else {
+                    let current_id = e.legacy_calls.get(id).map_or(id, String::as_str);
+                    let Some(c) = e.consumers.iter().find(|c| c.item_site() == current_id) else {
                         continue;
                     };
                     let matches = current.get(c).and_then(|w| {
                         let (facts, names, bytes) = snapshot.as_ref()?;
-                        w.tracked_caller(&c.site, path, facts, names, bytes, e)
+                        w.tracked_caller(
+                            id,
+                            path,
+                            facts,
+                            names.before_returned_handlers(path).unwrap_or(names),
+                            bytes,
+                            e,
+                        )
                     });
                     let state = match matches {
                         Some(true) => continue,
@@ -116,7 +142,9 @@ impl Engine {
             let witnesses = decisions::Witnesses::new(export, false, &mut files);
             for d in &repo.decisions.items {
                 let current = witnesses.current(d);
-                let id = current.as_ref().map_or(d.call.as_str(), |(id, _)| id);
+                let id = current
+                    .as_ref()
+                    .map_or_else(|| export.decision_call(d), |(id, _)| id.as_str());
                 let consumer = export.consumers.iter().find(|c| c.item_site() == id);
                 let evidence = consumer.map_or_else(Vec::new, |c| {
                     decisions::associations(c, &core, &exports, repo)
@@ -139,7 +167,7 @@ impl Engine {
                         current,
                         evidence,
                         handler,
-                        incomplete: export.legacy.get(id) == Some(&LegacyCaller::Inconclusive),
+                        incomplete: export.legacy.get(&d.call) == Some(&LegacyCaller::Inconclusive),
                     },
                 );
             }
@@ -252,13 +280,27 @@ impl Engine {
         Ok(())
     }
 
-    pub(crate) fn validate_picks(&self, picks: &[Decision]) -> Result<()> {
+    pub(crate) fn validate_picks(&self, picks: &[Decision]) -> Result<BTreeSet<String>> {
         self.refresh()?;
         let repo = &self.workspace.repos[0];
         let partial = self.partial()?;
         let mut files = Files::new(&repo.root);
         let witnesses = decisions::Witnesses::new(&partial.exports[0], false, &mut files);
+        let mut replaced = BTreeSet::new();
         for prior in &repo.decisions.items {
+            let alias = partial.exports[0].decision_call(prior);
+            if alias != prior.call {
+                if picks.iter().any(|p| p.call == prior.call) {
+                    return Err(format!(
+                        "{} -> {alias}: saved ID belongs to a different call",
+                        prior.call
+                    )
+                    .into());
+                }
+                if picks.iter().any(|p| p.call == alias) {
+                    replaced.insert(prior.call.clone());
+                }
+            }
             if let Some((current, _)) = witnesses.current(prior)
                 && prior.call != current
                 && picks
@@ -290,7 +332,7 @@ impl Engine {
                 .into());
             }
         }
-        Ok(())
+        Ok(replaced)
     }
 
     pub(crate) fn relocations(&self) -> Result<Vec<Relocation>> {

@@ -229,7 +229,7 @@ pub fn run(
     }
     if options.list
         && let Some(id) = options.item.as_deref()
-        && let Some(saved) = engine.saved(id)
+        && let Some(saved) = engine.saved_for_inspection(id)?
     {
         writeln!(
             out,

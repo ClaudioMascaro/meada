@@ -61,6 +61,8 @@ write tools; one index per repository; determinism) live in
   through `bounded` when it is on PATH, else one at a time under a lock. `scripts/gate` runs
   the push gate detached in its own worktree (`scripts/gate --wait` gives its result): reach
   for it where a command's time limit would cut the gate, as in a cloud session.
+- When extraction changes a caller ID, save a choice with the reference reader and reopen it on the
+  same source with the candidate. Verify the selected handler, original author and survival of pruning.
 - Whoever changes a file maintains it. A change made for an issue leaves the unit and `tests/it`
   tests of each file it touches under `src/` running every line of that file, the lines it did
   not write included: 100%, or the nearest to it, and each branch and edge case with a test that

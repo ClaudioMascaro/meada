@@ -1,4 +1,4 @@
-extraction revision 12
+extraction revision 13
 
 CREATE TABLE meta (identity TEXT NOT NULL, configs TEXT NOT NULL);
 CREATE TABLE files (
@@ -12,12 +12,13 @@ CREATE INDEX symbols_hash ON symbols (hash);
 CREATE TABLE calls (
     id TEXT NOT NULL, caller TEXT NOT NULL, target TEXT, level TEXT,
     path TEXT NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL, narrowed INTEGER NOT NULL,
-    decorates TEXT, kind TEXT, holder TEXT
+    decorates TEXT, kind TEXT, holder TEXT, legacy_id TEXT
 );
 CREATE INDEX calls_path ON calls (path);
 CREATE INDEX calls_id ON calls (id);
 CREATE INDEX calls_caller ON calls (caller);
 CREATE INDEX calls_target ON calls (target);
+CREATE INDEX calls_legacy ON calls (legacy_id) WHERE legacy_id IS NOT NULL;
 CREATE TABLE candidates (call TEXT NOT NULL, target TEXT NOT NULL);
 CREATE INDEX candidates_call ON candidates (call);
 CREATE INDEX candidates_target ON candidates (target);

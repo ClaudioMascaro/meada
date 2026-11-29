@@ -334,7 +334,9 @@ mod tests {
             .map(|f| {
                 let site = match f.site {
                     Site::Def { path, name } => format!("{path}::{name}"),
-                    Site::Inline { path, def, name } => format!("{path}::{def} ({name})"),
+                    Site::Inline { path, def, name } | Site::Returned { path, def, name } => {
+                        format!("{path}::{def} ({name})")
+                    }
                     Site::File(path) => path,
                     Site::Call { path, .. } => format!("{path} (call)"),
                     Site::Reference { path, .. } => format!("{path} (use)"),

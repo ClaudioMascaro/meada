@@ -455,4 +455,67 @@ fn decision_reader_matrix() {
         }
     }
     assert_eq!(cells.len(), 12);
+
+    let consumer = fixture_repo(
+        "reader_returned_callback",
+        "returned-caller",
+        Some("https://example.com/acme/jobs.git"),
+    );
+    let old = "example.com/acme/jobs::factories.ts::make::fetch#0";
+    let current = "example.com/acme/jobs::factories.ts::make.GET /jobs::fetch#0";
+    let reference = PathBuf::from(var("MEADA_TEST_REFERENCE_BIN"));
+    let candidate = PathBuf::from(var("MEADA_TEST_CANDIDATE_BIN"));
+    let mut writer = Command::new(&reference)
+        .args(["decide", "--item", old])
+        .current_dir(&consumer)
+        .stdin(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    writer.stdin.take().unwrap().write_all(b"1\n").unwrap();
+    assert!(writer.wait().unwrap().success());
+    let file = consumer.join("meada.decisions.toml");
+    let bytes = fs::read(&file).unwrap();
+    common::commit_all(&consumer, "Save the reference reader's choice");
+    for (bin, call) in [(&reference, old), (&candidate, current)] {
+        let output = run(bin, &consumer, &["export"]);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let graph: Value = serde_json::from_slice(&output.stdout).unwrap();
+        let linked: Vec<_> = graph["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|l| l["consumer"] == call)
+            .collect();
+        assert_eq!(linked.len(), 1);
+        assert_eq!(linked[0]["level"], "decided");
+        assert_eq!(linked[0]["by"], "human");
+        assert_eq!(
+            linked[0]["provider"],
+            "example.com/acme/jobs::routes.ts::GET /tasks"
+        );
+        assert!(
+            graph["stale_decisions"]
+                .as_array()
+                .is_none_or(Vec::is_empty)
+        );
+    }
+    assert!(
+        run(&candidate, &consumer, &["decide", "--prune"])
+            .status
+            .success()
+    );
+    assert_eq!(fs::read(&file).unwrap(), bytes);
+    fs::write(
+        capture.join("returned-caller.json"),
+        json!({
+            "writer": REFERENCE, "reader": var("MEADA_TEST_CANDIDATE_SHA"),
+            "old_call": old, "current_call": current, "by": "human", "survived_prune": true
+        })
+        .to_string(),
+    )
+    .unwrap();
 }
