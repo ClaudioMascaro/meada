@@ -1081,3 +1081,477 @@ fn an_edited_expression_can_be_confirmed_and_an_incomplete_record_never_transfer
     assert!(decided_at(&repo, &call).is_empty());
     assert_eq!(std::fs::read_to_string(&file).unwrap(), incomplete);
 }
+
+mod chart_pair {
+    use super::*;
+    use std::fs;
+
+    const SHOP: &str = "services/shop/client.go::Orders";
+    const STACK: &str = "charts/shop-stack";
+
+    fn setup(case: &str, fixture: &str) -> PathBuf {
+        fixture_repo(case, fixture, Some("https://example.com/acme/mono.git"))
+    }
+    fn put(repo: &Path, file: &str, text: &str) {
+        let path = repo.join(file);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, text).unwrap();
+    }
+    fn edit(repo: &Path, file: &str, old: &str, new: &str) {
+        let path = repo.join(file);
+        let s = fs::read_to_string(&path).unwrap();
+        assert!(s.contains(old), "{file}: {old}");
+        fs::write(path, s.replace(old, new)).unwrap();
+    }
+    fn remove_table(repo: &Path, key: &str) {
+        let path = repo.join("meada.toml");
+        let mut cfg: toml::Table = toml::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        assert!(cfg.remove(key).is_some(), "{key}");
+        fs::write(path, toml::to_string(&cfg).unwrap()).unwrap();
+    }
+    fn one(repo: &Path, call: &str, provider: &str) -> Value {
+        let found = links(repo);
+        let rows = of(&found, call);
+        assert_eq!(rows.len(), 1, "{rows:#?}");
+        assert_eq!(rows[0]["level"], "declared", "{rows:#?}");
+        assert_eq!(
+            rows[0]["provider"],
+            format!("{MONO}::{provider}"),
+            "{rows:#?}"
+        );
+        rows[0].clone()
+    }
+    fn same_as_without_host(repo: &Path, call: &str) {
+        let export: Value =
+            serde_json::from_str(&Engine::open(repo).unwrap().export().unwrap()).unwrap();
+        let site = format!("::{call}::");
+        assert!(
+            export["consumers"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|c| c["site"].as_str().unwrap().contains(&site)
+                    && c["via"].as_str().is_some_and(|v| v.starts_with("env:"))),
+            "missing variable-bearing consumer {call}"
+        );
+        let found = shown(&of(&links(repo), call));
+        remove_table(repo, "helm_host");
+        assert_eq!(found, shown(&of(&links(repo), call)));
+    }
+
+    #[test]
+    fn a_host_pairs_with_the_images_of_its_own_dependency() {
+        let repo = setup("chart_pair_scope", "helm-umbrella");
+        let edge = one(&repo, SHOP, "services/orders/routes.go::orders");
+        let reason = edge["reason"].as_str().unwrap();
+        for detail in [
+            "ORDERS_URL",
+            STACK,
+            "orders.example.com",
+            "registry.example.com/acme/orders",
+        ] {
+            assert!(reason.contains(detail), "{reason}");
+        }
+        assert!(!reason.contains("acme/jobs"), "{reason}");
+        // A root host with no root image must consider both dependency images.
+        for env in ["stg", "prd"] {
+            let path = format!("{STACK}/values-{env}.yaml");
+            let yaml = fs::read_to_string(repo.join(&path)).unwrap();
+            let lines: Vec<_> = yaml
+                .lines()
+                .skip(1)
+                .map(|line| line.strip_prefix("  ").unwrap())
+                .collect();
+            put(&repo, &path, &(lines.join("\n") + "\n"));
+        }
+        // The base enables ingress under api. Enable the root host that now lists it.
+        let path = format!("{STACK}/values.yaml");
+        let mut base = fs::read_to_string(repo.join(&path)).unwrap();
+        base.push_str("\ningress: {enabled: true}\n");
+        put(&repo, &path, &base);
+        same_as_without_host(&repo, SHOP);
+    }
+
+    #[test]
+    fn a_hyphenated_alias_pairs_with_its_own_image() {
+        let repo = setup("chart_pair_hyphen", "helm-umbrella");
+        edit(
+            &repo,
+            &format!("{STACK}/Chart.yaml"),
+            "alias: api",
+            "alias: orders-api",
+        );
+        for file in ["values.yaml", "values-stg.yaml", "values-prd.yaml"] {
+            edit(&repo, &format!("{STACK}/{file}"), "api:", "orders-api:");
+        }
+        one(&repo, SHOP, "services/orders/routes.go::orders");
+    }
+
+    #[test]
+    fn a_path_in_the_value_without_other_infrastructure() {
+        let repo = setup("chart_pair_prefix_only", "pair-no-infra");
+        for unrelated in [false, true] {
+            if unrelated {
+                put(
+                    &repo,
+                    "compose.yaml",
+                    "services:\n  unrelated:\n    image: nginx:1\n",
+                );
+            }
+            let edge = one(&repo, "web/client.ts::items", "api/routes.go::orders");
+            assert_eq!(edge["contract"], "http::GET::/api/items");
+            let reason = edge["reason"].as_str().unwrap();
+            assert!(
+                reason.contains("charts/api") && reason.contains("API_URL"),
+                "{reason}"
+            );
+            assert!(
+                !reason.contains("Compose") && !reason.contains("Kubernetes"),
+                "{reason}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_chart_prefix_is_joined_once_before_matching_the_provider_scope() {
+        let repo = setup("chart_pair_provider_prefix", "helm-umbrella");
+        for (env, host) in [
+            ("stg", "orders.stg.example.com"),
+            ("prd", "orders.example.com"),
+        ] {
+            let p = format!("charts/shop/values-{env}.yaml");
+            edit(&repo, &p, host, &format!("{host}/api"));
+        }
+        assert!(of(&links(&repo), SHOP).is_empty());
+        edit(
+            &repo,
+            "services/orders/routes.go",
+            "/orders/{id}",
+            "/api/orders/{id}",
+        );
+        let e = one(&repo, SHOP, "services/orders/routes.go::orders");
+        assert!(
+            e["contract"]
+                .as_str()
+                .unwrap()
+                .starts_with("http::GET::/api/orders/")
+        );
+    }
+
+    #[test]
+    fn a_preview_file_without_the_variable_is_left_out() {
+        let repo = setup("chart_pair_omit_preview", "helm-umbrella");
+        put(
+            &repo,
+            "charts/shop/values-preview.yaml",
+            "env: {OTHER_URL: https://preview.example.com}\n",
+        );
+        one(&repo, SHOP, "services/orders/routes.go::orders");
+    }
+
+    #[test]
+    fn a_values_only_chart_gives_its_value_in_every_environment() {
+        let repo = setup("chart_pair_values_only", "helm-umbrella");
+        for env in ["prd", "stg"] {
+            fs::remove_file(repo.join(format!("charts/shop/values-{env}.yaml"))).unwrap();
+        }
+        let values = "charts/shop/values.yaml";
+        let mut base = fs::read_to_string(repo.join(values)).unwrap();
+        base.push_str("\nenv: {ORDERS_URL: https://orders.example.com}\n");
+        put(&repo, values, &base);
+        edit(
+            &repo,
+            &format!("{STACK}/values-stg.yaml"),
+            "orders.stg.example.com",
+            "orders.example.com",
+        );
+        one(&repo, SHOP, "services/orders/routes.go::orders");
+    }
+
+    fn chain_refusal(case: &str) -> PathBuf {
+        let repo = setup(&format!("chart_pair_chain_{case}"), "helm-umbrella");
+        match case {
+            "helm_image" => remove_table(&repo, "helm_image"),
+            "no_image" => edit(
+                &repo,
+                &format!("{STACK}/values.yaml"),
+                "  image: {repository: acme/orders}\n",
+                "",
+            ),
+            "no_builder" => edit(
+                &repo,
+                ".github/workflows/build.yml",
+                "image_name: acme/orders",
+                "image_name: acme/other",
+            ),
+            "no_input" => edit(
+                &repo,
+                ".github/workflows/build.yml",
+                "image_name: acme/orders",
+                "other: acme/orders",
+            ),
+            "no_file" => fs::remove_file(repo.join("services/orders/Dockerfile")).unwrap(),
+            "two_packages" => edit(
+                &repo,
+                ".github/workflows/build.yml",
+                "image_name: acme/jobs",
+                "image_name: acme/orders",
+            ),
+            _ => unreachable!(),
+        }
+        repo
+    }
+
+    #[test]
+    fn without_helm_image_the_chart_runs_but_the_call_keeps_todays_answer() {
+        let repo = chain_refusal("helm_image");
+        let export: Value =
+            serde_json::from_str(&Engine::open(&repo).unwrap().export().unwrap()).unwrap();
+        assert!(
+            export["links"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|l| l["level"] == "inferred"
+                    && l["consumer"]
+                        .as_str()
+                        .is_some_and(|s| s.contains("charts/shop-stack/")
+                            && s.ends_with("api.image.repository"))),
+            "missing inferred chart image link"
+        );
+        same_as_without_host(&repo, SHOP);
+    }
+
+    #[test]
+    fn a_host_whose_scope_has_no_image_keeps_todays_answer() {
+        let repo = chain_refusal("no_image");
+        same_as_without_host(&repo, SHOP);
+    }
+
+    #[test]
+    fn an_image_with_no_builder_keeps_todays_answer() {
+        let repo = chain_refusal("no_builder");
+        same_as_without_host(&repo, SHOP);
+    }
+
+    #[test]
+    fn an_absent_image_input_keeps_todays_answer() {
+        let repo = chain_refusal("no_input");
+        same_as_without_host(&repo, SHOP);
+    }
+
+    #[test]
+    fn a_missing_dockerfile_keeps_todays_answer() {
+        let repo = chain_refusal("no_file");
+        same_as_without_host(&repo, SHOP);
+    }
+
+    #[test]
+    fn two_jobs_in_separate_packages_keep_todays_answer() {
+        let repo = chain_refusal("two_packages");
+        same_as_without_host(&repo, SHOP);
+    }
+
+    fn environment_refusal(case: &str) -> PathBuf {
+        let repo = setup(&format!("chart_pair_env_{case}"), "helm-umbrella");
+        let prod = format!("{STACK}/values-prd.yaml");
+        match case {
+            "missing_prd" => fs::remove_file(repo.join(&prod)).unwrap(),
+            "unlisted" => edit(
+                &repo,
+                "charts/shop/values-prd.yaml",
+                "orders.example.com",
+                "unknown.example.com",
+            ),
+            "disabled" => edit(
+                &repo,
+                &format!("{STACK}/values.yaml"),
+                "enabled: true",
+                "enabled: false",
+            ),
+            "template" => edit(&repo, &prod, "orders.example.com", "'{{ .Values.host }}'"),
+            "duplicate" | "different_chart" => {
+                put(
+                    &repo,
+                    "charts/jobs/Chart.yaml",
+                    "apiVersion: v2\nname: jobs\nversion: 0.1.0\n",
+                );
+                put(
+                    &repo,
+                    "charts/jobs/values.yaml",
+                    "image: {repository: registry.example.com/acme/jobs}\ningress: {enabled: true, hosts: [{host: orders.example.com}]}\n",
+                );
+                if case == "different_chart" {
+                    edit(&repo, &prod, "orders.example.com", "unused.example.com");
+                } else {
+                    edit(&repo, "charts/jobs/values.yaml", "acme/jobs", "acme/orders");
+                }
+            }
+            "different_host" | "different_path" | "command" => {
+                put(
+                    &repo,
+                    "charts/other/Chart.yaml",
+                    "apiVersion: v2\nname: other\nversion: 0.1.0\n",
+                );
+                let value = match case {
+                    "different_host" => "https://other.example.com",
+                    "different_path" => "https://orders.example.com/other",
+                    _ => "$(ORDERS_HOST)",
+                };
+                put(
+                    &repo,
+                    "charts/other/values-prd.yaml",
+                    &format!("env: {{ORDERS_URL: '{value}'}}\n"),
+                );
+            }
+            "file_name" => fs::rename(
+                repo.join(&prod),
+                repo.join(format!("{STACK}/values-production.yaml")),
+            )
+            .unwrap(),
+            _ => unreachable!(),
+        }
+        repo
+    }
+
+    #[test]
+    fn a_provider_lacking_prd_keeps_todays_answer() {
+        let repo = environment_refusal("missing_prd");
+        same_as_without_host(&repo, SHOP);
+    }
+
+    #[test]
+    fn a_prd_value_no_chart_lists_keeps_todays_answer() {
+        let repo = environment_refusal("unlisted");
+        same_as_without_host(&repo, SHOP);
+    }
+
+    #[test]
+    fn a_disabled_ingress_keeps_todays_answer() {
+        let repo = environment_refusal("disabled");
+        same_as_without_host(&repo, SHOP);
+    }
+
+    #[test]
+    fn a_templated_host_keeps_todays_answer() {
+        let repo = environment_refusal("template");
+        same_as_without_host(&repo, SHOP);
+    }
+
+    #[test]
+    fn two_charts_listing_the_host_keep_todays_answer() {
+        let repo = environment_refusal("duplicate");
+        same_as_without_host(&repo, SHOP);
+    }
+
+    #[test]
+    fn charts_that_disagree_on_a_host_keep_todays_answer() {
+        let repo = environment_refusal("different_host");
+        same_as_without_host(&repo, SHOP);
+    }
+
+    #[test]
+    fn charts_that_disagree_on_a_path_keep_todays_answer() {
+        let repo = environment_refusal("different_path");
+        same_as_without_host(&repo, SHOP);
+    }
+
+    #[test]
+    fn environments_pointing_at_different_directories_keep_todays_answer() {
+        let repo = environment_refusal("different_chart");
+        same_as_without_host(&repo, SHOP);
+    }
+
+    #[test]
+    fn a_consumer_value_with_a_command_substitution_keeps_todays_answer() {
+        let repo = environment_refusal("command");
+        same_as_without_host(&repo, SHOP);
+    }
+
+    #[test]
+    fn environments_match_by_file_name_only() {
+        let repo = environment_refusal("file_name");
+        same_as_without_host(&repo, SHOP);
+    }
+
+    #[test]
+    fn the_dockerfiles_for_a_chart_image_must_resolve_to_one_package() {
+        let repo = setup("chart_pair_one_package", "image-one-package");
+        one(
+            &repo,
+            "apps/client/client.go::Orders",
+            "svc/main.go::orders",
+        );
+        let repo = setup("chart_pair_two_packages", "image-two-packages");
+        for package in ["a", "b"] {
+            put(
+                &repo,
+                &format!("apps/{package}/src/routes.js"),
+                "import express from 'express';\nconst app = express();\napp.get('/orders/:id', function order(req, res) { res.end(); });\napp.listen(3000);\n",
+            );
+        }
+        assert_eq!(of(&links(&repo), "apps/client/client.go::Orders").len(), 2);
+        same_as_without_host(&repo, "apps/client/client.go::Orders");
+    }
+
+    #[test]
+    fn workload_values_must_agree_with_the_chart_pair() {
+        for (case, value, pairs) in [
+            ("agrees", "https://orders.example.com", true),
+            ("other", "https://other.example.com", false),
+            ("prefix", "https://orders.example.com/other", false),
+        ] {
+            let repo = setup(&format!("chart_pair_workload_{case}"), "helm-umbrella");
+            put(
+                &repo,
+                "deployment.yaml",
+                &format!(
+                    "apiVersion: apps/v1\nkind: Deployment\nmetadata: {{name: shop}}\nspec:\n  template:\n    spec:\n      containers:\n        - name: shop\n          image: registry.example.com/acme/shop\n          env:\n            - name: ORDERS_URL\n              value: {value}\n"
+                ),
+            );
+            if pairs {
+                one(&repo, SHOP, "services/orders/routes.go::orders");
+            } else {
+                same_as_without_host(&repo, SHOP);
+            }
+        }
+    }
+    #[test]
+    fn a_peer_naming_the_variable_keeps_todays_answer() {
+        let repo = setup("chart_pair_named_peer", "helm-umbrella");
+        let file = repo.join("meada.toml");
+        let mut cfg = fs::read_to_string(&file).unwrap();
+        cfg.push_str("\n[[peer]]\nrepo = 'example.com/acme/peer'\nbase_url_env = ['ORDERS_URL']\n");
+        fs::write(file, cfg).unwrap();
+        same_as_without_host(&repo, SHOP);
+    }
+    #[test]
+    fn the_pairing_stays_inside_the_repository() {
+        let case = "chart_pair_repo_scope";
+        let peer = fixture_repo(
+            case,
+            "base-url-peer",
+            Some("https://example.com/acme/peer.git"),
+        );
+        let handler = include_str!("../fixtures/image-one-package/svc/main.go");
+        put(&peer, "orders/routes.go", handler);
+        put(
+            &peer,
+            "orders/go.mod",
+            "module example.com/acme/peer/orders\n\ngo 1.22\n",
+        );
+        let repo = setup(case, "helm-umbrella");
+        let cfg = fs::read_to_string(repo.join("meada.toml")).unwrap();
+        fs::write(
+            repo.join("meada.toml"),
+            cfg + "\n[[peer]]\nrepo = 'example.com/acme/peer'\n",
+        )
+        .unwrap();
+        one(&repo, SHOP, "services/orders/routes.go::orders");
+    }
+    #[test]
+    fn a_template_matching_two_registry_names_keeps_todays_answer() {
+        let repo = setup("chart_pair_multi_registry", "image-multi-registry");
+        same_as_without_host(&repo, "apps/web/client.go::Orders");
+    }
+}

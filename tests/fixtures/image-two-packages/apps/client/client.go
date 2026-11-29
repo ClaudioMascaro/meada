@@ -5,6 +5,6 @@ import (
 	"os"
 )
 
-func Orders() (*http.Response, error) {
-	return http.Get(os.Getenv("APP_URL") + "/orders/1")
+func Orders(id string) (*http.Response, error) {
+	return http.Get(os.Getenv("APP_URL") + "/orders/" + id)
 }

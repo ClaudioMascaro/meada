@@ -14,6 +14,7 @@ mod config;
 mod dockerfile;
 pub(crate) mod environment;
 mod jib;
+pub(crate) mod pairing;
 mod patterns;
 mod rows;
 
@@ -250,8 +251,9 @@ impl ContractKind for Image {
     }
     fn workspace_step(&self, exports: &mut [Export], repositories: &[Repository]) {
         patterns::prepare(exports);
-        rows::attach(exports, repositories);
-        environment::resolve(exports, repositories);
+        let links = execution_links(exports, repositories);
+        rows::attach(exports, &links);
+        environment::resolve(exports, repositories, &links);
     }
     fn link(
         &self,

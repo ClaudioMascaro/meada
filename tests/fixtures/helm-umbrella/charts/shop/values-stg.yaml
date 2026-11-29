@@ -1,0 +1,1 @@
+env: {ORDERS_URL: https://orders.stg.example.com}

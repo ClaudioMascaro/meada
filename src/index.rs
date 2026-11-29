@@ -2753,6 +2753,8 @@ pub(crate) struct Export {
     pub(crate) iac_references: Vec<iac::Reference>,
     pub(crate) dockerfiles: Vec<String>,
     pub(crate) http: Option<crate::http::Prepared>,
+    pub(crate) pairs: std::collections::BTreeMap<(String, String), crate::image::pairing::Pair>,
+    pub(crate) unpaired: std::collections::BTreeMap<String, crate::image::pairing::Unpaired>,
     pub(crate) workload_images: Vec<(String, String, String)>,
     pub(crate) executions: Vec<written::Execution>,
     pub(crate) subscriptions: Vec<iac::subscription::Subscription>,
@@ -3307,6 +3309,8 @@ pub(crate) fn contracts(db: &Connection, identity: &str) -> Result<Export> {
         iac_references: iac::all_references(db)?,
         dockerfiles: stored_dockerfiles(db)?,
         http: None,
+        pairs: Default::default(),
+        unpaired: Default::default(),
         workload_images: db
             .prepare(
                 "SELECT root, address, image FROM iac_images ORDER BY root, address, container",

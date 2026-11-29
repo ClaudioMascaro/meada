@@ -585,7 +585,7 @@ fn settle(routes: Vec<Vec<Link>>) -> Option<Vec<Link>> {
     (!found.is_empty()).then_some(found)
 }
 
-fn base_url(value: &str) -> Option<(&str, &str)> {
+pub(crate) fn base_url(value: &str) -> Option<(&str, &str)> {
     let (scheme, rest) = value.split_once("://")?;
     if !matches!(scheme, "http" | "https") {
         return None;
@@ -646,6 +646,88 @@ fn collapse(mut links: Vec<Link>) -> Vec<Link> {
     links
 }
 
+fn compare(links: Vec<Link>, conflicts: &mut BTreeSet<LinkKey>) -> (Vec<Link>, bool) {
+    let mut links = collapse(links);
+    let distinct = links
+        .iter()
+        .map(|l| &l.provider)
+        .collect::<BTreeSet<_>>()
+        .len();
+    let competing = distinct > 1
+        && links
+            .iter()
+            .map(|l| &l.contract)
+            .collect::<BTreeSet<_>>()
+            .len()
+            > 1;
+    if competing {
+        for l in &mut links {
+            l.level = Level::Ambiguous;
+            conflicts.insert(key(l));
+        }
+    }
+    (links, competing)
+}
+
+// The explicit directory always sees the original request. Only the chart request takes its prefix.
+fn configured(
+    consumer: &Consumer,
+    repo: &Repository,
+    providers: &[(&Repository, &Provider)],
+    exports: &[Export],
+    pair: Option<&crate::image::pairing::Pair>,
+    sources: &mut BTreeMap<LinkKey, BTreeSet<String>>,
+) -> (Vec<Link>, bool, Vec<Consumer>) {
+    let direct = super::base_variable(consumer)
+        .and_then(|v| repo.config.declared_dir(v))
+        .is_some();
+    let mut links = if direct {
+        super::match_routes(consumer, repo, providers, exports, None)
+    } else {
+        Vec::new()
+    };
+    let direct = !links.is_empty();
+    let mut resolved = Vec::new();
+    if let Some(pair) = pair
+        && let Some((method, _, path)) =
+            workload_url(consumer, &format!("http://chart{}", pair.prefix))
+    {
+        let mut request = consumer.clone();
+        request.contract = Some(contract(method, &path));
+        for link in super::match_routes(&request, repo, providers, exports, Some(pair)) {
+            sources
+                .entry(key(&link))
+                .or_default()
+                .extend(pair.sources.iter().cloned());
+            links.push(link);
+        }
+        resolved.push(request);
+    }
+    (links, direct, resolved)
+}
+
+pub(super) fn ordinary(
+    consumer: &Consumer,
+    repo: &Repository,
+    providers: &[(&Repository, &Provider)],
+    exports: &[Export],
+) -> Vec<Link> {
+    let pair = super::base_variable(consumer)
+        .and_then(|v| crate::image::pairing::paired(exports, &repo.identity, &consumer.site, v));
+    if pair.is_none() {
+        return super::match_routes(consumer, repo, providers, exports, None);
+    }
+    let (links, ..) = configured(
+        consumer,
+        repo,
+        providers,
+        exports,
+        pair,
+        &mut BTreeMap::new(),
+    );
+    compare(links, &mut BTreeSet::new()).0
+}
+
 pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
     let is_http = |c: &Consumer| {
         c.contract.as_deref().and_then(route).is_some()
@@ -655,12 +737,13 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
         return;
     }
     if !exports.iter().any(|e| {
-        e.iac.iter().any(|n| {
-            n.ty == "Service"
-                || n.ty == "service"
-                || !n.ingress.is_empty()
-                || !n.environment.is_empty()
-        })
+        !e.pairs.is_empty()
+            || e.iac.iter().any(|n| {
+                n.ty == "Service"
+                    || n.ty == "service"
+                    || !n.ingress.is_empty()
+                    || !n.environment.is_empty()
+            })
     }) {
         return;
     }
@@ -686,14 +769,21 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
             if let Some(variable) = via.strip_prefix("env:") {
                 let scoped =
                     environments.scoped_values(&export.repository, &consumer.site, variable);
-                if !scoped.is_empty() {
-                    let mut links = if repo.config.declared_dir(variable).is_some() {
-                        Http.link(consumer, repo, &routing.providers, exports)
-                    } else {
-                        Vec::new()
-                    };
-                    let direct = !links.is_empty();
-                    let mut resolved = Vec::new();
+                let pair = crate::image::pairing::paired(
+                    exports,
+                    &repo.identity,
+                    &consumer.site,
+                    variable,
+                );
+                if !scoped.is_empty() || pair.is_some() {
+                    let (mut links, direct, mut resolved) = configured(
+                        consumer,
+                        repo,
+                        &routing.providers,
+                        exports,
+                        pair,
+                        &mut routing.sources.borrow_mut(),
+                    );
                     for value in scoped {
                         let Some((method, host, path)) =
                             value.value.and_then(|raw| workload_url(consumer, raw))
@@ -743,24 +833,8 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
                         links.extend(found);
                         resolved.push(consumer);
                     }
-                    let mut links = collapse(links);
-                    let distinct = links
-                        .iter()
-                        .map(|l| &l.provider)
-                        .collect::<BTreeSet<_>>()
-                        .len();
-                    let competing = distinct > 1
-                        && links
-                            .iter()
-                            .map(|l| &l.contract)
-                            .collect::<BTreeSet<_>>()
-                            .len()
-                            > 1;
+                    let (links, competing) = compare(links, &mut out.conflicts);
                     if competing {
-                        for l in &mut links {
-                            l.level = Level::Ambiguous;
-                            out.conflicts.insert(key(l));
-                        }
                         // One expression can have a separate effective URL in each deployment.
                         if direct {
                             resolved = vec![consumer.clone()];

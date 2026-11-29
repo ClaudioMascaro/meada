@@ -2862,6 +2862,8 @@ mod tests {
             iac_references: Vec::new(),
             dockerfiles: Vec::new(),
             http: None,
+            pairs: Default::default(),
+            unpaired: Default::default(),
             workload_images: Vec::new(),
             executions: Vec::new(),
             repository: name.into(),

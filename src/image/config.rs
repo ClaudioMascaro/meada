@@ -334,7 +334,7 @@ fn key_line(
     }
 }
 
-fn environment(name: &str) -> Option<Option<&str>> {
+pub(super) fn environment(name: &str) -> Option<Option<&str>> {
     let stem = name
         .strip_suffix(".yaml")
         .or_else(|| name.strip_suffix(".yml"))?;

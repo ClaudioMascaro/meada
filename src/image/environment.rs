@@ -48,6 +48,13 @@ pub(crate) struct ScopedValue<'a> {
 
 impl<'a> Environments<'a> {
     pub(crate) fn new(exports: &'a [Export], repositories: &[Repository]) -> Self {
+        Self::from_links(exports, || super::execution_links(exports, repositories))
+    }
+
+    fn from_links<L: AsRef<[crate::contract::Link]>>(
+        exports: &'a [Export],
+        links: impl FnOnce() -> L,
+    ) -> Self {
         if !exports
             .iter()
             .any(|e| e.iac.iter().any(|n| !n.environment.is_empty()))
@@ -57,9 +64,9 @@ impl<'a> Environments<'a> {
                 manifests: BTreeMap::new(),
             };
         }
-        let links = super::execution_links(exports, repositories);
+        let links = links();
         let mut builders = BTreeMap::<_, BTreeMap<_, bool>>::new();
-        for link in &links {
+        for link in links.as_ref() {
             builders
                 .entry((
                     link.consumer.clone(),
@@ -345,13 +352,19 @@ impl Scope<'_> {
     }
 }
 
-pub(super) fn resolve(exports: &mut [Export], repositories: &[Repository]) {
-    let environments = Environments::new(exports, repositories);
-    if environments.scopes.is_empty() {
-        clear_pending(exports);
-        return;
-    }
-    let replacements = exports
+pub(super) fn resolve(
+    exports: &mut [Export],
+    repositories: &[Repository],
+    links: &[crate::contract::Link],
+) {
+    let environments = Environments::from_links(exports, || links);
+    let pairs = super::pairing::pairs(exports, repositories, &environments, links);
+    let scoped = if environments.scopes.is_empty() {
+        &[]
+    } else {
+        &*exports
+    };
+    let replacements = scoped
         .iter()
         .map(|export| {
             let resolve = |site: &str,
@@ -435,6 +448,10 @@ pub(super) fn resolve(exports: &mut [Export], repositories: &[Repository]) {
             (providers, consumers)
         })
         .collect::<Vec<_>>();
+    for (e, (found, refused)) in exports.iter_mut().zip(pairs) {
+        e.pairs = found;
+        e.unpaired = refused;
+    }
     for (export, (providers, consumers)) in exports.iter_mut().zip(replacements) {
         export.providers = std::mem::take(&mut export.providers)
             .into_iter()

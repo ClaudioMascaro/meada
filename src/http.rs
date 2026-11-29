@@ -22,7 +22,7 @@ mod python;
 mod rust;
 mod swift;
 mod ts;
-pub(crate) use infrastructure::Prepared;
+pub(crate) use infrastructure::{Prepared, base_url};
 pub(crate) use ts::Config as AppConfig;
 #[cfg(test)]
 pub(crate) use ts::app_config_probe;
@@ -202,6 +202,21 @@ fn drop_test_providers(repo: &Repository, export: &mut IndexExport) {
     export
         .entry_points
         .retain(|e| !dropped.contains(&e.identity));
+}
+
+pub(crate) fn base_variable(c: &Consumer) -> Option<&str> {
+    if c.contract.as_deref().and_then(route).is_none()
+        && !matches!(
+            c.identity,
+            Some(crate::contract::ReceiverIdentity::HttpBase { .. })
+        )
+    {
+        return None;
+    }
+    let via = c.via.as_deref()?;
+    via.split_once(PROXY_VIA)
+        .map_or(via, |(v, _)| v)
+        .strip_prefix("env:")
 }
 
 fn route(contract: &str) -> Option<(&str, &str)> {
@@ -624,6 +639,152 @@ fn handler_site<'a>(
     }
 }
 
+fn match_routes(
+    consumer: &Consumer,
+    from: &Repository,
+    providers: &[(&Repository, &Provider)],
+    exports: &[IndexExport],
+    chart: Option<&crate::image::pairing::Pair>,
+) -> Vec<Link> {
+    let Some(contract) = &consumer.contract else {
+        return Vec::new();
+    };
+    let (via, endpoint) = match consumer.via.as_deref().map(|v| v.split_once(PROXY_VIA)) {
+        Some(Some((via, endpoint))) => (Some(via), Some(endpoint)),
+        _ => (consumer.via.as_deref(), None),
+    };
+    let through = endpoint.map(|e| format!(" through the proxy endpoint {e}"));
+    let through = through.as_deref().unwrap_or_default();
+    let var = via.and_then(|v| v.strip_prefix("env:"));
+    let dir = chart
+        .map(|p| p.directory.as_str())
+        .or_else(|| var.and_then(|var| from.config.declared_dir(var)));
+    let mut serving: Vec<_> = (providers.iter())
+        .filter(|(m, p)| {
+            dir.is_none_or(|dir| m.identity == from.identity && under(&p.site, &m.identity, dir))
+        })
+        .filter_map(|&(m, p)| {
+            if fits(&p.contract, contract) {
+                return Some((m, p, None));
+            }
+            let (_, reason) = gateway_contracts(p).find(|(g, _)| fits(g, contract))?;
+            Some((m, p, Some(reason.to_string())))
+        })
+        .collect();
+    if via.is_none() {
+        let manifests = (exports.iter())
+            .find(|e| e.repository == from.identity)
+            .map_or(&[][..], |e| &e.manifests[..]);
+        let package = |site: &str, identity: &str| {
+            let owner = crate::package::owner_of(manifests, path_of(site, identity)?)?;
+            Some(owner.path.as_str())
+        };
+        if let Some(own) = package(&consumer.site, &from.identity) {
+            let mine = |(m, p, _): &(&Repository, &Provider, Option<String>)| {
+                m.identity == from.identity && package(&p.site, &m.identity) == Some(own)
+            };
+            if serving.iter().any(mine) {
+                serving.retain(mine);
+            }
+        }
+    }
+    let direct: Vec<&str> = (serving.iter())
+        .filter(|(.., gateway)| gateway.is_none())
+        .map(|&(m, ..)| m.identity.as_str())
+        .collect();
+    serving.retain(|(m, _, gateway)| gateway.is_none() || !direct.contains(&m.identity.as_str()));
+    let serving = serving.into_iter();
+    let peers: Vec<&str> = var
+        .map(|var| from.config.peers_reading(var).collect())
+        .unwrap_or_default();
+    let (fits, level, reason): (Vec<_>, _, _) = if let Some(host) =
+        via.and_then(|v| v.strip_prefix("host:"))
+    {
+        let fits = serving
+            .filter(|(_, p, _)| p.hosts.iter().any(|(h, _)| h.eq_ignore_ascii_case(host)))
+            .collect();
+        (
+            fits,
+            Level::Exact,
+            format!("host {host}{through} is served by"),
+        )
+    } else if let Some(chart) = chart {
+        (
+            serving.collect(),
+            Level::Declared,
+            format!("{}{through}; served by", chart.reason),
+        )
+    } else if let (Some(var), Some(dir)) = (var, dir) {
+        (
+            serving.collect(),
+            Level::Declared,
+            format!("base URL from {var}{through}, declared for {dir}/ in meada.toml; served by"),
+        )
+    } else if let (Some(var), false) = (var, peers.is_empty()) {
+        let fits = serving
+            .filter(|(m, ..)| peers.contains(&m.identity.as_str()))
+            .collect();
+        (
+            fits,
+            Level::Inferred,
+            format!("base URL from {var}{through}, a base_url_env of peer"),
+        )
+    } else {
+        let fits: Vec<_> = serving.collect();
+        let mut repos: Vec<&str> = fits.iter().map(|(m, ..)| m.identity.as_str()).collect();
+        repos.sort();
+        repos.dedup();
+        let client = via.and_then(|v| v.strip_prefix(CLIENT_VIA));
+        let why = match (var, client) {
+            (Some(var), _) => format!("base URL from {var}{through}, no peer's base_url_env"),
+            (None, Some(client)) => format!("host unresolved ({client})"),
+            (None, None) => "host unresolved".to_string(),
+        };
+        let reason = match repos.len() {
+            1 => format!("{why}; the only repository serving it is"),
+            _ => format!("{why}; served by"),
+        };
+        (fits, Level::Inferred, reason)
+    };
+    let ambiguous = fits.len() > 1;
+    fits.iter()
+        .map(|(repo, provider, gateway)| {
+            let n = fits.len();
+            let mut reason = match (gateway, ambiguous) {
+                (Some(rewrite), true) => format!("{n} providers fit; {rewrite}"),
+                (Some(rewrite), false) => rewrite.clone(),
+                (None, true) => format!("{n} providers fit; {reason} {}", repo.identity),
+                (None, false) => format!("{reason} {}", repo.identity),
+            };
+            if route(&provider.contract).is_some_and(|(method, _)| method == ANY) {
+                reason.push_str("; any method");
+            }
+            if let Some(evidence) = &provider.evidence {
+                reason.push_str("; ");
+                reason.push_str(evidence);
+            }
+            let level = match (ambiguous, gateway) {
+                (true, _) => Level::Ambiguous,
+                (_, Some(_)) => Level::Inferred,
+                _ if provider.evidence.is_some() || !handler(exports, &provider.site) => {
+                    Level::Inferred
+                }
+                _ => level,
+            };
+            Link::new(
+                consumer.site.clone(),
+                provider.site.clone(),
+                contract.clone(),
+                consumer.cap.map_or(level, |cap| level.max(cap)),
+                reason,
+                None,
+                None,
+                None,
+            )
+        })
+        .collect()
+}
+
 impl ContractKind for Http {
     fn prefix(&self) -> &'static str {
         "http"
@@ -971,140 +1132,7 @@ impl ContractKind for Http {
         providers: &[(&Repository, &Provider)],
         exports: &[IndexExport],
     ) -> Vec<Link> {
-        let Some(contract) = &consumer.contract else {
-            return Vec::new();
-        };
-        let (via, endpoint) = match consumer.via.as_deref().map(|v| v.split_once(PROXY_VIA)) {
-            Some(Some((via, endpoint))) => (Some(via), Some(endpoint)),
-            _ => (consumer.via.as_deref(), None),
-        };
-        let through = endpoint.map(|e| format!(" through the proxy endpoint {e}"));
-        let through = through.as_deref().unwrap_or_default();
-        let var = via.and_then(|v| v.strip_prefix("env:"));
-        let dir = var.and_then(|var| from.config.declared_dir(var));
-        let mut serving: Vec<_> = (providers.iter())
-            .filter(|(m, p)| {
-                dir.is_none_or(|dir| {
-                    m.identity == from.identity && under(&p.site, &m.identity, dir)
-                })
-            })
-            .filter_map(|&(m, p)| {
-                if fits(&p.contract, contract) {
-                    return Some((m, p, None));
-                }
-                let (_, reason) = gateway_contracts(p).find(|(g, _)| fits(g, contract))?;
-                Some((m, p, Some(reason.to_string())))
-            })
-            .collect();
-        if via.is_none() {
-            let manifests = (exports.iter())
-                .find(|e| e.repository == from.identity)
-                .map_or(&[][..], |e| &e.manifests[..]);
-            let package = |site: &str, identity: &str| {
-                let owner = crate::package::owner_of(manifests, path_of(site, identity)?)?;
-                Some(owner.path.as_str())
-            };
-            if let Some(own) = package(&consumer.site, &from.identity) {
-                let mine = |(m, p, _): &(&Repository, &Provider, Option<String>)| {
-                    m.identity == from.identity && package(&p.site, &m.identity) == Some(own)
-                };
-                if serving.iter().any(mine) {
-                    serving.retain(mine);
-                }
-            }
-        }
-        let direct: Vec<&str> = (serving.iter())
-            .filter(|(.., gateway)| gateway.is_none())
-            .map(|&(m, ..)| m.identity.as_str())
-            .collect();
-        serving
-            .retain(|(m, _, gateway)| gateway.is_none() || !direct.contains(&m.identity.as_str()));
-        let serving = serving.into_iter();
-        let peers: Vec<&str> = var
-            .map(|var| from.config.peers_reading(var).collect())
-            .unwrap_or_default();
-        let (fits, level, reason): (Vec<_>, _, _) = if let Some(host) =
-            via.and_then(|v| v.strip_prefix("host:"))
-        {
-            let fits = serving
-                .filter(|(_, p, _)| p.hosts.iter().any(|(h, _)| h.eq_ignore_ascii_case(host)))
-                .collect();
-            (
-                fits,
-                Level::Exact,
-                format!("host {host}{through} is served by"),
-            )
-        } else if let (Some(var), Some(dir)) = (var, dir) {
-            (
-                serving.collect(),
-                Level::Declared,
-                format!(
-                    "base URL from {var}{through}, declared for {dir}/ in meada.toml; served by"
-                ),
-            )
-        } else if let (Some(var), false) = (var, peers.is_empty()) {
-            let fits = serving
-                .filter(|(m, ..)| peers.contains(&m.identity.as_str()))
-                .collect();
-            (
-                fits,
-                Level::Inferred,
-                format!("base URL from {var}{through}, a base_url_env of peer"),
-            )
-        } else {
-            let fits: Vec<_> = serving.collect();
-            let mut repos: Vec<&str> = fits.iter().map(|(m, ..)| m.identity.as_str()).collect();
-            repos.sort();
-            repos.dedup();
-            let client = via.and_then(|v| v.strip_prefix(CLIENT_VIA));
-            let why = match (var, client) {
-                (Some(var), _) => format!("base URL from {var}{through}, no peer's base_url_env"),
-                (None, Some(client)) => format!("host unresolved ({client})"),
-                (None, None) => "host unresolved".to_string(),
-            };
-            let reason = match repos.len() {
-                1 => format!("{why}; the only repository serving it is"),
-                _ => format!("{why}; served by"),
-            };
-            (fits, Level::Inferred, reason)
-        };
-        let ambiguous = fits.len() > 1;
-        fits.iter()
-            .map(|(repo, provider, gateway)| {
-                let n = fits.len();
-                let mut reason = match (gateway, ambiguous) {
-                    (Some(rewrite), true) => format!("{n} providers fit; {rewrite}"),
-                    (Some(rewrite), false) => rewrite.clone(),
-                    (None, true) => format!("{n} providers fit; {reason} {}", repo.identity),
-                    (None, false) => format!("{reason} {}", repo.identity),
-                };
-                if route(&provider.contract).is_some_and(|(method, _)| method == ANY) {
-                    reason.push_str("; any method");
-                }
-                if let Some(evidence) = &provider.evidence {
-                    reason.push_str("; ");
-                    reason.push_str(evidence);
-                }
-                let level = match (ambiguous, gateway) {
-                    (true, _) => Level::Ambiguous,
-                    (_, Some(_)) => Level::Inferred,
-                    _ if provider.evidence.is_some() || !handler(exports, &provider.site) => {
-                        Level::Inferred
-                    }
-                    _ => level,
-                };
-                Link::new(
-                    consumer.site.clone(),
-                    provider.site.clone(),
-                    contract.clone(),
-                    consumer.cap.map_or(level, |cap| level.max(cap)),
-                    reason,
-                    None,
-                    None,
-                    None,
-                )
-            })
-            .collect()
+        infrastructure::ordinary(consumer, from, providers, exports)
     }
 
     fn site_choices(&self) -> bool {

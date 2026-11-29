@@ -1,0 +1,11 @@
+name: build
+on: push
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker/build-push-action@v6
+        with:
+          tags: ghcr.io/acme/api:${{ github.sha }}
+          context: ./api
+          file: ./api/Dockerfile

@@ -194,10 +194,9 @@ pub(super) fn image_rows(exports: &[Export], links: &[Link]) -> Vec<Execution> {
     }
     out
 }
-pub(super) fn attach(exports: &mut [Export], repositories: &[crate::workspace::Repository]) {
-    let links = super::execution_links(exports, repositories);
+pub(super) fn attach(exports: &mut [Export], links: &[Link]) {
     let mut runs = BTreeMap::<String, Vec<Execution>>::new();
-    for row in image_rows(exports, &links) {
+    for row in image_rows(exports, links) {
         runs.entry(row.workload.clone()).or_default().push(row);
     }
     for e in exports {
