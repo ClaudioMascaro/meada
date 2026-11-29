@@ -5,6 +5,8 @@ spec:
   template:
     spec:
       containers:
+        - name: observer
+          image: {{ printf "%s/acme/observer:1" ($.Values.mirror | default "mirror.example.com") | quote }}
         - name: service
           image: {{ .Values.image.repository | default "nginx:stable" | quote }}
           env:

@@ -12,6 +12,8 @@ spec:
       labels: {app: {{ .Chart.Name }}}
     spec:
       containers:
+        - name: agent
+          image: {{ printf "%s/acme/agent:1" ((default dict .Values.global).mirror | default "mirror.example.com") | quote }}
         - name: app
           image: {{ if $registry }}{{ printf "%s/%s" $registry $repository | quote }}{{ else }}{{ $repository | quote }}{{ end }}
           {{- with .Values.env }}

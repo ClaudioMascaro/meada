@@ -14,6 +14,8 @@ mod config;
 mod dockerfile;
 pub(crate) mod environment;
 mod jib;
+#[cfg(test)]
+mod oracle;
 pub(crate) mod pairing;
 mod patterns;
 mod rows;

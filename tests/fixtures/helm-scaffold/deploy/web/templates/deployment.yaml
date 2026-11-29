@@ -33,6 +33,8 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       containers:
+        - name: observer
+          image: {{ printf "%s/acme/observer:1" ($.Values.mirror | default "mirror.example.com") | quote }}
         - name: {{ .Chart.Name }}
           {{- with .Values.securityContext }}
           securityContext:

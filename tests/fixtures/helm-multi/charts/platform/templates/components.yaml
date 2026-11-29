@@ -13,9 +13,13 @@ spec:
       labels: {app: {{ $name }}}
     spec:
       containers:
+        - name: observer
+          image: {{ printf "%s/acme/observer:1" ($.Values.mirror | default "mirror.example.com") | quote }}
         - name: {{ $name }}
           image: {{ $image | quote }}
         {{- if eq $name "server" }}
+        - name: proxy
+          image: {{ $root.Values.proxy.container | quote }}
         - name: sidecar
           image: {{ $root.Values.sidecarImage | quote }}
         {{- end }}

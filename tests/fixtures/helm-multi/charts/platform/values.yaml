@@ -13,3 +13,5 @@ sidecarImage: quay.io/acme/sidecar:1.2
 server:
   image:
     repository: ""
+
+proxy: {container: quay.io/acme/proxy:1}
