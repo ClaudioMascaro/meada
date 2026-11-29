@@ -62,6 +62,9 @@ pub(super) enum Why {
 
 #[derive(Serialize, Deserialize)]
 pub(super) struct Builder {
+    /// Index in the same summary's shared Dockerfile footprints.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub footprint: Option<usize>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub template: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -116,6 +119,7 @@ fn builder(out: &mut Summary, image: &str, at: &str, inferred: bool) {
     if let Some(image) = evaluated(image) {
         out.bytes += cost;
         out.builders.push(Builder {
+            footprint: None,
             template: false,
             context: None,
             dockerfile: None,
@@ -203,6 +207,7 @@ pub(super) fn read(
                 + call.dockerfile.as_ref().map_or(0, String::len);
             match call.image {
                 Ok(image) => out.builders.push(Builder {
+                    footprint: None,
                     image,
                     at: call.at,
                     inferred: call.inferred,
@@ -261,12 +266,14 @@ pub(super) fn read(
             }
         }
     }
-    let mut seen = std::collections::HashSet::new();
-    for b in &out.builders {
+    let mut footprints = std::collections::HashMap::new();
+    for b in &mut out.builders {
         let (Some(context), Some(file)) = (&b.context, &b.dockerfile) else {
             continue;
         };
-        if !seen.insert(&b.at) {
+        let input = (&b.at, context, file);
+        if let Some(index) = footprints.get(&input) {
+            b.footprint = *index;
             continue;
         }
         match super::dockerfile::built(root, &b.at, context, file) {
@@ -283,6 +290,7 @@ pub(super) fn read(
                     + 128;
                 if cost <= IMAGE_STORED_MAX.saturating_sub(out.bytes) {
                     out.bytes += cost;
+                    b.footprint = Some(out.built.len());
                     out.built.push(row);
                 }
             }
@@ -291,6 +299,7 @@ pub(super) fn read(
                 why,
             }),
         }
+        footprints.insert(input, b.footprint);
     }
     out
 }

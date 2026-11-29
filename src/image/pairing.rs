@@ -297,10 +297,10 @@ impl Chain<'_> {
                     image: runner.image.clone(),
                 });
             }
-            let dir = dir.map_err(|_| Unpaired::NoDirectory {
+            let (dir, builders) = dir.map_err(|_| Unpaired::NoDirectory {
                 image: runner.image.clone(),
             })?;
-            for link in links {
+            for builder in builders {
                 for &(file, key) in inputs {
                     result.sources.insert(crate::decisions::digest([
                         "chart-url",
@@ -315,7 +315,7 @@ impl Chain<'_> {
                         path,
                         &runner.key,
                         &runner.image,
-                        &link.provider,
+                        builder,
                         &dir,
                     ]));
                 }

@@ -16,6 +16,8 @@ through the contracts they share, answers over MCP. Rust, Apache-2.0.
   the plan. Each deviation that shows a missing rule becomes a line in `AGENTS.md` in the same PR.
 - Coordinate persisted-format changes with a real writer. For each reader and workspace
   placement, check a query from the opening checkout and inspect the record in its owner.
+- For overlapping build declarations, reverse their order and check the source paths of each image.
+- For choices backed by a repository-level provider, move its CI call and check the saved choice on reopen.
 - mattpocock skills are off (implement, implement-spec, tdd, handoff, to-spec, to-tickets, triage,
   wayfinder and the rest). Allowed: `/grill-me`, `/pr`, `/retro` (with `writing-for-agents`).
 - Issues, specs, ADRs and `CONTEXT.md`/`GLOSSARY.md` written with the mattpocock skills are

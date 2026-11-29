@@ -1909,6 +1909,154 @@ mod chart_decisions {
         }
     }
 
+    // One CI call can publish two images from different inputs.
+    #[test]
+    fn overlapping_builder_declarations_keep_each_images_source() {
+        for reverse in [false, true] {
+            let repo = setup(&format!("chart_overlap_{reverse}"), false);
+            no_direct(&repo);
+            let workflow = repo.join(".github/workflows/chart.yml");
+            let source = fs::read_to_string(&workflow).unwrap();
+            fs::write(
+                &workflow,
+                source.replace("ghcr.io/acme/service-", "ghcr.io/acme/unused-"),
+            )
+            .unwrap();
+            fs::write(
+                repo.join(".github/workflows/release.yml"),
+                "name: build\njobs:\n  release:\n    uses: acme/build@v1\n",
+            )
+            .unwrap();
+            let manifest = repo.join("meada.toml");
+            let mut config = fs::read_to_string(&manifest).unwrap();
+            let mut builds = [
+                ("jobs.*", "svc-b", "service-b"),
+                ("jobs.release", "svc-c", "service-c"),
+            ];
+            if reverse {
+                builds.reverse();
+            }
+            for (at, dir, image) in builds {
+                config.push_str(&format!(
+                    r#"
+[[builder]]
+at = "{at}"
+callee = "uses"
+calls = "acme/build"
+inputs = "with"
+image = "ghcr.io/acme/{image}"
+context = "{dir}"
+dockerfile = "{dir}/Dockerfile.helm"
+"#
+                ));
+            }
+            fs::write(manifest, config).unwrap();
+            for (old, new, expected) in
+                [("service-c", "service-b", B), ("service-b", "service-c", C)]
+            {
+                replace(&repo, VALUES, old, new);
+                let (edges, items) = capture(&repo);
+                assert!(items.is_empty(), "{items:?}");
+                assert_eq!(edges.len(), 1, "{edges:?}");
+                assert_eq!(edges[0]["provider"], expected, "reverse={reverse}");
+                assert_eq!(edges[0]["level"], "declared");
+                let export: Value =
+                    serde_json::from_str(&Engine::open(&repo).unwrap().export().unwrap()).unwrap();
+                let runner = format!("{MONO}::{VALUES}::app.image.repository");
+                let paths: Vec<_> = export["executions"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter(|row| row["workload"] == runner)
+                    .map(|row| row["path"].as_str().unwrap())
+                    .collect();
+                let (directory, handler) = if expected == B {
+                    ("svc-b/", "svc-b/routes.go")
+                } else {
+                    ("svc-c/", "svc-c/main.go")
+                };
+                assert!(paths.contains(&handler), "{paths:?}");
+                assert!(paths.iter().all(|p| p.starts_with(directory)), "{paths:?}");
+            }
+            replace(
+                &repo,
+                "meada.toml",
+                "ghcr.io/acme/service-b",
+                "ghcr.io/acme/service-c",
+            );
+            assert!(
+                capture(&repo)
+                    .0
+                    .iter()
+                    .all(|edge| edge["level"] != "declared")
+            );
+            let export: Value =
+                serde_json::from_str(&Engine::open(&repo).unwrap().export().unwrap()).unwrap();
+            let runner = format!("{MONO}::{VALUES}::app.image.repository");
+            let rows: Vec<_> = export["executions"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|row| row["workload"] == runner)
+                .collect();
+            for file in ["svc-b/routes.go", "svc-c/main.go"] {
+                assert!(rows.iter().any(|r| r["path"] == file), "{rows:?}");
+            }
+            assert!(rows.iter().all(|r| r["level"] == "inferred"), "{rows:?}");
+        }
+    }
+
+    #[test]
+    fn moving_a_repository_level_builder_reopens_the_saved_choice() {
+        let repo = setup("chart_moved_ci_call", false);
+        let workflow = repo.join(".github/workflows/chart.yml");
+        let source = fs::read_to_string(&workflow).unwrap();
+        // The native workflow still supplies the client image.
+        fs::write(
+            &workflow,
+            source.replace("ghcr.io/acme/service-c", "ghcr.io/acme/unused"),
+        )
+        .unwrap();
+        let manifest = repo.join("meada.toml");
+        let mut config = fs::read_to_string(&manifest).unwrap();
+        config.push_str(
+            r#"
+[[builder]]
+files = "ci/*.yml"
+at = "include[*]"
+callee = "component"
+calls = "acme/build"
+inputs = "inputs"
+image = "{image}"
+context = "{context}"
+dockerfile = "{dockerfile}"
+"#,
+        );
+        fs::write(manifest, config).unwrap();
+        let dir = repo.join("ci");
+        fs::create_dir(&dir).unwrap();
+        let build = dir.join("build.yml");
+        fs::write(&build, "include:\n  - component: acme/build@v1\n    inputs: {image: ghcr.io/acme/service-c, context: svc-c, dockerfile: svc-c/Dockerfile.helm}\n").unwrap();
+        let (_, items) = capture(&repo);
+        assert_eq!(items.len(), 1);
+        run_pick(&repo, CALL, "2\n");
+        chosen(&repo, C);
+        crate::common::commit_all(&repo, "save handler");
+        let saved = fs::read(repo.join("meada.decisions.toml")).unwrap();
+        fs::rename(build, dir.join("release.yml")).unwrap();
+        let (edges, items) = capture(&repo);
+        assert_eq!(items.len(), 1, "{edges:?}");
+        for mode in ["uncommitted", "HEAD~1..HEAD"] {
+            if mode != "uncommitted" {
+                crate::common::commit_all(&repo, "move build call");
+            }
+            let lines = review(&repo, mode);
+            assert_eq!(lines.len(), 1, "{lines:?}");
+            assert!(lines[0].contains("human"), "{lines:?}");
+            assert_eq!(fs::read(repo.join("meada.decisions.toml")).unwrap(), saved);
+        }
+    }
+
     #[test]
     fn a_chart_redirect_reviews_the_saved_call_once_and_keeps_its_author() {
         for prepared in [false, true] {
