@@ -49,14 +49,123 @@ pub struct BaseUrl {
     pub dir: String,
 }
 
-/// A `[[helm_env]]` entry of `meada.toml` (a Chart environment declaration): in every Helm values
-/// file of the repository that has the dotted path `key`, the mapping at it is the container's
-/// environment, when the chart's templates (a library subchart's) are not in the repository.
+/// An image, host or environment key in a chart's values.
 #[derive(Deserialize, Clone)]
 #[serde(deny_unknown_fields)]
-pub struct HelmEnv {
+pub struct HelmKey {
     #[serde(deserialize_with = "dotted_key")]
     pub key: String,
+}
+
+pub type HelmEnv = HelmKey;
+
+/// A call that builds an image from inputs written in the same document.
+#[derive(Deserialize, serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct BuilderTemplate {
+    pub files: Option<String>,
+    #[serde(deserialize_with = "pattern_path")]
+    pub at: String,
+    #[serde(deserialize_with = "plain_path")]
+    pub callee: String,
+    pub calls: String,
+    #[serde(deserialize_with = "plain_path")]
+    pub inputs: String,
+    #[serde(deserialize_with = "template")]
+    pub image: String,
+    #[serde(default, deserialize_with = "optional_template")]
+    pub context: Option<String>,
+    #[serde(default, deserialize_with = "optional_template")]
+    pub dockerfile: Option<String>,
+    #[serde(default)]
+    pub skip: std::collections::BTreeMap<String, Vec<String>>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum BuilderStep {
+    Key(String),
+    Index(usize),
+    AnyKey,
+    AnyIndex,
+}
+
+/// A config-values path, with optional wildcards for a builder's match.
+pub fn builder_path(mut path: &str, wildcards: bool) -> Option<Vec<BuilderStep>> {
+    let mut steps = Vec::new();
+    while !path.is_empty() {
+        if let Some(rest) = path.strip_prefix('[') {
+            if rest.starts_with('"') {
+                let mut strings = serde_json::Deserializer::from_str(rest).into_iter::<String>();
+                let key = strings.next()?.ok()?;
+                path = rest[strings.byte_offset()..].strip_prefix(']')?;
+                steps.push(BuilderStep::Key(key));
+            } else {
+                let (index, rest) = rest.split_once(']')?;
+                steps.push(if wildcards && index == "*" {
+                    BuilderStep::AnyIndex
+                } else {
+                    if !index.bytes().all(|b| b.is_ascii_digit()) {
+                        return None;
+                    }
+                    BuilderStep::Index(index.parse().ok()?)
+                });
+                path = rest;
+            }
+        } else {
+            let end = path.find(['.', '[']).unwrap_or(path.len());
+            let key = &path[..end];
+            steps.push(if wildcards && key == "*" {
+                BuilderStep::AnyKey
+            } else {
+                if key.is_empty() || key.contains(['*', ']']) {
+                    return None;
+                }
+                BuilderStep::Key(key.into())
+            });
+            path = &path[end..];
+        }
+        if let Some(rest) = path.strip_prefix('.') {
+            if rest.is_empty() || rest.starts_with('[') {
+                return None;
+            }
+            path = rest;
+        } else if !path.is_empty() && !path.starts_with('[') {
+            return None;
+        }
+    }
+    (!steps.is_empty()).then_some(steps)
+}
+
+fn read_path<'de, D: Deserializer<'de>>(d: D, wildcards: bool) -> Result<String, D::Error> {
+    let path = String::deserialize(d)?;
+    builder_path(&path, wildcards)
+        .map(|_| path)
+        .ok_or_else(|| D::Error::custom(Msg::NotBuilderPath.text()))
+}
+fn pattern_path<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    read_path(d, true)
+}
+fn plain_path<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    read_path(d, false)
+}
+
+fn template<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    let text = String::deserialize(d)?;
+    let mut rest = text.as_str();
+    while let Some(at) = rest.find(['{', '}']) {
+        let field = rest[at..].strip_prefix('{').and_then(|s| s.split_once('}'));
+        let Some((field, tail)) = field else {
+            return Err(D::Error::custom(Msg::NotBuilderTemplate.text()));
+        };
+        if field.contains('{') || field.split('|').next().unwrap_or("").is_empty() {
+            return Err(D::Error::custom(Msg::NotBuilderTemplate.text()));
+        }
+        rest = tail;
+    }
+    Ok(text)
+}
+fn optional_template<'de, D: Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
+    template(d).map(Some)
 }
 
 /// A path of keys written `a.b`: no segment empty or holding `*`.

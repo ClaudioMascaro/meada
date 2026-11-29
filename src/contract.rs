@@ -227,12 +227,47 @@ pub struct Related<'e> {
 
 pub use meada_core::search::Hit;
 
-/// Evaluated configuration facts, grouped once by file during indexing.
-#[derive(Default)]
+/// Repository declarations which can change a configuration summary without changing its file.
+#[derive(Default, Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct Declared {
+    pub(crate) helm_env: Vec<String>,
+    pub(crate) helm_image: Vec<String>,
+    pub(crate) helm_host: Vec<String>,
+    pub(crate) builders: Vec<crate::config::BuilderTemplate>,
+}
+
+impl Declared {
+    pub(crate) fn of(config: &crate::config::Config) -> Self {
+        let keys =
+            |entries: &[crate::config::HelmKey]| entries.iter().map(|e| e.key.clone()).collect();
+        Self {
+            helm_env: keys(&config.helm_env),
+            helm_image: keys(&config.helm_image),
+            helm_host: keys(&config.helm_host),
+            builders: config.builders.clone(),
+        }
+    }
+    pub(crate) fn is_empty(&self) -> bool {
+        self.helm_env.is_empty()
+            && self.helm_image.is_empty()
+            && self.helm_host.is_empty()
+            && self.builders.is_empty()
+    }
+}
+
 pub struct ConfigFacts<'a> {
     pub(crate) nodes: &'a [&'a crate::iac::Node],
-    /// The keys of the repository's Chart environment declarations (`[[helm_env]]`).
-    pub(crate) helm_env: &'a [String],
+    pub(crate) declared: &'a Declared,
+}
+
+impl Default for ConfigFacts<'_> {
+    fn default() -> Self {
+        static EMPTY: std::sync::LazyLock<Declared> = std::sync::LazyLock::new(Declared::default);
+        Self {
+            nodes: &[],
+            declared: &EMPTY,
+        }
+    }
 }
 
 /// A contract kind: the whole interface of one, so that the engine, the open items, the
@@ -852,10 +887,10 @@ pub(crate) fn config_summary(
     src: &[u8],
     root: &std::path::Path,
     nodes: &[&crate::iac::Node],
-    helm_env: &[String],
+    declared: &Declared,
 ) -> serde_json::Value {
     let mut summaries = serde_json::Map::new();
-    let facts = ConfigFacts { nodes, helm_env };
+    let facts = ConfigFacts { nodes, declared };
     for kind in KINDS.iter().filter(|k| k.config_file(path)) {
         summaries.insert(
             kind.prefix().into(),

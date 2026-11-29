@@ -567,7 +567,10 @@ resource "aws_apigatewayv2_route" "wide" {{
                         &file(format!("lib-chart:\n  envs:\n{entries}")),
                         std::path::Path::new("tests/fixtures/helm-env"),
                         &crate::contract::ConfigFacts {
-                            helm_env: &keys,
+                            declared: &crate::contract::Declared {
+                                helm_env: keys,
+                                ..Default::default()
+                            },
                             ..Default::default()
                         },
                     )

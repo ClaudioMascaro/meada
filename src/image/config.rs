@@ -129,8 +129,14 @@ pub(super) fn read(
     }
     let mut image_line = 1;
     let mut key_lines = std::collections::BTreeMap::new();
-    let prefixes = prefixes(facts.helm_env);
-    let longest = facts.helm_env.iter().map(String::len).max().unwrap_or(0);
+    let prefixes = prefixes(&facts.declared.helm_env);
+    let longest = facts
+        .declared
+        .helm_env
+        .iter()
+        .map(String::len)
+        .max()
+        .unwrap_or(0);
     let Ok(docs) = events::read(Syntax::of(path), src, |s| {
         if s.document == 0
             && matches!(s.path, [Step::Key(a), Step::Key(b)] if a == "image" && b == "repository")
@@ -150,7 +156,7 @@ pub(super) fn read(
         path,
         docs.first().unwrap_or(&empty),
         root,
-        facts.helm_env,
+        &facts.declared.helm_env,
         lines,
         &mut out,
     );

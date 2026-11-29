@@ -101,6 +101,8 @@ pub enum Msg<'a> {
     NotRepoDir,
     /// A `[[helm_env]]` `key` that is not a dotted path of keys; the value is not quoted.
     NotDottedKey,
+    NotBuilderPath,
+    NotBuilderTemplate,
     /// A `[[channel_client]]` `call` in neither of its forms; the value is not quoted.
     NotClientCall,
     /// A `[[channel_client]]` `topic` that is not an argument's position or a field of it.
@@ -228,6 +230,16 @@ impl Msg<'_> {
                 "debe ser un directorio del repositorio escrito como `a/b` \
                  (sin `.`, `..`, `\\` ni `/` al inicio)"
                     .into(),
+            ),
+            Msg::NotBuilderPath => pick(
+                "invalid builder key path".into(),
+                "caminho de chaves do builder inválido".into(),
+                "ruta de claves del builder inválida".into(),
+            ),
+            Msg::NotBuilderTemplate => pick(
+                "expected {input} or {input|default}".into(),
+                "esperado {entrada} ou {entrada|padrão}".into(),
+                "se esperaba {entrada} o {entrada|predeterminado}".into(),
             ),
             Msg::NotDottedKey => pick(
                 "must be a dotted path of keys (`a.b`), no segment empty or holding `*`".into(),

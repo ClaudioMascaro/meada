@@ -11,7 +11,8 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
 pub use meada_core::manifest::{
-    BaseUrl, ChannelClient, HelmEnv, Resource, Serve, declared, gateway_path, line_of,
+    BaseUrl, BuilderTemplate, ChannelClient, HelmEnv, HelmKey, Resource, Serve, declared,
+    gateway_path, line_of,
 };
 
 use crate::Result;
@@ -39,6 +40,12 @@ pub struct Config {
     /// container's environment. No key is in two of them (`read_config_up_to`).
     #[serde(default)]
     pub helm_env: Vec<HelmEnv>,
+    #[serde(default)]
+    pub helm_image: Vec<HelmKey>,
+    #[serde(default)]
+    pub helm_host: Vec<HelmKey>,
+    #[serde(default, rename = "builder")]
+    pub builders: Vec<BuilderTemplate>,
     /// Client declarations (`[[channel_client]]`): calls that produce or consume a channel. No
     /// `call` is in two of them (`read_config_up_to`).
     #[serde(default, rename = "channel_client")]
@@ -94,11 +101,16 @@ pub(crate) fn read_config_up_to(root: &Path, max: Option<u64>) -> Result<Option<
     for (table, key, declared) in [
         ("base_url", "env", !config.base_urls.is_empty()),
         ("helm_env", "key", !config.helm_env.is_empty()),
+        ("helm_image", "key", !config.helm_image.is_empty()),
+        ("helm_host", "key", !config.helm_host.is_empty()),
         ("channel_client", "call", !config.channel_clients.is_empty()),
     ] {
         if declared {
             listed_twice(&src, &file, table, key)?;
         }
+    }
+    if config.builders.len() > 1 {
+        listed_together(&src, &file, "builder", &["at", "callee", "calls"])?;
     }
     Ok(Some(config))
 }
@@ -137,6 +149,50 @@ fn listed_twice(src: &str, file: &Path, table: &str, key: &str) -> Result<()> {
                         return Err(format!("{at}: `{table}.{key}`: `{text}` {twice}").into());
                     }
                 }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn listed_together(src: &str, file: &Path, table: &str, keys: &[&str]) -> Result<()> {
+    use toml::de::{DeTable, DeValue};
+    let parsed = DeTable::parse(src)?;
+    let mut seen = std::collections::HashSet::new();
+    for (name, value) in parsed.get_ref().iter() {
+        if name.get_ref() != table {
+            continue;
+        }
+        let DeValue::Array(entries) = value.get_ref() else {
+            continue;
+        };
+        for entry in entries.iter() {
+            let DeValue::Table(fields) = entry.get_ref() else {
+                continue;
+            };
+            let mut tuple: Vec<&str> = Vec::with_capacity(keys.len());
+            let mut line = 0;
+            for &key in keys {
+                let Some((_, value)) = fields.iter().find(|(name, _)| name.get_ref() == key) else {
+                    continue;
+                };
+                let DeValue::String(text) = value.get_ref() else {
+                    continue;
+                };
+                if tuple.is_empty() {
+                    line = line_of(src, value.span().start);
+                }
+                tuple.push(text.as_ref());
+            }
+            if tuple.len() == keys.len() && !seen.insert(tuple.clone()) {
+                let key = keys[0];
+                let twice = meada_core::msg::Msg::ListedTwice.text();
+                return Err(format!(
+                    "{}:{line}: `{table}.{key}`: `{}` {twice}",
+                    file.display(),
+                    tuple.join(", ")
+                )
+                .into());
             }
         }
     }
@@ -434,6 +490,106 @@ mod tests {
     fn no_base_url_leaves_serve_undeclared() {
         let src = "[[base_url]]\nenv = [\"A_URL\"]\ndir = \"a\"\n";
         assert!(!config_of("serve", src, None).unwrap().serve.declared);
+    }
+
+    const BUILD: &str = r#"[[builder]]
+files = ".github/workflows/*"
+at = "jobs.*"
+callee = "uses"
+calls = "acme/ci/.github/workflows/build.yml"
+inputs = "with"
+image = "*/{image_name}"
+context = "{context|.}"
+dockerfile = "{context|.}/{dockerfile|Dockerfile}"
+skip = { push = ["false"] }
+"#;
+
+    #[test]
+    fn helm_image_and_helm_host_keys_are_read() {
+        let config = config_of(
+            "chart-keys",
+            "[[helm_image]]\nkey='image'\n[[helm_host]]\nkey='ingress.hosts'\n",
+            None,
+        )
+        .unwrap();
+        assert_eq!(config.helm_image[0].key, "image");
+        assert_eq!(config.helm_host[0].key, "ingress.hosts");
+    }
+
+    #[test]
+    fn a_repeated_chart_key_names_its_second_line() {
+        for table in ["helm_image", "helm_host"] {
+            let entry = format!("[[{table}]]\nkey='image'\n");
+            let error = config_of(table, &entry.repeat(2), None).err().unwrap();
+            assert!(
+                error.contains(&format!("meada.toml:4: `{table}.key`")),
+                "{error}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_builder_entry_reads_every_field() {
+        let config = config_of("builder-full", BUILD, None).unwrap();
+        let b = &config.builders[0];
+        assert_eq!(b.files.as_deref(), Some(".github/workflows/*"));
+        assert_eq!((&*b.at, &*b.callee, &*b.inputs), ("jobs.*", "uses", "with"));
+        assert_eq!(b.calls, "acme/ci/.github/workflows/build.yml");
+        assert_eq!(b.image, "*/{image_name}");
+        assert_eq!(b.context.as_deref(), Some("{context|.}"));
+        assert_eq!(
+            b.dockerfile.as_deref(),
+            Some("{context|.}/{dockerfile|Dockerfile}")
+        );
+        assert_eq!(b.skip["push"], ["false"]);
+    }
+
+    #[test]
+    fn a_builder_error_names_the_field_and_line() {
+        for (old, new, line, key) in [
+            ("jobs.*", "jobs..x", 3, "at"),
+            ("jobs.*", "steps[?]", 3, "at"),
+            ("jobs.*", "jobs.bad*key", 3, "at"),
+            ("{image_name}", "{IMAGE", 7, "image"),
+            ("{context|.}", "{|.}", 8, "context"),
+            ("uses", "jobs.*", 4, "callee"),
+            ("with", "data[*]", 6, "inputs"),
+            ("skip =", "push = true\nskip =", 10, "push"),
+        ] {
+            let error = config_of(
+                &format!("builder-bad-{line}"),
+                &BUILD.replacen(old, new, 1),
+                None,
+            )
+            .err()
+            .unwrap();
+            assert!(
+                error.contains(&format!("meada.toml:{line}:")) && error.contains(key),
+                "{error}"
+            );
+        }
+        for at in ["steps[*]", "steps[12].calls[*]", "spec.jobs.*.build"] {
+            config_of("builder-at", &BUILD.replace("jobs.*", at), None).unwrap();
+        }
+    }
+
+    #[test]
+    fn two_builders_with_one_at_callee_and_calls_name_the_second() {
+        let entry = &BUILD[BUILD.find("at =").unwrap()..];
+        let config = format!("{BUILD}[[builder]]\n{entry}");
+        let error = config_of("builder-twice", &config, None).err().unwrap();
+        assert!(error.contains("meada.toml:12: `builder.at`"), "{error}");
+        let config = format!(
+            "{BUILD}[[builder]]\n{}",
+            entry.replace("build.yml", "push.yml")
+        );
+        assert_eq!(
+            config_of("builder-different", &config, None)
+                .unwrap()
+                .builders
+                .len(),
+            2
+        );
     }
 
     #[test]

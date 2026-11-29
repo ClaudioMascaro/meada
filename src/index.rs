@@ -944,7 +944,7 @@ fn refresh_attempt(
         }
     };
     let config = crate::config::load(root)?;
-    let helm_env: Vec<String> = config.helm_env.iter().map(|h| h.key.clone()).collect();
+    let declared = contract::Declared::of(&config);
     let mappings = config.iac;
     let serve = read_serve()?;
     let mapping_stamp = mappings.stamp()?;
@@ -1191,7 +1191,7 @@ fn refresh_attempt(
                 root,
                 inputs.get(path),
                 nodes_of(path),
-                &helm_env,
+                &declared,
             ))
         },
         |abs| read_up_to(abs, lang::MAX_BYTES),
@@ -1199,12 +1199,12 @@ fn refresh_attempt(
             SUMMARIES.set(SUMMARIES.get() + 1);
             let nodes = nodes_of(path);
             let (summary, seen) =
-                contract::probed(|| contract::config_summary(path, src, root, nodes, &helm_env));
+                contract::probed(|| contract::config_summary(path, src, root, nodes, &declared));
             let read = Inputs {
                 nodes: nodes_digest(nodes),
                 probes: seen.probes,
                 reads: seen.reads,
-                helm_env: helm_env.clone(),
+                declared: declared.clone(),
             };
             made.borrow_mut()
                 .push((path.to_string(), serde_json::to_string(&read)?));
@@ -2297,11 +2297,11 @@ pub fn fresh(db: &Connection, root: &Path, identity: &str, serve: &Serve) -> Res
     let contract_configs = contract_found(&all, &hidden);
     let inputs = stored_inputs(db)?;
     let config = crate::config::load(root)?;
-    let helm_env: Vec<String> = config.helm_env.iter().map(|h| h.key.clone()).collect();
+    let declared = contract::Declared::of(&config);
     for (path, _) in &contract_configs {
         let nodes = nodes_by_path.get(path.as_str()).map(Vec::as_slice);
         if inputs.contains_key(path)
-            && inputs_moved(root, inputs.get(path), nodes.unwrap_or_default(), &helm_env)
+            && inputs_moved(root, inputs.get(path), nodes.unwrap_or_default(), &declared)
         {
             return Ok(false);
         }
@@ -2723,15 +2723,16 @@ fn contract_found(
 /// What a contract configuration's summary read beside the file's bytes (`contract_configs.inputs`):
 /// the BLAKE3 of the IaC nodes evaluated for it, what was at each path it probed, the
 /// fingerprint of each file it read or directory it listed (`contract::fingerprint`, #744) and
-/// the keys of the Chart environment declarations it was given (`ConfigFacts::helm_env`).
+/// the repository declarations supplied to its reader.
 #[derive(Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Inputs {
     nodes: String,
     probes: BTreeMap<String, contract::Probe>,
     #[serde(default)]
     reads: BTreeMap<String, String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    helm_env: Vec<String>,
+    #[serde(default, skip_serializing_if = "contract::Declared::is_empty")]
+    declared: contract::Declared,
 }
 
 /// The `inputs` of every `contract_configs` row, by path.
@@ -2756,12 +2757,12 @@ fn inputs_moved(
     root: &Path,
     inputs: Option<&String>,
     nodes: &[&iac::Node],
-    helm_env: &[String],
+    declared: &contract::Declared,
 ) -> bool {
     let Some(Ok(read)) = inputs.map(|i| serde_json::from_str::<Inputs>(i)) else {
         return true;
     };
-    read.helm_env != helm_env
+    &read.declared != declared
         || read.nodes != nodes_digest(nodes)
         || (read.probes.iter()).any(|(rel, was)| contract::probe(root, rel) != *was)
         || (read.reads.iter()).any(|(key, was)| contract::fingerprint(root, key) != *was)
@@ -5166,6 +5167,27 @@ mod tests {
         assert_eq!(small.as_deref(), Some(&b"{}"[..]));
     }
 
+    #[test]
+    fn a_declaration_change_moves_the_summary_inputs() {
+        use super::{Inputs, inputs_moved, nodes_digest};
+        use crate::contract::Declared;
+        let stored = Inputs {
+            nodes: nodes_digest(&[]),
+            probes: Default::default(),
+            reads: Default::default(),
+            declared: Declared::default(),
+        };
+        let json = serde_json::to_string(&stored).unwrap();
+        let moved = |d: &Declared| inputs_moved(Path::new("."), Some(&json), &[], d);
+        assert!(!moved(&Declared::default()));
+        assert!(moved(&Declared {
+            helm_image: vec!["image".into()],
+            ..Default::default()
+        }));
+        let cfg: crate::config::Config = toml::from_str("[[builder]]\nat='jobs.*'\ncallee='uses'\ncalls='build'\ninputs='with'\nimage='{image}'").unwrap();
+        assert!(moved(&Declared::of(&cfg)));
+    }
+
     /// What an index stores: `SCHEMA`, then the JSON forms of a receiver identity and of an
     /// unresolved consumer's lead (`contracts.identity`, `contracts.lead`), then the facts each
     /// pack stores for its sample in `tests/fixtures/schema/`, then the summary of each provider
@@ -5338,7 +5360,7 @@ mod tests {
             &src,
             &tests.join("fixtures/schema"),
             &nodes,
-            &[],
+            &Default::default(),
         ))
         .unwrap();
         actual += "\n";
@@ -5362,7 +5384,7 @@ mod tests {
             &src,
             &tests.join("fixtures/schema"),
             &[],
-            &[],
+            &Default::default(),
         ))
         .unwrap();
         actual += "\n";
@@ -5375,7 +5397,7 @@ mod tests {
             &src,
             &tests.join("fixtures/schema"),
             &[],
-            &[],
+            &Default::default(),
         ))
         .unwrap();
         actual += "\n";
