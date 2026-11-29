@@ -1,0 +1,6 @@
+replicaCount: 1
+lib-chart:
+  envs:
+    LOG_LEVEL: info
+  image:
+    repository: ghcr.io/acme/svc

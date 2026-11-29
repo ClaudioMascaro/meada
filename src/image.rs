@@ -261,6 +261,7 @@ impl ContractKind for Image {
     }
     fn workspace_step(&self, exports: &mut [Export], repositories: &[Repository]) {
         patterns::prepare(exports);
+        rows::attach(exports, repositories);
         environment::resolve(exports, repositories);
     }
     fn link(
@@ -625,47 +626,52 @@ fn chart_envs(repo: &Repository, export: &mut Export, path: &str, envs: Vec<conf
         Some((dir, _)) => dir.to_string(),
         None => ".".to_string(),
     };
-    let root = match crate::config_values::parent(path) {
-        "" => ".",
-        parent => parent,
-    };
     for env in envs {
-        let environment = (env.entries.into_iter())
-            .map(|(name, value)| crate::iac::environment::Entry {
-                container: String::new(),
-                image: None,
-                name,
-                target: "Helm value".into(),
-                // A template a chart may render later is no literal.
-                value: crate::iac::environment::literal(&value).filter(|v| !v.contains("{{")),
-                contract: None,
-            })
-            .collect();
-        let node = crate::iac::Node {
-            address: env.key.clone(),
-            root: root.into(),
-            ty: "HelmValues".into(),
-            path: path.into(),
-            line: env.line,
-            end_line: env.line,
-            block: "env".into(),
-            environment,
-            ..Default::default()
-        };
+        let node = chart_env_node(path, env);
         export.executions.push(meada_core::export::Execution {
             workload: node.identity(&repo.identity),
-            root: root.into(),
+            root: node.root.clone(),
             repository: repo.identity.clone(),
             path: owner.clone(),
             level: Level::Declared,
-            reason: format!("{CHART_RUNS}{} ({path})", env.key),
+            reason: format!("{CHART_RUNS}{} ({path})", node.address),
         });
         export.iac.push(node);
     }
 }
 
+fn chart_env_node(path: &str, env: config::ChartEnv) -> crate::iac::Node {
+    let root = match crate::config_values::parent(path) {
+        "" => ".",
+        parent => parent,
+    };
+    let environment = (env.entries.into_iter())
+        .map(|(name, value)| crate::iac::environment::Entry {
+            container: String::new(),
+            image: None,
+            name,
+            target: "Helm value".into(),
+            // A template a chart may render later is no literal.
+            value: crate::iac::environment::literal(&value).filter(|v| !v.contains("{{")),
+            contract: None,
+        })
+        .collect();
+    crate::iac::Node {
+        address: env.key.clone(),
+        root: root.into(),
+        ty: "HelmValues".into(),
+        path: path.into(),
+        line: env.line,
+        end_line: env.line,
+        block: "env".into(),
+        environment,
+        ..Default::default()
+    }
+}
+
 /// How a chart environment's execution row's reason starts (`chart_envs`).
 const CHART_RUNS: &str = "helm_env ";
+const CHART_IMAGE_RUNS: &str = "chart image ";
 
 /// Whether the execution row `x` is a chart environment's (`chart_envs`): its path is the owning
 /// package's directory, which runs no package nested under it.

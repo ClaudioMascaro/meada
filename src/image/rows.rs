@@ -194,3 +194,53 @@ pub(super) fn image_rows(exports: &[Export], links: &[Link]) -> Vec<Execution> {
     }
     out
 }
+pub(super) fn attach(exports: &mut [Export], repositories: &[crate::workspace::Repository]) {
+    let links = super::execution_links(exports, repositories);
+    let mut runs = BTreeMap::<String, Vec<Execution>>::new();
+    for row in image_rows(exports, &links) {
+        runs.entry(row.workload.clone()).or_default().push(row);
+    }
+    for e in exports {
+        for (file, summary) in super::summaries(e) {
+            if summary.envs.is_empty() {
+                continue;
+            }
+            let source: Vec<_> = summary
+                .runners
+                .iter()
+                .filter_map(|r| runs.get(&format!("{}::{file}::{}", e.repository, r.key)))
+                .flatten()
+                .collect();
+            if source.is_empty() {
+                continue;
+            }
+            for env in summary.envs {
+                let node = super::chart_env_node(&file, env);
+                let id = node.identity(&e.repository);
+                for x in &source {
+                    e.executions.push(Execution {
+                        workload: id.clone(),
+                        root: node.root.clone(),
+                        repository: x.repository.clone(),
+                        path: x.path.clone(),
+                        level: x.level,
+                        reason: format!(
+                            "{}{} via {}: {}",
+                            super::CHART_IMAGE_RUNS,
+                            node.address,
+                            x.workload,
+                            x.reason
+                        ),
+                    });
+                }
+                if !e
+                    .iac
+                    .iter()
+                    .any(|n| n.path == file && n.address == node.address && super::chart_env(n))
+                {
+                    e.iac.push(node);
+                }
+            }
+        }
+    }
+}

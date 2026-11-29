@@ -22,6 +22,7 @@ struct Scope<'a> {
     root: &'a str,
     entry: &'a Entry,
     certain: bool,
+    through: Option<Level>,
     /// A chart environment's scope (`image::chart_env`): only a kind that reads chart
     /// environments sees it, for sites the scope's package owns.
     helm: Option<Helm<'a>>,
@@ -86,7 +87,13 @@ impl<'a> Environments<'a> {
             executions
                 .entry((x.workload.as_str(), x.root.as_str()))
                 .or_default()
-                .push((x.repository.as_str(), x.path.as_str()));
+                .push((
+                    x.repository.as_str(),
+                    x.path.as_str(),
+                    x.reason
+                        .starts_with(super::CHART_IMAGE_RUNS)
+                        .then_some(x.level),
+                ));
         }
         let mut out = Self {
             scopes: BTreeMap::new(),
@@ -142,9 +149,20 @@ impl<'a> Environments<'a> {
                     let paths = direct
                         .into_iter()
                         .flatten()
-                        .map(|(repository, path)| (*repository, *path, true))
-                        .chain(repositories.iter().map(|(r, certain)| (*r, ".", *certain)));
-                    for (repository, path, certain) in paths {
+                        .map(|(repository, path, through)| {
+                            (
+                                *repository,
+                                *path,
+                                through.is_none_or(|l| l != Level::Ambiguous),
+                                *through,
+                            )
+                        })
+                        .chain(
+                            repositories
+                                .iter()
+                                .map(|(r, certain)| (*r, ".", *certain, None)),
+                        );
+                    for (repository, path, certain, through) in paths {
                         out.scopes
                             .entry(repository.into())
                             .or_default()
@@ -157,6 +175,7 @@ impl<'a> Environments<'a> {
                                 root: &node.root,
                                 entry,
                                 certain,
+                                through,
                                 helm: helm.clone(),
                             });
                     }
@@ -245,7 +264,13 @@ impl<'a> Environments<'a> {
         (scopes.into_iter())
             .filter_map(|s| {
                 let value = s.entry.value.as_deref()?;
-                Some((value, s.reason(variable), s.helm.as_ref().map(|_| cap)))
+                Some((
+                    value,
+                    s.reason(variable),
+                    s.helm
+                        .as_ref()
+                        .map(|_| s.through.map_or(cap, |l| l.max(cap))),
+                ))
             })
             .collect()
     }
@@ -314,13 +339,22 @@ impl<'a> Environments<'a> {
         // Only the file and its ancestors can contain this site; unrelated build paths are skipped.
         let ancestors =
             std::iter::successors(Some(path), |p| p.rsplit_once('/').map(|(parent, _)| parent));
-        std::iter::once(".")
+        let mut scopes: Vec<_> = std::iter::once(".")
             .chain(ancestors)
             .filter_map(|path| Some((path, paths.get(path)?)))
             .flat_map(|(path, scopes)| scopes.iter().map(move |s| (path, s)))
-            .filter(|(path, s)| s.helm.is_none() || owner == Some(*path))
+            .filter(|(path, s)| {
+                s.helm.is_none() || (helm && (s.through.is_some() || owner == Some(*path)))
+            })
             .map(|(_, s)| s)
-            .collect()
+            .collect();
+        let owners: std::collections::HashSet<_> = scopes
+            .iter()
+            .filter(|s| s.helm.is_some() && s.through.is_none())
+            .map(|s| s.workload.clone())
+            .collect();
+        scopes.retain(|s| s.through.is_none() || !owners.contains(&s.workload));
+        scopes
     }
 }
 

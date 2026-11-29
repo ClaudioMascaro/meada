@@ -1,0 +1,14 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: service}
+spec:
+  template:
+    spec:
+      containers:
+        - name: service
+          image: {{ .Values.image.repository | default "nginx:stable" | quote }}
+          env:
+            {{- range $name, $value := .Values.envs }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}

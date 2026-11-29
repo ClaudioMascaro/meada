@@ -19,6 +19,7 @@ mod channel_clients;
 mod channel_queries;
 mod channels;
 mod channels_jobs;
+mod chart_code;
 mod ci;
 mod ci_calls;
 mod ci_orphans;
