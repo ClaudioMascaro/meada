@@ -12888,7 +12888,13 @@
         "example.com/acme/conformance::http::GET::/ping",
         "example.com/acme/conformance::http::GET::/reports/daily",
         "example.com/acme/conformance::http::GET::/status/{}"
-      ]
+      ],
+      "candidate_sites": {
+        "example.com/acme/conformance::http::GET::/health": [
+          "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Health()",
+          "example.com/acme/conformance::src/Acme.Web/Program.cs::Main.GET /health"
+        ]
+      }
     },
     {
       "call": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Run(bool)::http.SendAsync#0",
@@ -12922,7 +12928,13 @@
         "example.com/acme/conformance::http::POST::/echo",
         "example.com/acme/conformance::http::PUT::/api/Orders/{}",
         "example.com/acme/conformance::http::PUT::/sync"
-      ]
+      ],
+      "candidate_sites": {
+        "example.com/acme/conformance::http::GET::/health": [
+          "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Health()",
+          "example.com/acme/conformance::src/Acme.Web/Program.cs::Main.GET /health"
+        ]
+      }
     },
     {
       "call": "example.com/acme/conformance::src/Acme.Api/Remote.cs::Acme.Api.Remote.IReportsApi.All()",

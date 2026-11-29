@@ -1,5 +1,3 @@
-//! HTTP bases and channel names read from TypeScript configuration.
-
 use crate::common::fixture_repo;
 use meada::engine::Engine;
 use serde_json::Value;
@@ -238,7 +236,11 @@ fn a_single_slash_and_a_run_of_slashes_are_different_operations() {
             "Api.list",
             HOST,
             &format!("http::GET::{path}"),
-            "exact",
+            if path == "/v2//orders" {
+                "inferred"
+            } else {
+                "exact"
+            },
         );
     }
 }
@@ -258,7 +260,7 @@ fn plain_concatenation_preserves_an_internal_empty_segment() {
         "Api.list",
         HOST,
         "http::GET::/v2//orders",
-        "exact",
+        "inferred",
     );
 }
 
@@ -311,7 +313,7 @@ fn a_strip_inside_a_template_only_changes_its_receiver() {
         "Api.list",
         HOST,
         "http::GET::/v2//orders",
-        "exact",
+        "inferred",
     );
     replace(
         &repo,

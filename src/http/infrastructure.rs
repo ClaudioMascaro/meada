@@ -1,5 +1,3 @@
-//! HTTP routing through evaluated Services, Ingresses and the workloads running code.
-
 use super::{Http, PROXY_VIA, contract, fits, gateway_contracts, join, route};
 use crate::contract::{ContractKind, Level, Link, ReceiverIdentity};
 use crate::iac::Node;
@@ -11,19 +9,35 @@ use std::collections::{BTreeMap, BTreeSet};
 
 type LinkKey = (String, String, String);
 type Aliases = BTreeMap<(String, String), Vec<Gateway>>;
-/// The expanded text of internal Ingress gateway forms per query; overflow makes all unread.
 // ponytail: sixteen source-file ceilings cover ordinary route tables; fan-out must not
 // multiply a hostile long route by every Ingress rule without bound.
 const ALIAS_BYTES_MAX: usize = 16 << 20;
 
-/// Prepared once per query. Presentation shares routing's structured resolution decision.
 #[derive(Clone, Default)]
 pub(crate) struct Prepared {
     pub(super) links: Vec<Link>,
     explained: BTreeSet<LinkKey>,
+    conflicts: BTreeSet<LinkKey>,
+    sources: BTreeMap<LinkKey, BTreeSet<String>>,
 }
 
 impl Prepared {
+    pub(crate) fn sources(
+        &self,
+        call: &str,
+        site: &str,
+        contract: &str,
+    ) -> impl Iterator<Item = &String> {
+        self.sources
+            .get(&(call.into(), site.into(), contract.into()))
+            .into_iter()
+            .flatten()
+    }
+
+    pub(crate) fn conflict(&self, link: &Link) -> bool {
+        self.conflicts.contains(&key(link))
+    }
+
     pub(super) fn explains(&self, link: &Link) -> bool {
         self.explained.contains(&key(link))
     }
@@ -37,7 +51,6 @@ fn key(link: &Link) -> LinkKey {
     )
 }
 
-/// Kubernetes DNS forms, with an optional numeric port. Other domains remain ordinary hosts.
 fn service_name(host: &str) -> Option<(&str, Option<&str>)> {
     let host = hostname(host)?;
     let label = |s: &str| {
@@ -100,8 +113,10 @@ struct Location<'a> {
 struct Routing<'a> {
     exports: &'a [Export],
     ingress_ready: bool,
+    sources: std::cell::RefCell<BTreeMap<LinkKey, BTreeSet<String>>>,
     providers: Vec<(&'a Repository, &'a Provider)>,
     executions: Vec<Execution>,
+    images: BTreeMap<(String, String, String), BTreeSet<String>>,
     nodes: BTreeMap<(String, String), Location<'a>>,
     selected: BTreeMap<(&'a str, &'a str, &'a str), Vec<&'a Node>>,
 }
@@ -113,7 +128,38 @@ impl<'a> Routing<'a> {
             .zip(repositories)
             .flat_map(|(e, r)| e.providers.iter().map(move |p| (r, p)))
             .collect::<Vec<_>>();
-        let links = crate::image::execution_links(exports, repositories);
+        let mut links = crate::image::execution_links(exports, repositories);
+        let mut multiple_containers = BTreeMap::new();
+        for export in exports {
+            for (node, _, _) in crate::image::images(export) {
+                multiple_containers
+                    .entry((node.identity(&export.repository), node.root.clone()))
+                    .and_modify(|multiple| *multiple = true)
+                    .or_insert(false);
+            }
+        }
+        // A builder cannot identify which container serves a route, even when its sibling has no builder.
+        links.retain(|link| {
+            let key = (
+                link.consumer.clone(),
+                link.root.clone().unwrap_or_else(|| ".".into()),
+            );
+            multiple_containers.get(&key) != Some(&true)
+        });
+        let mut images = BTreeMap::<_, BTreeSet<_>>::new();
+        for link in links
+            .iter()
+            .filter(|l| l.contract.starts_with("image::") && l.level != Level::Ambiguous)
+        {
+            images
+                .entry((
+                    link.consumer.clone(),
+                    link.root.clone().unwrap_or_else(|| ".".into()),
+                    crate::image::repository(&link.provider).into(),
+                ))
+                .or_default()
+                .insert(link.contract.clone());
+        }
         let nodes: BTreeMap<_, Location> = exports
             .iter()
             .flat_map(|export| {
@@ -125,7 +171,6 @@ impl<'a> Routing<'a> {
                 })
             })
             .collect();
-        // A chart environment runs code for channel resolution alone (front 6, Goal 2).
         let executions = Image
             .executions(exports, &links)
             .into_iter()
@@ -164,6 +209,8 @@ impl<'a> Routing<'a> {
         Self {
             exports,
             ingress_ready: true,
+            images,
+            sources: Default::default(),
             providers,
             executions,
             nodes,
@@ -171,7 +218,6 @@ impl<'a> Routing<'a> {
         }
     }
 
-    /// Provider forms and matching share one complete, bounded prefix table.
     fn aliases(&self) -> Option<Aliases> {
         let mut aliases = BTreeMap::<_, Vec<_>>::new();
         let mut room = ALIAS_BYTES_MAX;
@@ -195,7 +241,6 @@ impl<'a> Routing<'a> {
                                     && inside(&provider.site, &repo.identity, &execution.path)
                                     && let Some((_, path)) = route(&provider.contract)
                                 {
-                                    // Include keys and reason text before cloning them or joining a path.
                                     let bytes = provider.site.len()
                                         + provider.contract.len()
                                         + path.len()
@@ -306,6 +351,7 @@ impl<'a> Routing<'a> {
         service: &Node,
         consumer: &Consumer,
         prefix: Option<&str>,
+        origins: &[&str],
         reason: &str,
     ) -> Vec<Link> {
         let Some(wanted) = consumer.contract.as_deref() else {
@@ -359,6 +405,39 @@ impl<'a> Routing<'a> {
                     } else {
                         reason
                     };
+                    let backend_images = self.images.get(&(
+                        execution.workload.clone(),
+                        execution.root.clone(),
+                        execution.repository.clone(),
+                    ));
+                    let fields = [
+                        "deployment",
+                        service_export.repository.as_str(),
+                        wanted,
+                        &execution.repository,
+                        &execution.path,
+                    ];
+                    let route = [
+                        service.path.as_str(),
+                        &service.root,
+                        &service.address,
+                        &workload.path,
+                        &workload.address,
+                        workload.image.as_ref().map_or("", |i| i.text.as_str()),
+                        &provider.contract,
+                    ];
+                    let source = crate::decisions::digest(
+                        fields
+                            .into_iter()
+                            .chain(origins.iter().copied())
+                            .chain(route)
+                            .chain(backend_images.into_iter().flatten().map(String::as_str)),
+                    );
+                    self.sources
+                        .borrow_mut()
+                        .entry((consumer.site.clone(), provider.site.clone(), wanted.into()))
+                        .or_default()
+                        .insert(source);
                     candidates.push(Link::new(
                         consumer.site.clone(),
                         provider.site.clone(),
@@ -372,7 +451,6 @@ impl<'a> Routing<'a> {
                 }
             }
         }
-        // As in the ordinary gateway matcher, a code path wins within its repository.
         {
             let direct = candidates
                 .iter()
@@ -393,8 +471,6 @@ impl<'a> Routing<'a> {
         candidates
     }
 
-    /// The links a call to `host` takes through an Ingress or a Service, or `None` when no route
-    /// reaches code: the host is then left to `[serve] hosts`, as before infrastructure was read.
     fn links(
         &self,
         consumer: &Consumer,
@@ -446,7 +522,7 @@ impl<'a> Routing<'a> {
                         .find(|s| s.root == n.root && s.address == r.service && s.ty == "Service");
                     service
                         .into_iter()
-                        .flat_map(move |s| {
+                        .flat_map(|s| {
                             let mut reason = format!(
                                 "Ingress {} (root {}) prefix {} through Service {} (root {})",
                                 n.identity(&e.repository),
@@ -458,7 +534,14 @@ impl<'a> Routing<'a> {
                             if let Some(evidence) = evidence {
                                 reason.push_str(&format!("; {evidence}"));
                             }
-                            self.through_service(e, s, consumer, Some(&r.prefix), &reason)
+                            self.through_service(
+                                e,
+                                s,
+                                consumer,
+                                Some(&r.prefix),
+                                &[&host, &n.path, &n.root, &n.address, &r.prefix, &r.service],
+                                &reason,
+                            )
                         })
                         .collect::<Vec<_>>()
                 })
@@ -482,16 +565,13 @@ impl<'a> Routing<'a> {
                 if let Some(evidence) = evidence {
                     reason.push_str(&format!("; {evidence}"));
                 }
-                self.through_service(export, node, consumer, None, &reason)
+                self.through_service(export, node, consumer, None, &[&host], &reason)
             })
             .collect();
         settle(routes)
     }
 }
 
-/// The links of the routes a URL may take, or `None` when none reaches code. A route that
-/// reaches no code leaves the others ambiguous; routes to distinct providers become so as links
-/// collapse, and copies of one route to one provider (an overlay per environment) are one link.
 fn settle(routes: Vec<Vec<Link>>) -> Option<Vec<Link>> {
     let unknown = routes.iter().any(Vec::is_empty);
     let found = (routes.into_iter().flatten())
@@ -519,8 +599,6 @@ fn base_url(value: &str) -> Option<(&str, &str)> {
     Some((host, path))
 }
 
-/// A workload supplies the base after extraction. Replay an explicit TS strip before
-/// appending the written suffix, which can start in the middle of a path segment.
 fn workload_url<'a>(consumer: &'a Consumer, raw: &str) -> Option<(&'a str, String, String)> {
     let wanted = consumer.contract.as_deref().and_then(route);
     if let Some(ReceiverIdentity::HttpBase { strips, suffix }) = &consumer.identity {
@@ -544,9 +622,7 @@ fn collapse(mut links: Vec<Link>) -> Vec<Link> {
         let entry = grouped
             .entry(key(&link))
             .or_insert_with(|| (link.clone(), BTreeSet::new()));
-        if link.level == Level::Ambiguous {
-            entry.0.level = Level::Ambiguous;
-        }
+        entry.0.level = entry.0.level.min(link.level);
         entry.1.insert(reason);
     }
     let mut links = grouped
@@ -607,14 +683,16 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
             let (via, proxy) = via
                 .split_once(PROXY_VIA)
                 .map_or((via, None), |(v, p)| (v, Some(p)));
-            // A Base URL declaration wins over a host infrastructure gives the variable:
-            // `Http.link` below takes it.
-            let undeclared = |v: &&str| repo.config.declared_dir(v).is_none();
-            if let Some(variable) = via.strip_prefix("env:").filter(undeclared) {
+            if let Some(variable) = via.strip_prefix("env:") {
                 let scoped =
                     environments.scoped_values(&export.repository, &consumer.site, variable);
                 if !scoped.is_empty() {
-                    let mut links = Vec::new();
+                    let mut links = if repo.config.declared_dir(variable).is_some() {
+                        Http.link(consumer, repo, &routing.providers, exports)
+                    } else {
+                        Vec::new()
+                    };
+                    let direct = !links.is_empty();
                     let mut resolved = Vec::new();
                     for value in scoped {
                         let Some((method, host, path)) =
@@ -644,10 +722,52 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
                                     })
                                     .collect()
                             });
+                        for link in &found {
+                            let source = crate::decisions::digest([
+                                "workload-env",
+                                value.workload,
+                                value.root,
+                                value.container,
+                                variable,
+                                &link.contract,
+                                &host,
+                                &path,
+                            ]);
+                            routing
+                                .sources
+                                .borrow_mut()
+                                .entry(key(link))
+                                .or_default()
+                                .insert(source);
+                        }
                         links.extend(found);
                         resolved.push(consumer);
                     }
-                    let links = collapse(links);
+                    let mut links = collapse(links);
+                    let distinct = links
+                        .iter()
+                        .map(|l| &l.provider)
+                        .collect::<BTreeSet<_>>()
+                        .len();
+                    let competing = distinct > 1
+                        && links
+                            .iter()
+                            .map(|l| &l.contract)
+                            .collect::<BTreeSet<_>>()
+                            .len()
+                            > 1;
+                    if competing {
+                        for l in &mut links {
+                            l.level = Level::Ambiguous;
+                            out.conflicts.insert(key(l));
+                        }
+                        // One expression can have a separate effective URL in each deployment.
+                        if direct {
+                            resolved = vec![consumer.clone()];
+                        } else {
+                            resolved.truncate(1);
+                        }
+                    }
                     out.explained.extend(links.iter().map(key));
                     out.links.extend(links);
                     if resolved.is_empty() {
@@ -682,6 +802,7 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
                     }
                 }
                 if inferred {
+                    links.extend(Http.link(consumer, repo, &routing.providers, exports));
                     collapse(links)
                 } else {
                     Http.link(consumer, repo, &routing.providers, exports)
@@ -695,6 +816,7 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
             out.links.extend(links);
         }
         crate::index::sort_consumers(&mut consumers);
+        out.sources = routing.sources.take();
         prepared.push(out);
         replacements.push(consumers);
     }
@@ -718,8 +840,6 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
 mod tests {
     use super::{Execution, Export, Level, Node, Repository, Routing, service_name};
 
-    /// A chart environment's execution runs code for channel resolution alone: HTTP routing
-    /// never takes it as a caller, while a Compose service's covering the same site stays one.
     #[test]
     fn routing_skips_helm_environment_executions() {
         let repo = Repository {

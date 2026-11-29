@@ -151,7 +151,8 @@ Os campos de `shape` (`source`, `fields`, `open`, `scalars`, `declared`, `option
 - `steps[].mark`: `cycle`, `seen`, `ambiguous`, `unresolved`, `no-provider`, `produces`, `consumes` e `depth-limit`;
 - Os valores de `stale_decisions[].cause` são `call-gone`, `item-not-open`, `wrong-kind`, `unknown-repository`, `target-gone`, `no-candidates`, `not-candidate`.
 
-As novas variantes de `meada_core::export::Cause` exigem uma versão principal da crate pública.
+As novas variantes de `meada_core::export::Cause` exigem uma versão principal da crate pública:
+vieram com o `meada-core` 2.0.0 (Meada 1.6.0).
 Clientes Rust que fazem `match` exaustivo precisam tratar as novas variantes. Leitores JSON
 tolerantes a campos desconhecidos aceitam `open_items` no formato 1. Um leitor que valida o conjunto
 antigo de causas precisa aceitar as novas.
@@ -197,3 +198,9 @@ Toda mudança na superfície congelada aparece como diff em revisão, por dois m
 - a **verificação de gramática**: os goldens das respostas renderizadas são conferidos contra a gramática de referência, de modo que todo tipo de linha que aparece neles esteja documentado.
 
 Quem abre um PR que altera um desses goldens, ou o esquema de uma configuração ou o formato do export, diz no PR se a mudança é uma quebra ou uma mudança menor, pelas listas acima. Uma quebra só entra no próximo release maior.
+
+## Atualização dos leitores de decisões
+
+Atualize primeiro os leitores do workspace nas máquinas de desenvolvimento, agentes, CI e serviços. Confira suas versões antes do primeiro commit com `site`, `witness`, `evidence` ou `[[move]]`. Um leitor antigo pode rejeitar a raiz ou um par declarado e omitir silenciosamente um consumidor descoberto. Para reverter, mantenha um leitor compatível enquanto restaura e revisa uma revisão conhecida do arquivo. Remover só o site de uma escolha ambígua pode redirecioná-la.
+
+O export mantém `open_items[].candidates` e acrescenta `candidate_sites` quando uma opção corresponde a vários handlers. A pipeline controla os parâmetros de consulta e a execução dos testes.

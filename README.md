@@ -18,7 +18,7 @@ Escolha a linha que combina com o que você já tem. Todos os canais entregam o 
 | Rust | `cargo install meada` | `meada mcp` |
 | Linux ou macOS | o instalador de shell abaixo | `meada mcp` |
 | Qualquer sistema | o arquivo do seu sistema nas [releases do GitHub](https://github.com/ClaudioMascaro/meada/releases), com `meada` no `PATH` | `meada mcp` |
-| Docker | `docker pull ghcr.io/claudiomascaro/meada:1.5.0` | a linha `docker run` em [Conectar um agente](#conectar-um-agente-mcp) |
+| Docker | `docker pull ghcr.io/claudiomascaro/meada:1.6.0` | a linha `docker run` em [Conectar um agente](#conectar-um-agente-mcp) |
 
 ```sh
 # Instalador de shell (Linux e macOS)
@@ -75,7 +75,7 @@ Com Docker (Linux e macOS):
   "mcpServers": {
     "meada": {
       "command": "sh",
-      "args": ["-c", "exec docker run -i --rm --network none --user \"$(id -u):$(id -g)\" -v \"${PWD%/*}:${PWD%/*}\" -w \"$PWD\" ghcr.io/claudiomascaro/meada:1.5.0 mcp"]
+      "args": ["-c", "exec docker run -i --rm --network none --user \"$(id -u):$(id -g)\" -v \"${PWD%/*}:${PWD%/*}\" -w \"$PWD\" ghcr.io/claudiomascaro/meada:1.6.0 mcp"]
     }
   }
 }
@@ -97,7 +97,7 @@ ler os níveis de uma resposta. No Claude Code:
 
 ```sh
 mkdir -p ~/.claude/skills/meada
-curl -fsSL https://raw.githubusercontent.com/ClaudioMascaro/meada/v1.5.0/skills/meada/SKILL.md -o ~/.claude/skills/meada/SKILL.md
+curl -fsSL https://raw.githubusercontent.com/ClaudioMascaro/meada/v1.6.0/skills/meada/SKILL.md -o ~/.claude/skills/meada/SKILL.md
 ```
 
 Outros agentes: veja [Agentes e MCP](https://claudiomascaro.github.io/meada/mcp/#skill-para-agentes).
@@ -190,3 +190,30 @@ Meada (invariante 1, [ADR 0002](docs/adr/0002-product-invariants.md)).
 - [Participar](https://claudiomascaro.github.io/meada/contributing/)
 
 [Apache-2.0](LICENSE).
+
+## Mapa do repositório
+
+### Interface local e invariantes
+
+O script de build compila uma única gramática Kotlin, a partir do parser e do scanner vendorizados. O Cargo recompila essa etapa quando o diretório de fontes muda. `[build.rs:main]`
+
+### Limites entre componentes
+
+- [Motor de consultas, indexação e servidor MCP](./src/README.md)
+- [Tipos e validação compartilhados entre Rust e WASM](./meada-core/README.md)
+- [Console de administração no navegador](./ui/README.md)
+- [Instalação com Docker Compose e Helm](./deploy/README.md)
+- [Verificadores e ferramentas de manutenção](./scripts/README.md)
+- [Comparação de exportações e divisão dos mapas](./examples/README.md)
+
+### Invariantes globais
+
+A CLI e o servidor MCP usam o mesmo motor. Cada índice pertence a um repositório. O núcleo de tipos e validação também compila para o navegador. `[src/engine.rs:Engine]` `[src/index.rs:open]` `[meada-core/src/wasm.rs:validate]`
+
+### Efeitos colaterais
+
+A indexação lê os repositórios e grava os índices SQLite. O servidor HTTP consulta índices existentes em modo de leitura. `[src/index.rs:refresh]` `[src/engine.rs:open_manifest]`
+
+### Verificação
+
+Na raiz, execute `cargo test`. Para módulos opcionais, consulte a matriz de features de [CI](./.github/workflows/ci.yml).

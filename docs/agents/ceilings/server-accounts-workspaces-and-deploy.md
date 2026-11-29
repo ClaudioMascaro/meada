@@ -246,7 +246,7 @@
   junit5 (96k calls), a `trace` up that reaches a fifth of the calls reads them through
   indexed lookups and takes longer than a whole read did (no marker).
 - `workspace.rs`: a sibling with an invalid `meada.toml` or `meada.decisions.toml` is skipped
-  silently. Every read of a mirror's `meada.toml` and `meada.decisions.toml`, in a pulled
+  during discovery. Diff review reports unreadable decisions for siblings whose manifest establishes workspace membership. Every read of a mirror's `meada.toml` and `meada.decisions.toml`, in a pulled
   generation and in a server-mode manifest's entry (`mirror()`, behind `Manifest::read`) alike,
   reads only regular files of at most `GENERATION_CONFIG_MAX` (1 MiB, `config.rs`), through no
   symbolic link (`config::read_unlinked`, refused unopened, then the opened file checked against
@@ -261,8 +261,8 @@
   repository content cannot (git stores no FIFO, and the generation extraction refuses one); a
   FIFO given as the path is refused by the check. Closing it would take
   `O_NONBLOCK | O_NOFOLLOW` and a direct `libc` dependency, declined in #548.
-- `decisions.rs`: a repository serving a decision's contract from several sites links to the
-  first by site; the target names no site.
+- `repo.rs`: `LEGACY_HISTORY_MAX` (32 revisions of the decision file) bounds Git reads per legacy replay. Incomplete history keeps the legacy single-handler rule. Change inspection identifies an affected caller with incomplete history.
+- `decisions.rs`: decisions for kinds without handler-specific targets retain repository-and-contract matching.
 - `decisions.rs` (#506): `writable` tests only the name `meada.decisions.toml`, once, when a run
   that can save starts (a reading of the code, untested). A link made at the name while the run
   asks is replaced by `save`'s rename, its target left as it was. `save` writes through a link

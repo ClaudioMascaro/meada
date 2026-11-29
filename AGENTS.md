@@ -14,6 +14,8 @@ through the contracts they share, answers over MCP. Rust, Apache-2.0.
   `superpowers:subagent-driven-development`.
 - Deviation check: after the final delivery, a fresh-context agent compares it with the spec and
   the plan. Each deviation that shows a missing rule becomes a line in `AGENTS.md` in the same PR.
+- Coordinate persisted-format changes with a real writer. For each reader and workspace
+  placement, check a query from the opening checkout and inspect the record in its owner.
 - mattpocock skills are off (implement, implement-spec, tdd, handoff, to-spec, to-tickets, triage,
   wayfinder and the rest). Allowed: `/grill-me`, `/pr`, `/retro` (with `writing-for-agents`).
 - Issues, specs, ADRs and `CONTEXT.md`/`GLOSSARY.md` written with the mattpocock skills are

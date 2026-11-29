@@ -1,5 +1,3 @@
-//! Build configurations, read during indexing; no query reads a checkout or an environment.
-
 use super::evaluated;
 
 // ponytail: a file's repeated long key paths cannot expand its stored image facts without bound.
@@ -21,8 +19,6 @@ pub(super) struct Summary {
     pub runners: Vec<Runner>,
     #[serde(default)]
     pub code: Vec<super::code::Code>,
-    /// What each Chart environment declaration gives this values file when it is one of its
-    /// chart's environments (`helm_env`, `chart_envs`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub envs: Vec<ChartEnv>,
     /// Sibling environments of the chart this values file belongs to.
@@ -34,8 +30,6 @@ pub(super) struct Summary {
     bytes: usize,
 }
 
-/// The environment a declared key gives one chart environment: its scalar entries, name to
-/// YAML text, the file laid over the chart's `values.yaml`.
 #[derive(Serialize, Deserialize)]
 pub(super) struct ChartEnv {
     pub key: String,
@@ -301,7 +295,6 @@ pub(super) fn read(
     out
 }
 
-/// Every dotted prefix of the declared keys, each with whether it is a key itself.
 fn prefixes(keys: &[String]) -> std::collections::HashMap<&str, bool> {
     let mut out = std::collections::HashMap::new();
     for key in keys {
@@ -313,9 +306,6 @@ fn prefixes(keys: &[String]) -> std::collections::HashMap<&str, bool> {
     out
 }
 
-/// Records `line` for each declared key the scalar at `steps` lies inside, first seen first.
-/// The walk stops at the first prefix no key has, so its cost is a key's length, whatever the
-/// keys or the file.
 fn key_line(
     (prefixes, longest): (&std::collections::HashMap<&str, bool>, usize),
     steps: &[Step],
@@ -344,8 +334,6 @@ fn key_line(
     }
 }
 
-/// The values file `name`'s environment, when it is a chart's: `values-<env>.yaml` (or `.yml`),
-/// or `values.yaml` itself (`None` for the environment name then).
 fn environment(name: &str) -> Option<Option<&str>> {
     let stem = name
         .strip_suffix(".yaml")
@@ -536,7 +524,6 @@ fn chart_envs(
             .sum::<usize>()
             + key.len();
         bytes = bytes.saturating_add(cost);
-        // All or nothing: an environment missing one key would agree vacuously with the others.
         if bytes > IMAGE_STORED_MAX {
             return;
         }
@@ -589,8 +576,6 @@ fn entries(val: &Value) -> Option<Vec<(String, String)>> {
 }
 
 fn workflow(path: &str, doc: &Value, out: &mut Summary) {
-    // A `run` script that binds `KO_DOCKER_REPO` (an assignment, `export`, `unset`, a line for
-    // the environment file) may give ko another destination than the `env` of the document.
     let rebound = (doc.get("jobs").and_then(Value::as_object).into_iter())
         .flat_map(|jobs| jobs.values())
         .flat_map(|job| job.get("steps").and_then(Value::as_array))
@@ -620,12 +605,9 @@ fn workflow(path: &str, doc: &Value, out: &mut Summary) {
                     .as_str()
                     .is_some_and(|shell| matches!(shell, "bash" | "sh"))
             });
-            // The gate of the command table says which lines are commands (ADR 0028).
             let commands = (step.get("run").and_then(Value::as_str))
                 .filter(|script| known_shell && script.len() <= config_values::VALUE_MAX)
                 .and_then(|script| run::commands(script, |_| None));
-            // --bare makes the configured destination the complete image name. Other ko
-            // naming modes add import paths and hashes, so an unresolved command is absent.
             for command in commands.iter().flatten() {
                 let words: Option<Vec<&str>> = command.iter().map(|w| run::literal(w)).collect();
                 let Some(words) = words else {
@@ -656,7 +638,6 @@ fn workflow(path: &str, doc: &Value, out: &mut Summary) {
                         ])
                     );
                     builder(out, image, &at, false);
-                    // Every ko command of a step pushes to the one destination: one side.
                     break;
                 }
             }
@@ -787,8 +768,6 @@ fn maven(path: &str, src: &[u8], out: &mut Summary) {
 mod tests {
     use super::*;
 
-    /// A chart environment is stored whole or not at all: one missing a key past the ceiling
-    /// would agree vacuously with the environments that set it.
     #[test]
     fn a_chart_environment_past_the_storage_ceiling_is_dropped_whole() {
         let doc = serde_json::json!({

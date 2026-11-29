@@ -26,7 +26,7 @@ the existing literal lookup, adding workload/root identities and unread entries 
 preserving the `values` API and the common scope rules.
 
 Selectors reach the image kind's shared effective execution projection, honoring valid runner
-choices and refusing remaining ambiguous image matches; direct executions confine provider sites to their safe local code path. Ingresses match a
+choices and refusing remaining ambiguous image matches. If a workload has several container image entries, the projection cannot assign a handler to a specific container, even when only one image has a known builder. Its independent source, host and direct execution evidence remains available. Direct executions confine provider sites to their safe local code path. Ingresses match a
 literal host and the longest segment prefix; an unread longer rule blocks shorter rules.
 Their prefix is also an internal provider gateway form, so `serves`, candidates, decision
 replay and drift agree. Alias expansion is charged before copying; an exhausted table makes
@@ -42,3 +42,5 @@ Tests: `tests/it/http_iac.rs`, sibling `http-iac-*` fixtures and DNS units in th
 `http-iac.py` in `/prove-meada` drives neutral sources through CLI and MCP stdio/HTTP,
 including deletion of every source file supplying new routing facts. Read-only queries and
 answer-sized/every-row equivalence use the stored facts alone.
+
+A direct base URL directory and a Compose deployment contribute independent handler sites. Agreement keeps the strongest supported level and both reasons. Disagreement creates one choice with one candidate per site. Root serve hosts and document hosts are scoped to the serving unit. Only source handlers can receive handler-specific picks.

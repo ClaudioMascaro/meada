@@ -37,7 +37,6 @@ pub enum Absent {
 }
 
 impl Absent {
-    /// Every side, so a test reads every orphan line.
     #[cfg(test)]
     const ALL: [Absent; 7] = [
         Absent::Use,
@@ -49,7 +48,6 @@ impl Absent {
         Absent::Matcher,
     ];
 
-    /// The side in English, pt-BR and Spanish.
     fn words(self) -> (&'static str, &'static str, &'static str) {
         match self {
             Absent::Use => ("use", "uso", "uso"),
@@ -73,7 +71,6 @@ pub enum Scope<'a> {
 }
 
 impl<'a> Scope<'a> {
-    /// The scope of the orphan lines of a workspace whose index contents are `exports`.
     pub(crate) fn of(exports: &'a [crate::index::Export]) -> Self {
         match exports {
             [one] => Scope::Repository(&one.repository),
@@ -82,7 +79,6 @@ impl<'a> Scope<'a> {
     }
 }
 
-/// An orphan line in English, pt-BR and Spanish: the one place every orphan line names its scope.
 fn orphan(contract: &str, absent: Absent, scope: Scope, place: &str) -> (String, String, String) {
     let (en, pt, es) = absent.words();
     let (en_in, pt_in, es_in) = match scope {
@@ -1425,6 +1421,22 @@ pub enum Msg<'a> {
     Decide,
     DecideItemHelp,
     DecideDryRunHelp,
+    DecideChangesHelp,
+    DecideMovePrompt,
+    DecideMoveSaved,
+    DecideStored,
+    DecideCurrent,
+    DecideNoBaseline,
+    DecideUnreadableConsumer,
+    DecideBaselinePeer,
+    DecideWaitingPeer,
+    DecideConfirm,
+    DecideReconcile,
+    DecideReviewChanged,
+    DecideIncompleteCaller,
+    DecideChangedCaller,
+    DecideChangedEvidence,
+    DecideChangedHandler,
     DecideListHelp,
     DecidePruneHelp,
     DecidePruned(usize),
@@ -1636,7 +1648,6 @@ impl Msg<'_> {
     pub fn text(&self) -> String {
         use meada_core::msg::Msg as Core;
         let lang = meada_core::msg::lang();
-        // `Lang` is non_exhaustive: a language this catalog lacks reads English.
         let pick = |en: String, pt_br: String, es: String| match lang {
             Lang::Pt => pt_br,
             Lang::Es => es,
@@ -5285,6 +5296,22 @@ impl Msg<'_> {
                 "Imprime las decisiones que la ejecución escribiría y deja el archivo como está."
                     .into(),
             ),
+            Msg::DecideChangesHelp => pick("Inspect saved choices affected by uncommitted changes or BASE..HEAD".into(), "Inspeciona escolhas salvas afetadas por mudanças uncommitted ou BASE..HEAD".into(), "Inspecciona decisiones guardadas afectadas por cambios uncommitted o BASE..HEAD".into()),
+            Msg::DecideStored => pick("stored".into(), "salvo".into(), "guardado".into()),
+            Msg::DecideCurrent => pick("current".into(), "atual".into(), "actual".into()),
+            Msg::DecideNoBaseline => pick("inconclusive: no baseline for".into(), "inconclusivo: sem revisão de base para".into(), "inconcluso: sin revisión base para".into()),
+            Msg::DecideUnreadableConsumer => pick("inconclusive: unreadable consumer decisions".into(), "inconclusivo: decisões ilegíveis no consumidor".into(), "inconcluso: decisiones ilegibles del consumidor".into()),
+            Msg::DecideBaselinePeer => pick("inconclusive: baseline peer".into(),"inconclusivo: repositório par da base".into(),"inconcluso: repositorio par de la base".into()),
+            Msg::DecideWaitingPeer => pick("waiting".into(),"aguardando".into(),"en espera".into()),
+            Msg::DecideMoveSaved => pick("Handler move recorded.".into(), "Mudança de handler registrada.".into(), "Traslado del handler registrado.".into()),
+            Msg::DecideMovePrompt => pick("m NUMBER records a shared handler move".into(), "m NÚMERO registra uma mudança de handler compartilhada".into(), "m NÚMERO registra un traslado de handler compartido".into()),
+            Msg::DecideConfirm => pick("Type yes to confirm:".into(), "Digite yes para confirmar:".into(), "Escriba yes para confirmar:".into()),
+            Msg::DecideReconcile => pick("Reconcile these saved caller IDs together?".into(), "Reconciliar estes IDs de chamadas salvas em conjunto?".into(), "¿Conciliar juntos estos ID de llamadas guardadas?".into()),
+            Msg::DecideIncompleteCaller => pick("inconclusive: historical caller evidence unavailable".into(), "inconclusivo: histórico da chamada indisponível".into(), "inconcluso: historial de la llamada no disponible".into()),
+            Msg::DecideChangedCaller => pick("caller changed".into(), "a chamada mudou".into(), "cambió la llamada".into()),
+            Msg::DecideChangedEvidence => pick("eligible handlers or routing evidence changed".into(), "os handlers elegíveis ou a evidência de roteamento mudaram".into(), "cambiaron los handlers elegibles o la evidencia de enrutamiento".into()),
+            Msg::DecideChangedHandler => pick("selected handler changed".into(), "o handler escolhido mudou".into(), "cambió el handler elegido".into()),
+            Msg::DecideReviewChanged => pick("caller, eligible handlers or provider evidence changed".into(), "a chamada, os handlers elegíveis ou a evidência do provedor mudaram".into(), "cambiaron la llamada, los handlers elegibles o la evidencia del proveedor".into()),
             Msg::DecideListHelp => pick(
                 "Print the open items; neither ask nor write.".into(),
                 "Imprime os itens abertos; não pergunta nem grava.".into(),
@@ -6067,8 +6094,6 @@ impl Msg<'_> {
     }
 }
 
-/// The `, confidence 0.80` part of a proposal line, in English, pt-BR and Spanish; empty without
-/// one.
 fn confidence_of(confidence: Option<f64>) -> (String, String, String) {
     match confidence {
         Some(c) => (
@@ -6080,7 +6105,6 @@ fn confidence_of(confidence: Option<f64>) -> (String, String, String) {
     }
 }
 
-/// The half of the signing key pair a message names, in English, pt-BR and Spanish.
 #[cfg(feature = "accounts")]
 fn half_of(private: bool) -> (&'static str, &'static str, &'static str) {
     match private {
@@ -6093,8 +6117,6 @@ fn half_of(private: bool) -> (&'static str, &'static str, &'static str) {
 mod tests {
     use super::{Absent, Scope, orphan};
 
-    /// Every orphan line names the scope its absence holds in, in every language: the
-    /// workspace, or the repository of a workspace of one (ADR 0020, "The bound of an answer").
     #[test]
     fn every_orphan_line_names_its_scope_in_every_language() {
         let place = "main.tf:4 aws_s3_bucket.unused (root .)";

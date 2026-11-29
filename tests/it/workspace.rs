@@ -6,8 +6,6 @@ use std::path::PathBuf;
 use common::{assert_golden, fixture_repo, without_processes};
 use meada::engine::{self, Engine};
 
-/// The two-repository fixture as siblings in one case directory: `http-web` consumes from
-/// `http-api` and names a peer that is not cloned.
 fn web_and_api(case: &str) -> (PathBuf, PathBuf) {
     (
         fixture_repo(case, "http-web", Some("git@example.com:acme/web.git")),
@@ -100,7 +98,6 @@ fn status_lists_the_workspace_index_states_and_missing_peers() {
         "http-web.status-unindexed.txt",
         &engine::status(&web).unwrap(),
     );
-    // The consumer's first query builds the peer's index inside the peer's own `.meada/`.
     Engine::open(&web).unwrap().refresh().unwrap();
     assert_golden("http-web.status.txt", &engine::status(&web).unwrap());
     assert_eq!(
@@ -142,8 +139,6 @@ fn a_peer_without_remote_is_not_found_among_siblings() {
     );
 }
 
-/// The error `Engine::open` gives for a repository whose `meada.toml` is `toml`, with the
-/// repository's path replaced by `<repo>`.
 fn config_error(case: &str, toml: &str) -> String {
     let repo = fixture_repo(case, "ts-basic", Some("https://example.com/acme/web.git"));
     fs::write(repo.join("meada.toml"), toml).unwrap();
@@ -209,7 +204,6 @@ fn invalid_config_errors_name_file_line_and_key() {
             "[[peer]]\nrepo = \"example.com/acme/api\"\nbranch = \"main\"\n",
             "<repo>/meada.toml:3: `peer.branch` is not a meada.toml key",
         ),
-        // A repository's own file replaces an entry's blocks, never its owner (ADR 0015).
         (
             "config_owner",
             "owner = \"team-web\"\n",
@@ -238,4 +232,227 @@ fn invalid_config_errors_name_file_line_and_key() {
     ] {
         assert_eq!(config_error(case, toml), expected, "{case}");
     }
+}
+
+#[test]
+#[ignore = "requires the historical and candidate release binaries"]
+fn decision_reader_matrix() {
+    use serde_json::{Value, json};
+    use std::collections::BTreeSet;
+    use std::io::Write;
+    use std::path::Path;
+    use std::process::Command;
+    const REFERENCE: &str = "a81a1767f1a82f7b7de44c495740c652b274928a";
+    const OWNER: &str = "example.com/matrix/consumer";
+    const OTHER: &str = "example.com/matrix/peer";
+    const CALL: &str = "example.com/matrix/consumer::web/src/client.ts::relativeRun::fetch#0";
+    let var = |name: &str| std::env::var(name).unwrap_or_else(|_| panic!("missing {name}"));
+    let capture = PathBuf::from(var("MEADA_TEST_MATRIX_OUT"));
+    fs::create_dir_all(&capture).unwrap();
+    let mut rows = fs::File::create(capture.join("cells.jsonl")).unwrap();
+    let mut cells = BTreeSet::new();
+    let mut hashes = BTreeSet::new();
+    let run = |bin: &Path, root: &Path, args: &[&str]| {
+        Command::new(bin)
+            .args(args)
+            .current_dir(root)
+            .env("LANG", "en_US.UTF-8")
+            .output()
+            .unwrap()
+    };
+    for reader in ["REFERENCE", "CANDIDATE"] {
+        let bin = fs::canonicalize(var(&format!("MEADA_TEST_{reader}_BIN"))).unwrap();
+        let revision = var(&format!("MEADA_TEST_{reader}_SHA"));
+        if reader == "REFERENCE" {
+            assert_eq!(revision, REFERENCE);
+        } else {
+            assert_eq!(
+                common::git(
+                    Path::new(env!("CARGO_MANIFEST_DIR")),
+                    &["rev-parse", "HEAD"]
+                )
+                .trim(),
+                revision
+            );
+        }
+        let hash = Command::new("sha256sum").arg(&bin).output().unwrap();
+        assert!(hash.status.success());
+        let digest = String::from_utf8(hash.stdout)
+            .unwrap()
+            .split_whitespace()
+            .next()
+            .unwrap()
+            .to_string();
+        assert_eq!(digest, var(&format!("MEADA_TEST_{reader}_DIGEST")));
+        assert!(hashes.insert(digest.clone()), "same binary supplied twice");
+        let version = run(&bin, Path::new("."), &["--version"]);
+        assert!(version.status.success());
+        for format in ["legacy", "extended"] {
+            for placement in ["root", "named", "discovered"] {
+                let case = format!("reader_{reader}_{format}_{placement}");
+                let owner = fixture_repo(
+                    &case,
+                    "base-url-mono",
+                    Some("https://example.com/matrix/consumer.git"),
+                );
+                let peer = fixture_repo(
+                    &case,
+                    "ts-basic",
+                    Some("https://example.com/matrix/peer.git"),
+                );
+                let declares = |repo: &Path, id: &str| {
+                    let mut file = fs::OpenOptions::new()
+                        .create(true)
+                        .append(true)
+                        .open(repo.join("meada.toml"))
+                        .unwrap();
+                    writeln!(file, "\n[[peer]]\nrepo = \"{id}\"").unwrap();
+                };
+                let root = if placement == "root" {
+                    declares(&owner, OTHER);
+                    &owner
+                } else {
+                    if placement == "named" {
+                        declares(&peer, OWNER)
+                    } else {
+                        declares(&owner, OTHER)
+                    }
+                    &peer
+                };
+                let second = format!("{OWNER}::svc-c/main.go::run");
+                let first = format!("{OWNER}::svc-b/routes.go::Routes.run");
+                let file = owner.join("meada.decisions.toml");
+                if format == "extended" {
+                    use std::process::Stdio;
+                    let mut writer = Command::new(var("MEADA_TEST_CANDIDATE_BIN"))
+                        .current_dir(&owner)
+                        .args(["decide", "--item", CALL])
+                        .stdin(Stdio::piped())
+                        .stdout(Stdio::piped())
+                        .stderr(Stdio::piped())
+                        .spawn()
+                        .unwrap();
+                    writer.stdin.take().unwrap().write_all(b"2\n").unwrap();
+                    let result = writer.wait_with_output().unwrap();
+                    assert!(
+                        result.status.success(),
+                        "{}",
+                        String::from_utf8_lossy(&result.stderr)
+                    );
+                    let record = fs::read_to_string(&file)
+                        .unwrap()
+                        .replace("by = \"human\"", "by = \"matrix-model\"\np = 0.94");
+                    fs::write(&file, record).unwrap();
+                } else {
+                    fs::write(&file, format!("[[decision]]\nkind = \"ambiguous-link\"\ncall = \"{CALL}\"\ntarget = \"{OWNER}::http::POST::/run\"\nby = \"matrix-model\"\np = 0.94\n")).unwrap();
+                }
+                let status = run(&bin, root, &["status"]);
+                let stderr = String::from_utf8(status.stderr).unwrap();
+                let stdout = String::from_utf8(status.stdout).unwrap();
+                let incompatible = reader == "REFERENCE" && format == "extended";
+                let mut selected = Value::Null;
+                let mut author = Value::Null;
+                let mut open = Value::Null;
+                let membership: Vec<_> = [OWNER, OTHER]
+                    .into_iter()
+                    .filter(|id| stdout.lines().any(|l| l.starts_with(id)))
+                    .collect();
+                if incompatible && placement != "discovered" {
+                    assert!(
+                        !status.status.success()
+                            && stderr.contains("meada.decisions.toml")
+                            && stderr
+                                .contains("`decision.evidence` is not a meada.decisions.toml key"),
+                        "{case}: {stdout} {stderr}"
+                    );
+                } else {
+                    assert!(status.status.success(), "{case}: {stderr}");
+                    if incompatible {
+                        assert_eq!(membership, [OTHER], "{stdout}");
+                        let result = run(&bin, root, &["export"]);
+                        assert!(result.status.success());
+                        let export: Value = serde_json::from_slice(&result.stdout).unwrap();
+                        assert!(
+                            !export["links"]
+                                .as_array()
+                                .unwrap()
+                                .iter()
+                                .any(|l| l["consumer"] == CALL)
+                        );
+                        let count = export["open_items"]
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                            .filter(|i| i["call"] == CALL)
+                            .count();
+                        assert_eq!(count, 0);
+                        open = json!(count);
+                    } else {
+                        assert_eq!(membership, [OWNER, OTHER], "{stdout}");
+                        let trace = run(&bin, root, &["trace", "relativeRun"]);
+                        assert!(trace.status.success());
+                        let trace = String::from_utf8(trace.stdout).unwrap();
+                        let chosen = reader == "REFERENCE" || format == "extended";
+                        assert_eq!(
+                            trace.contains("decided by matrix-model"),
+                            chosen,
+                            "{case}: {trace}"
+                        );
+                        if chosen {
+                            assert!(
+                                trace.contains(if reader == "REFERENCE" {
+                                    "svc-b/routes.go"
+                                } else {
+                                    "svc-c/main.go"
+                                }),
+                                "{trace}"
+                            );
+                        }
+                        // Exports list the open items owned by the checkout being queried.
+                        let result = run(&bin, &owner, &["export"]);
+                        assert!(result.status.success());
+                        let export: Value = serde_json::from_slice(&result.stdout).unwrap();
+                        let edges: Vec<_> = export["links"]
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .filter(|l| l["consumer"] == CALL && l["level"] == "decided")
+                            .collect();
+                        let items = export["open_items"]
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                            .filter(|i| i["call"] == CALL)
+                            .count();
+                        open = json!(items);
+                        if reader == "CANDIDATE" && format == "legacy" {
+                            assert!(edges.is_empty());
+                            assert_eq!(items, 1);
+                        } else {
+                            assert_eq!(edges.len(), 1);
+                            selected = edges[0]["provider"].clone();
+                            author = edges[0]["by"].clone();
+                            assert_eq!(
+                                selected,
+                                if reader == "REFERENCE" {
+                                    &first
+                                } else {
+                                    &second
+                                }
+                                .as_str()
+                            );
+                            assert_eq!(author, "matrix-model");
+                            assert_eq!(edges[0]["p"], 0.94);
+                            assert_eq!(items, 0);
+                        }
+                    }
+                }
+                assert!(cells.insert((reader, format, placement)));
+                writeln!(rows, "{}", json!({"reader":reader,"format":format,"placement":placement,"revision":revision,
+                    "sha256":digest,"version":String::from_utf8_lossy(&version.stdout).trim(),"exit":status.status.code(),
+                    "membership":membership,"selected":selected,"by":author,"open":open,"stderr":stderr})).unwrap();
+            }
+        }
+    }
+    assert_eq!(cells.len(), 12);
 }

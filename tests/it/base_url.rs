@@ -1,7 +1,3 @@
-//! Base URL declarations (`[[base_url]]` in `meada.toml`): a consumer whose base URL comes from
-//! a declared variable links, `declared`, to the routes served under the declared directory of
-//! its own repository.
-
 use std::path::{Path, PathBuf};
 
 use crate::common::fixture_repo;
@@ -10,17 +6,26 @@ use serde_json::Value;
 
 const MONO: &str = "example.com/acme/mono";
 
-/// `tests/fixtures/base-url-mono`, as `example.com/acme/mono`.
 fn mono(case: &str) -> PathBuf {
-    fixture_repo(
+    let repo = fixture_repo(
         case,
         "base-url-mono",
         Some("https://example.com/acme/mono.git"),
-    )
+    );
+    std::fs::remove_file(repo.join("docker-compose.yml")).unwrap();
+    repo
 }
 
-/// `mono` and `base-url-peer` as sibling clones; the mono's `meada.toml` keeps its
-/// `[[base_url]]` and names the peer, so both are in the workspace.
+fn deployed(case: &str) -> PathBuf {
+    let repo = mono(case);
+    std::fs::write(
+        repo.join("docker-compose.yml"),
+        include_str!("../fixtures/base-url-mono/docker-compose.yml"),
+    )
+    .unwrap();
+    repo
+}
+
 fn with_peer(case: &str) -> PathBuf {
     fixture_repo(
         case,
@@ -34,7 +39,6 @@ fn with_peer(case: &str) -> PathBuf {
     repo
 }
 
-/// The HTTP links of the workspace `repo` opens.
 fn links(repo: &Path) -> Vec<Value> {
     let exported = Engine::open(repo).unwrap().export().unwrap();
     let data: Value = serde_json::from_str(&exported).unwrap();
@@ -45,14 +49,12 @@ fn links(repo: &Path) -> Vec<Value> {
         .collect()
 }
 
-/// The links whose consumer is a call of `site` (`<path>::<function>`).
 fn of<'a>(links: &'a [Value], site: &str) -> Vec<&'a Value> {
     let site = format!("::{site}::");
     let consumer = |l: &&Value| l["consumer"].as_str().unwrap().contains(&site);
     links.iter().filter(consumer).collect()
 }
 
-/// `(level, provider, reason)` of each link.
 fn shown(links: &[&Value]) -> Vec<(String, String, String)> {
     let text = |v: &Value| v.as_str().unwrap().to_string();
     let row = |l: &&Value| (text(&l["level"]), text(&l["provider"]), text(&l["reason"]));
@@ -79,10 +81,9 @@ fn a_declared_variable_links_only_inside_its_directory() {
 
 #[test]
 fn without_the_declaration_the_link_is_what_it_was() {
-    let repo = mono("base_url_undeclared");
+    let repo = deployed("base_url_undeclared");
     std::fs::remove_file(repo.join("meada.toml")).unwrap();
     let found = links(&repo);
-    // The base binary's answer: the compose host's route, inferred.
     let run = shown(&of(&found, "web/src/api.ts::runJob"));
     assert_eq!(run.len(), 1, "{found:#?}");
     assert_eq!(run[0].0, "inferred");
@@ -93,7 +94,6 @@ fn without_the_declaration_the_link_is_what_it_was() {
 
 #[test]
 fn a_directory_is_not_a_prefix_of_another() {
-    // `GET /status` is served only under `svc-b-ui/`.
     let found = links(&mono("base_url_prefix"));
     assert_eq!(of(&found, "web/src/api.ts::status"), Vec::<&Value>::new());
 }
@@ -111,16 +111,226 @@ fn a_declared_variable_keeps_the_proxy_endpoint_in_its_reason() {
 }
 
 #[test]
-fn the_declaration_wins_over_an_infrastructure_value() {
-    // The compose file gives `web` `B_URL: http://svc-c:8080`.
-    let repo = mono("base_url_compose");
+fn conflicting_declaration_and_compose_offer_both_handlers() {
+    let repo = deployed("base_url_compose");
     let compose = std::fs::read_to_string(repo.join("docker-compose.yml")).unwrap();
     assert!(compose.contains("B_URL: http://svc-c:8080"));
     let found = links(&repo);
+    let rows = shown(&of(&found, "web/src/api.ts::runJob"));
+    assert_eq!(rows.len(), 2, "{rows:?}");
+    assert_eq!(rows[0].0, "ambiguous");
+    assert_eq!(rows[0].1, format!("{MONO}::svc-b/routes.go::Routes.run"));
+    assert!(rows[0].2.contains("declared for svc-b/"));
+    assert_eq!(rows[1].0, "ambiguous");
+    assert_eq!(rows[1].1, format!("{MONO}::svc-c/main.go::run"));
+    assert!(rows[1].2.contains("Compose service"));
+}
+
+#[test]
+fn a_saved_compose_handler_replays_after_a_clean_reopen() {
+    let repo = deployed("base_url_saved_site");
+    let id = format!("{MONO}::web/src/api.ts::runJob::fetch#0");
+    let target = format!("{MONO}::http::POST::/run");
+    let selected = format!("{MONO}::svc-c/main.go::run");
+    let path = repo.join("meada.decisions.toml");
+    std::fs::write(&path, format!(
+        "[[decision]]\nkind = \"ambiguous-link\"\ncall = \"{id}\"\ntarget = \"{target}\"\nby = \"test-model\"\np = 0.95\n"
+    )).unwrap();
+    let exported =
+        || serde_json::from_str::<Value>(&Engine::open(&repo).unwrap().export().unwrap()).unwrap();
+    let before = exported();
+    let item = before["open_items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|i| i["call"] == id)
+        .unwrap();
+    assert_eq!(item["candidates"], serde_json::json!([target]));
     assert_eq!(
-        shown(&of(&found, "web/src/api.ts::runJob")),
-        [declared("base URL from B_URL")]
+        item["candidate_sites"][&target],
+        serde_json::json!([format!("{MONO}::svc-b/routes.go::Routes.run"), selected])
     );
+    assert!(
+        before["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|l| l["consumer"] != id || l["level"] != "decided")
+    );
+    let (prompt, err, ok) = crate::common::meada(&repo, &["decide", "--item", &id], "2\n", |_| {});
+    assert!(ok, "{err}");
+    assert!(
+        prompt.contains(&selected) && prompt.contains("Compose service"),
+        "{prompt}"
+    );
+    let bytes = std::fs::read_to_string(&path).unwrap();
+    let record: toml::Value = toml::from_str(&bytes).unwrap();
+    assert_eq!(
+        record["decision"][0]["site"].as_str(),
+        Some(selected.as_str())
+    );
+    let after = exported();
+    let edges: Vec<_> = after["links"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|l| l["consumer"] == id)
+        .collect();
+    assert_eq!(edges.len(), 1);
+    assert_eq!(edges[0]["provider"], selected);
+    assert_eq!(edges[0]["level"], "decided");
+    assert_eq!(edges[0]["by"], "human");
+    assert!(edges[0].get("p").is_none());
+    assert!(
+        after["open_items"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .all(|i| i["call"] != id)
+    );
+    assert_eq!(bytes, std::fs::read_to_string(path).unwrap());
+}
+
+fn run_pick(repo: &Path, id: &str, input: &str) -> String {
+    let (out, err, ok) = crate::common::meada(repo, &["decide", "--item", id], input, |_| {});
+    assert!(ok, "{out}\n{err}");
+    out
+}
+
+fn decided_at(repo: &Path, id: &str) -> Vec<String> {
+    links(repo)
+        .into_iter()
+        .filter(|l| l["consumer"] == id && l["level"] == "decided")
+        .map(|l| l["provider"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+#[test]
+fn moving_a_handler_preserves_the_pick_until_an_independent_redirect() {
+    let repo = deployed("base_url_move_redirect");
+    let call = format!("{MONO}::web/src/api.ts::runJob::fetch#0");
+    let path = repo.join("meada.decisions.toml");
+    run_pick(&repo, &call, "2\n");
+    let chosen = std::fs::read_to_string(&path)
+        .unwrap()
+        .replace("by = \"human\"", "by = \"model-id\"\np = 0.89");
+    std::fs::write(&path, &chosen).unwrap();
+    std::fs::rename(repo.join("svc-c/main.go"), repo.join("svc-c/moved.go")).unwrap();
+    assert!(decided_at(&repo, &call).is_empty());
+    run_pick(&repo, &call, "s\n");
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), chosen);
+    run_pick(&repo, &call, "m 2\nyes\n");
+    let moved = format!("{MONO}::svc-c/moved.go::run");
+    let transferred = links(&repo);
+    let edge = transferred
+        .iter()
+        .find(|l| l["consumer"] == call && l["level"] == "decided")
+        .unwrap();
+    assert_eq!(edge["provider"], moved);
+    assert_eq!(edge["by"], "model-id");
+    assert_eq!(edge["p"], 0.89);
+    let bytes = std::fs::read(&path).unwrap();
+    crate::common::commit_all(&repo, "move handler");
+    let compose = repo.join("docker-compose.yml");
+    let content = std::fs::read_to_string(&compose).unwrap();
+    std::fs::write(
+        &compose,
+        content.replace("build: ./svc-c", "build: ./svc-b"),
+    )
+    .unwrap();
+    for staged in [false, true] {
+        if staged {
+            crate::common::git(&repo, &["add", "docker-compose.yml"]);
+        }
+        assert!(decided_at(&repo, &call).is_empty());
+        let (out, err, ok) = crate::common::meada(
+            &repo,
+            &["decide", "--list", "--changes", "uncommitted"],
+            "",
+            |_| {},
+        );
+        assert!(
+            ok && out.contains(&call) && out.contains("model-id"),
+            "{out}\n{err}"
+        );
+        assert_eq!(std::fs::read(&path).unwrap(), bytes);
+    }
+    run_pick(&repo, &call, "1\n");
+    assert_eq!(
+        decided_at(&repo, &call),
+        [format!("{MONO}::svc-b/routes.go::Routes.run")]
+    );
+    crate::common::commit_all(&repo, "confirm redirect");
+    std::fs::write(repo.join("notes.txt"), "unrelated\n").unwrap();
+    let (out, err, ok) = crate::common::meada(
+        &repo,
+        &["decide", "--list", "--changes", "uncommitted"],
+        "",
+        |_| {},
+    );
+    assert!(ok && !out.contains(&call), "{out}\n{err}");
+}
+
+#[test]
+fn two_displaced_calls_reconcile_together_without_assigning_the_new_expression() {
+    let repo = deployed("base_url_displaced_calls");
+    let source = repo.join("web/src/api.ts");
+    let text = std::fs::read_to_string(&source).unwrap();
+    let expr = text
+        .lines()
+        .find_map(|l| {
+            l.trim()
+                .strip_prefix("return ")
+                .and_then(|e| e.strip_suffix(';'))
+        })
+        .unwrap();
+    let other = expr.replace("method:", "cache: 'reload', method:");
+    let third = expr.replace("method:", "cache: 'default', method:");
+    let pair = text.replace(
+        &format!("return {expr};"),
+        &format!("{expr};\n  return {other};"),
+    );
+    assert_ne!(pair, text);
+    std::fs::write(&source, &pair).unwrap();
+    let id = |n| format!("{MONO}::web/src/api.ts::runJob::fetch#{n}");
+    let handler = |n| {
+        if n == 1 {
+            format!("{MONO}::svc-b/routes.go::Routes.run")
+        } else {
+            format!("{MONO}::svc-c/main.go::run")
+        }
+    };
+    run_pick(&repo, &id(0), "1\n");
+    run_pick(&repo, &id(1), "2\n");
+    let file = repo.join("meada.decisions.toml");
+    let bytes = std::fs::read(&file).unwrap();
+    std::fs::write(
+        &source,
+        pair.replacen(expr, &format!("{third};\n  {expr}"), 1),
+    )
+    .unwrap();
+    assert!(decided_at(&repo, &id(0)).is_empty());
+    assert_eq!(decided_at(&repo, &id(1)), [handler(1)]);
+    assert_eq!(decided_at(&repo, &id(2)), [handler(2)]);
+    let prompt = run_pick(&repo, &id(0), "s\n");
+    assert!(
+        prompt.contains(&id(2)) && prompt.contains(&other),
+        "{prompt}"
+    );
+    assert_eq!(bytes, std::fs::read(&file).unwrap());
+    run_pick(&repo, &id(0), "yes\n");
+    run_pick(&repo, &id(0), "2\n");
+    for (n, pick) in [(0, 2), (1, 1), (2, 2)] {
+        assert_eq!(decided_at(&repo, &id(n)), [handler(pick)]);
+    }
+    let now = std::fs::read_to_string(&source).unwrap();
+    std::fs::write(
+        &source,
+        now.replacen(expr, &format!("{expr};\n  {expr}"), 1),
+    )
+    .unwrap();
+    assert!(decided_at(&repo, &id(1)).is_empty());
+    assert!(decided_at(&repo, &id(2)).is_empty());
 }
 
 #[test]
@@ -213,7 +423,6 @@ fn a_relative_url_its_package_does_not_serve_keeps_every_fit() {
 #[test]
 fn a_relative_url_drops_other_repositories_too() {
     let found = links(&with_peer("base_url_relative_peer"));
-    // The peer serves `POST /run` too.
     assert!(
         found.iter().any(|l| l["provider"]
             .as_str()
@@ -307,8 +516,6 @@ fn a_request_struct_change_reaches_both_consumers() {
     }
 }
 
-/// A `_test.go` file of the client's package: a helper builds the client on a test server's
-/// literal URL, and `probe` reads the client's base itself.
 const CLIENT_TEST: &str = r#"package client
 
 import "net/http"
@@ -318,7 +525,6 @@ func newTestClient() *Client { return New("http://127.0.0.1:8080") }
 func probe(c *Client) { _, _ = http.Post(c.base+"/run", "application/json", nil) }
 "#;
 
-/// `site` has no link: its base URL is unknown, so its call has no contract.
 fn assert_no_base(found: &[Value], site: &str) {
     assert_eq!(shown(&of(found, site)), [], "{site}");
 }
@@ -373,7 +579,6 @@ fn a_read_inside_a_test_file_keeps_every_caller() {
 #[test]
 fn a_declared_link_never_leaves_its_repository() {
     let repo = with_peer("base_url_peer_dir");
-    // The peer serves `POST /run` under a directory named like the declared one.
     let peer = repo.parent().unwrap().join("base-url-peer");
     crate::common::git(&peer, &["mv", "api", "svc-b"]);
     crate::common::git(&peer, &["commit", "-q", "-m", "svc-b"]);
@@ -421,7 +626,6 @@ func callRun() { _, _ = http.Post(os.Getenv("RUN_URL")+"/run", "application/json
     }
 }
 
-/// A `_test.go` file of another package that writes a field named like the client's base.
 const OTHER_TEST: &str = r#"package main
 
 import "testing"
@@ -435,7 +639,6 @@ func TestOther(t *testing.T) {
 }
 "#;
 
-/// Run and Cancel of the Go client link `declared` to their routes.
 fn assert_client_declared(found: &[Value]) {
     let reason =
         format!("base URL from B_BASE_URL, declared for svc-b/ in meada.toml; served by {MONO}");
@@ -484,7 +687,6 @@ fn a_function_local_type_elsewhere_does_not_cancel_the_client_base() {
 
 #[test]
 fn a_literal_of_a_type_that_binds_to_nothing_keeps_the_base_unknown() {
-    // Unknown, qualified or not: it may be the client's struct.
     for (case, ty) in [
         ("base_url_unbound_qualified", "missing.Pair"),
         ("base_url_unbound", "Missing"),
@@ -581,7 +783,6 @@ func other() { { Point := Point{1, 2}; _ = Point } }
 #[test]
 fn a_positional_literal_with_several_type_definitions_keeps_the_base_unknown() {
     let repo = mono("base_url_several_types");
-    // Go selects one legacy build tag. Both definitions are visible to the index.
     for (file, tag) in [("first.go", "variant"), ("second.go", "!variant")] {
         let source = format!("// +build {tag}\n\npackage main\ntype pair struct {{ n int }}\n");
         std::fs::write(repo.join("svc-b").join(file), source).unwrap();
@@ -665,4 +866,218 @@ func sample() *sender { return &sender{req: resty.New().SetBaseURL(os.Getenv("B_
     let before = shown(&of(&links(&repo), site));
     std::fs::write(repo.join("svc-a/client/sender_test.go"), sample).unwrap();
     assert_eq!(shown(&of(&links(&repo), site)), before);
+}
+
+#[test]
+fn a_quoted_deployment_rename_discovers_one_review_item_in_both_diff_modes() {
+    let repo = deployed("base_url_quoted_diff");
+    let call = format!("{MONO}::web/src/api.ts::runJob::fetch#0");
+    let file = repo.join("meada.decisions.toml");
+    run_pick(&repo, &call, "2\n");
+    let bytes = std::fs::read(&file).unwrap();
+    crate::common::commit_all(&repo, "pin decision before redirect");
+    let observe = || {
+        let engine = Engine::open(&repo).unwrap();
+        let items = engine.local_items().unwrap();
+        let actionable = items
+            .iter()
+            .filter(|i| i.id == call && !i.candidates.is_empty())
+            .map(|i| i.id.clone())
+            .collect::<std::collections::BTreeSet<_>>();
+        let report = engine.local_decisions().unwrap();
+        (
+            actionable,
+            items
+                .iter()
+                .filter(|i| i.id == call && i.candidates.is_empty())
+                .count(),
+            report.stale.iter().filter(|d| d.call == call).count(),
+            report.waiting.iter().filter(|d| d.call == call).count(),
+        )
+    };
+    let mut last = observe().0;
+    assert!(last.is_empty());
+    let original = repo.join("docker-compose.yml");
+    let dir = repo.join("deployment\t\"copy");
+    std::fs::create_dir(&dir).unwrap();
+    let relocated = dir.join("docker-compose.yml");
+    let source = std::fs::read_to_string(&original).unwrap();
+    std::fs::rename(&original, &relocated).unwrap();
+    std::fs::write(
+        &relocated,
+        source
+            .replace("./web", "../web")
+            .replace("./svc-c", "../svc-b"),
+    )
+    .unwrap();
+    assert!(repo.join("svc-c/main.go").is_file());
+    let discover = |range: &str| {
+        let (out, err, ok) =
+            crate::common::meada(&repo, &["decide", "--list", "--changes", range], "", |_| {});
+        assert!(ok && out.contains(&call), "{out}\n{err}");
+        out.lines().filter(|l| l.contains(&call)).count()
+    };
+    let mut counts = Vec::new();
+    let mut observations = Vec::new();
+    for (range, skip) in [
+        ("uncommitted", true),
+        ("uncommitted", false),
+        ("HEAD~1..HEAD", false),
+    ] {
+        if range != "uncommitted" {
+            crate::common::commit_all(&repo, "relocate deployment");
+        }
+        assert_eq!(discover(range), 1);
+        let (current, gaps, stale, waiting) = observe();
+        assert_eq!(current.len(), 1);
+        assert!(decided_at(&repo, &call).is_empty());
+        let mut skipped = std::collections::BTreeSet::new();
+        if skip {
+            let prompt = run_pick(&repo, &call, "s\n");
+            assert!(prompt.contains(&call));
+            skipped.insert(call.clone());
+        }
+        let count = (
+            current.difference(&last).count(),
+            current.intersection(&last).count(),
+            skipped.len(),
+        );
+        observations.push(serde_json::json!({"new":count.0,"repeated":count.1,"skipped":count.2,"explicit_skips":skipped,"actionable":current,"without_candidates":gaps,"stale":stale,"waiting":waiting}));
+        counts.push(count);
+        last = current;
+        assert_eq!(std::fs::read(&file).unwrap(), bytes);
+    }
+    assert_eq!(counts, [(1, 0, 1), (0, 1, 0), (0, 1, 0)]);
+    let e = Engine::open(&repo).unwrap();
+    let report = e.local_decisions().unwrap();
+    let corpus = e.local_items().unwrap();
+    std::fs::write(Path::new(env!("CARGO_TARGET_TMPDIR")).join("provider-review-trial.json"),serde_json::to_vec_pretty(&serde_json::json!({
+        "observations":observations,
+        "corpus":{"stale":report.stale.len(),"waiting":report.waiting.len(),"without_candidates":corpus.iter().filter(|i|i.candidates.is_empty()).count(),"open":corpus.len()}
+    })).unwrap()).unwrap();
+}
+
+#[test]
+fn a_move_chain_requires_one_successor_and_an_absent_source_at_every_hop() {
+    let repo = deployed("base_url_move_chain");
+    let call = format!("{MONO}::web/src/api.ts::runJob::fetch#0");
+    let file = repo.join("meada.decisions.toml");
+    run_pick(&repo, &call, "2\n");
+    let saved = std::fs::read_to_string(&file).unwrap();
+    let original = repo.join("svc-c/main.go");
+    let moved = repo.join("svc-c/end.go");
+    std::fs::rename(&original, &moved).unwrap();
+    let site = |base: &str| format!("{MONO}::svc-c/{base}.go::run");
+    let movement = |from: &str, to: &str| {
+        format!(
+            "\n[[move]]\ntarget = \"{MONO}::http::POST::/run\"\nfrom = \"{}\"\nto = \"{}\"\n",
+            site(from),
+            site(to)
+        )
+    };
+    let first = movement("main", "middle");
+    let second = movement("middle", "end");
+    for (moves, expected) in [
+        (format!("{first}{second}"), vec![site("end")]),
+        (
+            format!("{first}{second}{}", movement("main", "other")),
+            vec![],
+        ),
+        (format!("{first}{}", movement("middle", "main")), vec![]),
+        (movement("main", "missing"), vec![]),
+    ] {
+        let text = format!("{saved}{moves}");
+        std::fs::write(&file, &text).unwrap();
+        assert_eq!(decided_at(&repo, &call), expected);
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), text);
+    }
+    std::fs::copy(&moved, &original).unwrap();
+    std::fs::write(&file, format!("{saved}{first}{second}")).unwrap();
+    assert!(decided_at(&repo, &call).is_empty());
+    std::fs::write(&original, "package main\nfunc run() {}\n").unwrap();
+    assert!(decided_at(&repo, &call).is_empty());
+}
+
+#[test]
+fn a_deployment_prefix_competes_with_the_direct_directory_for_the_same_call() {
+    let repo = deployed("base_url_prefix_conflict");
+    let call = format!("{MONO}::web/src/api.ts::runJob::fetch#0");
+    let rewrite = |path: &str, old: &str, new: &str| {
+        let f = repo.join(path);
+        let text = std::fs::read_to_string(&f).unwrap();
+        assert!(text.contains(old));
+        std::fs::write(f, text.replace(old, new)).unwrap();
+    };
+    rewrite("docker-compose.yml", "svc-c:8080", "svc-c:8080/v2");
+    rewrite("svc-c/main.go", "/run", "/v2/run");
+    let has_sources = |offer: &str| {
+        offer.contains(
+            "svc-b/routes.go::Routes.run] base URL from B_URL, declared for svc-b/ in meada.toml",
+        ) && offer.contains(
+            "svc-c/main.go::run] Compose service example.com/acme/mono::docker-compose.yml",
+        )
+    };
+    let (prompt, err, ok) =
+        crate::common::meada(&repo, &["decide", "--item", &call, "--list"], "", |cmd| {
+            cmd.env("LANG", "en");
+        });
+    assert!(ok && has_sources(&prompt), "{prompt} {err}");
+    for protocol in ["chat", "decisions"] {
+        let (preview, err, ok) = crate::common::meada(
+            &repo,
+            &["decide", "--item", &call, "--decider", "--show-request"],
+            "",
+            |cmd| {
+                cmd.env("LANG", "en")
+                    .env("MEADA_DECIDER_PROTOCOL", protocol)
+                    .env("MEADA_DECIDER_URL", "http://127.0.0.1:1/v1")
+                    .env("MEADA_DECIDER_MODEL", "fixture")
+                    .env("MEADA_DECIDER_KEY", "fixture");
+            },
+        );
+        assert!(ok && has_sources(&preview), "{preview} {err}");
+    }
+    let items = Engine::open(&repo).unwrap().local_items().unwrap();
+    let matching: Vec<_> = items.iter().filter(|i| i.id == call).collect();
+    assert_eq!(matching.len(), 1);
+    assert_eq!(matching[0].candidates.len(), 2);
+    for (input, site) in [
+        ("1\n", "svc-b/routes.go::Routes.run"),
+        ("2\n", "svc-c/main.go::run"),
+    ] {
+        run_pick(&repo, &call, input);
+        let linked: Vec<_> = links(&repo)
+            .into_iter()
+            .filter(|l| l["consumer"] == call)
+            .collect();
+        assert_eq!(linked.len(), 1, "{linked:?}");
+        assert_eq!(linked[0]["level"], "decided");
+        assert_eq!(linked[0]["provider"], format!("{MONO}::{site}"));
+    }
+}
+
+#[test]
+fn an_edited_expression_can_be_confirmed_and_an_incomplete_record_never_transfers() {
+    let repo = deployed("base_url_fresh_expression");
+    let call = format!("{MONO}::web/src/api.ts::runJob::fetch#0");
+    let file = repo.join("meada.decisions.toml");
+    run_pick(&repo, &call, "2\n");
+    let code = repo.join("web/src/api.ts");
+    let src = std::fs::read_to_string(&code).unwrap();
+    std::fs::write(
+        &code,
+        src.replacen("method: 'POST'", "method: 'POST', cache: 'no-store'", 1),
+    )
+    .unwrap();
+    assert!(decided_at(&repo, &call).is_empty());
+    run_pick(&repo, &call, "1\n");
+    assert_eq!(
+        decided_at(&repo, &call),
+        [format!("{MONO}::svc-b/routes.go::Routes.run")]
+    );
+    let saved = std::fs::read_to_string(&file).unwrap();
+    let incomplete = saved.split("[decision.witness]").next().unwrap();
+    std::fs::write(&file, incomplete).unwrap();
+    assert!(decided_at(&repo, &call).is_empty());
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), incomplete);
 }

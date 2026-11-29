@@ -78,7 +78,6 @@ pub fn normalize_remote(url: &str) -> String {
     let url = url.trim();
     let (host, path) = match url.split_once("://") {
         Some((_, rest)) => rest.split_once('/').unwrap_or((rest, "")),
-        // scp-like syntax: `user@host:path`
         None => url.split_once(':').unwrap_or(("", url)),
     };
     let host = host.rsplit_once('@').map_or(host, |(_, h)| h);
@@ -108,7 +107,6 @@ pub fn relative(dir: &str, rel: &str) -> Option<String> {
     Some(parts.join("/"))
 }
 
-/// Whether `rev` names the commit `HEAD` names in the checkout at `root`.
 fn resolves_to_head(root: &Path, rev: &str) -> bool {
     let commit = git(
         root,
@@ -163,16 +161,7 @@ impl Changes<'_> {
         match *self {
             Changes::Uncommitted => working_tree(root, true),
             Changes::Range { base, head } => {
-                // `git diff` would take a revision starting with `-` as an option.
-                if let Some(rev) = [base, head].into_iter().find(|r| r.starts_with('-')) {
-                    return Err(Msg::TraceChangesValue(rev).text().into());
-                }
-                if !resolves_to_head(root, head) {
-                    return Err(Msg::RangeNotCheckedOut { head }.text().into());
-                }
-                if changed(root)? {
-                    return Err(Msg::TreeNotClean.text().into());
-                }
+                validate_range(root, base, head)?;
                 diff(root, &[base, head], true)
             }
             Changes::Files(paths) => paths
@@ -184,7 +173,6 @@ impl Changes<'_> {
                         return Err(Msg::PathOutside { path }.text().into());
                     };
                     let full = root.join(&rel);
-                    // A symlink is a file to git, whatever it points to.
                     if std::fs::symlink_metadata(&full).is_ok_and(|m| m.is_dir()) {
                         return Err(Msg::PathIsDirectory { path }.text().into());
                     }
@@ -206,7 +194,226 @@ pub fn uncommitted(root: &Path) -> Result<Vec<(String, Change)>> {
     working_tree(root, false)
 }
 
-/// The working tree against `HEAD`; with `whole`, as `diff` reads it.
+fn validate_range(root: &Path, base: &str, head: &str) -> Result<()> {
+    if let Some(rev) = [base, head].into_iter().find(|r| r.starts_with('-')) {
+        return Err(Msg::TraceChangesValue(rev).text().into());
+    }
+    if !resolves_to_head(root, head) {
+        return Err(Msg::RangeNotCheckedOut { head }.text().into());
+    }
+    if changed(root)? {
+        return Err(Msg::TreeNotClean.text().into());
+    }
+    Ok(())
+}
+
+/// Inventory for decision review, including names that Git quotes in patch headers.
+pub(crate) fn review_paths(root: &Path, changes: Changes) -> Result<(Option<String>, Vec<String>)> {
+    let mut entries = Vec::new();
+    let base = match changes {
+        Changes::Range { base, head } => {
+            validate_range(root, base, head)?;
+            entries.extend(run_bytes(
+                root,
+                &[
+                    "diff",
+                    "--name-only",
+                    "-z",
+                    "--no-renames",
+                    base,
+                    head,
+                    "--",
+                ],
+            )?);
+            Some(base.to_string())
+        }
+        Changes::Uncommitted => {
+            let head = git(root, &["rev-parse", "--verify", "--quiet", "HEAD"]);
+            if head.is_some() {
+                entries.extend(run_bytes(
+                    root,
+                    &["diff", "--name-only", "-z", "--no-renames", "HEAD", "--"],
+                )?);
+            } else {
+                entries.extend(run_bytes(root, &["ls-files", "--cached", "-z"])?);
+            }
+            entries.extend(run_bytes(
+                root,
+                &["ls-files", "--others", "--exclude-standard", "-z"],
+            )?);
+            head
+        }
+        Changes::Files(_) => {
+            return Err("decision review requires a revision range or uncommitted changes".into());
+        }
+    };
+    let mut paths = Vec::new();
+    for bytes in entries.split(|b| *b == 0).filter(|b| !b.is_empty()) {
+        let path = std::str::from_utf8(bytes)
+            .map_err(|_| "inconclusive inspection: non-UTF-8 Git path")?;
+        if path.split('/').any(|c| matches!(c, "" | "." | "..")) {
+            return Err("inconclusive inspection: unrepresentable Git path".into());
+        }
+        paths.push(path.to_string());
+    }
+    paths.sort();
+    paths.dedup();
+    Ok((base, paths))
+}
+
+// ponytail: a query checks a short history of choice edits before reporting incomplete evidence.
+const LEGACY_HISTORY_MAX: usize = 32;
+
+/// A tracked choice's uninterrupted origin, or incomplete history for that choice.
+pub(crate) fn legacy_origins<'a>(
+    root: &Path,
+    mut choices: std::collections::BTreeMap<&'a str, &'a crate::decisions::Decision>,
+) -> std::collections::BTreeMap<&'a str, Option<String>> {
+    let mut origins = std::collections::BTreeMap::new();
+    let limit = format!("--max-count={}", LEGACY_HISTORY_MAX + 1);
+    let log = git(
+        root,
+        &[
+            "log",
+            "--first-parent",
+            &limit,
+            "--format=%H",
+            "--",
+            "meada.decisions.toml",
+        ],
+    );
+    let Some(log) = log else {
+        return choices.keys().map(|&id| (id, None)).collect();
+    };
+    for (i, revision) in log.lines().enumerate() {
+        let prior = (i < LEGACY_HISTORY_MAX)
+            .then(|| {
+                let bytes = show_up_to(
+                    root,
+                    revision,
+                    "meada.decisions.toml",
+                    Some(crate::config::GENERATION_CONFIG_MAX),
+                )
+                .ok()??;
+                toml::from_str::<crate::decisions::Decisions>(std::str::from_utf8(&bytes).ok()?)
+                    .ok()
+            })
+            .flatten();
+        let Some(prior) = prior else {
+            origins.extend(choices.keys().map(|&id| (id, None)));
+            break;
+        };
+        let tracked: std::collections::HashMap<_, _> =
+            prior.items.iter().map(|d| (d.call.as_str(), d)).collect();
+        choices.retain(|id, d| {
+            let present = tracked.get(id).is_some_and(|old| *old == *d);
+            if present {
+                origins.insert(*id, Some(revision.to_owned()));
+            }
+            present
+        });
+        if choices.is_empty() {
+            break;
+        }
+    }
+    origins
+}
+
+pub(crate) fn changed_since(root: &Path, revision: &str, path: &str) -> Option<bool> {
+    match command(root)
+        .args([
+            "--literal-pathspecs",
+            "diff",
+            "--quiet",
+            "--no-ext-diff",
+            revision,
+            "--",
+            path,
+        ])
+        .status()
+        .ok()?
+        .code()?
+    {
+        0 => Some(false),
+        1 => Some(true),
+        _ => None,
+    }
+}
+
+pub(crate) struct ReviewCheckout(pub PathBuf);
+
+impl Drop for ReviewCheckout {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+pub(crate) fn review_checkout(root: &Path, base: &str) -> Result<ReviewCheckout> {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let base = run(
+        root,
+        &[
+            "rev-parse",
+            "--verify",
+            "--end-of-options",
+            &format!("{base}^{{commit}}"),
+        ],
+    )?;
+    let scratch = loop {
+        let dir = root.join(".meada").join(format!(
+            "review-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        match std::fs::create_dir(&dir) {
+            Ok(()) => break ReviewCheckout(dir),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(e.into()),
+        }
+    };
+    let null = if cfg!(windows) { "NUL" } else { "/dev/null" };
+    let local_git = |dir: &Path, args: &[&str]| -> Result<()> {
+        let out = command(dir)
+            .env("GIT_ALLOW_PROTOCOL", "file")
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env("GIT_CONFIG_GLOBAL", null)
+            .args([
+                "-c",
+                &format!("core.hooksPath={null}"),
+                "-c",
+                "protocol.allow=never",
+                "-c",
+                "protocol.file.allow=always",
+            ])
+            .args(args)
+            .output()?;
+        if !out.status.success() {
+            return Err(format!(
+                "inconclusive base checkout: {}",
+                String::from_utf8_lossy(&out.stderr)
+            )
+            .into());
+        }
+        Ok(())
+    };
+    local_git(
+        &scratch.0,
+        &[
+            "clone",
+            "--local",
+            "--shared",
+            "--no-checkout",
+            "--no-tags",
+            "--",
+            root.to_str().ok_or("inconclusive checkout path")?,
+            ".",
+        ],
+    )?;
+    local_git(&scratch.0, &["checkout", "--detach", base.trim()])?;
+    Ok(scratch)
+}
+
 fn working_tree(root: &Path, whole: bool) -> Result<Vec<(String, Change)>> {
     let untracked = |more: &[&str]| -> Result<Vec<(String, Change)>> {
         let args = [&["ls-files", "--others", "--exclude-standard", "-z"], more].concat();
@@ -224,11 +431,7 @@ fn working_tree(root: &Path, whole: bool) -> Result<Vec<(String, Change)>> {
     Ok(changes)
 }
 
-/// The paths `git diff <revs>` lists, with the lines of the new side each one changed. With
-/// `whole`, an entry with no line (a binary file, a mode change, a new empty file) is
-/// `Untracked` and a removed path `Deleted`; without it both are left out.
 fn diff(root: &Path, revs: &[&str], whole: bool) -> Result<Vec<(String, Change)>> {
-    // Explicit prefixes and no external diff, whatever the user's git configuration says.
     let mut args = vec!["-c", "core.quotePath=false", "diff"];
     args.extend(revs);
     args.extend([
@@ -242,14 +445,12 @@ fn diff(root: &Path, revs: &[&str], whole: bool) -> Result<Vec<(String, Change)>
     Ok(parse_diff(&run(root, &args)?, whole))
 }
 
-/// One entry of a diff: its path, whether it removes the file, the new side's changed lines.
 struct Entry {
     path: Option<String>,
     deleted: bool,
     lines: Vec<(usize, usize)>,
 }
 
-/// `diff`'s reading of git's output.
 fn parse_diff(diff: &str, whole: bool) -> Vec<(String, Change)> {
     let mut changes = Vec::new();
     let mut finish = |entry: Option<Entry>| {
@@ -283,7 +484,6 @@ fn parse_diff(diff: &str, whole: bool) -> Vec<(String, Change)> {
             entry.iter_mut().for_each(|e| e.deleted = true);
         } else if line.starts_with("@@ ") {
             header = false;
-            // `@@ -a,b +c,d @@`: `d` lines from line `c` on; `d` is 1 when left out.
             let new = line.split_whitespace().nth(2).unwrap_or("+0");
             let new = new.trim_start_matches('+');
             let (start, count) = new.split_once(',').unwrap_or((new, "1"));
@@ -300,9 +500,6 @@ fn parse_diff(diff: &str, whole: bool) -> Vec<(String, Change)> {
     changes
 }
 
-/// The path of a `diff --git a/<path> b/<path>` header (the rest after `diff --git `): with
-/// `--no-renames` both sides are the same path. ponytail: a path git still quotes (a tab, a
-/// newline or a quote in the name) is skipped.
 fn header_path(paths: &str) -> Option<String> {
     let len = paths.len().checked_sub(5).filter(|n| n % 2 == 0)? / 2;
     let a = paths.strip_prefix("a/")?.get(..len)?;
@@ -310,8 +507,6 @@ fn header_path(paths: &str) -> Option<String> {
     (a == b).then(|| a.to_string())
 }
 
-/// The mirrors a server-mode manifest lists, which `git` may read although another user owns
-/// them (ADR 0011). Empty locally: nothing there is trusted.
 static TRUSTED: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
 
 /// Trusts the mirror at `path` for the `git` calls Meada makes in it: they pass
@@ -325,8 +520,6 @@ pub fn trust(path: &Path) {
     }
 }
 
-/// The directories holding mirrors pulled from a store (`meada snapshot pull`, ADR 0012):
-/// hostile input, read with no system or global git configuration.
 static ISOLATED: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
 
 /// Every `git` call Meada makes in a directory under `dir` runs with `GIT_CONFIG_NOSYSTEM=1`
@@ -341,10 +534,10 @@ pub fn isolate(dir: &Path) {
     }
 }
 
-/// `git` in `dir`: the one place every call goes through, so the one place `safe.directory`
-/// and the isolation of pulled mirrors are added.
 fn command(dir: &Path) -> Command {
     let mut git = Command::new("git");
+    git.env("GIT_NO_LAZY_FETCH", "1")
+        .env("GIT_ALLOW_PROTOCOL", "");
     let real = dir.canonicalize().ok();
     let isolated = ISOLATED.lock().unwrap_or_else(|e| e.into_inner());
     if (real.as_ref()).is_some_and(|real| isolated.iter().any(|d| real.starts_with(d))) {
@@ -375,12 +568,10 @@ pub fn refused_as_dubious(dir: &Path) -> bool {
             .is_ok_and(|out| is_dubious(&String::from_utf8_lossy(&out.stderr)))
 }
 
-/// Whether `stderr` is git's refusal of a directory another user owns.
 fn is_dubious(stderr: &str) -> bool {
     stderr.contains("dubious ownership")
 }
 
-/// `git` in `dir`, its standard output, or its error output as the error.
 fn run(dir: &Path, args: &[&str]) -> Result<String> {
     let out = command(dir).args(args).output()?;
     if !out.status.success() {
@@ -394,9 +585,6 @@ fn run(dir: &Path, args: &[&str]) -> Result<String> {
     Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
-/// The bytes of the regular file at `abs`, read up to one past `max` so a caller can tell it is
-/// too large; `None` for a link, a directory, a device or a missing path. A file a repository
-/// holds is untrusted: a link to `/dev/zero` or to a terminal is never opened.
 pub(crate) fn regular(abs: &Path, max: usize) -> Option<Vec<u8>> {
     use std::io::Read;
     if !std::fs::symlink_metadata(abs).ok()?.is_file() {
@@ -413,23 +601,37 @@ pub(crate) fn regular(abs: &Path, max: usize) -> Option<Vec<u8>> {
 /// The bytes of `path` at the revision `rev` in the checkout at `root`, or `None` when the
 /// revision has no such path. A revision that does not resolve is an error.
 pub fn show(root: &Path, rev: &str, path: &str) -> Result<Option<Vec<u8>>> {
+    show_up_to(root, rev, path, None)
+}
+
+pub(crate) fn show_up_to(
+    root: &Path,
+    rev: &str,
+    path: &str,
+    max: Option<u64>,
+) -> Result<Option<Vec<u8>>> {
     if rev.starts_with('-') {
         return Err(Msg::TraceChangesValue(rev).text().into());
     }
     let tree = format!("{rev}^{{tree}}");
-    let listed = run(root, &["ls-tree", "-z", &tree, "--", path])?;
-    // `<mode> blob <oid>\t<path>`; a directory or a submodule there is no file.
+    let listed = run(
+        root,
+        &["--literal-pathspecs", "ls-tree", "-zl", &tree, "--", path],
+    )?;
     let Some((meta, _)) = listed.split('\0').next().and_then(|e| e.split_once('\t')) else {
         return Ok(None);
     };
-    let fields: Vec<&str> = meta.split(' ').collect();
+    let fields: Vec<&str> = meta.split_whitespace().collect();
     match fields[..] {
-        [_, "blob", oid] => Ok(Some(run_bytes(root, &["cat-file", "blob", oid])?)),
+        [_, "blob", oid, size]
+            if max.is_none_or(|limit| size.parse::<u64>().is_ok_and(|n| n <= limit)) =>
+        {
+            Ok(Some(run_bytes(root, &["cat-file", "blob", oid])?))
+        }
         _ => Ok(None),
     }
 }
 
-/// `git` in `dir`, its standard output as bytes, or its error output as the error.
 fn run_bytes(dir: &Path, args: &[&str]) -> Result<Vec<u8>> {
     let out = command(dir).args(args).output()?;
     if !out.status.success() {
@@ -443,7 +645,6 @@ fn run_bytes(dir: &Path, args: &[&str]) -> Result<Vec<u8>> {
     Ok(out.stdout)
 }
 
-/// `run`'s output trimmed, or `None` when it fails.
 fn git(dir: &Path, args: &[&str]) -> Option<String> {
     run(dir, args).ok().map(|out| out.trim().to_string())
 }
@@ -456,7 +657,6 @@ mod tests {
     };
     use std::path::{Path, PathBuf};
 
-    /// A new repository under the temporary directory, named for the test.
     fn scratch(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("meada-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -465,7 +665,6 @@ mod tests {
         dir
     }
 
-    /// `git` in `dir`, isolated from the user's configuration, with a fixed author.
     fn git(dir: &Path, args: &[&str]) {
         let out = std::process::Command::new("git")
             .current_dir(dir)
@@ -492,6 +691,59 @@ mod tests {
 
     fn write(dir: &Path, path: &str, text: &[u8]) {
         std::fs::write(dir.join(path), text).unwrap();
+    }
+
+    #[test]
+    fn a_historical_read_leaves_a_filtered_clone_without_its_missing_blob() {
+        let source = scratch("offline-history");
+        write(&source, "caller.ts", b"fetch('/orders')");
+        commit(&source, "track a call");
+        git(&source, &["config", "uploadpack.allowFilter", "true"]);
+        git(
+            &source,
+            &[
+                "clone",
+                "-q",
+                "--filter=blob:none",
+                "--no-checkout",
+                "--no-local",
+                "--",
+                ".",
+                "mirror",
+            ],
+        );
+        let mirror = source.join("mirror");
+        let packs = || {
+            std::fs::read_dir(mirror.join(".git/objects/pack"))
+                .unwrap()
+                .count()
+        };
+        let before = packs();
+        assert!(
+            super::show(&mirror, "HEAD", "caller.ts")
+                .ok()
+                .flatten()
+                .is_none()
+        );
+        assert_eq!(packs(), before);
+    }
+
+    #[test]
+    fn a_legacy_choice_beyond_the_history_budget_has_an_inconclusive_origin() {
+        let root = scratch("history-budget");
+        let mut record = String::from(
+            "[[decision]]\nkind='ambiguous-link'\ncall='a::b::c'\ntarget='b::http::GET::/x'\nby='human'\n",
+        );
+        for _ in 0..=super::LEGACY_HISTORY_MAX {
+            record.push_str("# comment\n");
+            write(&root, "meada.decisions.toml", record.as_bytes());
+            commit(&root, "unrelated change to the decision file");
+        }
+        let choices = crate::decisions::load(&root).unwrap();
+        let d = &choices.items[0];
+        let origins = super::legacy_origins(&root, [(d.call.as_str(), d)].into());
+        assert_eq!(origins.get(d.call.as_str()), Some(&None));
+        assert_eq!(super::changed_since(&root, "missing-revision", "b"), None);
     }
 
     fn range<'a>(base: &'a str, head: &'a str) -> Changes<'a> {
@@ -533,7 +785,6 @@ mod tests {
         write(&dir, "web/a.ts", b"a\n");
         commit(&dir, "base");
         assert_eq!(super::show(&dir, "HEAD", "web/yarn.lock").unwrap(), None);
-        // A directory is no file.
         assert_eq!(super::show(&dir, "HEAD", "web").unwrap(), None);
     }
 
@@ -551,8 +802,6 @@ mod tests {
         let dir = scratch("show-dash-rev");
         write(&dir, "a.ts", b"a\n");
         commit(&dir, "base");
-        // A branch named like the path: `ls-tree --format=x^{tree} -- a.ts` then lists it and
-        // exits 0, so only the refusal tells this rev from a path absent at the base.
         git(&dir, &["branch", "a.ts"]);
         let err = super::show(&dir, "--format=x", "a.ts").unwrap_err();
         assert_eq!(
@@ -584,6 +833,17 @@ mod tests {
         write(&dir, "raw.bin", &raw);
         commit(&dir, "base");
         assert_eq!(super::show(&dir, "HEAD", "raw.bin").unwrap().unwrap(), raw);
+        assert!(
+            super::show_up_to(&dir, "HEAD", "raw.bin", Some(raw.len() as u64 - 1))
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(
+            super::show_up_to(&dir, "HEAD", "raw.bin", Some(raw.len() as u64))
+                .unwrap()
+                .unwrap(),
+            raw
+        );
     }
 
     #[test]
@@ -635,7 +895,6 @@ mod tests {
             ("run.sh".to_string(), Change::Untracked),
         ];
         assert_eq!(sorted(Changes::Uncommitted.read(&dir).unwrap()), whole);
-        // The MCP tool's reading keeps dropping them, so a chmod moves no answer.
         assert_eq!(uncommitted(&dir).unwrap(), []);
         commit(&dir, "head");
         assert_eq!(sorted(range("HEAD~1", "HEAD").read(&dir).unwrap()), whole);
@@ -722,7 +981,6 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// Git tracks a symlink as a file, whatever it points to.
     #[cfg(unix)]
     #[test]
     fn files_take_a_symlink_to_a_directory() {
@@ -802,18 +1060,24 @@ mod tests {
             envs.sort();
             envs
         };
-        assert!(envs(&other).is_empty());
+        let offline = [
+            ("GIT_ALLOW_PROTOCOL".to_string(), String::new()),
+            ("GIT_NO_LAZY_FETCH".to_string(), "1".to_string()),
+        ];
+        assert_eq!(envs(&other), offline);
         isolate(&pulled);
         let null = if cfg!(windows) { "NUL" } else { "/dev/null" };
         let expected = [
+            offline[0].clone(),
             ("GIT_CONFIG_GLOBAL".to_string(), null.to_string()),
             ("GIT_CONFIG_NOSYSTEM".to_string(), "1".to_string()),
+            offline[1].clone(),
         ];
         assert_eq!(envs(&pulled.join("mirror")), expected);
         let git = command(&pulled.join("mirror"));
         let args: Vec<_> = git.get_args().map(|a| a.to_string_lossy()).collect();
         assert_eq!(args[..2], ["-c", "core.fsmonitor=false"]);
-        assert!(envs(&other).is_empty());
+        assert_eq!(envs(&other), offline);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

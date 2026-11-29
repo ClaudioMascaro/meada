@@ -20602,6 +20602,12 @@
       "candidates": [
         "example.com/acme/conformance::http::GET::/ping"
       ],
+      "candidate_sites": {
+        "example.com/acme/conformance::http::GET::/ping": [
+          "example.com/acme/conformance::web/chi.go::ChiPing",
+          "example.com/acme/conformance::web/stdlib.go::Ping"
+        ]
+      },
       "limit": "base of a client Meada did not read"
     },
     {
@@ -20646,7 +20652,6 @@
         "example.com/acme/conformance::http::ANY::/handled",
         "example.com/acme/conformance::http::ANY::/health",
         "example.com/acme/conformance::http::ANY::/hosted",
-        "example.com/acme/conformance::http::ANY::/legacy/{}",
         "example.com/acme/conformance::http::ANY::/star/*",
         "example.com/acme/conformance::http::ANY::/sub/any",
         "example.com/acme/conformance::http::ANY::/v1/users/any",
@@ -20691,7 +20696,21 @@
         "example.com/acme/conformance::http::GET::/v1/audit",
         "example.com/acme/conformance::http::GET::/v1/users/{}",
         "example.com/acme/conformance::http::GET::/v1/users/{}/tags"
-      ]
+      ],
+      "candidate_sites": {
+        "example.com/acme/conformance::http::ANY::/handled": [
+          "example.com/acme/conformance::web/chi.go::ChiAny",
+          "example.com/acme/conformance::web/gorilla.go::MuxAny"
+        ],
+        "example.com/acme/conformance::http::GET::/files/{}": [
+          "example.com/acme/conformance::web/chi.go::ChiFiles",
+          "example.com/acme/conformance::web/gin.go::Serve"
+        ],
+        "example.com/acme/conformance::http::GET::/ping": [
+          "example.com/acme/conformance::web/chi.go::ChiPing",
+          "example.com/acme/conformance::web/stdlib.go::Ping"
+        ]
+      }
     },
     {
       "call": "example.com/acme/conformance::client/net.go::Unresolved::http.Get#1",
@@ -20706,7 +20725,6 @@
         "example.com/acme/conformance::http::ANY::/handled",
         "example.com/acme/conformance::http::ANY::/health",
         "example.com/acme/conformance::http::ANY::/hosted",
-        "example.com/acme/conformance::http::ANY::/legacy/{}",
         "example.com/acme/conformance::http::ANY::/star/*",
         "example.com/acme/conformance::http::ANY::/sub/any",
         "example.com/acme/conformance::http::ANY::/v1/users/any",
@@ -20751,7 +20769,21 @@
         "example.com/acme/conformance::http::GET::/v1/audit",
         "example.com/acme/conformance::http::GET::/v1/users/{}",
         "example.com/acme/conformance::http::GET::/v1/users/{}/tags"
-      ]
+      ],
+      "candidate_sites": {
+        "example.com/acme/conformance::http::ANY::/handled": [
+          "example.com/acme/conformance::web/chi.go::ChiAny",
+          "example.com/acme/conformance::web/gorilla.go::MuxAny"
+        ],
+        "example.com/acme/conformance::http::GET::/files/{}": [
+          "example.com/acme/conformance::web/chi.go::ChiFiles",
+          "example.com/acme/conformance::web/gin.go::Serve"
+        ],
+        "example.com/acme/conformance::http::GET::/ping": [
+          "example.com/acme/conformance::web/chi.go::ChiPing",
+          "example.com/acme/conformance::web/stdlib.go::Ping"
+        ]
+      }
     },
     {
       "call": "example.com/acme/conformance::client/net.go::Unresolved::http.Get#2",
@@ -20766,7 +20798,6 @@
         "example.com/acme/conformance::http::ANY::/handled",
         "example.com/acme/conformance::http::ANY::/health",
         "example.com/acme/conformance::http::ANY::/hosted",
-        "example.com/acme/conformance::http::ANY::/legacy/{}",
         "example.com/acme/conformance::http::ANY::/star/*",
         "example.com/acme/conformance::http::ANY::/sub/any",
         "example.com/acme/conformance::http::ANY::/v1/users/any",
@@ -20811,7 +20842,21 @@
         "example.com/acme/conformance::http::GET::/v1/audit",
         "example.com/acme/conformance::http::GET::/v1/users/{}",
         "example.com/acme/conformance::http::GET::/v1/users/{}/tags"
-      ]
+      ],
+      "candidate_sites": {
+        "example.com/acme/conformance::http::ANY::/handled": [
+          "example.com/acme/conformance::web/chi.go::ChiAny",
+          "example.com/acme/conformance::web/gorilla.go::MuxAny"
+        ],
+        "example.com/acme/conformance::http::GET::/files/{}": [
+          "example.com/acme/conformance::web/chi.go::ChiFiles",
+          "example.com/acme/conformance::web/gin.go::Serve"
+        ],
+        "example.com/acme/conformance::http::GET::/ping": [
+          "example.com/acme/conformance::web/chi.go::ChiPing",
+          "example.com/acme/conformance::web/stdlib.go::Ping"
+        ]
+      }
     },
     {
       "call": "example.com/acme/conformance::client/net.go::Urls::http.Get#7",
@@ -20826,7 +20871,6 @@
         "example.com/acme/conformance::http::ANY::/handled",
         "example.com/acme/conformance::http::ANY::/health",
         "example.com/acme/conformance::http::ANY::/hosted",
-        "example.com/acme/conformance::http::ANY::/legacy/{}",
         "example.com/acme/conformance::http::ANY::/star/*",
         "example.com/acme/conformance::http::ANY::/sub/any",
         "example.com/acme/conformance::http::ANY::/v1/users/any",
@@ -20871,7 +20915,21 @@
         "example.com/acme/conformance::http::GET::/v1/audit",
         "example.com/acme/conformance::http::GET::/v1/users/{}",
         "example.com/acme/conformance::http::GET::/v1/users/{}/tags"
-      ]
+      ],
+      "candidate_sites": {
+        "example.com/acme/conformance::http::ANY::/handled": [
+          "example.com/acme/conformance::web/chi.go::ChiAny",
+          "example.com/acme/conformance::web/gorilla.go::MuxAny"
+        ],
+        "example.com/acme/conformance::http::GET::/files/{}": [
+          "example.com/acme/conformance::web/chi.go::ChiFiles",
+          "example.com/acme/conformance::web/gin.go::Serve"
+        ],
+        "example.com/acme/conformance::http::GET::/ping": [
+          "example.com/acme/conformance::web/chi.go::ChiPing",
+          "example.com/acme/conformance::web/stdlib.go::Ping"
+        ]
+      }
     },
     {
       "call": "example.com/acme/conformance::client/net.go::Urls::http.Get#8",
@@ -20886,7 +20944,6 @@
         "example.com/acme/conformance::http::ANY::/handled",
         "example.com/acme/conformance::http::ANY::/health",
         "example.com/acme/conformance::http::ANY::/hosted",
-        "example.com/acme/conformance::http::ANY::/legacy/{}",
         "example.com/acme/conformance::http::ANY::/star/*",
         "example.com/acme/conformance::http::ANY::/sub/any",
         "example.com/acme/conformance::http::ANY::/v1/users/any",
@@ -20931,7 +20988,21 @@
         "example.com/acme/conformance::http::GET::/v1/audit",
         "example.com/acme/conformance::http::GET::/v1/users/{}",
         "example.com/acme/conformance::http::GET::/v1/users/{}/tags"
-      ]
+      ],
+      "candidate_sites": {
+        "example.com/acme/conformance::http::ANY::/handled": [
+          "example.com/acme/conformance::web/chi.go::ChiAny",
+          "example.com/acme/conformance::web/gorilla.go::MuxAny"
+        ],
+        "example.com/acme/conformance::http::GET::/files/{}": [
+          "example.com/acme/conformance::web/chi.go::ChiFiles",
+          "example.com/acme/conformance::web/gin.go::Serve"
+        ],
+        "example.com/acme/conformance::http::GET::/ping": [
+          "example.com/acme/conformance::web/chi.go::ChiPing",
+          "example.com/acme/conformance::web/stdlib.go::Ping"
+        ]
+      }
     },
     {
       "call": "example.com/acme/conformance::client/net.go::Urls::http.Get#9",
@@ -20946,7 +21017,6 @@
         "example.com/acme/conformance::http::ANY::/handled",
         "example.com/acme/conformance::http::ANY::/health",
         "example.com/acme/conformance::http::ANY::/hosted",
-        "example.com/acme/conformance::http::ANY::/legacy/{}",
         "example.com/acme/conformance::http::ANY::/star/*",
         "example.com/acme/conformance::http::ANY::/sub/any",
         "example.com/acme/conformance::http::ANY::/v1/users/any",
@@ -20991,7 +21061,21 @@
         "example.com/acme/conformance::http::GET::/v1/audit",
         "example.com/acme/conformance::http::GET::/v1/users/{}",
         "example.com/acme/conformance::http::GET::/v1/users/{}/tags"
-      ]
+      ],
+      "candidate_sites": {
+        "example.com/acme/conformance::http::ANY::/handled": [
+          "example.com/acme/conformance::web/chi.go::ChiAny",
+          "example.com/acme/conformance::web/gorilla.go::MuxAny"
+        ],
+        "example.com/acme/conformance::http::GET::/files/{}": [
+          "example.com/acme/conformance::web/chi.go::ChiFiles",
+          "example.com/acme/conformance::web/gin.go::Serve"
+        ],
+        "example.com/acme/conformance::http::GET::/ping": [
+          "example.com/acme/conformance::web/chi.go::ChiPing",
+          "example.com/acme/conformance::web/stdlib.go::Ping"
+        ]
+      }
     },
     {
       "call": "example.com/acme/conformance::client/net.go::Written::http.Get#0",
@@ -21014,7 +21098,6 @@
         "example.com/acme/conformance::http::ANY::/handled",
         "example.com/acme/conformance::http::ANY::/health",
         "example.com/acme/conformance::http::ANY::/hosted",
-        "example.com/acme/conformance::http::ANY::/legacy/{}",
         "example.com/acme/conformance::http::ANY::/star/*",
         "example.com/acme/conformance::http::ANY::/sub/any",
         "example.com/acme/conformance::http::ANY::/v1/users/any",
@@ -21059,7 +21142,21 @@
         "example.com/acme/conformance::http::GET::/v1/audit",
         "example.com/acme/conformance::http::GET::/v1/users/{}",
         "example.com/acme/conformance::http::GET::/v1/users/{}/tags"
-      ]
+      ],
+      "candidate_sites": {
+        "example.com/acme/conformance::http::ANY::/handled": [
+          "example.com/acme/conformance::web/chi.go::ChiAny",
+          "example.com/acme/conformance::web/gorilla.go::MuxAny"
+        ],
+        "example.com/acme/conformance::http::GET::/files/{}": [
+          "example.com/acme/conformance::web/chi.go::ChiFiles",
+          "example.com/acme/conformance::web/gin.go::Serve"
+        ],
+        "example.com/acme/conformance::http::GET::/ping": [
+          "example.com/acme/conformance::web/chi.go::ChiPing",
+          "example.com/acme/conformance::web/stdlib.go::Ping"
+        ]
+      }
     },
     {
       "call": "example.com/acme/conformance::client/net.go::Written::http.Get#2",
@@ -21074,7 +21171,6 @@
         "example.com/acme/conformance::http::ANY::/handled",
         "example.com/acme/conformance::http::ANY::/health",
         "example.com/acme/conformance::http::ANY::/hosted",
-        "example.com/acme/conformance::http::ANY::/legacy/{}",
         "example.com/acme/conformance::http::ANY::/star/*",
         "example.com/acme/conformance::http::ANY::/sub/any",
         "example.com/acme/conformance::http::ANY::/v1/users/any",
@@ -21119,7 +21215,21 @@
         "example.com/acme/conformance::http::GET::/v1/audit",
         "example.com/acme/conformance::http::GET::/v1/users/{}",
         "example.com/acme/conformance::http::GET::/v1/users/{}/tags"
-      ]
+      ],
+      "candidate_sites": {
+        "example.com/acme/conformance::http::ANY::/handled": [
+          "example.com/acme/conformance::web/chi.go::ChiAny",
+          "example.com/acme/conformance::web/gorilla.go::MuxAny"
+        ],
+        "example.com/acme/conformance::http::GET::/files/{}": [
+          "example.com/acme/conformance::web/chi.go::ChiFiles",
+          "example.com/acme/conformance::web/gin.go::Serve"
+        ],
+        "example.com/acme/conformance::http::GET::/ping": [
+          "example.com/acme/conformance::web/chi.go::ChiPing",
+          "example.com/acme/conformance::web/stdlib.go::Ping"
+        ]
+      }
     },
     {
       "call": "example.com/acme/conformance::client/rest.go::Gateway.Items::(call_expression).Get#0",

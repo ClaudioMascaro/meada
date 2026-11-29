@@ -1,5 +1,3 @@
-//! A builder's unresolved name is a source item when several literal runner names fit.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::contract::Link;
@@ -65,7 +63,6 @@ impl Builder<'_> {
     }
 }
 
-/// The cross-side scan happens once per distinct builder pattern, never once per runner.
 pub(super) fn prepare(exports: &mut [Export]) {
     let mut prepared = Vec::new();
     for (at, export) in exports.iter().enumerate() {
@@ -94,6 +91,7 @@ pub(super) fn prepare(exports: &mut [Export]) {
                         continue;
                     }
                     candidates.push(Candidate {
+                        detail: None,
                         repository: e.repository.clone(),
                         contract: contract.into(),
                         site: c.site.clone(),
@@ -143,7 +141,6 @@ pub(super) fn prepare(exports: &mut [Export]) {
     }
 }
 
-/// Orphan reporting follows a valid name choice while retaining direct-code counterparts.
 pub(super) fn active_match(exports: &[Export], provider: &Provider, contract: &str) -> bool {
     super::matches(&provider.contract, contract)
         && builder(exports, provider)
@@ -195,7 +192,6 @@ pub(super) fn handles(decision: &Decision) -> bool {
     decision.call.starts_with("image-builder::")
 }
 
-/// Several builders remain a consumer choice. One ambiguous builder belongs to its own item.
 pub(super) fn consumer_item(link: &Link, exports: &[Export]) -> bool {
     let candidates = exports
         .iter()
@@ -220,6 +216,8 @@ pub(super) fn items(exports: &[Export]) -> Vec<(OpenItem, bool)> {
             let selected = builder.selected().is_some();
             items.push((
                 OpenItem {
+                    witness: None,
+                    evidence: Vec::new(),
                     id: builder.id(),
                     kind: ItemKind::Ambiguous,
                     repository: export.repository.clone(),

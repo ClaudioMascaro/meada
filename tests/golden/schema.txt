@@ -1,4 +1,4 @@
-extraction revision 10
+extraction revision 13
 
 CREATE TABLE meta (identity TEXT NOT NULL, configs TEXT NOT NULL);
 CREATE TABLE files (
@@ -98,6 +98,10 @@ CREATE INDEX resolved_lockfile ON resolved (lockfile);
 
 receiver_identity
 [
+  {
+    "application_file": "server.py",
+    "single_application": true
+  },
   {
     "kind": "subscription",
     "parts": [
@@ -1971,6 +1975,7 @@ sample.java
         "end": 451
       },
       "params": [],
+      "private": true,
       "hash": "3001d812e93de91045c564d8299adb118a7e7347157dc0c7c04ce371a0e4b383"
     },
     {

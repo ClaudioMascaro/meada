@@ -95,3 +95,11 @@ Fixed constants:
 - 120 seconds per request, from connection to last byte, with no retry.
 - With the `decisions` protocol, the probabilities of an answer must sum to 1 within a
   tolerance of 0.01.
+
+## Selecting and following an HTTP handler
+
+**Fresh pick.** Run `meada decide --item '<id>'` in the consumer checkout. When two handlers serve the same route, inspect the path and evidence beside each number. Entering `2` saves the second offer in `meada.decisions.toml`. The `target` identifies the repository and contract. The `site` identifies the handler. Both model protocols use the same numbering.
+
+**Move.** When the selected handler has disappeared, `m 2` offers to record the second candidate as the destination for choices of this contract in this consumer. Check the old site, destination and repository before typing `yes`. The `[[move]]` table preserves the author and probability of applicable choices. A conflicting deployment redirect reopens the choice. When distinguishable calls change position, the picker presents the old and new IDs for confirmation together.
+
+**Inspection.** Before committing, run `meada decide --list --changes uncommitted` in the modified checkout. Before pushing, use `meada decide --list --changes BASE..HEAD` with the head checked out and a clean tree. Run `meada decide --list --item '<saved-id>'` in the reported consumer checkout to see the saved decision. Inspection preserves the file. Review compares workspace membership on both sides of the diff. If a manifest identifies a consumer whose decisions file is unreadable, the output names the checkout where inspection is inconclusive.

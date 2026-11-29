@@ -97,3 +97,11 @@ Constantes fijas:
 - 120 segundos por solicitud, de la conexión al último byte, sin reintento.
 - Con el protocolo `decisions`, las probabilidades de una respuesta deben sumar 1 con una
   tolerancia de 0,01.
+
+## Elegir y seguir un handler HTTP
+
+**Primera elección.** Ejecute `meada decide --item '<id>'` en el repositorio consumidor. Cuando dos handlers sirven la misma ruta, revise la ubicación y la evidencia al lado de cada número. Escribir `2` guarda la segunda opción en `meada.decisions.toml`. El campo `target` identifica el repositorio y el contrato. El campo `site` identifica el handler. Ambos protocolos de modelo usan la misma numeración.
+
+**Traslado.** Si el handler elegido desapareció, `m 2` propone registrar el segundo candidato como destino de las elecciones de ese contrato en ese consumidor. Revise el origen, el destino y el repositorio antes de escribir `yes`. La tabla `[[move]]` conserva el autor y la probabilidad de las elecciones aplicables. Una redirección contradictoria del despliegue reabre la elección. Cuando llamadas distinguibles cambian de posición, el comando muestra los ID anteriores y nuevos para confirmarlos juntos.
+
+**Inspección.** Antes del commit, ejecute `meada decide --list --changes uncommitted` en el repositorio modificado. Antes del push, use `meada decide --list --changes BASE..HEAD` con el head activo y el árbol limpio. En el repositorio consumidor indicado, `meada decide --list --item '<id guardado>'` muestra la decisión. La inspección conserva el archivo. La revisión compara los miembros del workspace a ambos lados del diff. Si el manifiesto identifica a un consumidor cuyo archivo de decisiones es ilegible, la salida indica el checkout donde la inspección es inconclusa.
