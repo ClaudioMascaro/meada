@@ -1010,6 +1010,33 @@ fn a_deployment_prefix_competes_with_the_direct_directory_for_the_same_call() {
     };
     rewrite("docker-compose.yml", "svc-c:8080", "svc-c:8080/v2");
     rewrite("svc-c/main.go", "/run", "/v2/run");
+    let has_sources = |offer: &str| {
+        offer.contains(
+            "svc-b/routes.go::Routes.run] base URL from B_URL, declared for svc-b/ in meada.toml",
+        ) && offer.contains(
+            "svc-c/main.go::run] Compose service example.com/acme/mono::docker-compose.yml",
+        )
+    };
+    let (prompt, err, ok) =
+        crate::common::meada(&repo, &["decide", "--item", &call, "--list"], "", |cmd| {
+            cmd.env("LANG", "en");
+        });
+    assert!(ok && has_sources(&prompt), "{prompt} {err}");
+    for protocol in ["chat", "decisions"] {
+        let (preview, err, ok) = crate::common::meada(
+            &repo,
+            &["decide", "--item", &call, "--decider", "--show-request"],
+            "",
+            |cmd| {
+                cmd.env("LANG", "en")
+                    .env("MEADA_DECIDER_PROTOCOL", protocol)
+                    .env("MEADA_DECIDER_URL", "http://127.0.0.1:1/v1")
+                    .env("MEADA_DECIDER_MODEL", "fixture")
+                    .env("MEADA_DECIDER_KEY", "fixture");
+            },
+        );
+        assert!(ok && has_sources(&preview), "{preview} {err}");
+    }
     let items = Engine::open(&repo).unwrap().local_items().unwrap();
     let matching: Vec<_> = items.iter().filter(|i| i.id == call).collect();
     assert_eq!(matching.len(), 1);

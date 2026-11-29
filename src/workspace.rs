@@ -85,9 +85,17 @@ impl Missing {
 impl Workspace {
     pub fn discover(dir: &Path) -> Result<Self> {
         let start = repo::root(dir)?;
+        let identity = repo::identity(&start);
+        Self::discover_from(Repository::local(start, identity)?, &mut |_, _| {})
+    }
+
+    /// Discover peers relative to the checkout, using the supplied root configuration.
+    pub(crate) fn discover_from(
+        first: Repository,
+        unreadable: &mut impl FnMut(&str, &Path),
+    ) -> Result<Self> {
         let mut found = Finder::default();
-        let identity = found.identity(&start);
-        let mut repos = vec![Repository::local(start, identity)?];
+        let mut repos = vec![first];
         let mut missing = Vec::new();
         let mut next = 0;
         loop {
@@ -120,12 +128,7 @@ impl Workspace {
                     if repos.iter().any(|m| m.root == sibling) {
                         continue;
                     }
-                    // ponytail: a sibling with an invalid `meada.toml` or decisions file is
-                    // skipped silently; it cannot be told apart from one that names no
-                    // repository of the workspace.
-                    let (Ok(config), Ok(decisions)) =
-                        (config::load(&sibling), decisions::load(&sibling))
-                    else {
+                    let Ok(config) = config::load(&sibling) else {
                         continue;
                     };
                     if config
@@ -137,6 +140,10 @@ impl Workspace {
                         if repos.iter().any(|m| m.identity == identity) {
                             continue;
                         }
+                        let Ok(decisions) = decisions::load(&sibling) else {
+                            unreadable(&identity, &sibling);
+                            continue;
+                        };
                         repos.push(Repository {
                             index: index::path(&sibling),
                             root: sibling,

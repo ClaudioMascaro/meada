@@ -328,12 +328,21 @@ pub(crate) fn list(
                     .or_insert(0) += 1;
             }
             for c in &mut candidates {
-                if counts[&crate::decisions::Decision::target(c)] > 1 {
-                    let reason = links
-                        .iter()
-                        .find(|l| l.consumer == consumer.site && l.provider == c.site)
-                        .map_or(c.contract.as_str(), |l| l.reason.as_str());
-                    c.detail = Some(reason.into());
+                let link = ambiguous
+                    .get(consumer.item_site().as_ref())
+                    .and_then(|links| {
+                        links
+                            .iter()
+                            .copied()
+                            .find(|l| l.provider == c.site && l.contract == c.contract)
+                    });
+                if counts[&crate::decisions::Decision::target(c)] > 1
+                    || link.is_some_and(|l| crate::decisions::grouped(exports, l))
+                {
+                    c.detail = Some(
+                        link.map_or(c.contract.as_str(), |l| l.reason.as_str())
+                            .into(),
+                    );
                 }
             }
             let bound = for_picker

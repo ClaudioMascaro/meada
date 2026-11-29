@@ -16,7 +16,7 @@ use crate::msg::Msg;
 use crate::workspace::{Missing, Workspace};
 
 mod continuity;
-pub(crate) use continuity::{Witnesses, associations, digest};
+pub(crate) use continuity::{Witnesses, associations, digest, grouped};
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 pub(crate) enum LegacyCaller {

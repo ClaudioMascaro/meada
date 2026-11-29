@@ -89,7 +89,7 @@ Los nombres se resuelven primero en el módulo del archivo y después en los mó
 
 ## HTTP y documentos de contrato
 
-Cuando la declaración de URL base y el despliegue identifican handlers diferentes, `meada decide` ofrece una elección para la llamada. El vínculo guardado identifica el handler y conserva su autoría. Para revisar un diff antes del commit, ejecute `meada decide --list --changes uncommitted`.
+Cuando la declaración de URL base y el despliegue identifican handlers diferentes, `meada decide` ofrece una elección para la llamada. El vínculo guardado identifica el handler y conserva su autoría. Para revisar un diff antes del commit, ejecute `meada decide --list --changes uncommitted`. Las opciones muestran el archivo del handler y el origen de la evidencia incluso cuando el despliegue añade un prefijo a la ruta.
 
 Los clientes HTTP pueden usar la base que devuelve una función o método resuelto de forma exacta. Un wrapper puede pasar una clave de entorno literal o un identificador de plugin de Backstage. La ruta se conserva cuando las alternativas al final de la URL solo cambian la cadena de consulta. Las reasignaciones de parámetros y las alternativas de despacho pueden dejar abierto el origen.
 

@@ -1663,9 +1663,18 @@ globalThis.fetch = url => { if (url !== '/api/health') throw Error(url); return 
         let (ok, measured) = job(&raw, true, false);
         assert!(ok);
         assert_eq!(measured, [(REQUIRED, false), (CONTROL, true)]);
+        let mut policies =
+            json!({"measure":{"select_files":false,"selected":reference,"executed":measured}});
         if state == "verified" {
             assert_eq!(in_repo(&answer, WEB, REQUIRED).unwrap()["tier"], "certain");
-            assert_eq!(job(&raw, true, true).1, [(REQUIRED, false)]);
+            let (_, executed) = job(&raw, true, true);
+            assert_eq!(executed, [(REQUIRED, false)]);
+            let selected: Vec<_> = reference
+                .iter()
+                .filter(|id| selected.contains(**id))
+                .collect();
+            policies["files"] =
+                json!({"select_files":true,"selected":selected,"executed":executed});
             assert_eq!(raw, serde_json::to_vec(&answer).unwrap());
             let (_, _, ok) =
                 common::meada(&catalog, &["trace", "--unsupported-selection"], "", |_| {});
@@ -1685,7 +1694,7 @@ globalThis.fetch = url => { if (url !== '/api/health') throw Error(url); return 
             .collect();
         trial.push(json!({"state":state,"producer":common::git(Path::new(env!("CARGO_MANIFEST_DIR")), &["rev-parse","HEAD"]).trim(),
             "version":env!("CARGO_PKG_VERSION"),"base":base.trim(),"head":head.trim(),"args":["trace","--changes","HEAD~1..HEAD","--affected"],
-            "edges":edges,"decision":common::written(&web),"prediction":answer,"policy":"measure","executed":measured,
+            "edges":edges,"decision":common::written(&web),"prediction":answer,"policies":policies,"policy":"measure","executed":measured,
             "miss":!selected.contains(REQUIRED),"unnecessary":selected.contains(CONTROL)}));
     }
     assert_eq!(patches.len(), 1);
@@ -1694,6 +1703,25 @@ globalThis.fetch = url => { if (url !== '/api/health') throw Error(url); return 
         serde_json::to_vec_pretty(&trial).unwrap(),
     )
     .unwrap();
+    let stored: Value = serde_json::from_slice(
+        &fs::read(Path::new(env!("CARGO_TARGET_TMPDIR")).join("provider-choice-trial.json"))
+            .unwrap(),
+    )
+    .unwrap();
+    let verified = stored
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["state"] == "verified")
+        .unwrap();
+    let policies = &verified["policies"];
+    assert_eq!(policies["measure"]["selected"], json!([REQUIRED, CONTROL]));
+    assert_eq!(
+        policies["measure"]["executed"],
+        json!([[REQUIRED, false], [CONTROL, true]])
+    );
+    assert_eq!(policies["files"]["selected"], json!([REQUIRED]));
+    assert_eq!(policies["files"]["executed"], json!([[REQUIRED, false]]));
 }
 
 #[test]

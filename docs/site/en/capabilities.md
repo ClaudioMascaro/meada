@@ -89,7 +89,7 @@ Names resolve within the file's module first, then within the modules it imports
 
 ## HTTP and contract documents
 
-When a base URL declaration and the deployment identify different handlers, `meada decide` offers one choice for the call. The saved link identifies the handler and preserves its author. To inspect a diff before committing, run `meada decide --list --changes uncommitted`.
+When a base URL declaration and the deployment identify different handlers, `meada decide` offers one choice for the call. The saved link identifies the handler and preserves its author. To inspect a diff before committing, run `meada decide --list --changes uncommitted`. The offers show the handler file and its evidence source even when deployment adds a route prefix.
 
 HTTP clients can use a base returned by an exactly resolved function or method. A wrapper can pass a literal environment key or Backstage plugin ID. The route also survives terminal alternatives limited to the query string. Reassigned parameters and dispatch alternatives can leave the origin open.
 

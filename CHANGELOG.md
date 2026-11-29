@@ -42,6 +42,7 @@ branch from the merge of this release. Release notes in
   `all-packages`; a new import of a package reads its lockfile entry for the pair criterion. The
   index records what each direct dependency resolves to (`resolved` in `meada export`, a line in
   `context` on a package) (#971).
+- Decision review compares workspace membership across the diff and identifies discovered consumers with unreadable decisions. HTTP conflict offers include each handler's evidence when a deployment prefix changes the route.
 - `[[base_url]]` in `meada.toml` declares which directory a base URL variable reaches: a consumer
   reading it links `declared` to the routes served there, and a relative URL prefers a route of
   its own package. Go reads an `env:` tag of a struct in another file and a `Sprintf` format held

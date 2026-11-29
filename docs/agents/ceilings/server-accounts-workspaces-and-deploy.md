@@ -246,7 +246,7 @@
   junit5 (96k calls), a `trace` up that reaches a fifth of the calls reads them through
   indexed lookups and takes longer than a whole read did (no marker).
 - `workspace.rs`: a sibling with an invalid `meada.toml` or `meada.decisions.toml` is skipped
-  silently. Every read of a mirror's `meada.toml` and `meada.decisions.toml`, in a pulled
+  during discovery. Diff review reports unreadable decisions for siblings whose manifest establishes workspace membership. Every read of a mirror's `meada.toml` and `meada.decisions.toml`, in a pulled
   generation and in a server-mode manifest's entry (`mirror()`, behind `Manifest::read`) alike,
   reads only regular files of at most `GENERATION_CONFIG_MAX` (1 MiB, `config.rs`), through no
   symbolic link (`config::read_unlinked`, refused unopened, then the opened file checked against

@@ -176,27 +176,48 @@ impl Engine {
             return Ok(());
         }
         let base = repo::review_checkout(self.root(), &base)?;
-        let mut repos = self.workspace.repos.clone();
-        let old = &mut repos[0];
-        old.root.clone_from(&base.0);
-        old.index = index::path(&old.root);
-        old.config = config::load(&old.root)?;
-        let peers = old.config.peers.clone();
-        for peer in &peers {
-            if !repos.iter().any(|r| r.identity == peer.repo) {
-                writeln!(out, "{} {}", Msg::DecideBaselinePeer.text(), peer.repo)?;
-            }
+        let mut unreadable = BTreeSet::new();
+        let mut note = |identity: &str, root: &std::path::Path| {
+            unreadable.insert((identity.to_owned(), root.join("meada.decisions.toml")));
+        };
+        let first = &self.workspace.repos[0];
+        let mut old = first.clone();
+        old.config = config::load(&base.0)?;
+        // Resolve relative peer paths at the original checkout. Only the root's source
+        // and index come from the temporary checkout of the base revision.
+        let mut baseline = Workspace::discover_from(old, &mut note)?;
+        for peer in &baseline.missing {
+            writeln!(out, "{} {}", Msg::DecideBaselinePeer.text(), peer.repo)?;
         }
-        let before = Self::over(Workspace {
-            repos,
-            missing: self.workspace.missing.clone(),
-        })?
-        .observations()?;
-        let after = self.observations()?;
-        for repo in &self.workspace.repos {
+        baseline.repos[0].root.clone_from(&base.0);
+        baseline.repos[0].index = index::path(&base.0);
+        let before = Self::over(baseline)?;
+        let head = Self::over(Workspace::discover_from(first.clone(), &mut note)?)?;
+        for (identity, path) in unreadable {
+            writeln!(
+                out,
+                "{} {} ({})",
+                Msg::DecideUnreadableConsumer.text(),
+                identity,
+                path.display()
+            )?;
+        }
+        let prior = before.observations()?;
+        let after = head.observations()?;
+        // A consumer can leave the workspace in this diff and still have a saved choice.
+        let mut seen = BTreeSet::new();
+        for repo in head
+            .workspace
+            .repos
+            .iter()
+            .chain(before.workspace.repos.iter())
+        {
+            if !seen.insert(&repo.identity) {
+                continue;
+            }
             for d in &repo.decisions.items {
                 let key = (repo.identity.clone(), d.call.clone());
-                let reason = match (before.get(&key), after.get(&key)) {
+                let reason = match (prior.get(&key), after.get(&key)) {
                     (Some(a), Some(b))
                         if (a.incomplete || b.incomplete)
                             && repo.root == self.root()

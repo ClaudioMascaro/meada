@@ -89,7 +89,7 @@ Os nomes resolvem primeiro no módulo do arquivo e depois nos módulos que ele i
 
 ## HTTP e documentos de contrato
 
-Quando a declaração de URL base e o deploy apontam para handlers diferentes, `meada decide` mostra uma escolha para a chamada. O vínculo salvo identifica o handler e preserva a autoria. Para revisar um diff antes do commit, execute `meada decide --list --changes uncommitted`.
+Quando a declaração de URL base e o deploy apontam para handlers diferentes, `meada decide` mostra uma escolha para a chamada. O vínculo salvo identifica o handler e preserva a autoria. Para revisar um diff antes do commit, execute `meada decide --list --changes uncommitted`. As opções mostram o arquivo do handler e a origem da evidência também quando o deploy acrescenta um prefixo à rota.
 
 Os clientes HTTP podem aproveitar a base retornada por uma função ou método chamado com resolução exata. Um wrapper pode passar a chave literal de uma variável de ambiente ou o identificador do plugin Backstage. A rota também é preservada quando as alternativas no fim da URL variam apenas na query string. Reatribuições de parâmetros e alternativas de despacho podem deixar a origem em aberto.
 

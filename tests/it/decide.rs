@@ -647,3 +647,103 @@ fn provider_discovery_leads_to_the_saved_record_after_caller_deletion() {
         assert_eq!(file(&web).unwrap(), saved);
     }
 }
+
+#[test]
+fn review_diff_reopens_a_saved_call_when_a_new_peer_serves_the_route() {
+    let (web, _, catalog) = chain("review_diff_new_peer");
+    let (_, err, ok) = decide(&web, "en", &["--item", HEALTH], "1\n");
+    assert!(ok, "{err}");
+    let saved = file(&web).unwrap();
+    common::commit_all(&web, "record the handler");
+    let extra = catalog.with_file_name("extra");
+    if extra.exists() {
+        fs::remove_dir_all(&extra).unwrap();
+    }
+    common::git(
+        &web,
+        &[
+            "clone",
+            "-q",
+            "--local",
+            catalog.to_str().unwrap(),
+            extra.to_str().unwrap(),
+        ],
+    );
+    common::git(
+        &extra,
+        &[
+            "remote",
+            "set-url",
+            "origin",
+            "https://example.com/chain/extra.git",
+        ],
+    );
+    let manifest = web.join("meada.toml");
+    let mut config = fs::read_to_string(&manifest).unwrap();
+    config.push_str("\n[[peer]]\nrepo = \"example.com/chain/extra\"\n");
+    fs::write(manifest, config).unwrap();
+    for range in ["uncommitted", "HEAD~1..HEAD"] {
+        if range != "uncommitted" {
+            common::commit_all(&web, "declare another provider");
+        }
+        let export: serde_json::Value =
+            serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
+        let links: Vec<_> = export["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|l| l["consumer"] == HEALTH)
+            .collect();
+        assert_eq!(links.len(), 3);
+        assert!(links.iter().all(|l| l["level"] == "ambiguous"));
+        let (out, err, ok) = decide(&web, "en", &["--list", "--changes", range], "");
+        assert!(
+            ok && out.matches(HEALTH).count() == 1
+                && out.contains("[human]")
+                && out.contains("evidence")
+                && out.contains("example.com/chain/web (<repo>)"),
+            "{range}: {out} {err}"
+        );
+        assert_eq!(file(&web).unwrap(), saved);
+    }
+    fs::write(web.join("README.txt"), "outside the call\n").unwrap();
+    let (out, err, ok) = decide(&web, "en", &["--list", "--changes", "uncommitted"], "");
+    assert!(ok && !out.contains(HEALTH), "{out} {err}");
+}
+
+#[test]
+fn review_diff_reports_a_discovered_consumer_with_unreadable_decisions() {
+    let (web, _, catalog) = chain("review_diff_unreadable");
+    let (_, err, ok) = decide(&web, "en", &["--item", HEALTH], "1\n");
+    assert!(ok, "{err}");
+    let route = catalog.join("app/api/health/route.ts");
+    fs::write(
+        &route,
+        fs::read_to_string(&route)
+            .unwrap()
+            .replace("\"ok\"", "\"changed\""),
+    )
+    .unwrap();
+    let inspect = || decide(&catalog, "en", &["--list", "--changes", "uncommitted"], "");
+    let (out, err, ok) = inspect();
+    assert!(
+        ok && out.contains(HEALTH) && out.contains("[human]"),
+        "{out} {err}"
+    );
+    let unrelated = fixture_repo(
+        "review_diff_unreadable",
+        "base-url-mono",
+        Some("https://example.com/unrelated.git"),
+    );
+    fs::write(unrelated.join("meada.decisions.toml"), "[bad").unwrap();
+    fs::write(web.join("meada.decisions.toml"), "[bad").unwrap();
+    let (out, err, ok) = inspect();
+    assert!(
+        ok && out.contains("inconclusive")
+            && out.contains(web.to_str().unwrap())
+            && out.contains("meada.decisions.toml"),
+        "{out} {err}"
+    );
+    assert!(!out.contains(unrelated.to_str().unwrap()), "{out}");
+    assert_eq!(file(&web).as_deref(), Some("[bad"));
+}
