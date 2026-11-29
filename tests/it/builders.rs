@@ -5,7 +5,13 @@ use serde_json::Value;
 #[test]
 fn each_declared_call_publishes_only_its_selected_image() {
     for (fixture, images) in [
-        ("ci-gitlab", vec!["image::registry.example.com/acme/web"]),
+        (
+            "ci-gitlab",
+            vec![
+                "image::registry.example.com/acme/shop",
+                "image::registry.example.com/acme/web",
+            ],
+        ),
         ("ci-azure", vec!["image::*/acme/bare", "image::*/acme/web"]),
         ("ci-tekton", vec!["image::registry.example.com/acme/web"]),
         ("ci-step-action", vec!["image::*/acme/web"]),

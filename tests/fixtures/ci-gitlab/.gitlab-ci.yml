@@ -1,3 +1,5 @@
 include:
   - component: $CI_SERVER_FQDN/acme/ci/docker-build@1.2
     inputs: {image: registry.example.com/acme/web, context: apps/web, dockerfile: apps/web/Dockerfile}
+  - component: $CI_SERVER_FQDN/acme/ci/docker-build@1.2
+    inputs: {image: registry.example.com/acme/shop, context: apps/shop, dockerfile: apps/shop/Dockerfile}
