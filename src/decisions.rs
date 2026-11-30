@@ -489,6 +489,10 @@ fn evaluate(
     if served.is_empty() {
         return Fate::Stale(Cause::TargetGone);
     }
+    // A legacy target can select a documented contract without identifying a code handler.
+    let legacy_site = |site: &str| {
+        contract::eligible_site(contract, exports, site) || repository.document_of(site).is_some()
+    };
     match d.kind {
         Kind::DynamicUrl => {
             let consumer = consumer.expect("a dynamic URL has an unresolved consumer");
@@ -496,7 +500,7 @@ fn evaluate(
             let eligible: std::collections::BTreeSet<_> = served
                 .iter()
                 .copied()
-                .filter(|p| fits(p) && contract::eligible_site(contract, exports, &p.site))
+                .filter(|p| fits(p) && legacy_site(&p.site))
                 .map(|p| &p.site)
                 .collect();
             if let Some(site) = eligible.first() {
@@ -517,7 +521,7 @@ fn evaluate(
         }
         Kind::AmbiguousLink => {
             let mut fitting = core.iter().filter(at).filter(|l| {
-                contract::eligible_site(contract, exports, &l.provider)
+                legacy_site(&l.provider)
                     && served
                         .iter()
                         .any(|p| contract::link_candidate(p, l, exports))

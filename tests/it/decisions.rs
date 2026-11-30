@@ -19,6 +19,66 @@ fn decisions_link_the_ambiguous_path_and_the_dynamic_url_at_the_level_decided() 
 }
 
 #[test]
+fn legacy_repository_picks_keep_a_uniquely_documented_contract_on_reopen_and_prune() {
+    let (web, _, catalog) = chain("decisions_legacy_document");
+    for path in ["app/api/health/route.ts", "app/api/events/route.ts"] {
+        fs::remove_file(catalog.join(path)).unwrap();
+    }
+    let document = "openapi: 3.0.3
+info: {title: Catalog, version: '1'}
+paths:
+  /api/health:
+    get: {responses: {'200': {description: ok}}}
+  /api/events:
+    post: {responses: {'202': {description: accepted}}}
+";
+    fs::write(catalog.join("openapi.yaml"), document).unwrap();
+    decisions(&web, "chain-web");
+    let path = web.join("meada.decisions.toml");
+    let original = fs::read_to_string(&path)
+        .unwrap()
+        .replace("gateway::http", "catalog::http");
+    fs::write(&path, &original).unwrap();
+    for _ in 0..2 {
+        let export: serde_json::Value =
+            serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
+        for (call, route, author, probability) in [
+            (common::HEALTH, "GET /api/health", "human", None),
+            (TRACK, "POST /api/events", "openrouter/jev", Some(0.62)),
+        ] {
+            let links: Vec<_> = export["links"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|l| l["consumer"] == call)
+                .collect();
+            assert!(
+                matches!(links.as_slice(), [link] if link["level"] == "decided"
+                && link["provider"] == format!("example.com/chain/catalog::openapi.yaml::{route}")
+                && link["by"] == author
+                && link["p"].as_f64() == probability),
+                "{links:?}"
+            );
+            assert!(
+                export["open_items"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .all(|item| item["call"] != call)
+            );
+        }
+        assert!(
+            export["stale_decisions"]
+                .as_array()
+                .is_none_or(Vec::is_empty)
+        );
+        let (_, err, ok) = common::meada(&web, &["decide", "--prune"], "", |_| {});
+        assert!(ok, "{err}");
+        assert_eq!(fs::read_to_string(&path).unwrap(), original);
+    }
+}
+
+#[test]
 fn a_decision_applies_from_a_peer_that_queries_the_workspace() {
     let (web, _, catalog) = chain("decided_peer");
     decisions(&web, "chain-web");
