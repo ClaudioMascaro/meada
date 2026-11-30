@@ -191,46 +191,6 @@ fn every_relative_link_of_the_agents_docs_resolves() {
     );
 }
 
-const STATE_PHRASES: &[&str] = &["not yet delivered", "planned", "not yet implemented"];
-
-fn state_phrases(text: &str) -> Vec<&'static str> {
-    let words = |t: &str| -> Vec<String> {
-        (t.split(|c: char| !c.is_alphanumeric() && c != '_'))
-            .filter(|w| !w.is_empty())
-            .map(str::to_lowercase)
-            .collect()
-    };
-    let text = words(text);
-    (STATE_PHRASES.iter().copied())
-        .filter(|phrase| {
-            let phrase = words(phrase);
-            text.windows(phrase.len()).any(|w| w == phrase.as_slice())
-        })
-        .collect()
-}
-
-#[test]
-fn the_glossary_holds_no_sentence_of_state() {
-    let glossary = fs::read_to_string("GLOSSARY.md").unwrap();
-    assert_eq!(
-        state_phrases(&glossary),
-        Vec::<&str>::new(),
-        "GLOSSARY.md defines terms; the roadmap and the site say what is delivered (#853)"
-    );
-}
-
-#[test]
-fn a_phrase_of_state_counts_across_a_line_break_and_not_inside_another_word() {
-    assert_eq!(
-        state_phrases("Accepted by ADR 0020; not yet\ndelivered: one workspace."),
-        vec!["not yet delivered"]
-    );
-    assert_eq!(
-        state_phrases("Unplanned work, a message delivered, `planned_values`."),
-        Vec::<&str>::new()
-    );
-}
-
 #[test]
 fn changelog_union_merge_keeps_both_bullets() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));

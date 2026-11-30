@@ -20,13 +20,12 @@ through the contracts they share, answers over MCP. Rust, Apache-2.0.
 - For choices backed by a repository-level provider, move its CI call and check the saved choice on reopen.
 - mattpocock skills are off (implement, implement-spec, tdd, handoff, to-spec, to-tickets, triage,
   wayfinder and the rest). Allowed: `/grill-me`, `/pr`, `/retro` (with `writing-for-agents`).
-- Issues, specs, ADRs and `CONTEXT.md`/`GLOSSARY.md` written with the mattpocock skills are
-  questionable: check them against the code before relying on them. ADRs most of all: they don't
-  relate to each other, have no hierarchy, and stop reflecting intent as the code moves on.
+- Issues and specs written with the mattpocock skills are questionable: check them against the
+  code before relying on them.
 
 ## Language
 
-- Code, identifiers, comments, commit messages, ADRs, specs and maintainer-written issues and
+- Code, identifiers, comments, commit messages, specs and maintainer-written issues and
   PRs are in English.
 - Prose for people (README, CONTRIBUTING, community docs) is written in Brazilian Portuguese
   first; `*.en.md` and `*.es.md` are its translations, in that order of priority. A change to a
@@ -38,15 +37,14 @@ through the contracts they share, answers over MCP. Rust, Apache-2.0.
 ## Clean room
 
 Meada covers ground that GitNexus (PolyForm Noncommercial) also covers. Build from Meada's own
-ADRs and specs. GitNexus source, its npm `dist/` and its tuned
+specs and code. GitNexus source, its npm `dist/` and its tuned
 constants stay out of this repo and out of your reading.
 
 ## Invariants
 
-The product invariants (no LLM or network in indexing; local-first, with a model only in the
+The product invariants: no LLM or network in indexing; local-first, with a model only in the
 opt-in `meada decide` command; writes only inside its own index; a compact MCP server with no
-write tools; one index per repository; determinism) live in
-`docs/adr/0002-product-invariants.md`. A change that breaks one starts with a new ADR.
+write tools; one index per repository; determinism.
 
 ## Workflow
 
@@ -56,8 +54,7 @@ write tools; one index per repository; determinism) live in
   on a clean tree, the last commit). Docs, agent instructions and harness configuration get
   pertinent static checks and harness self-checks, without rebuilding the product, running its
   full suite or producing a `.prove-it` receipt. Unknown or product paths conservatively run
-  the full applicable gate: fmt, clippy and tests, plus the relevant cloud feature checks (ADR
-  0012). Before each commit in between, `scripts/check --scope <name>` (repeatable) runs fmt,
+  the full applicable gate: fmt, clippy and tests, plus the relevant cloud feature checks. Before each commit in between, `scripts/check --scope <name>` (repeatable) runs fmt,
   clippy and only the unit and `tests/it` tests whose path holds a name, such as a module
   (`iac`, `alert`), plus the stored-format golden and the docs tests. Heavy commands run
   through `bounded` when it is on PATH, else one at a time under a lock. `scripts/gate` runs
@@ -92,7 +89,7 @@ write tools; one index per repository; determinism) live in
 - Mutation audits are explicit manual GitHub Actions `workflow_dispatch` runs, never an
   automatic task-completion step or a consequence of editing a skill.
 - For product integration handoff, also run `scripts/clippy-features` locally; it reads the CI
-  feature matrix (ADR 0012). Documentation and harness-only follow-ups do not repeat it.
+  feature matrix. Documentation and harness-only follow-ups do not repeat it.
 - GitHub Actions owns the full integration, UI and deployment checks. CI for the exact PR
   head must be green before marking the PR ready for review or merging into main. A branch
   push runs `diff.yml` first (`scripts/check --scope auto` on a runner): a fast answer, never
@@ -102,8 +99,6 @@ write tools; one index per repository; determinism) live in
   Markdown on commit; on push, a check against the maintainer's private-term list. Enable it
   once per clone with `git config core.hooksPath .githooks`.
 - Prose separates clauses with commas, colons or parentheses rather than em dashes.
-- Decisions are recorded as ADRs in `docs/adr/`.
-- Domain terms are defined in `GLOSSARY.md`. Use them in code, docs and issues.
 - Each source directory's `README.md` is its contract (Interface, Invariants, Side effects):
   read the one of the directory you change, and update it when the change alters what it states.
 - Where the code goes as it grows is `docs/agents/growth.md`: read it before adding to a file or
@@ -129,7 +124,7 @@ a file to answer it; `search` first gives X's full name when only part is known 
 - Read its answers as Meada's own levels say: `exact` is certain, `inferred` and `ambiguous` are
   name matches, and a missing caller is unproven, since calls inside macros (`assert!`,
   `format!`, `vec!`) are not indexed.
-- The index follows the default features (ADR 0012 keeps the cloud modules behind features) and
+- The index follows the default features (the cloud modules stay behind features) and
   covers each crate's module tree from `src/lib.rs` and `src/main.rs`. For a module `src/lib.rs`
   declares behind a cargo feature (today `accounts`, `audit`, `catalog`, `directory`,
   `github_app`, `grant`, `oidc`, `postgres`, `proposals`, `snapshot`, `ui`, `valkey` and
@@ -144,7 +139,7 @@ a file to answer it; `search` first gives X's full name when only part is known 
 `.mcp.json` also serves the `context7` MCP (locally there may be a claude.ai connector of the same
 name too): `resolve-library-id`, then `query-docs`, give what a third-party library's API looks
 like. It is an aid to the agent, never part of Meada: no build, test, fixture or ceiling depends
-on it (ADR 0002).
+on it (Invariants).
 
 - Reach for it for an SDK surface Meada reads but nothing here runs (the AWS, GCP and Azure SDKs
   in Java, .NET, Python and JS), or before writing against a crate method remembered from another
@@ -172,10 +167,6 @@ Issues and specs live in GitHub Issues on `ClaudioMascaro/meada`.
 ### Triage labels
 
 The five default triage labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`).
-
-### Domain docs
-
-Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root.
 
 ### Vendored skills
 

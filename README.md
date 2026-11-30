@@ -104,7 +104,7 @@ Outros agentes: veja [Agentes e MCP](https://claudiomascaro.github.io/meada/mcp/
 
 ## Status
 
-Meada 1.0 entrega todo o escopo da v1 do [ADR 0003](docs/adr/0003-v1-scope-and-roadmap.md):
+Meada 1.0 entrega todo o escopo da v1:
 
 - **Contratos**: rotas HTTP, recursos declarados, documentos OpenAPI e AsyncAPI, filas e
   tópicos, pacotes.
@@ -112,7 +112,7 @@ Meada 1.0 entrega todo o escopo da v1 do [ADR 0003](docs/adr/0003-v1-scope-and-r
   decisor opcional (`meada decide`).
 - **Análises**: drift de forma, comunidades e processos.
 - **Linguagens no 1.0**: nove: TypeScript, JavaScript, Python, Go, Rust, Java, Kotlin, C# e
-  Swift (#26 a #29, ADR 0003).
+  Swift (#26 a #29).
 
 **Promessa de estabilidade.** A partir do 1.0 vale o semver: uma mudança incompatível em um
 destes itens pede uma versão major.
@@ -175,7 +175,7 @@ jq -s '[.[] | (.calls[]? | select(.target) | {site: .id, target, kind: "calls"})
 
 O export é por repositório: uma organização roda `meada export` em cada um e junta os resultados
 pela identidade dos símbolos. Embeddings e qualquer etapa com modelo ficam a jusante, fora do
-Meada (invariante 1, [ADR 0002](docs/adr/0002-product-invariants.md)).
+Meada: a indexação nunca chama um LLM nem a rede.
 
 ## Documentação
 

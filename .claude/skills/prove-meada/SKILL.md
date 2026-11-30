@@ -116,12 +116,12 @@ In Meada, a new resolution (a call or link that newly resolves, or a level that 
 A new flow without parity needs the user's spec. Look, in order:
 
 1. The PR body (`gh api repos/ClaudioMascaro/meada/pulls/$PR --jq .body`) and any issue it closes.
-2. A spec or plan file in the diff (`docs/adr/*.md`, or the issue a loop brief names: `gh api repos/ClaudioMascaro/meada/issues/$ISSUE --jq .body`).
+2. A spec or plan file in the diff, or the issue a loop brief names (`gh api repos/ClaudioMascaro/meada/issues/$ISSUE --jq .body`).
 3. A spec path or spec text the user passed. The request that asked for the change ("add `?q=` to tags") is not a spec: it says what was built, not what right looks like.
 
 If you find none, ask the user for it. If they have none, check the new flow anyway and mark it `no answer key (rung 5)` on the receipt. The verdict is then UNPROVEN, not PROVED. Never write the spec yourself, and never edit the one you found.
 
-In Meada the issue wins. A PR body, a `CHANGELOG.md` line or a golden written by the same change is not a spec: use them only to find the issue. A deviation a PR body lists is a question for the maintainer, BROKEN until they approve it in words. Docs and ADRs as they stand at the base (`git show "$BASE":docs/site/...`, `GLOSSARY.md`) are spec too: they predate the change. For a release range, the issues are the ones its `CHANGELOG.md` entry names.
+In Meada the issue wins. A PR body, a `CHANGELOG.md` line or a golden written by the same change is not a spec: use them only to find the issue. A deviation a PR body lists is a question for the maintainer, BROKEN until they approve it in words. Docs as they stand at the base (`git show "$BASE":docs/site/...`) are spec too: they predate the change. For a release range, the issues are the ones its `CHANGELOG.md` entry names.
 
 ## Answer keys
 

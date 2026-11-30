@@ -30,7 +30,7 @@ Estas herramientas, siempre con estos nombres. Ninguna escribe. Una versión men
 
 ### Gramática de la salida
 
-La salida de las herramientas es texto en líneas, y su gramática está especificada en el [documento de referencia de la gramática de salida](https://github.com/ClaudioMascaro/meada/blob/main/docs/reference/output-grammar.md) (en inglés, como la superficie MCP, [ADR 0008](https://github.com/ClaudioMascaro/meada/blob/main/docs/adr/0008-mcp-surface-and-output-languages.md)). Están congelados:
+La salida de las herramientas es texto en líneas, y su gramática está especificada en el [documento de referencia de la gramática de salida](https://github.com/ClaudioMascaro/meada/blob/main/docs/reference/output-grammar.md) (en inglés, como la superficie MCP). Están congelados:
 
 - cada tipo de línea de cada herramienta y el significado de cada uno de sus campos;
 - la notación de link `→[nivel: motivo]`, con los niveles `exact`, `declared`, `inferred`, `decided` y `ambiguous`;
@@ -186,7 +186,7 @@ El [modo servidor](server.md) es un ejemplo: `--workspace`, `--repo` y `--listen
 
 - La redacción de los mensajes de la línea de comandos, en cualquier idioma.
 - El texto de las descripciones de las herramientas MCP, que sigue dentro del presupuesto de 1.000 tokens de la lista de herramientas.
-- El archivo de índice y la organización de `.meada/`, reconstruidos cuando cambia el esquema ([ADR 0004](https://github.com/ClaudioMascaro/meada/blob/main/docs/adr/0004-index-storage-and-freshness.md)).
+- El archivo de índice y la organización de `.meada/`, reconstruidos cuando cambia el esquema.
 - Qué links encuentra Meada para un repositorio. Mejorar la resolución es una corrección, no una ruptura: un link nuevo, un nivel más fuerte o un falso positivo menos pueden llegar en cualquier versión.
 
 ## La puerta de revisión

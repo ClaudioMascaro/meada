@@ -76,7 +76,7 @@ queries belong to one of them. Parameters are the tools' own (`tests/golden/mcp.
 - `calls ... level: None -> exact` or `ambiguous -> exact`: a new resolution. Confirm each sampled
   one: the site line must call the target line's definition, in that language's rules, for every
   receiver the site can have. A trait or interface method chosen for a `dyn` or interface receiver
-  passes when the docs at the base promise it (the capabilities page, `GLOSSARY.md` "Family") or
+  passes when the docs at the base promise it (the capabilities page) or
   the issue does; otherwise it is BROKEN.
 - `target: set -> None` or `exact -> ambiguous`: a resolution lost. Existing flow: BROKEN unless
   the issue predicts it.

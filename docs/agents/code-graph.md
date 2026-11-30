@@ -36,9 +36,6 @@ worktree:
    the working-tree diff reaches, and `target/debug/meada export` prints the whole graph.
 4. Remove it when done: `claude mcp remove --scope local meada-tree`.
 
-For a before and after on generated repositories, `.claude/skills/verify-blackbox/SKILL.md`
-builds both binaries and compares them blind.
-
 ## Public repositories
 
 [dogfood.md](dogfood.md) lists the public repositories each pack is measured on, how to clone

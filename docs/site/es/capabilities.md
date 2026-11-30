@@ -586,7 +586,7 @@ Un proceso es el árbol de llamadas desde un punto de entrada, entre repositorio
 
 ## Límites y próximos pasos
 
-Los lenguajes y clientes HTTP o de mensajes fuera de estas listas aún no tienen soporte. El [ADR 0003](https://github.com/ClaudioMascaro/meada/blob/main/docs/adr/0003-v1-scope-and-roadmap.md) define el alcance y el orden. Consulta el [roadmap](roadmap.md), las [decisiones](https://github.com/ClaudioMascaro/meada/blob/main/docs/adr) y el [CHANGELOG](https://github.com/ClaudioMascaro/meada/blob/main/CHANGELOG.md).
+Los lenguajes y clientes HTTP o de mensajes fuera de estas listas aún no tienen soporte. Consulta el [roadmap](roadmap.md) y el [CHANGELOG](https://github.com/ClaudioMascaro/meada/blob/main/CHANGELOG.md).
 
 ## Llamadas del AWS SDK en código
 

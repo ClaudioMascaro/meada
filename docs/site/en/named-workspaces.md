@@ -72,7 +72,7 @@ Computing these local rules opens no connection. Both console languages (English
 
 ## MCP-assisted authoring
 
-A separate **proposal server** (feature `proposals`, [ADR 0022](https://github.com/ClaudioMascaro/meada/blob/main/docs/adr/0022-authenticated-workspace-proposals.md)) lets a CLI agent acting for an operator list the repositories that operator can select and ask whether a manifest is valid and authorized. It derives the identity, the login, the grants, the role and the workspaces the operator runs from its own authentication, never from arguments; it forwards no credential and treats everything the agent supplies as untrusted. It returns the canonical manifest, a diff, diagnostics and the base, and writes nothing: no draft, no version, no moved pointer, no audit record. A person pastes the proposal into the console, which validates it again and rechecks the base, the authority and the grants when saving and applying.
+A separate **proposal server** (feature `proposals`) lets a CLI agent acting for an operator list the repositories that operator can select and ask whether a manifest is valid and authorized. It derives the identity, the login, the grants, the role and the workspaces the operator runs from its own authentication, never from arguments; it forwards no credential and treats everything the agent supplies as untrusted. It returns the canonical manifest, a diff, diagnostics and the base, and writes nothing: no draft, no version, no moved pointer, no audit record. A person pastes the proposal into the console, which validates it again and rechecks the base, the authority and the grants when saving and applying.
 
 ### Running the proposal server
 

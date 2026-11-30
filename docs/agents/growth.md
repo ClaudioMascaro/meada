@@ -8,7 +8,7 @@ PR names the move as its follow-up issue.
 The examples are files on `main` when this page was written. Sizes go stale; the command for each
 sign does not. The last part, [What every stage keeps](#what-every-stage-keeps), holds the
 judgement rules a change follows at any stage, what `cargo fmt`, `clippy`, the tests and the hooks
-cannot check: the `code-review` skill and every per-ticket reviewer apply them to a diff. Terms are `GLOSSARY.md`'s.
+cannot check: the `code-review` skill and every per-ticket reviewer apply them to a diff.
 
 ## Measuring a sign
 
@@ -85,7 +85,7 @@ The default line sign for any file is 2,000 code lines. A family below may set i
   is a config read the kind (`http/ts/config.rs`) looks up in `app-config*.yaml`. C# also keeps
   the trims of `System.String` (`TRIMS`) as runtime. The tables of known outside members
   (`LanguagePack::known_outside`) are runtime, apart from Swift's entry for Vapor's
-  `RouteCollection`, an exception decided in ADR 0019. The test in `lang/mod.rs`
+  `RouteCollection`, the one exception. The test in `lang/mod.rs`
   (`every_str_table_in_a_pack_is_listed_with_its_class`) lists every such `&[&str]` table named
   by a `const` or `static` with its class (a `known_outside` table is a literal its method
   returns), so a new one is a decision visible in review: a table anywhere else in a pack is a
@@ -282,7 +282,7 @@ a review finding.
   method order leaves the member unknown. The one exception is a base the pack lists among its
   known outside members (`LanguagePack::known_outside`: `Serializable`, `Comparable`,
   `IDisposable`, `Hashable`), opaque only for the names it declares: for any other name its
-  family resolves as one without bases (decided in `docs/adr/0019-known-outside-members.md`). A
+  family resolves as one without bases. A
   change to the rule has a fixture case with a listed base, a listed name and an unlisted base.
 - **Unread mounts.** A router, blueprint or URLconf whose mount Meada does not read (an import
   that does not resolve, an `include()` or `include_router` whose argument cannot be read)
@@ -294,8 +294,7 @@ a review finding.
   values) climb `exact` hops alone. The one exception is a C# extension method called on a
   receiver (`x.M()`), which the resolver keeps a name match only because it does not look the
   extensions up: the value flow takes it when the static class declaring it is in scope of the
-  call by its name, as the compiler binds it (`Resolver::extension_callers`; decided in
-  `docs/adr/0018-csharp-extension-calls-in-the-value-flow.md`).
+  call by its name, as the compiler binds it (`Resolver::extension_callers`).
 - **Unreadable parts.** A path or prefix with a part that cannot be read (an unfolded template or
   f-string hole, a parameter, an environment read) yields no provider, never a `{}` segment. A
   parameter written in the literal (`:id`, `{id}`, `<int:id>`) stays one.

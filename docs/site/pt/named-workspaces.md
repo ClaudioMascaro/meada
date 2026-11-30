@@ -72,7 +72,7 @@ Calcular estas regras locais não abre conexão. Os dois idiomas do console (ing
 
 ## Autoria assistida por MCP
 
-Um **servidor de propostas** separado (feature `proposals`, [ADR 0022](https://github.com/ClaudioMascaro/meada/blob/main/docs/adr/0022-authenticated-workspace-proposals.md)) permite que um agente de CLI, agindo por um operador, liste os repositórios que esse operador pode selecionar e pergunte se um manifesto é válido e autorizado. Ele deriva a identidade, o login, os grants, o papel e os workspaces que o operador opera da própria autenticação, nunca de argumentos; não encaminha credencial alguma e trata tudo o que o agente envia como não confiável. Devolve o manifesto canônico, um diff, diagnósticos e a base, e não grava nada: nenhum rascunho, nenhuma versão, nenhum ponteiro movido, nenhum registro de auditoria. Uma pessoa cola a proposta no console, que a valida de novo e reconfere a base, a autoridade e os grants ao salvar e aplicar.
+Um **servidor de propostas** separado (feature `proposals`) permite que um agente de CLI, agindo por um operador, liste os repositórios que esse operador pode selecionar e pergunte se um manifesto é válido e autorizado. Ele deriva a identidade, o login, os grants, o papel e os workspaces que o operador opera da própria autenticação, nunca de argumentos; não encaminha credencial alguma e trata tudo o que o agente envia como não confiável. Devolve o manifesto canônico, um diff, diagnósticos e a base, e não grava nada: nenhum rascunho, nenhuma versão, nenhum ponteiro movido, nenhum registro de auditoria. Uma pessoa cola a proposta no console, que a valida de novo e reconfere a base, a autoridade e os grants ao salvar e aplicar.
 
 ### Rodar o servidor de propostas
 

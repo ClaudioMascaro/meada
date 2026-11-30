@@ -3,8 +3,7 @@
 This document specifies every line an agent can receive from the three MCP tools, `search`,
 `context` and `trace`: the line kinds of each tool, the link notation, the levels, the contract
 identifiers, the `search` kinds, the chain footer, the note of a budget cut and the token
-estimate. It is in English, like the MCP surface
-([ADR 0008](../adr/0008-mcp-surface-and-output-languages.md)). The
+estimate. It is in English, like the MCP surface. The
 [stability document](../site/en/stability.md) says which of it is frozen in 1.x.
 
 The tables of this document are also the grammar check's input: `tests/it/grammar.rs` reads

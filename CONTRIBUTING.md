@@ -13,7 +13,7 @@ que o projeto espera de você. Ao participar, você concorda em seguir o
 
 - **Issues, PRs e revisões** podem ser escritos em português, español ou English. Respondemos
   na língua que você usou.
-- **Código, identificadores, comentários, mensagens de commit e ADRs** são em inglês, para que
+- **Código, identificadores, comentários e mensagens de commit** são em inglês, para que
   qualquer pessoa consiga ler.
 - **A documentação para pessoas** (README, este guia, o código de conduta) nasce em português do
   Brasil. As versões `.en.md` e `.es.md` são traduções, nessa ordem de prioridade. Se você muda
@@ -30,21 +30,16 @@ que o projeto espera de você. Ao participar, você concorda em seguir o
   dos de bug e de recurso; troque nomes privados por marcadores como `repoA` e `fn1`.
 - As issues com o rótulo `good first issue` são pensadas para quem está chegando, e `help
   wanted` marca onde a ajuda faz mais falta.
-- O escopo da v1 e a ordem do trabalho estão no
-  [ADR 0003](docs/adr/0003-v1-scope-and-roadmap.md).
-- Use os termos do [`GLOSSARY.md`](GLOSSARY.md) no código, nos docs e nas issues: *repository*,
-  *index*, *peer*, *provider*, *consumer*, *contract*, *link*, *level*, *chain* e os demais.
-- As decisões do projeto ficam em [`docs/adr`](docs/adr). Uma mudança que contraria uma delas
-  começa com um novo ADR. Em especial, os invariantes do produto (sem LLM nem rede na
-  indexação, local primeiro, sem ferramentas de escrita no MCP, um índice por repositório,
-  determinismo) estão no [ADR 0002](docs/adr/0002-product-invariants.md).
+- A ordem do trabalho está no [roadmap](https://claudiomascaro.github.io/meada/roadmap/).
+- Os invariantes do produto valem em toda mudança: sem LLM nem rede na indexação, local
+  primeiro, sem ferramentas de escrita no MCP, um índice por repositório, determinismo.
 
 ## Regra de clean room
 
 Meada cobre um terreno que o GitNexus (licença PolyForm Noncommercial) também cobre. Para não
 contaminar o projeto:
 
-- construa a partir dos ADRs e das specs do próprio Meada;
+- construa a partir das specs e do código do próprio Meada;
 - não copie nem leia o código-fonte do GitNexus, o `dist/` do pacote npm nem as constantes
   ajustadas dele, e não cole nada disso em issues, PRs ou commits.
 
@@ -71,7 +66,7 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 ```
 
-Uma mudança sob a feature de um módulo de nuvem `<f>` (ADR 0012) também passa por
+Uma mudança sob a feature de um módulo de nuvem `<f>` também passa por
 `cargo clippy --all-targets --features <f> -- -D warnings` e `cargo test --features <f>`. A CI
 tem ainda o job `cloud`: confere que o build padrão não traz nenhum crate de módulo e roda o
 clippy e os testes com `--all-features`, contra um Valkey e um servidor compatível com S3 (os

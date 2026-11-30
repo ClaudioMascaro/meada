@@ -577,7 +577,7 @@ A process is the call tree from an entry point, across repositories. Routes, cha
 
 ## Limits and next steps
 
-Languages and HTTP or messaging clients outside these lists are not yet supported. [ADR 0003](https://github.com/ClaudioMascaro/meada/blob/main/docs/adr/0003-v1-scope-and-roadmap.md) defines scope and order. See the [roadmap](roadmap.md), [decisions](https://github.com/ClaudioMascaro/meada/blob/main/docs/adr) and [CHANGELOG](https://github.com/ClaudioMascaro/meada/blob/main/CHANGELOG.md).
+Languages and HTTP or messaging clients outside these lists are not yet supported. See the [roadmap](roadmap.md) and the [CHANGELOG](https://github.com/ClaudioMascaro/meada/blob/main/CHANGELOG.md).
 
 ## AWS SDK calls in code
 
