@@ -2217,6 +2217,11 @@ impl Msg<'_> {
                             ),
                         )
                     }
+                    Unpaired::Incomplete { file } => pick(
+                        format!("Base URL {variable}: chart evidence in {file} exceeds the storage limit"),
+                        format!("URL base {variable}: a evidência do chart em {file} excede o limite de armazenamento"),
+                        format!("URL base {variable}: la evidencia del chart en {file} excede el límite de almacenamiento"),
+                    ),
                     Unpaired::NoHost => pick(
                         format!("Base URL {variable}: the chart values give no literal host"),
                         format!(

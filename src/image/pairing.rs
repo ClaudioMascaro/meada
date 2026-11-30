@@ -36,6 +36,9 @@ pub enum Unpaired {
     Apart {
         dirs: Vec<String>,
     },
+    Incomplete {
+        file: String,
+    },
     NoHost,
     Infrastructure,
     Peer,
@@ -146,6 +149,11 @@ impl Chain<'_> {
         }
         if values.is_empty() {
             return None;
+        }
+        if let Some(chart) = self.charts.iter().find(|c| c.summary.incomplete_routes) {
+            return Some(Err(Unpaired::Incomplete {
+                file: chart.file.clone(),
+            }));
         }
         let hosts: BTreeSet<_> = values
             .iter()
@@ -271,6 +279,11 @@ impl Chain<'_> {
         inputs: &[(&str, &str)],
         result: &mut Evidence,
     ) -> Result<(), Unpaired> {
+        if chart.summary.incomplete_images {
+            return Err(Unpaired::Incomplete {
+                file: chart.file.clone(),
+            });
+        }
         let runners = &chart.summary.runners;
         let all = scope.is_empty() && !runners.iter().any(|r| r.scope.is_empty());
         let mut found = false;
@@ -373,7 +386,9 @@ pub(super) fn pairs(
                 links: &by_site,
                 charts: super::summaries(e)
                     .into_iter()
-                    .filter(|(_, s)| !s.chart.is_empty())
+                    .filter(|(_, s)| {
+                        !s.skip_chart_status && (!s.chart.is_empty() || s.incomplete_routes)
+                    })
                     .map(|(file, summary)| Chart { file, summary })
                     .collect(),
             };
@@ -416,6 +431,31 @@ pub(super) fn pairs(
 #[cfg(test)]
 mod tests {
     use super::host_and_path;
+
+    #[test]
+    fn a_chart_with_omitted_hosts_or_envs_blocks_a_unique_pair() {
+        let mut summary = super::Summary::default();
+        summary.envs.push(super::config::ChartEnv {
+            key: "env".into(),
+            line: 1,
+            entries: vec![("API_URL".into(), "https://api.example.com".into())],
+        });
+        summary.incomplete_routes = true;
+        let chain = super::Chain {
+            exports: &[],
+            repository: "app",
+            charts: vec![super::Chart {
+                file: "charts/other/values.yaml".into(),
+                summary,
+            }],
+            links: &super::RunnerLinks::new(),
+        };
+        assert!(chain.pair("UNRELATED_URL").is_none());
+        assert!(matches!(
+            chain.pair("API_URL"),
+            Some(Err(super::Unpaired::Incomplete { file })) if file == "charts/other/values.yaml"
+        ));
+    }
 
     #[test]
     fn host_and_path_reads_what_it_can() {

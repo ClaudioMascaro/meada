@@ -615,6 +615,36 @@ fn workload_url<'a>(consumer: &'a Consumer, raw: &str) -> Option<(&'a str, Strin
     Some((method, host.into(), join(base, path)))
 }
 
+// A deployment prefix can reach the same handler through another registration.
+fn use_direct_contracts(
+    links: &mut [Link],
+    direct: usize,
+    exports: &[Export],
+    sources: &mut BTreeMap<LinkKey, BTreeSet<String>>,
+) {
+    if direct == 0 {
+        return;
+    }
+    let (direct, deployment) = links.split_at_mut(direct);
+    let handlers: BTreeMap<_, _> = direct
+        .iter()
+        .filter(|l| super::handler(exports, &l.provider))
+        .map(|l| (l.provider.as_str(), &l.contract))
+        .collect();
+    for link in deployment {
+        let Some(contract) = handlers.get(link.provider.as_str()) else {
+            continue;
+        };
+        if **contract != link.contract {
+            let evidence = sources.remove(&key(link));
+            link.contract.clone_from(contract);
+            if let Some(evidence) = evidence {
+                sources.entry(key(link)).or_default().extend(evidence);
+            }
+        }
+    }
+}
+
 fn collapse(mut links: Vec<Link>) -> Vec<Link> {
     let mut grouped = BTreeMap::<LinkKey, (Link, BTreeSet<String>)>::new();
     for link in links.drain(..) {
@@ -646,7 +676,14 @@ fn collapse(mut links: Vec<Link>) -> Vec<Link> {
     links
 }
 
-fn compare(links: Vec<Link>, conflicts: &mut BTreeSet<LinkKey>) -> (Vec<Link>, bool) {
+fn compare(
+    mut links: Vec<Link>,
+    direct: usize,
+    exports: &[Export],
+    sources: &mut BTreeMap<LinkKey, BTreeSet<String>>,
+    conflicts: &mut BTreeSet<LinkKey>,
+) -> (Vec<Link>, bool) {
+    use_direct_contracts(&mut links, direct, exports, sources);
     let mut links = collapse(links);
     let distinct = links
         .iter()
@@ -677,7 +714,7 @@ fn configured(
     exports: &[Export],
     pair: Option<&crate::image::pairing::Pair>,
     sources: &mut BTreeMap<LinkKey, BTreeSet<String>>,
-) -> (Vec<Link>, bool, Vec<Consumer>) {
+) -> (Vec<Link>, usize, Vec<Consumer>) {
     let direct = super::base_variable(consumer)
         .and_then(|v| repo.config.declared_dir(v))
         .is_some();
@@ -686,7 +723,7 @@ fn configured(
     } else {
         Vec::new()
     };
-    let direct = !links.is_empty();
+    let direct = links.len();
     let mut resolved = Vec::new();
     if let Some(pair) = pair
         && let Some((method, _, path)) =
@@ -695,27 +732,12 @@ fn configured(
         let mut request = consumer.clone();
         request.contract = Some(contract(method, &path));
         let chart = super::match_routes(&request, repo, providers, exports, Some(pair));
-        // One handler may register both /run and /v1/run for the same expression.
-        let agreement = !chart.is_empty()
-            && links.len() == 1
-            && chart
-                .iter()
-                .all(|candidate| candidate.provider == links[0].provider);
-        if !direct || (!chart.is_empty() && !agreement) {
-            resolved.push(request);
-        }
-        for mut link in chart {
+        resolved.push(request);
+        for link in chart {
             sources
                 .entry(key(&link))
                 .or_default()
                 .extend(pair.sources.iter().cloned());
-            if agreement && links[0].contract != link.contract {
-                link.contract.clone_from(&links[0].contract);
-                sources
-                    .entry(key(&link))
-                    .or_default()
-                    .extend(pair.sources.iter().cloned());
-            }
             links.push(link);
         }
     }
@@ -733,15 +755,9 @@ pub(super) fn ordinary(
     if pair.is_none() {
         return super::match_routes(consumer, repo, providers, exports, None);
     }
-    let (links, ..) = configured(
-        consumer,
-        repo,
-        providers,
-        exports,
-        pair,
-        &mut BTreeMap::new(),
-    );
-    compare(links, &mut BTreeSet::new()).0
+    let mut sources = BTreeMap::new();
+    let (links, direct, _) = configured(consumer, repo, providers, exports, pair, &mut sources);
+    compare(links, direct, exports, &mut sources, &mut BTreeSet::new()).0
 }
 
 pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
@@ -849,14 +865,18 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
                         links.extend(found);
                         resolved.push(consumer);
                     }
-                    let (links, competing) = compare(links, &mut out.conflicts);
-                    if competing {
+                    let (links, competing) = compare(
+                        links,
+                        direct,
+                        exports,
+                        &mut routing.sources.borrow_mut(),
+                        &mut out.conflicts,
+                    );
+                    if direct > 0 {
+                        resolved.clear();
+                    } else if competing {
                         // One expression can have a separate effective URL in each deployment.
-                        if direct {
-                            resolved = vec![consumer.clone()];
-                        } else {
-                            resolved.truncate(1);
-                        }
+                        resolved.truncate(1);
                     }
                     out.explained.extend(links.iter().map(key));
                     out.links.extend(links);

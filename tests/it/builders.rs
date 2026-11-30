@@ -84,9 +84,16 @@ fn a_template_over_two_literal_names_keeps_each_link_inferred() {
             .any(|i| i.id.starts_with("image-builder::"))
     );
     let conf = dir.join("meada.toml");
-    let txt = std::fs::read_to_string(&conf)
-        .unwrap()
-        .replace("*/{image_name}", "registry-a.example.com/{image_name}");
+    let template = std::fs::read_to_string(&conf).unwrap();
+    std::fs::write(
+        &conf,
+        template.replace("*/{image_name}", "{REGISTRY|*}/{image_name}"),
+    )
+    .unwrap();
+    let from_default = engine();
+    assert_eq!(from_default["links"], export["links"]);
+    assert_eq!(from_default["open_items"], export["open_items"]);
+    let txt = template.replace("*/{image_name}", "registry-a.example.com/{image_name}");
     std::fs::write(conf, txt).unwrap();
     let e = engine();
     let links: Vec<_> = e["links"]

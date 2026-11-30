@@ -71,7 +71,7 @@ pub(super) fn hosts(
     scopes: &[String],
     keys: &[String],
     mut room: usize,
-) -> Vec<(String, String)> {
+) -> Option<Vec<(String, String)>> {
     let mut result = BTreeSet::new();
     for key in keys {
         for (path, val) in at_key(doc, scopes, key) {
@@ -96,17 +96,14 @@ pub(super) fn hosts(
                     let scope = scope_of(&path, scopes);
                     let pair = (scope.to_owned(), host.to_ascii_lowercase());
                     if !result.contains(&pair) {
-                        let Some(left) = room.checked_sub(host_bytes(scope, host)) else {
-                            return Vec::new();
-                        };
-                        room = left;
+                        room = room.checked_sub(host_bytes(scope, host))?;
                         result.insert(pair);
                     }
                 }
             }
         }
     }
-    result.into_iter().collect()
+    Some(result.into_iter().collect())
 }
 
 pub(super) struct Found {
@@ -148,12 +145,13 @@ pub(super) fn images(
     scopes: &[String],
     declared: &[String],
     budget: usize,
-) -> Vec<Found> {
+) -> (Vec<Found>, bool) {
     let global = doc["global"]["imageRegistry"]
         .as_str()
         .filter(|s| !s.is_empty() && !s.contains("{{") && !s.contains('$'));
     let mut found = BTreeMap::new();
     let mut room = budget;
+    let mut truncated = false;
     let mut add = |val: &Value, path: &mut Vec<Step>, declaration: Option<&str>| {
         let Some((image, field)) = image(val, global) else {
             return;
@@ -165,7 +163,9 @@ pub(super) fn images(
         let scope = scope_of(path, scopes);
         let cost =
             192 + key.len() * 2 + image.len() + scope.len() + declaration.map_or(0, str::len);
-        if cost <= room && !found.contains_key(&key) {
+        if cost > room {
+            truncated |= !found.contains_key(&key);
+        } else if !found.contains_key(&key) {
             room -= cost;
             found.insert(
                 key.clone(),
@@ -213,7 +213,7 @@ pub(super) fn images(
         }
     }
     visit(doc, &mut Vec::new(), &mut add);
-    found.into_values().collect()
+    (found.into_values().collect(), truncated)
 }
 
 #[cfg(test)]
@@ -249,10 +249,10 @@ mod tests {
                 &keys,
                 host_bytes("api", "a.example.com")
             )
-            .is_empty()
+            .is_none()
         );
         assert_eq!(
-            hosts(&val, &["api".into()], &keys, usize::MAX),
+            hosts(&val, &["api".into()], &keys, usize::MAX).unwrap(),
             [
                 ("api".into(), "a.example.com".into()),
                 ("api".into(), "b.example.com".into())
@@ -263,7 +263,7 @@ mod tests {
     #[test]
     fn a_scalar_path_keeps_its_scope_and_registry_precedence() {
         let d = json!({"global":{"imageRegistry":"example.com"},"orders-api":{"image":{"image":"acme/web","registry":"other.example.com"}, "custom":"example.com/acme/c"}});
-        let list = images(
+        let (list, _) = images(
             &d,
             &["orders-api".into()],
             &["image".into(), "custom".into()],
@@ -284,7 +284,7 @@ mod tests {
     #[test]
     fn templates_and_empty_maps_give_nothing_and_variables_are_patterns() {
         let v = json!({"a":{"image":"{{ .Values.r }}"},"b":{"image":{"tag":"1"}},"c":{"image":"${REGISTRY}/acme/x"}});
-        let rows = images(&v, &[], &[], usize::MAX);
+        let (rows, _) = images(&v, &[], &[], usize::MAX);
         assert_eq!(rows.len(), 1);
         assert_eq!((&*rows[0].key, &*rows[0].image), ("c.image", "*/acme/x"));
     }
@@ -293,7 +293,7 @@ mod tests {
     fn a_dependency_name_and_custom_key_select_one_runner_each() {
         let v = json!({"app":{"image":{"repository":"acme/server"},"container":{"repository":"acme/extra"}}});
         let scopes = scopes(&json!({"dependencies":[{"name":"app"}]}));
-        let list = images(
+        let (list, _) = images(
             &v,
             &scopes,
             &["container".into(), "image".into()],
@@ -304,6 +304,9 @@ mod tests {
             list.iter()
                 .all(|r| r.declared.is_some() && r.scope == "app")
         );
-        assert_eq!(images(&v, &scopes, &["image".into()], usize::MAX).len(), 1);
+        assert_eq!(
+            images(&v, &scopes, &["image".into()], usize::MAX).0.len(),
+            1
+        );
     }
 }

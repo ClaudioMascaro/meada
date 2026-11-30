@@ -82,13 +82,12 @@ fn render(
         let (name, default) = field
             .split_once('|')
             .map_or((field, None), |(n, d)| (n, Some(d)));
-        let value = match inputs.get(name) {
-            Some(value) => value.as_deref(),
-            None => default,
-        }
-        .ok_or_else(|| name.to_string())?;
         text.push_str(&literal(prefix));
-        text.push_str(value);
+        match inputs.get(name) {
+            Some(Some(value)) => text.push_str(value),
+            None if let Some(default) = default => text.push_str(&literal(default)),
+            _ => return Err(name.to_owned()),
+        }
         rest = tail;
     }
     text.push_str(&literal(rest));

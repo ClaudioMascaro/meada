@@ -28,6 +28,10 @@ pub(super) struct Summary {
     pub hosts: Vec<(String, String)>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub skip_chart_status: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub incomplete_routes: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub incomplete_images: bool,
     #[serde(skip)]
     bytes: usize,
 }
@@ -391,6 +395,8 @@ fn chart_values(
     let vendored = parent
         .as_ref()
         .is_some_and(|p| crate::contract::probe(root, p) == crate::contract::Probe::File);
+    let library = chart_doc.as_ref().is_some_and(|c| c["type"] == "library");
+    let active = chart_doc.is_some() && !vendored && !library;
     let mut base = None;
     if chart_doc.is_some() {
         let listed = crate::contract::list(root, dir).unwrap_or_default();
@@ -419,6 +425,7 @@ fn chart_values(
     }
     let listing_bytes = out.chart.iter().map(|p| p.len() * 2 + 16).sum::<usize>();
     if listing_bytes > IMAGE_STORED_MAX.saturating_sub(out.bytes) {
+        out.incomplete_routes = active;
         out.chart.clear();
     } else {
         out.bytes += listing_bytes;
@@ -426,7 +433,7 @@ fn chart_values(
     let empty = Value::Object(Default::default());
     let doc = docs.first().unwrap_or(&empty);
     let over = (!out.chart.is_empty() && base.is_some()).then(|| chart::merged(base.as_ref(), doc));
-    if !out.chart.is_empty() {
+    if active && !out.chart.is_empty() {
         chart_envs(
             over.as_ref().unwrap_or(doc),
             &scopes,
@@ -435,21 +442,22 @@ fn chart_values(
             out,
         );
     }
-    let active = chart_doc.is_some() && !vendored;
-    out.skip_chart_status = !out.chart.is_empty()
-        && (vendored || chart_doc.as_ref().is_some_and(|c| c["type"] == "library"));
+    out.skip_chart_status = !out.chart.is_empty() && !active;
     let keys = if active {
         declared.helm_image.as_slice()
     } else {
         &[]
     };
     if !out.chart.is_empty() && active {
-        out.hosts = chart::hosts(
+        match chart::hosts(
             over.as_ref().unwrap_or(doc),
             &scopes,
             &declared.helm_host,
             IMAGE_STORED_MAX.saturating_sub(out.bytes),
-        );
+        ) {
+            Some(hosts) => out.hosts = hosts,
+            None => out.incomplete_routes = true,
+        }
         out.bytes += out
             .hosts
             .iter()
@@ -466,12 +474,14 @@ fn chart_values(
         } else {
             value
         };
-        for row in chart::images(
+        let (images, truncated) = chart::images(
             value,
             &scopes,
             keys,
             IMAGE_STORED_MAX.saturating_sub(out.bytes),
-        ) {
+        );
+        out.incomplete_images |= truncated;
+        for row in images {
             let key = if docs.len() > 1 {
                 config_values::prefixed(n, &row.key)
             } else {
@@ -484,6 +494,7 @@ fn chart_values(
                 + row.scope.len()
                 + row.declared.as_ref().map_or(0, String::len);
             if cost > IMAGE_STORED_MAX.saturating_sub(out.bytes) {
+                out.incomplete_images = true;
                 break;
             }
             out.bytes += cost;
@@ -536,6 +547,7 @@ fn chart_envs(
             + key.len();
         bytes = bytes.saturating_add(cost);
         if bytes > IMAGE_STORED_MAX {
+            out.incomplete_routes = true;
             return;
         }
         envs.push(ChartEnv {
@@ -792,10 +804,10 @@ mod tests {
                 ..Default::default()
             };
             chart_envs(&doc, &[], &keys, &Default::default(), &mut out);
-            out.envs.len()
+            (out.envs.len(), out.incomplete_routes)
         };
-        assert_eq!(stored(0), 2);
-        assert_eq!(stored(IMAGE_STORED_MAX - 40), 0);
+        assert_eq!(stored(0), (2, false));
+        assert_eq!(stored(IMAGE_STORED_MAX - 40), (0, true));
     }
 
     #[test]
@@ -812,6 +824,7 @@ mod tests {
             Path::new("."),
             &Default::default(),
         );
+        assert!(summary.incomplete_images);
         assert!((1..10_000).contains(&summary.runners.len()));
         assert!(serde_json::to_vec(&summary).unwrap().len() <= IMAGE_STORED_MAX);
         assert!(start.elapsed() < std::time::Duration::from_secs(5));
