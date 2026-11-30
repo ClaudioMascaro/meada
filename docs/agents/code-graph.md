@@ -16,7 +16,15 @@ answers about, and how to serve the tree under change so a change is checked aga
   Subagents share their parent's server and its roots (#192).
 - A `const` or `static` is not a symbol: `search` does not find `contract::KINDS` or
   `lang::PACKS`. Grep them, then ask `context` about the functions that read them.
-- Code behind a cargo feature and anything under `tests/` is not indexed (`AGENTS.md`).
+- The index follows the default features and covers each crate's module tree from `src/lib.rs`
+  and `src/main.rs`. For a module `src/lib.rs` declares behind a cargo feature (today `accounts`,
+  `audit`, `catalog`, `directory`, `github_app`, `grant`, `oidc`, `postgres`, `proposals`,
+  `snapshot`, `ui`, `valkey` and `workspaces`), and for anything under `tests/`, `examples/` or
+  `benches/`, go straight to grep: an empty answer there is expected, not a stale index.
+- Results under `tests/fixtures/` are test data.
+- Read its answers as Meada's own levels say: `exact` is certain, `inferred` and `ambiguous` are
+  name matches, and a missing caller is unproven, since calls inside macros (`assert!`,
+  `format!`, `vec!`) are not indexed.
 
 ## Serving the tree under change
 
