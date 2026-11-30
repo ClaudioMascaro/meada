@@ -40,10 +40,10 @@ either binary. Its report is development evidence; E2E evidence stays with `prov
    `Read /tmp/verify/<name>-brief.md and follow it exactly.` Keep working meanwhile.
 
 5. **Hand-back.** First write the report verbatim to `/tmp/verify/<name>/REPORT.md`; the
-   transcript is not a durable copy. Then, for each FAIL: reproduce it, fix it test-first, or
-   record it as a ceiling in `docs/agents/ceilings.md`'s topic when the fix is out of reach. A
-   `report only` row where AFTER answers wrong gets a ceiling or a follow-up issue. Done when
-   every FAIL has a commit or a ceiling, every such row a ceiling or an issue, and the PREV
+   transcript is not a durable copy. Then, for each FAIL: reproduce it and fix it test-first, or
+   open a follow-up issue when the fix belongs to another change. A `report only` row where
+   AFTER answers wrong gets a follow-up issue. Done when every FAIL has a commit or an issue,
+   every such row an issue, and the PREV
    directory is deleted (disk is tight; this AFTER becomes the next PREV).
 
 6. **Cost, when the change adds work.** Optional, yours, after the verdict: with nothing else

@@ -2,7 +2,8 @@
 
 Judgement rules for writing and reviewing Meada code: what `cargo fmt`, `clippy`, the tests and
 the hooks cannot check. The `code-review` skill and every per-ticket reviewer apply them to a
-diff. Terms are `GLOSSARY.md`'s; the module map is `docs/agents/architecture.md`.
+diff. Terms are `GLOSSARY.md`'s; each directory's contract is its `README.md`, and where the code goes
+as it grows is `docs/agents/growth.md`.
 
 ## Certain or absent
 
@@ -96,7 +97,7 @@ a review finding.
   there unseen, with a negative case on each: a file that keeps no facts (past its budget, not
   parsed), the language's other spellings of the name (an escape, a character the compiler
   drops, a method reference, a string), another API with the same effect, a file of another
-  language. A route the check does not see is a limit in the ceilings, never silence. #775 read
+  language. A route the check does not see is a `ponytail:` limit in the code, never silence. #775 read
   reflection off the names of calls: three verifier rounds found a method reference, a Unicode
   escape, a dropped character and a file past its budget, each a wrong name.
 - **Budget of new work.** Work a change adds to a walk (a second read, a check at each site, a
@@ -137,7 +138,7 @@ A test that checks a rule over files, data or output (a docs check, a lint, a va
 with one case that makes it fail: a fixture that breaks the rule or a mutation of the input. The
 PR names that case and the test it turned red. A check that scans a set must also fail when the
 set is empty. #581 shipped a check with no negative fixture test of the failure path, and the
-review proved it by hand-mutating `docs/agents/map/core.md`; #595 got its `> 0` guard only after
+review proved it by hand-mutating a map file; #595 got its `> 0` guard only after
 review. No tool checks this; a PR without the failing case is a review finding.
 
 ## Hostile input
@@ -169,10 +170,9 @@ indexing carries on.
   and Meada evaluated right, is still accepted (#716, #764).
 - A path read from a file or a config stays inside the repository root: relative, without `..`,
   and through no symlink.
-- Each limit is a named constant with a `ponytail:` marker, listed in
-  `docs/agents/ceilings.md` or a part of `docs/agents/ceilings/` (`tests/it/docs.rs` checks the name is there, that a `const` named
-  `MAX_*`, `*_MAX`, `*_LIMIT` or `*_CAP` carries the marker, and that no two share a name), and a
-  unit test feeds it an input past the limit.
+- Each limit is a named constant with a `ponytail:` marker that gives its reason
+  (`tests/it/docs.rs` checks that a `const` named `MAX_*`, `*_MAX`, `*_LIMIT` or `*_CAP` carries
+  the marker, and that no two share a name), and a unit test feeds it an input past the limit.
 - A manifest or configuration reader reads a file of `lang::MAX_BYTES` built to explode (many
   keys, deep nesting, wide fan-out) in bounded time and bounded memory, and returns a bounded
   size; a value is copied after it is charged, never before. A new reader, or a reader that
@@ -210,8 +210,7 @@ In #704 the calls of one `meada mcp` server waited for its own refresh on SQLite
 timeout: a refresh longer than the timer failed every call behind it. One fix moved the
 refreshes to a `Condvar` (`FLIGHTS` in `src/index.rs`) but left the statements of a call's open
 and queries on the timer, and the same reply came back until they got a busy handler that waits
-while a refresh is in flight (`wait`). A wait that breaks this is a review finding; the ones
-#704 left are in the ceilings entry "Concurrent refreshes of one index (#704)".
+while a refresh is in flight (`wait`). A wait that breaks this is a review finding.
 
 ## One decision, one function
 
@@ -230,7 +229,7 @@ the browser decides too.
 A Known ceiling bounds only what the spec and the ticket leave out: every item they ask for is
 implemented, or reported as blocked.
 
-A documented class (a ceilings entry, a doc comment, a test name) is worded as narrowly as its
+A documented class (a `ponytail:` comment, a doc comment, a test name) is worded as narrowly as its
 tests: it lists the syntactic positions they cover, or they cover every position its wording
 names. #718 wrote "`*`, `+` or `?` with no operand" for three tested positions; after a group
 name or a group of flags Alertmanager refused the file and Meada kept its links `exact`.
@@ -245,7 +244,7 @@ Check each claim a diff adds at its source, never against the ticket's wording:
   or guards the artefact (for a `docs/agents` file, the test in `tests/it/docs.rs` that names
   it). "Re-bless" with no producer found, or a sentence placed where that test expects other
   text, is a finding.
-- A cause or a cost (a doc, a ceilings entry or a PR body saying why a run failed, or how much a
+- A cause or a cost (a doc, a code comment or a PR body saying why a run failed, or how much a
   change costs) is traced to the run or the test that isolates it: the verifier's report, a
   measurement with its commit, build, case and numbers. One that nothing isolates is worded as
   a reading of the code. A draft of #704's PR body, and its ceilings entry, gave as fact the
@@ -268,26 +267,13 @@ with its `en` and `es` equivalents as `AGENTS.md` requires), the relevant guide 
 and `CHANGELOG.md` under its unreleased version. A change to what a pack or reader links
 updates `docs/site/*/capabilities.md` and `docs/user-guide{,.en,.es}.md` together.
 
-A change to what the code relies on updates the repository map (`docs/agents/architecture.md`)
-in the same change. Each kind of update goes to one place, and the map stays an index within its
-budget of 8 KiB (`tests/it/docs.rs` fails above it). The contracts and resolution/index/shape
-ceiling indexes share that entry budget; their topic leaves and the relocated map details stay
-within 24 KiB. Other areas keep their existing 64 KiB budget until split:
+A change to what the code relies on updates, in the same change, the contract `README.md` of
+each directory it touches (Interface, Invariants, Side effects), with its `README.en.md` and
+`README.es.md`. A new directory gets its contract, and its parent's lists it under Components.
 
-- The map holds a line for a module, a seam or an invariant: what it owns or extends, in a
-  sentence, and the area file that has the rest. A new module gets its line, naming its area
-  file (`tests/it/docs.rs` checks every top-level file and directory of `src/` and
-  `meada-core/src/` has one).
-- The detail behind a line (behavior, routes, store functions, per-language and per-library
-  entries, the steps of a seam too long for the map) goes to the area file in `docs/agents/map/`,
-  a new one when none fits. A paragraph that only repeats an ADR or a site page links to it.
-- A limit goes to the part of `docs/agents/ceilings/` for its area (listed in
-  `docs/agents/ceilings.md`), with its value and its reason; it is not repeated in the map.
-- A value the index now stores (a table, a column, a field of a stored summary) joins the list
-  "Stored values" in `docs/agents/map/indexing/stored-values.md`, the detail of the invariant "The index holds
-  no source text and no values of code, apart from ..." in the map. A diff that adds a form to a
-  stored field and leaves `tests/golden/schema.txt` unchanged is a finding
-  (`docs/agents/map/seams.md`: a change to what is stored re-blesses it). The golden is built
+- A value the index now stores (a table, a column, a field of a stored summary) changes the
+  stored format. A diff that adds a form to a stored field and leaves `tests/golden/schema.txt`
+  unchanged is a finding: a change to what is stored re-blesses it. The golden is built
   from the samples under `tests/fixtures/schema/` (`src/index.rs`), so the fix is a sample there
   that carries the new form, added or extended in the diff, and a re-blessed golden that shows it.
 - A kind's rule lives in its own files behind `ContractKind`. The engine, the items, the
@@ -296,8 +282,8 @@ within 24 KiB. Other areas keep their existing 64 KiB budget until split:
   kind module; a hook added to one of them, or a kind's step added to the extraction loop, is a
   finding. What cannot be a question (a stored field, the manifest and tsconfig rows the index
   writer stores as the stored format, the phrase in the MCP `search` doc string, a variant of
-  `entry::EntryKind`, a reader in `document`) is named under
-  [Seams and what extends them](docs/agents/map/overview/seams-and-what-extends-them.md).
+  `entry::EntryKind`, a reader in `document`) is the only place a kind is named outside its
+  own files.
 - A package ecosystem's rule lives in its own module under `package/`, behind the `Ecosystem`
   trait in `package.rs`. The shared package steps ask the trait; the index writer asks the
   seam's free functions (`programs`, `inherit`, `is_manifest`, `read_manifest`) and imports no

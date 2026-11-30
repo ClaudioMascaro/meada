@@ -38,7 +38,7 @@ so every root is left out of its oracle comparison. It reads `terraform-names.ts
 `search` kind `iac` for each type: an exact name (`name "..."`) must match its Terraform root and resource address, and a root
 Terraform rejects must have none. A root with no exact name is absent, not wrong (certain or
 absent); the report names those roots. Meada leaves a `for` key over a variable declared
-`type = set(...)` unresolved (`docs/agents/ceilings/`, Terraform and provisioning), so the
+`type = set(...)` unresolved, so the
 set-keyed rows are expected absent. Whether an absent row meets #740's acceptance ("each row
 answers the Terraform column at exact") is the judge's question, never the script's. OpenTofu
 1.13 and later give other names for several rows; Meada follows Terraform (#740).

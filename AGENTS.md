@@ -104,13 +104,14 @@ write tools; one index per repository; determinism) live in
 - Prose separates clauses with commas, colons or parentheses rather than em dashes.
 - Decisions are recorded as ADRs in `docs/adr/`.
 - Domain terms are defined in `GLOSSARY.md`. Use them in code, docs and issues.
-- Repository routing index in `docs/agents/architecture.md`: read it before exploring or changing
-  code, then follow its area index and read the topics relevant to the change. A split index is
-  navigation, not a request to read every leaf. Read the relevant extension and invariant details
-  it names when changing a seam. The limits of the code are in `docs/agents/ceilings.md`: follow
-  it to the relevant limit topic when a limit is touched. A
-  `docs/agents` file past its size budget (`tests/it/docs.rs` names it) is split in the same PR
-  with `scripts/split-agents <file>`, never trimmed by dropping entries.
+- Each source directory's `README.md` is its contract (Interface, Invariants, Side effects, the
+  EGM bootstrap pattern): read the one of the directory you change, and update it when the
+  change alters what it states.
+- Where the code goes as it grows is `docs/agents/growth.md`: read it before adding to a file or
+  a module. When one of its signs fires, the change moves that code one stage on, or its PR names
+  the move as a follow-up issue.
+- `docs/agents/` holds only that guide and how to use Meada on Meada. Limits are not catalogued
+  there: a limit lives in the code, as a `ponytail:` comment with its reason.
 - Coding standards in `CODING_STANDARDS.md`: read them before writing or reviewing resolution, a
   contract kind or a language pack.
 
@@ -124,7 +125,8 @@ a file to answer it; `search` first gives X's full name when only part is known 
 
 - The index follows the working tree on every query, but the server runs the installed binary:
   read `docs/agents/code-graph.md` on a new machine, after a change to a language pack or a
-  contract kind, and in a worktree or subagent session (which tree it answers about).
+  contract kind, and in a worktree or subagent session (which tree it answers about). It also
+  says how to build and serve the tree under change, to check a change's answers against itself.
 - Read its answers as Meada's own levels say: `exact` is certain, `inferred` and `ambiguous` are
   name matches, and a missing caller is unproven, since calls inside macros (`assert!`,
   `format!`, `vec!`) are not indexed.

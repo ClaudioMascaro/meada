@@ -64,8 +64,7 @@ def light(path):
     return (path.startswith(("docs/", "scripts/docs/", ".github/", ".claude/hooks/"))
             or (len(p.parts) == 1 and (p.suffix == ".md" or p.name.startswith("LICENSE")))
             or path in {".agents/skills-lock.json", ".claude/settings.json", ".mcp.json",
-                        "scripts/check", "scripts/gate", "scripts/prove-ci",
-                        "scripts/split-agents"}
+                        "scripts/check", "scripts/gate", "scripts/prove-ci"}
             or (path.startswith((".agents/skills/", ".claude/skills/"))
                 and p.suffix in {".md", ".json", ".yaml", ".yml", ".toml"})
             or path.startswith((".claude/skills/prove-meada/scripts/", ".agents/skills/prove-meada/scripts/",
@@ -352,8 +351,6 @@ def static(args, paths, tree):
             prefix = re.sub(r"(?:^///[^\n]*\n)+$", "", text.split(marker)[0], flags=re.M)
             source.write_text(prefix)
             rust_tests(source, tmp / "docs-tests")
-        if "examples/split_agents.rs" in paths:
-            rust_tests(Path("examples/split_agents.rs"), tmp / "split-tests")
     if "scripts/check" in paths:
         bounded(sys.executable, "scripts/check", "--selftest")
     if PROVE_CI_INPUTS.intersection(paths) and Path("scripts/prove-ci").exists():
@@ -431,8 +428,7 @@ def product_gate(paths):
 
 def selftest():
     cases = [
-        (["README.md", "docs/agents/architecture.md", ".claude/settings.json", ".github/workflows/ci.yml"], False, False, False),
-        (["scripts/split-agents"], False, False, False),
+        (["README.md", "docs/agents/code-graph.md", ".claude/settings.json", ".github/workflows/ci.yml"], False, False, False),
         (["src/lang/rust.rs"], True, True, True),
         (["README.md", "src/main.rs"], True, True, True),
         (["new-unknown-config"], True, True, True),
@@ -440,7 +436,6 @@ def selftest():
         (["scripts/gate"], False, False, False),
         (["tests/it/query.rs"], True, False, False),
         (["tests/it/docs.rs"], True, False, False),
-        (["examples/split_agents.rs"], True, True, True),
         (["tests/golden/query.txt"], True, True, True),
         ([".claude/skills/prove-meada/scripts/console.py"], False, True, True),
         ([".claude/skills/prove-meada/scripts/prove.py"], False, True, True),
@@ -458,7 +453,7 @@ def selftest():
     assert "Stored format" not in golden_notice(["tests/golden/query.txt"])
     assert "Stored format" in golden_notice(["src/lang/mod.rs", "tests/golden/schema.txt", "tests/golden/query.txt"])
     assert auto_scopes(["src/lang/kotlin.rs", "src/iac/mod.rs", "src/lib.rs", "tests/it/test_routes.rs",
-                        "meada-core/src/export.rs", "docs/agents/map.md", "src/lang/kotlin.rs",
+                        "meada-core/src/export.rs", "docs/agents/growth.md", "src/lang/kotlin.rs",
                         "src/http/ts.rs", "src/lang/go/mod.rs", "tests/it/main.rs"]) == [
         "export::", "http::ts::", "iac::", "lang::go::", "lang::kotlin::", "stored_format", "test_routes::"]
     assert auto_scopes(["README.md"]) == ["stored_format"]

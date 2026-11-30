@@ -465,7 +465,7 @@ impl LanguagePack for TsJs {
         }
         // ponytail: a write through an alias of `this` (`const self = this; self.f = v`) or
         // `Object.assign(this, ..)` is not seen, nor a subclass that redeclares a non-private
-        // `readonly` field; see `docs/agents/ceilings/language-packs.md`.
+        // `readonly` field.
         facts.field_writes = field_writes(private, &stated);
         for (class, name, initial) in sealed {
             let inside = |scope: &str| {
@@ -853,7 +853,7 @@ fn definition(
 struct Parents<'t> {
     up: HashMap<usize, Node<'t>>,
     assigned: HashSet<String>,
-    // ponytail: per name across the whole file, whichever function writes it; see `docs/agents/ceilings.md`.
+    // ponytail: per name across the whole file, whichever function writes it.
     written: HashSet<String>,
     url_declared: bool,
     // ponytail: per file, not per scope; a file that shadows `require` once records none.
@@ -2399,7 +2399,7 @@ fn env_read(node: Node, src: &[u8], up: &Parents, depth: usize) -> Option<Part> 
     }
 }
 
-// ponytail: the one library form of this pack beside C#'s (`CODING_STANDARDS.md`); see `docs/agents/ceilings.md`.
+// ponytail: the one library form of this pack beside C#'s (`CODING_STANDARDS.md`).
 const CONFIG_READS: &[&str] = &["getString", "getOptionalString"];
 
 fn config_read(call: Node, function: Node, src: &[u8]) -> Option<Part> {
@@ -2436,7 +2436,7 @@ fn config_read(call: Node, function: Node, src: &[u8]) -> Option<Part> {
 }
 
 // ponytail: real code nests a `this` a few dozen nodes inside its method; the climb must stay
-// cheap whatever the file. See `docs/agents/ceilings/language-packs.md`.
+// cheap whatever the file.
 const THIS_CLIMB: usize = 256;
 
 fn this_member(node: Node, src: &[u8], up: &Parents) -> Option<String> {

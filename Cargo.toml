@@ -168,10 +168,6 @@ cloud = [
 name = "golden_diff"
 test = true
 
-[[example]]
-name = "split_agents"
-test = true
-
 [build-dependencies]
 cc = "1.8.0"
 
