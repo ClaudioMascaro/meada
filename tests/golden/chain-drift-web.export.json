@@ -5219,6 +5219,8 @@
         "example.com/chain/catalog::http::GET::/api/stock/{}",
         "example.com/chain/catalog::http::GET::/api/tags",
         "example.com/chain/catalog::http::GET::/api/tickets",
+        "example.com/chain/gateway::http::GET::/api/carriers",
+        "example.com/chain/gateway::http::GET::/api/generated",
         "example.com/chain/gateway::http::GET::/api/health",
         "example.com/chain/gateway::http::GET::/api/inventory/{}",
         "example.com/chain/gateway::http::GET::/api/inventory/{}/image",
@@ -5226,8 +5228,34 @@
         "example.com/chain/gateway::http::GET::/api/orders",
         "example.com/chain/gateway::http::GET::/api/ping",
         "example.com/chain/gateway::http::GET::/api/shelves",
-        "example.com/chain/gateway::http::GET::/api/shelves/{}"
-      ]
+        "example.com/chain/gateway::http::GET::/api/shelves/{}",
+        "example.com/chain/gateway::http::GET::/api/shipments/{}"
+      ],
+      "candidate_documents": {
+        "example.com/chain/gateway::http::GET::/api/carriers": [
+          "example.com/chain/gateway::docs/api-contract.yaml::GET /api/carriers"
+        ],
+        "example.com/chain/gateway::http::GET::/api/generated": [
+          "example.com/chain/gateway::generated/openapi.yaml::GET /api/generated"
+        ],
+        "example.com/chain/gateway::http::GET::/api/shipments/{}": [
+          "example.com/chain/gateway::openapi.yaml::GET /api/shipments/{}",
+          "example.com/chain/gateway::orders.openapi.json::GET /api/shipments/{}"
+        ]
+      }
+    },
+    {
+      "call": "example.com/chain/web::src/shipments.ts::shipment::fetch#0",
+      "kind": "ambiguous-link",
+      "candidates": [
+        "example.com/chain/gateway::http::GET::/api/shipments/{}"
+      ],
+      "candidate_documents": {
+        "example.com/chain/gateway::http::GET::/api/shipments/{}": [
+          "example.com/chain/gateway::openapi.yaml::GET /api/shipments/{}",
+          "example.com/chain/gateway::orders.openapi.json::GET /api/shipments/{}"
+        ]
+      }
     },
     {
       "call": "example.com/chain/web::src/status.ts::health::fetch#0",

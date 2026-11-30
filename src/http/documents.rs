@@ -113,7 +113,22 @@ pub(crate) fn conflicts(
     }
     for (from, owner) in repos.iter().zip(exports) {
         for c in &owner.consumers {
-            let Some(targets) = c.contract.as_ref().and_then(|key| at.get(key)) else {
+            let Some(key) = &c.contract else { continue };
+            let deployed = urls(c, owner);
+            let more;
+            let targets = if let Some(urls) = deployed
+                && urls.iter().any(|(_, request)| request != key)
+            {
+                more = std::iter::once(key)
+                    .chain(urls.iter().map(|(_, request)| request))
+                    .filter_map(|request| at.get(request))
+                    .flatten()
+                    .copied()
+                    .collect::<BTreeSet<_>>();
+                &more
+            } else if let Some(targets) = at.get(key) {
+                targets
+            } else {
                 continue;
             };
             let id = c.item_site();
@@ -132,7 +147,8 @@ pub(crate) fn conflicts(
                 .split_ascii_whitespace()
                 .next()
                 .unwrap_or_default();
-            let addressed = via.starts_with("host:")
+            let addressed = deployed.is_some()
+                || via.starts_with("host:")
                 || via.strip_prefix("env:").is_some_and(|key| {
                     from.config.declared_dir(key).is_some()
                         || from.config.peers_reading(key).next().is_some()
@@ -156,17 +172,15 @@ pub(crate) fn conflicts(
                 {
                     continue;
                 }
-                docs.extend(
-                    choices(c, from, e, target)
-                        .into_iter()
-                        .map(|(site, evidence)| Candidate {
-                            repository: e.repository.clone(),
-                            contract: target.into(),
-                            site: site.into(),
-                            detail: None,
-                            document_evidence: evidence,
-                        }),
-                );
+                docs.extend(choices(c, from, owner, e, target).into_iter().map(
+                    |(site, evidence)| Candidate {
+                        repository: e.repository.clone(),
+                        contract: target.into(),
+                        site: site.into(),
+                        detail: None,
+                        document_evidence: evidence,
+                    },
+                ));
             }
             let handlers = ordinary
                 .iter()
@@ -188,33 +202,81 @@ pub(crate) fn host_origins<'a>(
     provider: &'a Provider,
     host: &'a str,
 ) -> impl Iterator<Item = &'a str> {
-    let operations = std::cell::OnceCell::new();
+    let eligible = std::cell::OnceCell::new();
     provider.hosts.iter().filter_map(move |(name, origin)| {
         if !name.eq_ignore_ascii_case(host) {
             return None;
         }
         let matches = origin == "meada.toml"
-            || operations
-                .get_or_init(|| choices(c, from, export, &provider.contract))
+            || eligible
+                .get_or_init(|| operations(c, from, export, &provider.contract, None))
                 .keys()
                 .any(|site| super::path_of(site, &export.repository) == Some(origin.as_str()));
         matches.then_some(origin.as_str())
     })
 }
 
+fn urls<'a>(c: &Consumer, owner: &'a Export) -> Option<&'a BTreeSet<(String, String)>> {
+    let via = c.via.as_deref()?.split_ascii_whitespace().next()?;
+    let variable = via.strip_prefix("env:")?;
+    owner
+        .http
+        .as_ref()?
+        .urls
+        .get(&(c.site.clone(), variable.into()))
+}
+
 pub(crate) fn choices<'a>(
+    consumer: &Consumer,
+    from: &Repository,
+    owner: &Export,
+    export: &'a Export,
+    target: &str,
+) -> BTreeMap<&'a str, Vec<Association>> {
+    let Some(urls) = urls(consumer, owner) else {
+        return operations(consumer, from, export, target, None);
+    };
+    let direct = consumer
+        .via
+        .as_deref()
+        .and_then(|v| v.split_ascii_whitespace().next())
+        .and_then(|v| v.strip_prefix("env:"))
+        .and_then(|v| from.config.declared_dir(v));
+    let mut offers = if direct.is_some() {
+        operations(consumer, from, export, target, None)
+    } else {
+        BTreeMap::new()
+    };
+    for (host, request) in urls {
+        for (operation, evidence) in
+            operations(consumer, from, export, target, Some((host, request)))
+        {
+            offers.entry(operation).or_default().extend(evidence);
+        }
+    }
+    for evidence in offers.values_mut() {
+        evidence.sort();
+        evidence.dedup();
+    }
+    offers
+}
+
+fn operations<'a>(
     consumer: &Consumer,
     from: &Repository,
     export: &'a Export,
     target: &str,
+    deployed: Option<(&str, &str)>,
 ) -> BTreeMap<&'a str, Vec<Association>> {
     let mut offers = BTreeMap::<&str, Vec<Association>>::new();
     let material_via = consumer.via.as_deref().unwrap_or("");
     let via = material_via
         .split_once(PROXY_VIA)
         .map_or(material_via, |(v, _)| v);
-    let host = via.strip_prefix("host:");
-    let var = via.strip_prefix("env:");
+    let host = deployed
+        .map(|(host, _)| host)
+        .or_else(|| via.strip_prefix("host:"));
+    let var = via.strip_prefix("env:").filter(|_| deployed.is_none());
     let dir = var.and_then(|v| from.config.declared_dir(v));
     let mut peers = var
         .into_iter()
@@ -224,7 +286,10 @@ pub(crate) fn choices<'a>(
     if named_peer && !peers.any(|p| p == export.repository) {
         return offers;
     }
-    let matches = |candidate: &str| match consumer.contract.as_deref() {
+    let matches = |candidate: &str| match deployed
+        .map(|(_, target)| target)
+        .or(consumer.contract.as_deref())
+    {
         Some(wanted) => fits(candidate, wanted),
         None => match &consumer.lead {
             Some(lead) => tail_fits(candidate, consumer.method.as_deref(), &lead.path),
@@ -276,6 +341,10 @@ pub(crate) fn choices<'a>(
                 path,
                 reason,
             ]);
+            let source = match deployed {
+                Some((host, request)) => digest(["deployment-url", &source, host, request]),
+                None => source,
+            };
             offers.entry(&p.site).or_default().push(Association {
                 site: p.site.clone(),
                 source,

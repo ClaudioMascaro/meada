@@ -67,6 +67,7 @@ write tools; one index per repository; determinism) live in
 - Verify a documentary choice against its own operation and server after a same-route handler appears in another service.
 - Exercise a documented host with its full public path, its unprefixed path and a direct handler on a different host.
 - When a saved operation loses its host, check the remaining picker option after inserting an earlier call.
+- Exercise a saved documentary choice across a deployment-only redirect, including a provider that later gains a handler.
 - When multiple deployment sources implement the same provider rule, test each with distinct
   route aliases for the same handler and with different handlers for the same expression.
 - Whoever changes a file maintains it. A change made for an issue leaves the unit and `tests/it`

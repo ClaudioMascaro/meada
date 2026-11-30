@@ -19,9 +19,17 @@ pub(crate) struct Prepared {
     explained: BTreeSet<LinkKey>,
     conflicts: BTreeSet<LinkKey>,
     sources: BTreeMap<LinkKey, BTreeSet<String>>,
+    pub(super) urls: BTreeMap<(String, String), BTreeSet<(String, String)>>,
 }
 
 impl Prepared {
+    fn bind_url(&mut self, site: &str, variable: &str, host: &str, target: &str) {
+        self.urls
+            .entry((site.into(), variable.into()))
+            .or_default()
+            .insert((host.to_ascii_lowercase(), target.into()));
+    }
+
     pub(crate) fn sources(
         &self,
         call: &str,
@@ -731,7 +739,9 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
                             continue;
                         };
                         let mut consumer = consumer.clone();
-                        consumer.contract = Some(contract(method, &path));
+                        let target = contract(method, &path);
+                        out.bind_url(&consumer.site, variable, &host, &target);
+                        consumer.contract = Some(target);
                         let caller = routing.location(value.workload, value.root);
                         let found = routing
                             .links(&consumer, repo, &host, caller, Some(&value.reason))

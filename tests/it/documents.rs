@@ -669,6 +669,110 @@ fn a_document_attests_a_code_handler_only_at_its_complete_server_url() {
 }
 
 #[test]
+fn a_workload_redirect_reopens_a_document_but_adding_its_handler_preserves_it() {
+    let case = "document_workload_redirect";
+    let mono = fixture_repo(
+        case,
+        "base-url-mono",
+        Some("https://example.com/acme/mono.git"),
+    );
+    let manifest = mono.join("docker-compose.yml");
+    let compose = fs::read_to_string(&manifest).unwrap();
+    fs::remove_file(&manifest).unwrap();
+    fs::write(
+        mono.join("meada.toml"),
+        "[[peer]]\nrepo = \"example.com/acme/description\"\n",
+    )
+    .unwrap();
+    let doc = |host: &str| {
+        format!("openapi: 3.1.0\nservers: [{{url: {host}}}]\npaths:\n  /run:\n    post: {{}}\n")
+    };
+    let peer = repo(
+        case,
+        "description",
+        &[
+            ("meada.toml", "[serve]\n"),
+            ("openapi.yaml", &doc("https://other.example")),
+        ],
+    );
+    let call = "example.com/acme/mono::web/src/api.ts::runJob::fetch#0";
+    let operation = "example.com/acme/description::openapi.yaml::POST /run";
+    let picker = |args: &[&str], input: &str| {
+        let (out, err, ok) = crate::common::meada(&mono, args, input, |_| {});
+        assert!(ok, "{out}\n{err}");
+        out
+    };
+    let select_document = || {
+        let options = picker(&["decide", "--list", "--item", call], "");
+        let number = options
+            .lines()
+            .filter_map(|l| l.trim().split_once(") "))
+            .find(|(_, label)| label.contains(operation))
+            .unwrap_or_else(|| panic!("{options}"))
+            .0;
+        picker(&["decide", "--item", call], &format!("{number}\n"));
+    };
+    let links = || {
+        let g: serde_json::Value =
+            serde_json::from_str(&Engine::open(&mono).unwrap().export().unwrap()).unwrap();
+        g["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|l| l["consumer"] == call)
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    select_document();
+    assert!(matches!(links().as_slice(),[l] if l["document"] == operation));
+    let saved = crate::common::written(&mono).unwrap();
+    git(
+        &mono,
+        &[
+            "add",
+            "--",
+            "meada.toml",
+            "meada.decisions.toml",
+            "docker-compose.yml",
+        ],
+    );
+    git(&mono, &["commit", "-qm", "Record documentary choice"]);
+    fs::write(&manifest, compose).unwrap();
+    assert!(
+        matches!(links().as_slice(), [l] if l["provider"] == "example.com/acme/mono::svc-c/main.go::run" && l["level"] == "inferred")
+    );
+    assert_eq!(
+        picker(&["decide", "--list", "--changes", "uncommitted"], "")
+            .matches(call)
+            .count(),
+        1
+    );
+    let open = Engine::open(&mono).unwrap().local_items().unwrap();
+    let item = open.iter().find(|i| i.id == call).unwrap();
+    assert!(item.candidates.iter().all(|c| c.site != operation));
+    picker(&["decide", "--prune"], "");
+    assert_eq!(crate::common::written(&mono).unwrap(), saved);
+    fs::write(peer.join("openapi.yaml"), doc("http://svc-c:8080")).unwrap();
+    select_document();
+    let url_file = manifest.clone();
+    let raw = fs::read_to_string(&url_file).unwrap();
+    assert_eq!(raw.matches("http://svc-c:8080").count(), 1);
+    fs::write(
+        &url_file,
+        raw.replace("http://svc-c:8080", "http://SVC-C:8080"),
+    )
+    .unwrap();
+    assert!(matches!(links().as_slice(), [l] if l["document"] == operation));
+    fs::write(peer.join("server.ts"),"import express from 'express';\nconst app = express();\napp.post('/run', (_req, res) => res.send('ok'));\n").unwrap();
+    assert!(matches!(links().as_slice(), [l] if l["document"] == operation && l["by"] == "human"));
+    let saved = crate::common::written(&mono).unwrap();
+    fs::write(&url_file, raw.replace("8080", "8081")).unwrap();
+    assert!(links().iter().all(|l| l["level"] != "decided"));
+    picker(&["decide", "--prune"], "");
+    assert_eq!(crate::common::written(&mono).unwrap(), saved);
+}
+
+#[test]
 fn a_root_strip_keeps_the_documented_url_of_a_sibling_service_in_the_picker() {
     let (web, gateway, catalog) = crate::common::chain("document_sibling_strip");
     fs::write(
