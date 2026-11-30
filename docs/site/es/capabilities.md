@@ -305,8 +305,8 @@ evaluación estática resuelve el nombre físico de cada nodo y cada `count` y `
 Terraform ni acceder a la red, a partir de los valores del propio repositorio: los defaults de las
 variables, el `terraform.tfvars`, el `terraform.tfvars.json`, los `*.auto.tfvars` y los
 `*.auto.tfvars.json` de la raíz (en ese orden, ganando el archivo siguiente), los locals, las
-entradas y salidas de un módulo local por llamada, `each`, `count.index`, plantillas y las funciones
-puras de texto, colección y conversión, con `jsonencode`. Los archivos de override
+entradas y salidas de un módulo local por llamada, `each`, `count.index`, plantillas y una lista fija
+de funciones puras de texto, colección y conversión, entre ellas `jsonencode`. Los archivos de override
 (`override.tf`, `*_override.tf`) se fusionan con los bloques de su carpeta después de los demás
 archivos de ella, como Terraform los aplica: lo que un bloque de override define reemplaza lo del
 bloque base, referencias incluidas, y junto a uno, un archivo Terraform que no se lee deja sin

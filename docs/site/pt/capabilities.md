@@ -304,8 +304,8 @@ estática resolve o nome físico de cada nó e cada `count` e `for_each`, sem ro
 acessar a rede, a partir dos valores do próprio repositório: os defaults das variáveis, o
 `terraform.tfvars`, o `terraform.tfvars.json`, os `*.auto.tfvars` e os `*.auto.tfvars.json` da raiz
 (nessa ordem, o arquivo seguinte vencendo), os locals, as entradas e saídas de um módulo local por
-chamada, `each`, `count.index`, templates e as funções puras de texto, coleção e conversão, com
-`jsonencode`. Arquivos de override (`override.tf`, `*_override.tf`) se mesclam aos blocos
+chamada, `each`, `count.index`, templates e uma lista fixa de funções puras de texto, coleção e
+conversão, entre elas `jsonencode`. Arquivos de override (`override.tf`, `*_override.tf`) se mesclam aos blocos
 da sua pasta depois dos outros arquivos dela, como o Terraform os aplica: o que um bloco de override
 define substitui o do bloco base, referências incluídas, e ao lado de um, um arquivo Terraform
 que não é lido deixa sem avaliar todas as variáveis da pasta, porque pode marcar qualquer uma

@@ -438,8 +438,9 @@ a diff adds at its source, never against the ticket's wording:
 - A citation (a file, a constant, a test, "X derives from Y") is opened and confirmed at the
   cited place.
 - A rule is checked by asking which action clears it: read the code or the test that produces
-  or guards the artefact (for a doc, the test in `tests/it/docs.rs` that reads it). "Re-bless" with no producer found, or a sentence placed where that test expects other
-  text, is a finding.
+  or guards the artefact (for a `docs/agents` file, the test in `tests/it/docs.rs` that reads
+  it; for `docs/reference/`, `tests/it/grammar.rs`). "Re-bless" with no producer found, or a
+  sentence placed where that test expects other text, is a finding.
 - A cause or a cost (a doc, a code comment or a PR body saying why a run failed, or how much a
   change costs) is traced to the run or the test that isolates it: the verifier's report, a
   measurement with its commit, build, case and numbers. One that nothing isolates is worded as

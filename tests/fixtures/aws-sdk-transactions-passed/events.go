@@ -25,7 +25,7 @@ func changedBus(ctx context.Context) {
 	publish(ctx, entries)
 }
 
-// An entry with no bus goes to `default` (ADR 0026), passed as it would be written in place.
+// An entry with no bus goes to `default`, passed as it would be written in place.
 func passedDefault(ctx context.Context) {
 	publish(ctx, []types.PutEventsRequestEntry{{Source: aws.String("app")}})
 }

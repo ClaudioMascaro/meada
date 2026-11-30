@@ -118,8 +118,8 @@ pub fn creation(selected: &[String], eligible: &BTreeSet<String>, grant: &Grant)
 /// entry `grant` reads replaced by its form in `submitted` or dropped when `submitted` omits it,
 /// each entry outside the grant kept as it is, then the entries new to the workspace in
 /// `submitted` order. A save never drops what its author cannot read, and an operator cannot
-/// overwrite an entry it does not read by submitting its identity. It is team ownership's composition
-/// without owners or attribution: a named entry holds neither.
+/// overwrite an entry it does not read by submitting its identity. It is the composition of
+/// `authorize::compose_entries` without owners or attribution: a named entry holds neither.
 pub fn compose(grant: &Grant, current: &[Json], submitted: &[Json]) -> Vec<Json> {
     crate::authorize::compose_entries(grant, None, None, "", current, submitted)
 }

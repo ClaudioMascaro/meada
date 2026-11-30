@@ -33,7 +33,8 @@ que o projeto espera de você. Ao participar, você concorda em seguir o
 - O [roadmap](https://claudiomascaro.github.io/meada/roadmap/) mostra o que já foi entregue e
   o que depende de quê.
 - Os invariantes do produto valem em toda mudança: sem LLM nem rede na indexação, local
-  primeiro, sem ferramentas de escrita no MCP, um índice por repositório, determinismo.
+  primeiro, escrita só dentro do próprio índice, sem ferramentas de escrita no MCP, um índice por
+  repositório, determinismo.
 
 ## Regra de clean room
 

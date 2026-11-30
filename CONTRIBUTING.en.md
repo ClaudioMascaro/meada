@@ -32,8 +32,8 @@ change and what the project expects of you. By taking part, you agree to follow 
   is needed most.
 - The [roadmap](https://claudiomascaro.github.io/meada/en/roadmap/) shows what is delivered and
   what depends on what.
-- The product invariants hold in every change: no LLM or network in indexing, local-first, no
-  write tools in MCP, one index per repository, determinism.
+- The product invariants hold in every change: no LLM or network in indexing, local-first,
+  writes only inside its own index, no write tools in MCP, one index per repository, determinism.
 
 ## Clean-room rule
 
