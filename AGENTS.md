@@ -34,14 +34,27 @@ per repository; determinism.
   `scripts/clippy-features`. `.githooks/` runs part of the gate on commit and push: enable it
   once per clone with `git config core.hooksPath .githooks`.
 - GitHub Actions owns the full integration, UI and deployment checks. CI for the exact PR head
-  must be green before marking the PR ready for review or merging into main. A branch push runs
-  `diff.yml` first: a fast answer, never the gate.
+  must be green before marking the PR ready for review or merging into main.
 - Product E2E runs only in GitHub Actions, for a relevant large implementation marked with the
   `e2e` label on a non-draft PR; `/prove-meada` holds how. `CAPTURED` is never `PROVED`. A docs,
   instructions or harness-only change reports E2E `N/A`. Mutation audits are manual
   `workflow_dispatch` runs.
 - A vendored skill (`.agents/skills/`) that says to build, start or drive the product, or to
   prove a change before saying done, follows the rules above on where and when.
+
+## Red and green on GitHub
+
+A branch push runs `diff.yml`: `scripts/check --scope auto` on a runner, over the branch's whole
+change against `main`. Where the machine cannot run the scoped tests, that run stands in for
+them: only `scripts/check --static` runs before the push, and the run is the red and the green
+of TDD. It is valid for three flows: a new unit test of `meada` or test in `tests/it` (push it
+failing, then push the change), a bug fix with its regression test pushed first, and a mutation
+of the code a test guards, pushed to a throwaway branch after a green run. Read the test's name
+in the log: a red before the `cargo test` line is not the test's red, a green without its name
+means no filter selected it, and a green with its name on a push meant to be red means it does
+not test the change. The run does not answer for `meada-core`, `ui`, a cloud feature or a test
+elsewhere: the pull request's CI finds those and stays the gate. A push made while a run waits
+replaces the waiting one.
 
 ## Where to read
 
