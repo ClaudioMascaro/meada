@@ -304,7 +304,7 @@ changing the default budget, retiring `trace`'s `changes` in favour of `impact`,
 ## 8. Next steps
 
 1. The maintainer decides the two pre-1.0 edits of section 7.
-2. ADR 0023 (`docs/adr/0023-impact-tool.md`, proposed) is accepted, amended or declined.
+2. ADR 0023 (proposed) is accepted, amended or declined.
 3. With the proposal accepted, `/to-tickets` drafts one ticket per item (item 3 one per language
    pack), each updating the output grammar, its goldens and the user guides in the three
    languages.

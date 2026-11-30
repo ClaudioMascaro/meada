@@ -22,6 +22,7 @@ the query.
 - [Reading GitHub Actions commands](./actions/README.en.md)
 - [API Gateway REST routes](./http/README.en.md)
 - [Mapped Terraform modules](./mapping/README.en.md)
+- [Terraform evaluation tests](./tests/README.en.md)
 - [ECS containers in Terraform](./workload/README.en.md)
 
 ## Invariants

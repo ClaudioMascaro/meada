@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The release diff (#852, ADR 0029): the links and orphan lines of a candidate against the previous tag.
+"""The release diff (#852): the links and orphan lines of a candidate against the previous tag.
 
   release-diff.py run --base-bin B --head-bin H --run DIR [--repos a,b] [--base-label T] [--head-label T]
                       [--sample N]
@@ -10,7 +10,7 @@
 `corpus.tsv`, the A7 entries of `infra.tsv` and its CI entries (A9's corpus). The probes are this skill's own
 inputs, not corpora, and enter only when `--repos` names them. It keeps `meada export` of each repository and
 `meada status` of the workspace under DIR/base and DIR/head, then writes `diff.json` (every changed statement)
-and `summary.md` (counts per pair and per level; a pair is a contract kind and a statement type, GLOSSARY).
+and `summary.md` (counts per pair and per level; a pair is a contract kind and a statement type).
 A link is the same link when `prove.py`'s link key is (consumer, provider, contract, root); an orphan line is
 the same line when its repository, contract and place are. Exit 0 with or without a diff: the diff goes to a
 judge, it is never a verdict. Exit 2: a capture failed.

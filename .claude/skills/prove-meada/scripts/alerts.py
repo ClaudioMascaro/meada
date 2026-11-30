@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Drive #672's alert contract through CLI and both MCP transports.
 
-Answer keys: #672, #642 and ADR 0026, read by the checker at run time. This driver creates
+Answer keys: #672 and #642, read by the checker at run time. This driver creates
 neutral inputs, imports only the existing transport mechanics, and preserves raw evidence.
 A successful run reports checks passed, never the independent checker's verdict.
 """

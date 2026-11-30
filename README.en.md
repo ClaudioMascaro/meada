@@ -103,7 +103,7 @@ Other agents: see [Agents and MCP](https://claudiomascaro.github.io/meada/en/mcp
 
 ## Status
 
-Meada 1.0 delivers the whole v1 scope of [ADR 0003](docs/adr/0003-v1-scope-and-roadmap.md):
+Meada 1.0 delivers the whole v1 scope:
 
 - **Contracts**: HTTP routes, declared resources, OpenAPI and AsyncAPI documents, queues and
   topics, packages.
@@ -111,7 +111,7 @@ Meada 1.0 delivers the whole v1 scope of [ADR 0003](docs/adr/0003-v1-scope-and-r
   optional decider (`meada decide`).
 - **Analyses**: shape drift, communities and processes.
 - **Languages in 1.0**: nine: TypeScript, JavaScript, Python, Go, Rust, Java, Kotlin, C# and
-  Swift (#26 to #29, ADR 0003).
+  Swift (#26 to #29).
 
 **Stability promise.** From 1.0 on, semver holds: a breaking change to any of these items needs
 a major version.
@@ -172,8 +172,8 @@ jq -s '[.[] | (.calls[]? | select(.target) | {site: .id, target, kind: "calls"})
 ```
 
 The export is per repository: an organisation runs `meada export` on each one and joins the
-results by symbol identity. Embeddings and any model step live downstream, outside Meada
-(invariant 1, [ADR 0002](docs/adr/0002-product-invariants.md)).
+results by symbol identity. Embeddings and any model step live downstream, outside Meada:
+indexing never calls an LLM or the network.
 
 ## Documentation
 
@@ -202,7 +202,7 @@ The build script compiles one Kotlin grammar from the vendored parser and scanne
 - [Browser administration console](./ui/README.en.md)
 - [Docker Compose and Helm deployment](./deploy/README.en.md)
 - [Checks and maintenance tools](./scripts/README.en.md)
-- [Export comparison and map splitting](./examples/README.en.md)
+- [Export comparison](./examples/README.en.md)
 
 ### Global invariants
 

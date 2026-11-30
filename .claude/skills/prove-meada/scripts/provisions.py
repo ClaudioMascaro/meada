@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drive #656 through CLI and both MCP transports. Answer key: #656 and ADR 0026.
+"""Drive #656 through CLI and both MCP transports. Answer key: #656.
 
 provisions.py --head-bin BIN --run DIR
 The probe is authored independently of the feature fixtures/type table; evidence stays in DIR.

@@ -1,4 +1,4 @@
-//! The generation pointer (ADR 0012, feature `generation-pointer`, section `[generations]`):
+//! The generation pointer (feature `generation-pointer`, section `[generations]`):
 //! the workspace's current generation and the retained ones in Valkey. `meada snapshot publish`
 //! writes them (`point`, at its end, instead of the store's `current`) and every node's `meada
 //! snapshot pull` reads them (`read`) and holds every retained generation, so the fleet holds

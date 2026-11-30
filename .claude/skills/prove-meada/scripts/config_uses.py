@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Independent #661 public-surface proof. No feature code or feature tests are an oracle.
 
-Source/spec key: #661, #642 stories 42/43/59/63/64, base ADR 0026.
+Source/spec key: #661, #642 stories 42/43/59/63/64.
 Imports only pre-existing transport mechanics. Exit 0 checks passed, 1 differences, 2 blocked.
 """
 import argparse
@@ -580,7 +580,7 @@ class Probe:
               'Checker: scripted capture and comparisons; semantic judgment is recorded separately.\n'
               'Scope: #661 new flow; exact base/head binary hashes and provenance are in identity.json.\n\n'
               '## What the change touches\n'
-              '- Config use export, provisioning, status, context/search/trace: new, #661/#642 and base ADR0026 (rung 4).\n'
+              '- Config use export, provisioning, status, context/search/trace: new, #661/#642 (rung 4).\n'
               '- Existing exports and value/code answers: base binary on identical inputs (rung 1).\n'
               '- HTTP and console query/export: full stdio/CLI parity plus spec assertions (rungs 1+4).\n\n'
               f'{len(self.steps)} checks; {len(failed)} failures. Whole source-derived oracle: oracle.json; SHA256 input inventory: input.sha256.json.\n'

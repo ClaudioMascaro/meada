@@ -45,12 +45,12 @@
     "pr": {
       "path": "skills/engineering/pr",
       "upstreamTree": "00b896d811adffad747c7ca30078d909d60c7f93",
-      "tree": "513fd11de0403dcc71ccaa468545d0cfcf55516a"
+      "tree": "e0a30131f45498cd666b471fe2ba38dc17fa148c"
     },
     "retro": {
       "path": "skills/engineering/retro",
       "upstreamTree": "335c1862a43da9d629abafdb79ca0c0de118be08",
-      "tree": "335c1862a43da9d629abafdb79ca0c0de118be08"
+      "tree": "cdf206e542abf2c3480ebd19b0be0f62ff0b8a3c"
     },
     "writing-for-agents": {
       "path": "skills/productivity/writing-for-agents",

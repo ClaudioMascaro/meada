@@ -1,4 +1,4 @@
-//! Shape drift as `context`, `search` and `meada status` show it (spec #23, ADR 0009). It shows
+//! Shape drift as `context`, `search` and `meada status` show it (spec #23). It shows
 //! a link's stored drift (`Link::drift`, from `shape::drift`) and computes none of its own; the
 //! engine places each consumer at its call.
 

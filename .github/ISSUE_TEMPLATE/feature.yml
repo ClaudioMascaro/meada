@@ -24,4 +24,4 @@ body:
     id: extra
     attributes:
       label: Mais contexto · More context · Más contexto
-      description: Exemplos, links, ADRs relacionados · Examples, links, related ADRs · Ejemplos, enlaces, ADRs relacionados
+      description: Exemplos, links, issues relacionadas · Examples, links, related issues · Ejemplos, enlaces, issues relacionados

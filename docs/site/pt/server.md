@@ -87,7 +87,7 @@ Para começar, ligue as [contas locais](console.md#contas-locais): a console gra
 
 ## Decidir em um pipeline
 
-O servidor não roda modelo (invariantes 2 e 6 do [ADR 0002](https://github.com/ClaudioMascaro/meada/blob/main/docs/adr/0002-product-invariants.md); a
+O servidor não roda modelo (a
 justificativa está em [`.out-of-scope/server-side-decider.md`](https://github.com/ClaudioMascaro/meada/blob/main/.out-of-scope/server-side-decider.md)). Os itens abertos são decididos onde
 [`meada decide --decider`](decisions.md#decisor-por-modelo) já roda, como um passo em um clone do
 repositório (um job de CI, uma activity de workflow), contra o seu próprio gateway de modelos:

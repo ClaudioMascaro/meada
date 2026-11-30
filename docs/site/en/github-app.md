@@ -80,7 +80,7 @@ to the next installation. With git 2.54 or later, `http.maxRetries` makes git it
 `Retry-After` of a 429 on its GET requests.
 
 On GitHub.com and GitHub Enterprise Cloud, `api` lies outside the operator's boundary; that is
-accepted because the job's fetches already go to that host (ADR 0013).
+accepted because the job's fetches already go to that host.
 
 ## Role check
 
@@ -124,8 +124,7 @@ the check publishes nothing.
 
 With the `workspaces` feature (part of `cloud`) and `[catalog]` in the bootstrap, the same job
 also discovers the repositories a maintainer could select before any manifest exists,
-independently of the applied workspace ([#341](https://github.com/ClaudioMascaro/meada/issues/341),
-ADR 0021):
+independently of the applied workspace ([#341](https://github.com/ClaudioMascaro/meada/issues/341)):
 
 ```toml
 [catalog]

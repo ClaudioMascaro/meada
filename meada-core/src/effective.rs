@@ -1,6 +1,6 @@
-//! The effective configuration of a named workspace's entries (ADR 0021, contract 6): what a
+//! The effective configuration of a named workspace's entries: what a
 //! repository declares in one context, decided by layers with their source shown and never
-//! merged. A repository's own `meada.toml` wins whole (ADR 0011), so the context's blocks for it
+//! merged. A repository's own `meada.toml` wins whole, so the context's blocks for it
 //! are ignored and say so; with no file of its own the context's blocks apply; with neither the
 //! repository declares nothing. The function is pure over the entries and a few facts about
 //! each repository's bundle, so the console's server, the browser (compiled to WebAssembly) and
@@ -124,7 +124,7 @@ fn blocks_of(entry: &Json) -> Json {
 
 /// The effective configuration of each of `entries` in order. The peers an entry names are
 /// checked against `entries` alone: a peer outside the workspace is reported missing, never
-/// discovered (ADR 0005), so the caller passes the entries it may read and nothing it may not.
+/// discovered, so the caller passes the entries it may read and nothing it may not.
 /// `facts` is keyed by identity; an identity without facts is a repository no held generation
 /// has.
 pub fn effective(entries: &[Json], facts: &BTreeMap<String, Facts>) -> Vec<Effective> {

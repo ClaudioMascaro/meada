@@ -59,7 +59,7 @@ fn entries_of(entries: &Value, table: &Value) -> Vec<Value> {
 }
 
 #[test]
-fn every_row_of_the_table_is_decided_as_the_adr_says() {
+fn every_row_of_the_table_is_decided_as_it_says() {
     let table = table();
     for row in table["rows"].as_array().unwrap() {
         let name = row["name"].as_str().unwrap();

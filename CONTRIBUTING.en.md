@@ -13,7 +13,7 @@ change and what the project expects of you. By taking part, you agree to follow 
 
 - **Issues, PRs and reviews** may be written in Portuguese, Spanish or English. We reply in the
   language you used.
-- **Code, identifiers, comments, commit messages and ADRs** are in English, so that anyone can
+- **Code, identifiers, comments and commit messages** are in English, so that anyone can
   read them.
 - **Documentation for people** (the README, this guide, the code of conduct) is born in
   Brazilian Portuguese. The `.en.md` and `.es.md` files are translations, in that order of
@@ -30,21 +30,17 @@ change and what the project expects of you. By taking part, you agree to follow 
   and feature ones; replace private names with placeholders such as `repoA` and `fn1`.
 - Issues labelled `good first issue` are meant for newcomers, and `help wanted` marks where help
   is needed most.
-- The v1 scope and the order of work are in
-  [ADR 0003](docs/adr/0003-v1-scope-and-roadmap.md).
-- Use the terms in [`GLOSSARY.md`](GLOSSARY.md) in code, docs and issues: *repository*, *index*,
-  *peer*, *provider*, *consumer*, *contract*, *link*, *level*, *chain* and the rest.
-- The project's decisions live in [`docs/adr`](docs/adr). A change that goes against one of them
-  starts with a new ADR. In particular, the product invariants (no LLM or network in indexing,
-  local-first, no write tools in MCP, one index per repository, determinism) are in
-  [ADR 0002](docs/adr/0002-product-invariants.md).
+- The [roadmap](https://claudiomascaro.github.io/meada/en/roadmap/) shows what is delivered and
+  what depends on what.
+- The product invariants hold in every change: no LLM or network in indexing, local-first,
+  writes only inside its own index, no write tools in MCP, one index per repository, determinism.
 
 ## Clean-room rule
 
 Meada covers ground that GitNexus (PolyForm Noncommercial license) also covers. To keep the
 project clean:
 
-- build from Meada's own ADRs and specs;
+- build from Meada's own specs and code;
 - do not copy or read GitNexus source code, its npm package's `dist/` or its tuned constants,
   and do not paste any of that into issues, PRs or commits.
 
@@ -71,7 +67,7 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 ```
 
-A change under a cloud module's feature `<f>` (ADR 0012) also runs
+A change under a cloud module's feature `<f>` also runs
 `cargo clippy --all-targets --features <f> -- -D warnings` and `cargo test --features <f>`. CI
 also has the `cloud` job: it checks that the default build carries no module crate and runs
 clippy and the tests with `--all-features`, against a Valkey and an S3-compatible server (the

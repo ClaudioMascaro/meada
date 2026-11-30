@@ -108,7 +108,7 @@ def source_links_check():
     sources = list((ROOT / "docs/site").rglob("*.md"))
     sources += [ROOT / name for name in (
         "README.md", "README.en.md", "README.es.md", "CODE_OF_CONDUCT.md",
-        "CODE_OF_CONDUCT.en.md", "CODE_OF_CONDUCT.es.md", "CODING_STANDARDS.md",
+        "CODE_OF_CONDUCT.en.md", "CODE_OF_CONDUCT.es.md",
         "CONTRIBUTING.md", "CONTRIBUTING.en.md", "CONTRIBUTING.es.md")]
     errors = []
     checked = 0

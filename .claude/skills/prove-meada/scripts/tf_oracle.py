@@ -370,7 +370,7 @@ def node_line(identity, n):
 
 
 def search_hits(identity, nodes, query):
-    """The lines `search` kind `iac` gives for `query`, in order (ADR 0025's rank, then the
+    """The lines `search` kind `iac` gives for `query`, in order (rank, then the
     documented tie-break: repository, path, line, address, root)."""
     q = query.lower()
     hits = []

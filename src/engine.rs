@@ -59,7 +59,7 @@ impl Engine {
         Self::over(Workspace::discover(dir)?)
     }
 
-    /// Opens the workspace the manifest at `manifest` lists (server mode, ADR 0011), `repo`
+    /// Opens the workspace the manifest at `manifest` lists (server mode), `repo`
     /// first, for one answer: every index lives under the manifest's `index_dir`, keyed by
     /// identity, and is opened read-only. Nothing is stat'ed, refreshed, created or written;
     /// only `meada index --workspace` writes. One read transaction lasts as long as the engine,
@@ -169,7 +169,7 @@ impl Engine {
         })
     }
 
-    /// Brings every index of the workspace up to date with the files on disk (ADR 0004), with
+    /// Brings every index of the workspace up to date with the files on disk, with
     /// no watcher: only files whose mtime or size changed are hashed. Each repository is
     /// refreshed on its own, through its own connection; links are derived from the stored
     /// contracts at query time, so links that touch a changed file follow it. Does nothing on
@@ -1998,7 +1998,7 @@ fn fresh_report(dir: &Path) -> Result<Report> {
     Engine::over_with(Workspace::discover(dir)?, fresh)?.report()
 }
 
-/// `status` in server mode (ADR 0011): every repository the manifest at `manifest` lists, in
+/// `status` in server mode: every repository the manifest at `manifest` lists, in
 /// manifest order, with its `path` as the manifest writes it and its index state, or why it
 /// cannot be served; then every peer a `meada.toml` names that the manifest does not list, and
 /// every entry block a mirror's own `meada.toml` overrides. The decision and status lines come,
@@ -2072,7 +2072,7 @@ fn status_listed(listed: &Manifest, manifest: &Path) -> String {
     status_lines(heads, report, &missing) + &ignored + &valkey + &postgres
 }
 
-/// `meada index --workspace` (ADR 0011): refreshes every repository the manifest at `manifest`
+/// `meada index --workspace`: refreshes every repository the manifest at `manifest`
 /// lists into its index under `index_dir`, one transaction each, creating or rebuilding a
 /// missing index or one of another schema. Returns the problems, one `<repo>: <problem>` per
 /// repository that could not be refreshed, in manifest order; one does not stop the others.

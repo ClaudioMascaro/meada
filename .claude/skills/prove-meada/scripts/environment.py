@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""#663 through CLI and MCP. Answer key: #663/#642 and ADR 0005, never fixture goldens."""
+"""#663 through CLI and MCP. Answer key: #663/#642, never fixture goldens."""
 import argparse
 import hashlib
 import json
@@ -190,7 +190,7 @@ spec:
     overridden = export(binary, app)
     (run / 'compose-override.json').write_text(json.dumps(overridden, indent=2))
     assert all(p['contract'] == 'channel::sqs' for p in overridden['providers'] if '::local::' in p['site']), overridden
-    (run / 'checks.json').write_text(json.dumps({'checks': 'passed', 'answer_key': '#663/#642; ADR 0005', 'surfaces': ['CLI', 'MCP stdio', 'MCP HTTP']}, indent=2))
+    (run / 'checks.json').write_text(json.dumps({'checks': 'passed', 'answer_key': '#663/#642', 'surfaces': ['CLI', 'MCP stdio', 'MCP HTTP']}, indent=2))
 
 
 if __name__ == '__main__':

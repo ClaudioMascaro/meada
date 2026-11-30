@@ -81,7 +81,7 @@ foi limitado passa para a próxima instalação. Com git 2.54 ou mais novo, `htt
 faz o próprio git respeitar o `Retry-After` de um 429 nas suas requisições GET.
 
 No GitHub.com e no GitHub Enterprise Cloud, `api` fica fora da fronteira do operador; isso é
-aceito porque os fetches do job já vão para esse host (ADR 0013).
+aceito porque os fetches do job já vão para esse host.
 
 ## Checagem de papéis
 
@@ -125,8 +125,7 @@ snapshot lock`, fica: `workspace pull`, `github-app roles`, o fetch do que `show
 
 Com a feature `workspaces` (incluída em `cloud`) e `[catalog]` no bootstrap, o mesmo job
 descobre também os repositórios que um mantenedor poderia selecionar antes de existir um
-manifesto, independentemente do workspace aplicado ([#341](https://github.com/ClaudioMascaro/meada/issues/341),
-ADR 0021):
+manifesto, independentemente do workspace aplicado ([#341](https://github.com/ClaudioMascaro/meada/issues/341)):
 
 ```toml
 [catalog]

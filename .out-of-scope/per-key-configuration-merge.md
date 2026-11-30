@@ -8,9 +8,9 @@ them `ignored_by_repository`. When the repository has no file, the context's blo
 
 ## Why this is out of scope
 
-ADR 0011 rejected "manifest entries merged field by field with `meada.toml`": two sources for one
-fact, and the repository's owners cannot tell from their file what the server sees. ADR 0021
-(Contract 6) keeps the rule for every context: a repository's configuration is decided by layers
+The design of server mode rejected "manifest entries merged field by field with `meada.toml`": two sources for one
+fact, and the repository's owners cannot tell from their file what the server sees. Named
+workspaces keep the rule for every context: a repository's configuration is decided by layers
 with provenance, never merged.
 
 A per-key merge would let a context extend one key of a repository's declarations, say one more
@@ -25,11 +25,9 @@ repository), or the repository keeps no file and each context's blocks apply who
 seeing only its own. The effective-configuration view says which source won before a save is taken
 as meaningful.
 
-Reopening this starts with a new ADR that supersedes ADR 0011's rejection, from a team's concrete
-case that neither of those covers.
+Reopening this starts from a team's concrete case that neither of those covers.
 
 ## Prior requests
 
 - #509: "Named workspaces: per-key merge of `meada.toml` with a context's blocks, and a
-  directory-backed operator picker" (the merge half; the picker half was deferred under ADR 0021's
-  "Open", not rejected)
+  directory-backed operator picker" (the merge half; the picker half was deferred, not rejected)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""#671 CLI/MCP probe; answer keys are #671/#642, ADR0025/26 and official CR schemas.
+"""#671 CLI/MCP probe; answer keys are #671/#642 and official CR schemas.
 
 All names are independently generated here. No product table, feature fixture or golden is
 read. A passing script is an implementer receipt, not an independent proof verdict.
@@ -167,7 +167,7 @@ def main():
     binary = str(Path(args.head_bin).resolve())
     run = Path(args.run).resolve()
     run.mkdir(parents=True, exist_ok=False)
-    saved(run, 'inputs.json', {'head_sha256': hashlib.sha256(Path(binary).read_bytes()).hexdigest(), 'answer_keys': ['#671', '#642', 'ADR0025', 'ADR0026'], 'inventory_count': len(ROWS)})
+    saved(run, 'inputs.json', {'head_sha256': hashlib.sha256(Path(binary).read_bytes()).hexdigest(), 'answer_keys': ['#671', '#642'], 'inventory_count': len(ROWS)})
     inv = repository(run, 'inventory')
     expected, contexts = inventory(inv)
     saved(run, 'inventory-oracle.json', expected)
@@ -381,7 +381,7 @@ export async function receive() { const connection = await amqp.connect('amqp://
     error=capture(binary, infra, run, 'unknown-entry', 'export', success=False)
     assert 'terraform:not_a_type' in error and 'meada.toml' in error, error
     write(infra, 'meada.toml', peers+config)
-    saved(run, 'checks.json', {'checks':'passed','independent_verdict':False,'answer_keys':['#671','#642','ADR0025/26'],'surfaces':['CLI','MCP stdio']+(['MCP HTTP'] if args.http else [])})
+    saved(run, 'checks.json', {'checks':'passed','independent_verdict':False,'answer_keys':['#671','#642'],'surfaces':['CLI','MCP stdio']+(['MCP HTTP'] if args.http else [])})
 
 
 if __name__ == '__main__':

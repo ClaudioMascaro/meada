@@ -28,7 +28,7 @@ keep = 3
 [refresh_lock]
 ttl_seconds = 300
 
-# Local accounts (ADR 0024, compose.accounts.yaml): the node holds the signing key's public half
+# Local accounts (compose.accounts.yaml): the node holds the signing key's public half
 # only and admits the agent tokens the console issues. [ui] public_url is that console's: the
 # issuer every token names. A node reads Postgres with the read role.
 [postgres]

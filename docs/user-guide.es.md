@@ -1640,7 +1640,7 @@ pip install`, `uv pip install`, `pipx install` y `uv tool install` hacen del pas
 consumidor de `package::pypi::<nombre>` cuando un repositorio del workspace provee el paquete, con
 el rango como está escrito: `context` en el paquete lista el paso de CI, y un único proveedor enlaza
 en `inferred`, con el motivo empezando por `the name alone matched`: la instalación no nombra
-origen, y un fork o una copia de un paquete público puede tener el nombre (ADR 0029). Una ruta, una URL, `-e`, el
+origen, y un fork o una copia de un paquete público puede tener el nombre. Una ruta, una URL, `-e`, el
 archivo de `-r` y el valor de una opción no dan lado. Un nombre con una parte que ningún `env`
 literal da (`shared-${{ vars.X }}`) es un patrón, enlazado como `inferred` al único paquete que
 encaja; un nombre entero así (`pip install $PKG`) es, donde el workspace provee un paquete PyPI, un
@@ -1654,7 +1654,7 @@ recibe literal, y cuando una línea escribe ese archivo sin mostrar el nombre (`
 **Programas.** Un paso de CI cuyo comando es un script de consola de un paquete PyPI del workspace
 (un nombre bajo `[project.scripts]` o `[tool.poetry.scripts]`) inicia ese programa: el paso de CI
 consume el paquete, y el enlace sigue hasta la función que el script nombra. El paquete coincide
-solo por su nombre, así que el enlace es `inferred` como máximo (ADR 0029); el nivel y el motivo
+solo por su nombre, así que el enlace es `inferred` como máximo; el nivel y el motivo
 dicen cuánta certeza tiene Meada del paquete que corre:
 
 | Evidencia | Nivel |

@@ -1,5 +1,5 @@
 //! The messages of the checks this crate holds, in pt-BR, English and Spanish, and the language
-//! the binary's catalog reads too: the CLI's `msg::init` sets it once for both (ADR 0008).
+//! the binary's catalog reads too: the CLI's `msg::init` sets it once for both.
 
 use std::sync::atomic::{AtomicU8, Ordering};
 
@@ -116,7 +116,7 @@ pub enum Msg<'a> {
     AddedByTooLong,
     AddedByChars,
     AddedByTimeShape,
-    /// A key a named workspace's entry may not hold (ADR 0021): the platform's, not the context's.
+    /// A key a named workspace's entry may not hold: the platform's, not the context's.
     NamedReserved(&'a str),
     /// A named workspace's text past its bound, in bytes.
     NamedTextTooLong(usize),

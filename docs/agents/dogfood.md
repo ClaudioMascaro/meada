@@ -2,7 +2,7 @@
 
 Public community repositories, one or two per language pack, cloned shallowly into
 `~/codes/dogfood/` and used to dogfood, validate and benchmark every pack on real code. The
-maintainer's private repositories stay the private benchmark of ADR 0003; this set exists
+maintainer's private repositories stay the private benchmark; this set exists
 because none of them is written in Java, Kotlin, C# or Swift.
 
 ## Safety rule

@@ -6,7 +6,7 @@ El token demuestra la identidad; el grant determina qué repositorios pueden apa
 
 ## Cuentas locales
 
-Las **cuentas locales** (feature `accounts`, parte de `cloud`; ADR 0024) admiten los nodos sin proveedor de identidad. Con `[accounts]` y sin `[oidc]`, el nodo (`meada mcp --listen`) lee la clave pública Ed25519 al arrancar (nunca la privada) y exige `Authorization: Bearer <token de agente>`. La persona genera el token en el perfil de la [consola](console.md#cuentas-locales) (superficie `nodes`, de 1 a 168 horas): lleva el rol y los grupos de la cuenta y, con `[accounts.github]`, el login verificado, y el nodo calcula la concesión a partir de ellos, como hace con el token de un proveedor de identidad. El manifiesto del nodo trae `[accounts]` con `public_key_file` (o `public_key_env`), `[postgres]` y la `[ui] public_url` de la consola, que es el emisor:
+Las **cuentas locales** (feature `accounts`, parte de `cloud`) admiten los nodos sin proveedor de identidad. Con `[accounts]` y sin `[oidc]`, el nodo (`meada mcp --listen`) lee la clave pública Ed25519 al arrancar (nunca la privada) y exige `Authorization: Bearer <token de agente>`. La persona genera el token en el perfil de la [consola](console.md#cuentas-locales) (superficie `nodes`, de 1 a 168 horas): lleva el rol y los grupos de la cuenta y, con `[accounts.github]`, el login verificado, y el nodo calcula la concesión a partir de ellos, como hace con el token de un proveedor de identidad. El manifiesto del nodo trae `[accounts]` con `public_key_file` (o `public_key_env`), `[postgres]` y la `[ui] public_url` de la consola, que es el emisor:
 
 ```toml
 [accounts]

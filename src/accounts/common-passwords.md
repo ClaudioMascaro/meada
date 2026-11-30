@@ -1,7 +1,7 @@
 # The common-password list
 
-`common-passwords.txt` is the list the password policy of local accounts refuses (ADR 0024,
-`accounts::policy`, `Rule::Common`), embedded in the binary with `include_str!` so the check needs
+`common-passwords.txt` is the list the password policy of local accounts refuses
+(`accounts::policy`, `Rule::Common`), embedded in the binary with `include_str!` so the check needs
 no network. It is compared ignoring case.
 
 ## Source

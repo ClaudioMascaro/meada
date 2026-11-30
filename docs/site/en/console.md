@@ -99,7 +99,7 @@ The browser must reach the issuer's metadata and token endpoint, with CORS for t
 
 ## Local accounts
 
-Without an identity provider, the console can sign in its own accounts (feature `accounts`, part of `cloud`; ADR 0024). `[accounts]` needs `[postgres]` and sits beside `[oidc]` only as break glass (below):
+Without an identity provider, the console can sign in its own accounts (feature `accounts`, part of `cloud`). `[accounts]` needs `[postgres]` and sits beside `[oidc]` only as break glass (below):
 
 ```toml
 [accounts]
@@ -126,7 +126,7 @@ An account's groups come from the global operator (`"groups"` on creation, and `
 "platform" = ["*"]
 ```
 
-Without the table, every local account reads every repository. With it, a local session's grant is what its token's groups grant, and it bounds every view (the manifest, the workspace and its versions, the store, the repositories, the credentials, the playground, the exports and the graph) as an identity provider's does; the global operator reads everything. A viewer whose group owns an entry of the current workspace version its grant reads is a team operator (ADR 0015): `session` lists its teams, and it saves and applies its teams' entries. The session token carries the groups: a change takes effect for writes at once (the account row is read first) and for reads at the next sign-in. With `[accounts]`, `GET /api/v1/admission` shows the mode (`accounts` or `break_glass`), the public key's fingerprint (`blake3:` and the BLAKE3 hash of the raw Ed25519 key, as `openssl pkey -pubin -in meada-signing.pub.pem -outform DER | tail -c 32 | b3sum` computes it) and the groups table bounded by the caller's grant.
+Without the table, every local account reads every repository. With it, a local session's grant is what its token's groups grant, and it bounds every view (the manifest, the workspace and its versions, the store, the repositories, the credentials, the playground, the exports and the graph) as an identity provider's does; the global operator reads everything. A viewer whose group owns an entry of the current workspace version its grant reads is a team operator: `session` lists its teams, and it saves and applies its teams' entries. The session token carries the groups: a change takes effect for writes at once (the account row is read first) and for reads at the next sign-in. With `[accounts]`, `GET /api/v1/admission` shows the mode (`accounts` or `break_glass`), the public key's fingerprint (`blake3:` and the BLAKE3 hash of the raw Ed25519 key, as `openssl pkey -pubin -in meada-signing.pub.pem -outform DER | tail -c 32 | b3sum` computes it) and the groups table bounded by the caller's grant.
 
 In the browser, `"sign_in": "accounts"` makes the console show its own sign-in page instead of the identity provider's redirect. A sign-in that must change its password goes straight to a page that asks for the current password and the new one twice, shows the rule a refusal names and offers nothing else until the change succeeds, then opens the workspace. The session token lives in the tab's `sessionStorage` (never `localStorage`, a URL or a log), is sent as the bearer, and is forgotten on sign-out, on any 401 other than a refused password (the console returns to sign-in) and when the tab closes. The profile page offers the voluntary password change and sign-out. Copy is in Portuguese and English.
 

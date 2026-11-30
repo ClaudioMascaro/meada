@@ -7,8 +7,8 @@ python3 $S/images.py --historical-bin "$RUN/bin/meada-pre-image" --pr-base-bin "
   --ui-bin "$RUN/bin/meada-head-ui" --ui-dir ui/dist
 ```
 
-The answer keys are issue #662, its parent #642, and ADRs 0025/0026 at the exact required
-base. Read the issues through the connected GitHub tools at run time. The driver imports no
+The answer keys are issue #662 and its parent #642.
+Read the issues through the connected GitHub tools at run time. The driver imports no
 product readers and uses no feature-test fixture or new golden as an answer key. Its neutral
 repositories, SHA256 inventory, complete exports and every raw CLI/MCP/HTTP response remain
 attached even on failure. All indexing runs on copies under the run's `work/` directory.
@@ -66,7 +66,7 @@ python3 $S/images-mixed.py --base-bin "$RUN/bin/meada-base" \
 python3 $S/image-ko.py --head-bin "$RUN/bin/meada-head" --run "$RUN/image-ko"
 ```
 
-These independent probes use #658/#662, parent #642, exact-base ADRs 0025/0026 and literal
+These independent probes use #658/#662, parent #642 and literal
 neutral inputs. They import only existing transport/git mechanics, never product readers or
 feature fixtures. Both require a new evidence directory and retain complete inputs, SHA256
 inventories, oracles, exports and raw commands. A failed expectation exits 1; an unavailable
@@ -92,7 +92,7 @@ Docker Hub expansion must add no registry evidence. A contradictory synthetic pr
 
 `image-ko.py` requires the exact set of eleven literal publications: simple bare build/publish,
 explicit bash/sh, an omitted package target, step/job shell overrides of a Python workflow
-default and, since #860 reads ko through ADR 0028's command table with no shell evaluated, a
+default and, since #860 reads ko through #820's command table with no shell evaluated, a
 command after `&&`, on a later line and before `;`. Heredoc text, substitutions, quoted command
 text, non-bare mode, help flags, unknown flags, repeated `--bare`, multiple targets and
 Python/custom shells create no guessed publication. It checks each complete contract context,

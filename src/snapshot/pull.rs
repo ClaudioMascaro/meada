@@ -1,4 +1,4 @@
-//! `meada snapshot pull --workspace <manifest>` (ADR 0012): the store's current generation
+//! `meada snapshot pull --workspace <manifest>`: the store's current generation
 //! fetched into the section's `local_dir`, checked and swapped in by rename. Everything read
 //! from the store is hostile input: the ids, the generation document, every archive entry and
 //! the mirrors' git configuration. A failure at any step leaves the pointer file and every held

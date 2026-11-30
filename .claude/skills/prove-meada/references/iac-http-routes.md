@@ -1,6 +1,6 @@
 # HTTP routes declared in IaC (#666)
 
-Answer key: #666 and #642, ADR 0005/0025/0026, plus the exact pre-change binary for the
+Answer key: #666 and #642, plus the exact pre-change binary for the
 existing code HTTP control. This extends the existing app skill, not a migration skill.
 The neutral sources and complete expected sets are written before the first indexing call;
 fixture goldens and observed exports never supply the answer key.
@@ -30,7 +30,7 @@ loopback listeners are started, and each is stopped in `finally`.
 
 | Method | Surface | Answer key | Catches | Misses | Setup / run |
 |---|---|---|---|---|---|
-| Complete source-derived sets | CLI export | 4: #666/#642 and ADRs | Extra/missing routes, wrong handlers/levels, fake targets and fallback | Other cloud formats beyond the finite inventory | none / seconds |
+| Complete source-derived sets | CLI export | 4: #666/#642 | Extra/missing routes, wrong handlers/levels, fake targets and fallback | Other cloud formats beyond the finite inventory | none / seconds |
 | Existing-byte parity | CLI export, MCP context | 1: exact base binary | Shared index/HTTP regressions on code routes | Unrelated app flows | supplied base / seconds |
 | Transport and stored-fact parity | MCP stdio/HTTP, read-only export | 1: same graph and query | Partial hydration, query-time IaC/path validation, copied-surface drift | Browser rendering | none / seconds |
 

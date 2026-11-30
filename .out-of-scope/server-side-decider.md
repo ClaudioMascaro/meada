@@ -6,18 +6,16 @@ This project does not run a decider inside the MCP server, not even one that onl
 
 ## Why this is out of scope
 
-ADR 0002, invariant 2, says only `meada decide` sends a code excerpt to a model. A server that
+A product invariant says only `meada decide` sends a code excerpt to a model. A server that
 calls a gateway on every answer would be a second path, even when the gateway is the operator's
-own. Invariant 6 says answers depend on no model; a suggestion in an answer makes the answer
+own. Determinism says answers depend on no model; a suggestion in an answer makes the answer
 depend on one, and on its availability, latency and rate limits.
 
-ADR 0006 and ADR 0011 say the server never runs `decide`, and only `decide` writes decisions. A
+The server never runs `decide`, and only `decide` writes decisions. A
 suggest-only module would keep the second rule and break the first.
 
-ADR 0008 fixes the surface at three tools. A suggestion costs either a fourth tool or a field in
-every `trace` or `context` answer, paid in tool-description tokens by every client. (Amended
-2026-10-30: ADR 0008 no longer fixes the count, but a tool still costs those tokens, and the
-reasons above stand on their own.)
+A suggestion costs either one more tool or a field in every `trace` or `context` answer, paid in
+tool-description tokens by every client.
 
 The recipe that already works gives the same outcome as a reviewable diff: `meada decide
 --decider` runs as a step on a clone, against the operator's gateway, and the resulting

@@ -1742,7 +1742,7 @@ def main():
         restored = json.loads(capture(binary, root, run, language + '.restored', 'export'))
         assert restored == data
     run_extra(binary, extra_roots, extra_oracles, run, args.http)
-    save(run, 'checks.json', {'checks': 'passed', 'answer_key': '#670/#642; ADR0026; official Azure SDK inventory', 'independent': False, 'http': args.http, 'languages': list(roots)})
+    save(run, 'checks.json', {'checks': 'passed', 'answer_key': '#670/#642; official Azure SDK inventory', 'independent': False, 'http': args.http, 'languages': list(roots)})
     print('Azure SDK CLI/MCP checks passed; fresh checker determines scope and verdict')
 
 

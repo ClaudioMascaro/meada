@@ -156,7 +156,7 @@ pub fn resource_roles() -> Result<String, String> {
     serde_json::to_string(&crate::manifest::Role::ALL).map_err(|e| e.to_string())
 }
 
-/// The entries of the named workspace text `src` (ADR 0021) as the JSON a version document
+/// The entries of the named workspace text `src` as the JSON a version document
 /// holds them, with no `path`, `owner` or `added_by`; throws the problems when it is not valid.
 /// `max` is `[workspaces] max_entries`.
 #[wasm_bindgen(js_name = namedEntriesJson)]
@@ -180,7 +180,7 @@ pub fn named_entries_text(entries: &str) -> Result<String, String> {
     crate::workspace::entries_text(&entries).ok_or_else(|| "not repository entries".to_string())
 }
 
-/// What differs between two named versions (ADR 0021): JSON `{added, removed, changed}` over the
+/// What differs between two named versions: JSON `{added, removed, changed}` over the
 /// entries `namedEntriesJson` gives, the diff the server computes for a save. Pure over the
 /// entries the caller reads, so it names nothing the caller's grant does not read.
 #[wasm_bindgen(js_name = namedDiff)]
@@ -203,7 +203,7 @@ pub fn named_changed(current: &str, next: &str) -> Result<String, String> {
     serde_json::to_string(&changed).map_err(|e| e.to_string())
 }
 
-/// Whether a selection may be made (ADR 0020): JSON `{allowed, named, hidden}`. `eligible` is
+/// Whether a selection may be made: JSON `{allowed, named, hidden}`. `eligible` is
 /// the array of identities the login holds an accepted role on (the session's `github_grant`),
 /// `grant` `"*"` or an array of identities the session reads.
 #[wasm_bindgen(js_name = namedAuthorize)]
@@ -227,7 +227,7 @@ pub fn named_visible(operates: bool, entries: &str, grant: &str) -> Result<bool,
     ))
 }
 
-/// The effective configuration of the named entries (ADR 0021, contract 6) as JSON
+/// The effective configuration of the named entries as JSON
 /// `[{repo, source, blocks, ignored, coverage, diagnostics}]`. `entries` is the JSON
 /// `namedEntriesJson` gives, `facts` an object by identity of `{held, own, documents,
 /// excluded}` the console reads from the generation it holds; an identity without facts is a

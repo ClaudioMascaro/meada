@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent neutral SDK probe, #660/#642/base ADR0025/26.
+"""Independent neutral SDK probe, #660/#642.
 
 Only public CLI/MCP transport mechanics are reused. No feature code or test data is read.
 Exit 0 = checks passed (checker judges); 1 = BROKEN; 2 = BLOCKED.

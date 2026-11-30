@@ -1,4 +1,4 @@
-//! Serving a pulled generation (ADR 0012, feature `snapshot`): what `meada mcp --listen
+//! Serving a pulled generation (feature `snapshot`): what `meada mcp --listen
 //! --workspace <manifest> --generations` and `meada status --generations` read from a node's
 //! `local_dir`. A node's manifest contributes only its module sections; the repositories are
 //! the ones the current generation recorded (`<local_dir>/current`, the layout `pull` writes).
@@ -93,8 +93,8 @@ impl Held {
         Some(context.version.as_str())
     }
 
-    /// What this generation says about `identity` for the effective configuration (ADR 0021,
-    /// contract 6): whether it has a bundle, whether the bundle's mirror has a `meada.toml` of
+    /// What this generation says about `identity` for the effective configuration:
+    /// whether it has a bundle, whether the bundle's mirror has a `meada.toml` of
     /// its own, and whether the bundle indexes provider documents (its ingestion configuration
     /// declares `[serve]`: the mirror's own file, else the deployment entry's blocks, which a
     /// member only named workspaces select does not have). It reads the mirror's `meada.toml`

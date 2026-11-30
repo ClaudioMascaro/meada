@@ -1,4 +1,4 @@
-//! The refresh lock (ADR 0012, feature `refresh-lock`, section `[refresh_lock]`): `meada
+//! The refresh lock (feature `refresh-lock`, section `[refresh_lock]`): `meada
 //! snapshot lock --workspace <manifest> -- <command>` takes the workspace's lock in Valkey, runs
 //! the operator's whole refresh as its child and releases the lock. Each acquisition gets a
 //! fencing token, which the child's `meada snapshot publish` hands to the pointer script

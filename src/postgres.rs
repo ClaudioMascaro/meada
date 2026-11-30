@@ -1,4 +1,4 @@
-//! The data layer (ADR 0016, feature `postgres`): the durable mutable state of server mode, in a
+//! The data layer (feature `postgres`): the durable mutable state of server mode, in a
 //! Postgres (15 and later) that the bootstrap manifest's `[postgres]` section names without a
 //! secret. The URL comes only from the variable `url_env` or the file `url_file` names, is read
 //! when a process connects and kept in memory only; a URL that fails a check, an unset variable
@@ -12,7 +12,7 @@
 //! server offers it.
 //!
 //! Every table lives in `[postgres] schema`, and every statement names it: Meada writes nothing
-//! outside it (ADR 0002, invariant 3). `meada postgres migrate` (`migrate`) is the only command
+//! outside it. `meada postgres migrate` (`migrate`) is the only command
 //! that creates or alters a table: under an advisory lock keyed by the schema, it applies each
 //! migration from the stored version to the binary's, each in its own transaction, and never
 //! lowers a version. Every other connection goes through `connect`, which reads the version and

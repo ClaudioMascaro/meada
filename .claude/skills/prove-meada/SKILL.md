@@ -12,7 +12,10 @@ Proof means reviewed evidence shows the running app did the thing against its an
 Every check has three parts: the surface you drive, the answer key that says what right looks like, and the comparison between them.
 
 `AGENTS.md` (Workflow) owns when E2E is selected, where the product runs and what a docs-only
-change reports. The commands that build, start or drive Meada, in the feature skills and the
+change reports. Locally this skill prepares the scope and answer keys or reads CI evidence: it
+does not build or start the product. A docs-only follow-up commit skips E2E, an existing
+artifact keeps its original SHA, and the PR Evidence section names the workflow run, the tested
+SHA and the artifact or receipt. The commands that build, start or drive Meada, in the feature skills and the
 references, describe a run in GitHub Actions: `scripts/prove-ci` runs the ones a receipt's steps
 name. A probe or a query of your own has no evidence until an input in the tree carries it
 ("An input for a new flow" in [references/scope.md](references/scope.md)).
@@ -63,7 +66,7 @@ untouched PROVED baseline before planting, and distinguish script catches from f
 judgments. Pending rounds and old BROKEN receipts remain visible until actually rerun.
 
 On the release pull request, workflow `Release diff` compares the candidate's links, orphan lines
-and calls rows with the previous tag's over the pinned public corpora (#852, ADR 0029), measures the
+and calls rows with the previous tag's over the pinned public corpora (#852), measures the
 cost of both and leaves the candidate binary; [references/release-diff.md](references/release-diff.md)
 has its trigger, artifacts and how it is read. The release evidence is written by a fresh agent from
 the brief in [references/release-diff-judge.md](references/release-diff-judge.md); calls and cost
@@ -113,15 +116,15 @@ In Meada, a new resolution (a call or link that newly resolves, or a level that 
 
 ## Find the spec
 
-A new flow without parity needs the user's spec. Look, in order:
+A new flow without parity needs the user's spec. Since 2026-11-30 a spec is never a GitHub issue (`AGENTS.md`): where the brief names a design document, that document is the spec and it wins. Failing that, look, in order:
 
 1. The PR body (`gh api repos/ClaudioMascaro/meada/pulls/$PR --jq .body`) and any issue it closes.
-2. A spec or plan file in the diff (`docs/adr/*.md`, or the issue a loop brief names: `gh api repos/ClaudioMascaro/meada/issues/$ISSUE --jq .body`).
+2. A spec or plan file in the diff, or the issue a loop brief names (`gh api repos/ClaudioMascaro/meada/issues/$ISSUE --jq .body`).
 3. A spec path or spec text the user passed. The request that asked for the change ("add `?q=` to tags") is not a spec: it says what was built, not what right looks like.
 
 If you find none, ask the user for it. If they have none, check the new flow anyway and mark it `no answer key (rung 5)` on the receipt. The verdict is then UNPROVEN, not PROVED. Never write the spec yourself, and never edit the one you found.
 
-In Meada the issue wins. A PR body, a `CHANGELOG.md` line or a golden written by the same change is not a spec: use them only to find the issue. A deviation a PR body lists is a question for the maintainer, BROKEN until they approve it in words. Docs and ADRs as they stand at the base (`git show "$BASE":docs/site/...`, `GLOSSARY.md`) are spec too: they predate the change. For a release range, the issues are the ones its `CHANGELOG.md` entry names.
+For a flow written before that rule, the issue wins. A PR body, a `CHANGELOG.md` line or a golden written by the same change is not a spec: use them only to find the issue. A deviation a PR body lists is a question for the maintainer, BROKEN until they approve it in words. Docs as they stand at the base (`git show "$BASE":docs/site/...`) are spec too: they predate the change. For a release range, the issues are the ones its `CHANGELOG.md` entry names.
 
 ## Answer keys
 

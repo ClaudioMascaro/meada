@@ -1,7 +1,7 @@
 # Curated and private IaC (#671)
 
 This extends the existing app proof through `/create-prove-it`. New mappings answer to #671,
-#642 and ADR0025/0026, together with official schemas linked below; existing native workloads,
+#642, together with official schemas linked below; existing native workloads,
 code-only channels and shared query behavior answer to the base binary and their existing
 registered flows. MCP HTTP copies the complete restored stdio answers. A script pass is an
 implementer receipt; an independent checker still reads the sources and judges it.

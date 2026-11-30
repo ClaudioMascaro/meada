@@ -6,7 +6,7 @@ The token proves identity; the grant determines which repositories may appear in
 
 ## Local accounts
 
-**Local accounts** (feature `accounts`, part of `cloud`; ADR 0024) admit the nodes without an identity provider. With `[accounts]` and no `[oidc]`, the node (`meada mcp --listen`) reads the Ed25519 public key at start (never the private one) and requires `Authorization: Bearer <agent token>`. The person generates the token on the [console](console.md#local-accounts) profile (surface `nodes`, 1 to 168 hours): it carries the account's role and groups and, with `[accounts.github]`, the verified login, and the node computes the grant from them, as it does with an identity provider's token. The node manifest carries `[accounts]` with `public_key_file` (or `public_key_env`), `[postgres]` and the console's `[ui] public_url`, which is the issuer:
+**Local accounts** (feature `accounts`, part of `cloud`) admit the nodes without an identity provider. With `[accounts]` and no `[oidc]`, the node (`meada mcp --listen`) reads the Ed25519 public key at start (never the private one) and requires `Authorization: Bearer <agent token>`. The person generates the token on the [console](console.md#local-accounts) profile (surface `nodes`, 1 to 168 hours): it carries the account's role and groups and, with `[accounts.github]`, the verified login, and the node computes the grant from them, as it does with an identity provider's token. The node manifest carries `[accounts]` with `public_key_file` (or `public_key_env`), `[postgres]` and the console's `[ui] public_url`, which is the issuer:
 
 ```toml
 [accounts]

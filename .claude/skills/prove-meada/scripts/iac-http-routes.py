@@ -186,7 +186,7 @@ export function wrongHost(id: string) { return fetch(`https://unknown.example.te
         ('readArc', 'http::GET::/arcs/{}', PREFIX + 'terraform::runtime/index.ts::orbit', 'exact'),
         ('ready', 'http::GET::/ready', PREFIX + 'code::app/ready/route.ts::GET', 'exact'),
     }
-    dump(run, 'oracle.json', {'answer_key': '#666/#642; ADR 0005/0025/0026',
+    dump(run, 'oracle.json', {'answer_key': '#666/#642',
                              'providers': expected_providers, 'links': sorted(expected_links)})
     inputs = {}
     for name, root in repos.items():
@@ -319,7 +319,7 @@ export function wrongHost(id: string) { return fetch(`https://unknown.example.te
         server.terminate()
         server.wait(timeout=30)
     dump(run, 'checks.json', {'script_exit': comparisons.exit_code(), 'verdict': 'UNPROVEN',
-                             'answer_key': '#666/#642; ADR 0005/0025/0026',
+                             'answer_key': '#666/#642',
                              'providers': 5, 'links': 5, 'base_parity': bool(args.base_bin),
                              'surfaces': ['CLI export', 'MCP stdio', 'MCP HTTP', 'IaC-source-deleted byte parity', 'handler-source-deleted graph and baseline display parity']})
     print('capture complete; evidence:', run)

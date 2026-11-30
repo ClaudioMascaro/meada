@@ -138,7 +138,7 @@ modules:
     groupsClaim: ""
     groups: {}
     scopes: []
-    # generic (the default), entra, okta or keycloak: names the identity provider (ADR 0016).
+    # generic (the default), entra, okta or keycloak: names the identity provider.
     type: generic
     # Entra ID only (type: entra): "directory" gives a token in groups overage its groups from the
     # directory below; it needs modules.directory and groupsClaim.
@@ -154,7 +154,7 @@ modules:
       loginClaim: ""
       roles: []                 # empty keeps Meada's default, the five built-in roles
       maxAgeSeconds: 5400       # the refresh schedule plus its longest run; at least 60
-  # The data layer (ADR 0016). The URLs, which hold passwords, come only from the Secret: keys
+  # The data layer. The URLs, which hold passwords, come only from the Secret: keys
   # migrate-url (the migrate step), write-url (the console and the refresh) and read-url (the nodes).
   postgres:
     enabled: false
@@ -175,7 +175,7 @@ modules:
     userClaim: ""
     userAttribute: externalId   # or userName
     groupAttribute: displayName # or externalId
-  # Named workspaces over shared indexing (ADR 0020 to 0022, spec S5): the [catalog] and [workspaces]
+  # Named workspaces over shared indexing (spec S5): the [catalog] and [workspaces]
   # sections of the console and of the refresh job (never the nodes'). It needs modules.oidc.github or
   # modules.accounts.github, console.enabled with console.operations, and a Postgres at schema
   # version 8 (the migrate step).
@@ -190,7 +190,7 @@ modules:
     mirrors: /data/mirrors
     maxWorkspaces: 200
     maxEntries: 100
-  # Local accounts (ADR 0024): usernames and passwords in Meada's own Postgres schema, for a
+  # Local accounts: usernames and passwords in Meada's own Postgres schema, for a
   # proof of concept with no identity provider. It needs modules.postgres and console.enabled; the
   # console signs session tokens and issues agent tokens, the nodes admit agent tokens. Create the
   # Secrets first (no key or password lives in these values):
@@ -259,7 +259,7 @@ console:
     host: console.example.internal
     tls: []
 
-# The proposal server (`meada workspaces mcp`, ADR 0022): a Deployment, Service and bootstrap of its
+# The proposal server (`meada workspaces mcp`): a Deployment, Service and bootstrap of its
 # own beside the console, off by default. It needs modules.workspaces (which needs the console, its
 # operations and the GitHub grant provider) and reads Postgres with the read-url of the Secret, every
 # session read-only. It pulls the generation as the console does. No Ingress is rendered: expose

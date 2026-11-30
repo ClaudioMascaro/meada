@@ -166,7 +166,7 @@ impl Workspace {
     }
 }
 
-/// A workspace manifest (`meada.workspace.toml`, ADR 0011), read only from the path
+/// A workspace manifest (`meada.workspace.toml`), read only from the path
 /// `--workspace` gives: every `[[repository]]` in manifest order.
 #[derive(Clone)]
 pub struct Manifest {
@@ -190,21 +190,21 @@ pub struct Manifest {
     /// The `[oidc]` section, when the build has the module.
     #[cfg(feature = "oidc")]
     pub oidc: Option<crate::oidc::Config>,
-    /// The `[ui]` section, when the build has the module (ADR 0014).
+    /// The `[ui]` section, when the build has the module.
     #[cfg(feature = "ui")]
     pub ui: Option<crate::ui::Config>,
-    /// The `[postgres]` section, when the build has the module (ADR 0016).
+    /// The `[postgres]` section, when the build has the module.
     #[cfg(feature = "postgres")]
     pub postgres: Option<crate::postgres::Config>,
-    /// The `[directory]` section, when the build has the module (ADR 0016); `read` checks that
+    /// The `[directory]` section, when the build has the module; `read` checks that
     /// `[postgres]` and `[oidc]` are there too.
     #[cfg(feature = "directory")]
     pub directory: Option<crate::directory::Config>,
-    /// The `[catalog]` section, when the build has the module (#341, ADR 0021); `read` checks
+    /// The `[catalog]` section, when the build has the module (#341); `read` checks
     /// that `[oidc.github]` is there too.
     #[cfg(feature = "workspaces")]
     pub catalog: Option<crate::catalog::Config>,
-    /// The `[workspaces]` section, when the build has the module (#342, ADR 0021); `read` checks
+    /// The `[workspaces]` section, when the build has the module (#342); `read` checks
     /// the sections it needs.
     #[cfg(feature = "workspaces")]
     pub workspaces: Option<crate::workspaces::Config>,
@@ -213,15 +213,15 @@ pub struct Manifest {
     /// while one is left: what `snapshot publish` records as contexts.
     #[cfg(feature = "workspaces")]
     pub contexts: Vec<crate::workspaces::Context>,
-    /// The `[proposals]` section, when the build has the module (ADR 0022); `read` checks that
+    /// The `[proposals]` section, when the build has the module; `read` checks that
     /// `[workspaces]` is there too.
     #[cfg(feature = "proposals")]
     pub proposals: Option<crate::proposals::Config>,
-    /// The `[accounts]` section, when the build has the module (ADR 0024); `read` checks that
+    /// The `[accounts]` section, when the build has the module; `read` checks that
     /// `[postgres]` is there and `[oidc]` is not, and gives it `[postgres]`.
     #[cfg(feature = "accounts")]
     pub accounts: Option<crate::accounts::Config>,
-    /// `[workspace] source = "store"` (ADR 0014): the repositories come from the current
+    /// `[workspace] source = "store"`: the repositories come from the current
     /// workspace version: `entries` is empty, or with `read_listed` the pulled version's.
     #[cfg(feature = "generation-pointer")]
     pub store: bool,

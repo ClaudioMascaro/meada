@@ -34,7 +34,7 @@ needs adding, the same command with `--cross-kind-only` drives just that focused
 its own run directory, with its own input hashes and captures.
 
 A new A7 flow goes where `SKILL.md`, "Adding a feature", says, never into a second prove skill. The
-answer key is the maintainer's #657 acceptance criteria and ADR 0026 at the required base,
+answer key is the maintainer's #657 acceptance criteria,
 read before checking. #642 supplies the parent contract model. Neither feature tests, their
 fixtures, newly written docs nor the implementation are answer keys.
 
@@ -46,7 +46,7 @@ summary. A script pass is input to the independent checker's verdict.
 | Method | Surface | Answer key | Catches | Misses | Cost |
 |---|---|---|---|---|---|
 | Whole status capture on mixed workspace, code-only and IaC-only repositories | CLI | #657 (4), unchanged lines against exact base (1) | extra/missing orphan lines; absent-side noise; changed legacy diagnostics | unseeded groups | under 1 minute after build |
-| New-flow queries and transport parity | MCP stdio and HTTP | #657/base ADR 0026 (4), HTTP equal to stdio (1) | missing markers on contract/default/IaC search, contract/node/symbol context; scope leaks | authenticated grants unless separately driven | under 1 minute |
+| New-flow queries and transport parity | MCP stdio and HTTP | #657 (4), HTTP equal to stdio (1) | missing markers on contract/default/IaC search, contract/node/symbol context; scope leaks | authenticated grants unless separately driven | under 1 minute |
 | Same-size name edit and reverse on persistent stdio server | MCP and CLI | #657 (4); before/after state | stale orphan computation and stale restored state | server-mode refresh, which is explicit reindexing | seconds |
 | Existing-flow base parity over every corpus entry | CLI export, MCP stdio and HTTP, console query API | exact base on same pinned input (1), console equals stdio/CLI (1) | regressions through shared engine/contract code | new constructs missing from the corpus | several minutes |
 | Layout shift at most 0.1 | Console viewer pages | existing maintainer budget | version/build changes disturbing layout | unvisited page states | seconds after frontend build |
@@ -135,7 +135,7 @@ and Python's `json`, never Meada's code or tables), indexes the copy with both b
 writes `values.md`:
 
 1. **Oracle**: the files the walk visits (`git ls-files` under `.gitignore`, every `.ignore` and
-   `.meadaignore` of the tree, hidden paths out but the six CI paths of ADR 0025, `node_modules`,
+   `.meadaignore` of the tree, hidden paths out but the hidden CI paths #642 lists, `node_modules`,
    `Pods`, `Carthage/Checkouts`, .NET `bin` and `obj` and symlinks out), each one a lockfile by
    name, unreadable (past 1 MiB, not UTF-8, not JSON for a `.json`, not YAML, past 1,000
    documents) or read into rows: key path, value, type, line, redacted, cut.
@@ -208,7 +208,7 @@ type, physical name, file, first and last line, root module) and the references,
 - `var`, `local` and module outputs are followed (at most 32 names), the first one kept as `via`;
   a module output that names nothing references the module's node.
 - Ties sort by path, line, address and root (search) and path, line, address and via (context,
-  trace), as `docs/reference/output-grammar.md` and #649's ADR section give them.
+  trace), as `docs/reference/output-grammar.md` gives them.
 - A block's last line is found by matching braces outside strings, comments and heredocs.
 - A physical name is the `name` of a resource or data block as `tf_names.py` evaluates it (#650);
   a module call has none (its `name` is one of its inputs), except a call to one of the six
@@ -222,7 +222,7 @@ type, physical name, file, first and last line, root module) and the references,
   cannot evaluate matches any name in `search` and its node is not sampled; a root with a `count`
   or `for_each` it cannot evaluate is left out (its lines dropped from both answers). The report
   counts both. A data source, a resource attribute, a registry module output,
-  `terraform.workspace`, a sensitive or undeclared variable, and a call outside ADR 0025's list
+  `terraform.workspace`, a sensitive or undeclared variable, and a call outside the oracle's `PURE` set
   are `*`; a function over anything not known is `*` whole.
 - A root's variable is the last value of `terraform.tfvars`, `terraform.tfvars.json`, then the
   `*.auto.tfvars` and `*.auto.tfvars.json` in name order, else its default, and is `overridable` (the value's line, or the variable block's first
@@ -243,8 +243,7 @@ type, physical name, file, first and last line, root module) and the references,
   `${Resource.Attribute}` variables of `Fn::Sub` that its map does not define, and `DependsOn`,
   anywhere in the resource; a name that is no resource of the template is dropped; at most 64
   per resource.
-- A physical name is the property the oracle's own table gives per type (`NAMED`, the same short
-  list the ticket's ADR section names), evaluated with `Ref`, `Fn::Sub`, `Fn::GetAtt` and
+- A physical name is the property the oracle's own table gives per type (`NAMED`), evaluated with `Ref`, `Fn::Sub`, `Fn::GetAtt` and
   `Fn::Join`; `Ref` of a resource is its name only where the table says so; any other function, a
   pseudo parameter, an import, a `NoEcho`, list or default-less parameter is `*`; a name over 1,024
   bytes, or nested over 32 deep, is `*`. A parameter's default is `overridable` at its `Default`'s
@@ -281,7 +280,7 @@ A difference on one of these is a question for the maintainer, BROKEN until answ
 - A scalar reached through an alias sits at the alias's line, where its key path is.
 - A block scalar (`|`, `>`) sits at its first line of text, one past the indicator.
 - A number compares by value: Meada keeps it as parsed (`1e3` shows `1000.0`); an integer compares as an integer.
-- Ties sort by path, line and key path (ADR 0025 says "rank, tie-break and line"; #639's docs name the tie-break).
+- Ties sort by path, line and key path (#639's docs name the tie-break).
 - A YAML merge key is a key like any other (`merged["<<"].host`): YAML 1.2 has no merge key.
 - A `.json` file must parse as JSON first; its tabs read as spaces for the line numbers.
 
@@ -319,7 +318,7 @@ The script creates neutral sibling repositories, never reads the feature's type 
 fixtures, and drives the compiled binary: eight provisioning links, every use at both roots,
 levels and overridable reasons, four exported nodes and provisioners, six context/trace queries
 through stdio and HTTP, and a same-size variable edit that removes two links then restores them.
-Its answer key is the supplied #656 ticket and ADR 0026, not its own output. The checker also
+Its answer key is the supplied #656 ticket, not its own output. The checker also
 reads the source behind each result and probes ARN/URL names, two roots sharing a local module,
 unknown types, unresolved names and the token budget. Existing code-only answers still compare
 against the base binary with `prove.py run --http` on the corpus selected by Scope.

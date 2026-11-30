@@ -75,7 +75,7 @@ impl Attributed {
 }
 
 // ponytail: every package, unnarrowed (a `tsconfig.json` by its `include`, `.yarn/patches` by
-// the lockfile's `patch:` entries); see `docs/agents/ceilings.md`.
+// the lockfile's `patch:` entries).
 fn root_global(folder: &str, path: &str) -> bool {
     let rel = match folder {
         "." => path,

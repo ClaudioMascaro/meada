@@ -42,7 +42,7 @@ descendant's recovery to its SHA and keep the parent's result visible.
 
 ## 3. Verify findings and drafts
 
-Do the review inline. Search open and closed [issues](../../../docs/agents/issue-tracker.md),
+Do the review inline. Search open and closed issues,
 PRs and earlier comments by symptom, site and expected behavior. Match each finding to
 an existing ticket's criteria, a maintainer decision, or a new draft. In each draft give
 the SHA, minimal reproduction, expected and observed outputs, a passing control and

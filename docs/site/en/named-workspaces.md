@@ -1,7 +1,7 @@
 # Named workspaces
 
 !!! success "Delivered: S5, validated end to end"
-    [S5, #339](https://github.com/ClaudioMascaro/meada/issues/339) is delivered in eight slices ([#340](https://github.com/ClaudioMascaro/meada/issues/340) to [#347](https://github.com/ClaudioMascaro/meada/issues/347)): the contracts (ADRs 0020 to 0022), the [catalog](github-app.md#the-repository-catalog), the first workspace, the version lifecycle, per-workspace configuration, guided authoring, MCP proposals and this validation. Everything below is built behind the cargo feature `workspaces` (and `proposals` for the proposal server), both enabled by `cloud`. Without `[workspaces]` the console still operates with one workspace per deployment. One check is still open: [#338](https://github.com/ClaudioMascaro/meada/issues/338), the measurement against a real GitHub organization, which the maintainer decided does not gate S5 ([discovery evidence](#discovery-evidence)).
+    [S5, #339](https://github.com/ClaudioMascaro/meada/issues/339) is delivered in eight slices ([#340](https://github.com/ClaudioMascaro/meada/issues/340) to [#347](https://github.com/ClaudioMascaro/meada/issues/347)): the contracts, the [catalog](github-app.md#the-repository-catalog), the first workspace, the version lifecycle, per-workspace configuration, guided authoring, MCP proposals and this validation. Everything below is built behind the cargo feature `workspaces` (and `proposals` for the proposal server), both enabled by `cloud`. Without `[workspaces]` the console still operates with one workspace per deployment. One check is still open: [#338](https://github.com/ClaudioMascaro/meada/issues/338), the measurement against a real GitHub organization, which the maintainer decided does not gate S5 ([discovery evidence](#discovery-evidence)).
 
 ## Compose without duplicating indexing
 
@@ -72,7 +72,7 @@ Computing these local rules opens no connection. Both console languages (English
 
 ## MCP-assisted authoring
 
-A separate **proposal server** (feature `proposals`, [ADR 0022](https://github.com/ClaudioMascaro/meada/blob/main/docs/adr/0022-authenticated-workspace-proposals.md)) lets a CLI agent acting for an operator list the repositories that operator can select and ask whether a manifest is valid and authorized. It derives the identity, the login, the grants, the role and the workspaces the operator runs from its own authentication, never from arguments; it forwards no credential and treats everything the agent supplies as untrusted. It returns the canonical manifest, a diff, diagnostics and the base, and writes nothing: no draft, no version, no moved pointer, no audit record. A person pastes the proposal into the console, which validates it again and rechecks the base, the authority and the grants when saving and applying.
+A separate **proposal server** (feature `proposals`) lets a CLI agent acting for an operator list the repositories that operator can select and ask whether a manifest is valid and authorized. It derives the identity, the login, the grants, the role and the workspaces the operator runs from its own authentication, never from arguments; it forwards no credential and treats everything the agent supplies as untrusted. It returns the canonical manifest, a diff, diagnostics and the base, and writes nothing: no draft, no version, no moved pointer, no audit record. A person pastes the proposal into the console, which validates it again and rechecks the base, the authority and the grants when saving and applying.
 
 ### Running the proposal server
 

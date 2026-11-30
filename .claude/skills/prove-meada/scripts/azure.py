@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""#669 public CLI/MCP probe. Answer key: #669/#642 and ADR 0026, not feature fixtures."""
+"""#669 public CLI/MCP probe. Answer key: #669/#642, not feature fixtures."""
 import argparse
 import hashlib
 import json
@@ -152,7 +152,7 @@ resource "azurerm_windows_function_app" "archive" {
     assert not changed.get('executions'), changed
     write(infra, 'worker.zip', 'archive restored\n')
     assert len(export(binary, infra).get('executions', [])) == 1
-    (run / 'checks.json').write_text(json.dumps({'checks': 'passed', 'answer_key': '#669/#642; ADR 0026', 'surfaces': ['CLI', 'MCP stdio'] + (['MCP HTTP'] if args.http else [])}, indent=2))
+    (run / 'checks.json').write_text(json.dumps({'checks': 'passed', 'answer_key': '#669/#642', 'surfaces': ['CLI', 'MCP stdio'] + (['MCP HTTP'] if args.http else [])}, indent=2))
 
 
 if __name__ == '__main__':

@@ -1,11 +1,11 @@
-//! Workspace versions (ADR 0014, feature `generation-pointer`): the `[[repository]]` entries of a
+//! Workspace versions (feature `generation-pointer`): the `[[repository]]` entries of a
 //! workspace as immutable documents in the snapshot store, and `meada workspace import`, `list`
 //! and `show`. The console calls the same functions.
 //!
 //! A version is stored at `workspaces/<version id>.json` under the store's prefix, with its size
 //! and BLAKE3 hash as metadata, and never rewritten: `id`, `author`, `time` (RFC 3339, UTC),
 //! `message` and `repositories`, in manifest order, each entry its `repo` and `path` as written,
-//! its `owner` when it has one (ADR 0015) and its blocks as `entry_blocks` gives them. The id is
+//! its `owner` when it has one and its blocks as `entry_blocks` gives them. The id is
 //! `meada_core`'s workspace version id of the entries alone. The current version is `{<key_prefix>}:workspace`, a hash `{id, fence}`
 //! under the pointer's hash tag, which `meada workspace apply` moves. Everything read back from
 //! the store or Valkey is hostile: each name, id and fence is checked against its pattern, and a
@@ -227,7 +227,7 @@ pub(crate) enum SaveError {
 }
 
 /// Who a write acts as: its role, its groups and grant, and under the GitHub grant provider
-/// (ADR 0016) its login and the GitHub grant provider's host, both none without it.
+/// its login and the GitHub grant provider's host, both none without it.
 #[cfg(feature = "refresh-lock")]
 pub struct Acting<'a> {
     pub role: Role,

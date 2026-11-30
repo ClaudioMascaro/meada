@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent public-surface probe for #658, #642 and ADR 0025/0026.
+"""Independent public-surface probe for #658 and #642.
 
 This file deliberately imports only the existing transport mechanics. Its answer key is
 maintainer prose and AWS identifier syntax, never the changed type table or fixtures.
@@ -72,7 +72,7 @@ def expected_orphans(provisioners, config_uses):
 
 
 def config_only_orphans(provisioners, config_uses):
-    """ADR 0026's both-sides gate on the independently generated infra-only source."""
+    """The both-sides gate on the independently generated infra-only source."""
     provided, used = set(provisioners.values()), {u['contract'] for u in config_uses}
     groups = {c.rsplit('::', 1)[0] for c in provided} & {c.rsplit('::', 1)[0] for c in used}
     return {**{c: 'no use' for c in provided - used if c.rsplit('::', 1)[0] in groups},
@@ -303,7 +303,7 @@ def json_values(binary, run, probe):
     failed = [c for c in probe.checks if not c['passed']]
     verdict = 'BROKEN' if failed else 'CHECKS PASSED; independent checker must judge PROVED'
     write(run, 'receipt.md', '# Focused JSON SSM marker proof\n\n' + verdict + '\n\n'
-          'Checker: independent AWS proof agent. New flow: #658 SecureString criterion, ADR0025 JSON format coverage; '
+          'Checker: independent AWS proof agent. New flow: #658 SecureString criterion, JSON format coverage; '
           'unresolved type follows the coordinating review requirement to redact when SecureString cannot be ruled out. '
           'HTTP parity uses stdio too. No fixture or feature code was read to author the oracle.\n\n'
           f'{len(probe.checks)} checks; {len(failed)} failures. oracle.json precedes all Meada answers. '
@@ -553,7 +553,7 @@ def main():
         failed = [c for c in probe.checks if not c['passed']]
         verdict = 'BROKEN' if failed else 'CHECKS PASSED; independent checker must judge PROVED'
         write(run, 'receipt.md', f'# AWS #658 proof\n\n{verdict}\n\nChecker: script only, not blind or independent.\n'
-              'New flows: #658, #642, base ADR0025/0026 (rung 4). HTTP: stdio parity (rung 1). '
+              'New flows: #658, #642 (rung 4). HTTP: stdio parity (rung 1). '
               'Existing code-only flow: base binary (rung 1).\n\n'
               'Review correction before the first run: exact EventBridge fixtures omit both pattern and schedule '
               '(synthetic unfiltered representation); timer-only rules have their own negative control because '

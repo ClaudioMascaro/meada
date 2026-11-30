@@ -7,7 +7,7 @@ provisioning or JSON marker discovery:
 python3 "$S/terraform-json.py" --head-bin "$RUN/bin/meada-head" --run "$RUN/terraform-json" --http
 ```
 
-Its answer keys are #642, #649, ADR 0025 and the HCL JSON syntax specification. It generates
+Its answer keys are #642, #649 and the HCL JSON syntax specification. It generates
 neutral inputs under its run directory and records their fixed whole sets in `oracle.json`.
 It never mutates a user's checkout, calls a provider or reads a process variable as IaC.
 All canaries are invented values.

@@ -30,7 +30,7 @@ These tools, always with these names. None of them writes. A minor version may a
 
 ### Output grammar
 
-The output of the tools is line-oriented text, and its grammar is specified in the [output grammar reference document](https://github.com/ClaudioMascaro/meada/blob/main/docs/reference/output-grammar.md) (in English, like the MCP surface, [ADR 0008](https://github.com/ClaudioMascaro/meada/blob/main/docs/adr/0008-mcp-surface-and-output-languages.md)). Frozen are:
+The output of the tools is line-oriented text, and its grammar is specified in the [output grammar reference document](https://github.com/ClaudioMascaro/meada/blob/main/docs/reference/output-grammar.md) (in English, like the MCP surface). Frozen are:
 
 - every line kind of each tool and the meaning of each of its fields;
 - the link notation `→[level: reason]`, with the levels `exact`, `declared`, `inferred`, `decided` and `ambiguous`;
@@ -187,7 +187,7 @@ These changes ship in a minor version:
 
 - The wording of command-line messages, in any language.
 - The text of the MCP tool descriptions, which stays within the 1,000-token budget of the tool list.
-- The index file and the layout of `.meada/`, rebuilt when the schema changes ([ADR 0004](https://github.com/ClaudioMascaro/meada/blob/main/docs/adr/0004-index-storage-and-freshness.md)).
+- The index file and the layout of `.meada/`, rebuilt when the schema changes.
 - Which links Meada finds for a repository. Improving resolution is a fix, not a break: a new link, a stronger level or one false positive fewer may arrive in any release.
 
 ## The review gate

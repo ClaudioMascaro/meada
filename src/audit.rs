@@ -1,4 +1,4 @@
-//! The audit (ADR 0016, #328): with `[postgres]`, every console write and every CLI twin of one
+//! The audit (#328): with `[postgres]`, every console write and every CLI twin of one
 //! leaves a record in `<schema>.audit`: `id` (a sequence), `time` (Postgres's clock, RFC 3339,
 //! UTC, microseconds), `via` (`console` or `cli`), `subject`, `login` (the session's GitHub login
 //! under `[oidc.github]`, #332, else null), `role`, `owners` (a team operator's owner groups, as
@@ -26,7 +26,7 @@ use crate::msg::Msg;
 
 /// The actions a record names: the operations, `pointer`, the route-level action of a pointer
 /// request refused before its body is read, and the local accounts' sign-in, password change,
-/// `meada ui reset-admin`, administration (ADR 0024, #557, `account.groups` #558) and agent tokens
+/// `meada ui reset-admin`, administration (#557, `account.groups` #558) and agent tokens
 /// (`account.token`, #560) and the verified login (`account.github`, `account.remove_github`,
 /// #561), with `account`, the route-level action of an account change refused before its body is
 /// read.
@@ -165,7 +165,7 @@ impl Audit {
     }
 
     /// Inserts the record of an action already decided, with its outcome and message, before its
-    /// answer is given (a sign-in, ADR 0024): the reason Postgres cannot be reached when the insert
+    /// answer is given (a sign-in): the reason Postgres cannot be reached when the insert
     /// fails, and then the answer is a 503 that gives nothing.
     #[cfg(feature = "accounts")]
     pub fn record(

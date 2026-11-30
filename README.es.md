@@ -104,7 +104,7 @@ Otros agentes: vea [Agentes y MCP](https://claudiomascaro.github.io/meada/es/mcp
 
 ## Estado
 
-Meada 1.0 entrega todo el alcance de la v1 del [ADR 0003](docs/adr/0003-v1-scope-and-roadmap.md):
+Meada 1.0 entrega todo el alcance de la v1:
 
 - **Contratos**: rutas HTTP, recursos declarados, documentos OpenAPI y AsyncAPI, colas y
   tópicos, paquetes.
@@ -112,7 +112,7 @@ Meada 1.0 entrega todo el alcance de la v1 del [ADR 0003](docs/adr/0003-v1-scope
   decisor opcional (`meada decide`).
 - **Análisis**: drift de forma, comunidades y procesos.
 - **Lenguajes en 1.0**: nueve: TypeScript, JavaScript, Python, Go, Rust, Java, Kotlin, C# y
-  Swift (#26 a #29, ADR 0003).
+  Swift (#26 a #29).
 
 **Promesa de estabilidad.** Desde 1.0 rige semver: un cambio incompatible en alguno de estos
 elementos exige una versión major.
@@ -176,7 +176,7 @@ jq -s '[.[] | (.calls[]? | select(.target) | {site: .id, target, kind: "calls"})
 
 El export es por repositorio: una organización ejecuta `meada export` en cada uno y une los
 resultados por la identidad de los símbolos. Los embeddings y cualquier paso con modelo quedan
-aguas abajo, fuera de Meada (invariante 1, [ADR 0002](docs/adr/0002-product-invariants.md)).
+aguas abajo, fuera de Meada: la indexación nunca llama a un LLM ni a la red.
 
 ## Documentación
 
@@ -205,7 +205,7 @@ El script de compilación genera una única gramática Kotlin a partir del parse
 - [Consola de administración en el navegador](./ui/README.es.md)
 - [Despliegue con Docker Compose y Helm](./deploy/README.es.md)
 - [Verificación y herramientas de mantenimiento](./scripts/README.es.md)
-- [Comparación de exportaciones y división de los mapas](./examples/README.es.md)
+- [Comparación de exportaciones](./examples/README.es.md)
 
 ### Invariantes globales
 

@@ -36,10 +36,10 @@ Use this template for writing the PR body:
 
 ## Sections
 
-Skip all preambles and keep prose brief. Use the user's domain language from `GLOSSARY.md`.
+Skip all preambles and keep prose brief. Use the user's domain language.
 
-Keep the body in a file: send it from there and check what GitHub holds against it
-(`docs/agents/issue-tracker.md`, **Check a PR body**), never by reading the whole PR back.
+Keep the body in a file: send it from there and check what GitHub holds against it, never by
+reading the whole PR back.
 
 ### Summary
 

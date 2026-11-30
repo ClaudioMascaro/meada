@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent #662 runtime probes. Keys: #662/#642 and base ADRs 0025/0026.
+"""Independent #662 runtime probes. Keys: #662/#642.
 
 No product readers or feature fixtures are imported. Every generated input, raw command,
 MCP result and complete export is retained. Run after independently building exact base/head.
@@ -29,7 +29,7 @@ def boutique_non_image_key(source, base):
     """Source-authorized A7 additions after the pinned pre-image binary.
 
     Keep every old consumer and process field. #668 adds two unresolved Secret
-    Manager reads; #667 adds one literal GCS provisioner; #661/ADR 0026 retain
+    Manager reads; #667 adds one literal GCS provisioner; #661 retains
     the AWS meaning of the generic final key `bucket`, even in a GCS backend,
     an `inferred` use whose level `meada export` writes since #844. #845 makes
     the one URL built on a base Meada does not read an unresolved consumer.

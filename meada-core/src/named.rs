@@ -1,4 +1,4 @@
-//! Named workspaces (ADR 0020, ADR 0021): the pure rules of the Y/A/B matrix and the entries of a
+//! Named workspaces: the pure rules of the Y/A/B matrix and the entries of a
 //! named version. What a caller may select, what a non-operator sees and what an answer shows are
 //! decided here from the sets the binary reads (the permissions set's eligible identities, the
 //! token's grant), so the console's server and the browser, compiled to WebAssembly, give one
@@ -89,7 +89,7 @@ pub fn identities(entries: &[Json]) -> Vec<String> {
         .collect()
 }
 
-/// What creating or extending a workspace from a selection gives (ADR 0020).
+/// What creating or extending a workspace from a selection gives.
 #[derive(Debug, PartialEq, Serialize)]
 pub struct Creation {
     pub allowed: bool,
@@ -114,12 +114,12 @@ pub fn creation(selected: &[String], eligible: &BTreeSet<String>, grant: &Grant)
     }
 }
 
-/// The version an operator's save stores (ADR 0021, contract 4): `current` in its order, each
+/// The version an operator's save stores: `current` in its order, each
 /// entry `grant` reads replaced by its form in `submitted` or dropped when `submitted` omits it,
 /// each entry outside the grant kept as it is, then the entries new to the workspace in
 /// `submitted` order. A save never drops what its author cannot read, and an operator cannot
-/// overwrite an entry it does not read by submitting its identity. It is ADR 0015's composition
-/// without owners or attribution: a named entry holds neither.
+/// overwrite an entry it does not read by submitting its identity. It is the composition of
+/// `authorize::compose_entries` without owners or attribution: a named entry holds neither.
 pub fn compose(grant: &Grant, current: &[Json], submitted: &[Json]) -> Vec<Json> {
     crate::authorize::compose_entries(grant, None, None, "", current, submitted)
 }
@@ -185,7 +185,7 @@ pub fn diff(before: &[Json], after: &[Json]) -> crate::workspace::Diff {
     diff
 }
 
-/// Whether a caller sees a workspace of `entries` at all (the discovery rule of ADR 0020): its
+/// Whether a caller sees a workspace of `entries` at all (the discovery rule): its
 /// operators and the platform administrator always, anyone else only when its grant reads every
 /// entry. Names, descriptions and counts are not bounded by repository grants, so a partly
 /// readable workspace is not shown filtered.
@@ -211,7 +211,7 @@ pub fn shown(operates: bool, entries: &[String], grant: &Grant, from: &str, to: 
     answers(operates, entries, grant, from) && answers(operates, entries, grant, to)
 }
 
-/// The sponsor rule (ADR 0021): the entries no operator holds an accepted role on, where each
+/// The sponsor rule: the entries no operator holds an accepted role on, where each
 /// element of `operators` is the identities one operator is eligible for. An excluded entry is
 /// not fetched on its workspace's account.
 pub fn unsponsored(entries: &[String], operators: &[BTreeSet<String>]) -> Vec<String> {

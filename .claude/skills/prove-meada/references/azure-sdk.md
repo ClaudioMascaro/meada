@@ -7,7 +7,7 @@ python3 "$S/azure-sdk.py" --head-bin "$RUN/bin/meada-head" --run "$RUN/azure-sdk
 ```
 
 `--seed-only` writes all neutral repositories, source hashes and explicit whole-role oracles
-before product answers. The answer keys are #670/#642, ADR0026's adopted operation matrix
+before product answers. The answer keys are #670/#642
 and the official SDK API inventory, never product output or a newly blessed golden. The
 script's checks are scaffolding from the implementing agent; a fresh checker owns the verdict.
 

@@ -2,8 +2,8 @@
 
 Run `python3 $S/azure.py --head-bin BIN --run DIR --http`. The probe generates neutral
 sibling repositories independently of feature fixtures and hashes the inputs. Answer keys
-are #669/#642 and ADR 0026's physical identities, exact ARM identifiers, inferred typed keys
-and workload-scoped environment rule. HTTP is parity with stdio; the script checks the whole
+are #669/#642: physical identities, exact ARM identifiers, inferred typed keys
+and the workload-scoped environment rule. HTTP is parity with stdio; the script checks the whole
 use/provision sets and saves raw exports, status and query answers. A script pass is evidence,
 not the independent verdict.
 

@@ -1,7 +1,7 @@
 # Anchored names (#674)
 
-This extends the existing app workflow, not a migration. Answer keys are ticket #674,
-parent #642 and ADR 0026 at the base commit. The driver generates its own neutral Terraform,
+This extends the existing app workflow, not a migration. Answer keys are ticket #674 and
+parent #642. The driver generates its own neutral Terraform,
 SDK, declaration, Compose and workflow inputs, never importing feature fixtures or goldens.
 It retains input hashes, complete exports, CLI choices, stale/restore responses and raw MCP
 answers. An independent checker must review its assertions against those answer keys.

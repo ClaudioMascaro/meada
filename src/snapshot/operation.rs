@@ -1,4 +1,4 @@
-//! The operations on the generation pointer and the fence (ADR 0014, feature `refresh-lock`):
+//! The operations on the generation pointer and the fence (feature `refresh-lock`):
 //! `meada snapshot pointer set`, `retain` and `drop`, and `meada snapshot fence recover`, which
 //! the console calls too. Each checks its arguments, takes the refresh lock as `meada snapshot lock` does
 //! (`lock::acquire`: a fresh token, the holder naming the operation and its author, its own

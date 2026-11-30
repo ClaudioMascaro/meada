@@ -1,4 +1,4 @@
-//! `meada workspaces` (#343, ADR 0021 contract 4): the command-line twins of the console's
+//! `meada workspaces` (#343): the command-line twins of the console's
 //! workspace operations, acting as the platform administrator with `cli:<login>@<host>` as the
 //! actor, as `meada workspace` does. The CLI holds the bootstrap manifest's Postgres and store
 //! credentials, so it is the global operator, and it asks the same atomic boundary

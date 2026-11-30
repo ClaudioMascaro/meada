@@ -1,7 +1,7 @@
 # The release evidence brief
 
 Who writes the release pull request's Evidence: a fresh agent that made none of the changes under
-release (ADR 0029). Copy the block below to a file outside the tree, fill every `<...>`, and launch
+release. Copy the block below to a file outside the tree, fill every `<...>`, and launch
 the agent with `Read <that file> and follow it exactly.` It holds the run and its inputs, never your
 reading of the diff. `<W>` is the checkout it reads the skill and the commits from.
 
@@ -21,7 +21,7 @@ release. Report in English.
 ## Protocol
 
 Read `<W>/.claude/skills/prove-meada/references/release-diff.md` whole: how each comparison works
-and what holds a tag. Links and orphan lines can hold it (ADR 0029). Calls rows and cost hold
+and what holds a tag. Links and orphan lines can hold it. Calls rows and cost hold
 nothing: you report them, and the maintainer decides.
 
 Corpus source: each entry's URL and commit are in `<W>/.claude/skills/prove-meada/scripts/`

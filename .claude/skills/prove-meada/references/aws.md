@@ -2,8 +2,8 @@
 
 This extends the permanent app skill through `/create-prove-it`, rather than introducing a
 second skill. The CLI and MCP stdio are the primary surfaces. MCP HTTP copies stdio. The
-answer keys for the new flows are maintainer issue #658, its parent #642 and ADR 0025/0026 at
-the brief's base, never the feature's type table, tests or goldens. Fetch both issues and their
+answer keys for the new flows are maintainer issue #658 and its parent #642,
+never the feature's type table, tests or goldens. Fetch both issues and their
 comments at run time. The issue wins if these instructions and it disagree.
 
 ## Method selection
@@ -13,7 +13,7 @@ that scope; no new external service or credential is needed for indexing local r
 
 | Method | Surface | Answer key | Catches | Misses | Setup / run | Reachable |
 | --- | --- | --- | --- | --- | --- | --- |
-| Independent neutral input | CLI export and status, MCP context and trace | 4: #658/#642 and base ADRs, maintainer | Missing AWS identities, false provisioners, missing subscriptions, wrong filtered levels, one-way traversal, SecureString leaks, absent orphan names | SDK forms delivered by separate tickets | none / seconds | supplied local binaries |
+| Independent neutral input | CLI export and status, MCP context and trace | 4: #658/#642, maintainer | Missing AWS identities, false provisioners, missing subscriptions, wrong filtered levels, one-way traversal, SecureString leaks, absent orphan names | SDK forms delivered by separate tickets | none / seconds | supplied local binaries |
 | Transport parity | MCP HTTP | 1: the same binary over stdio, plus the spec checks above | Server-mode omissions and transport-specific answers | A mistake both transports share | ephemeral local server / seconds | loopback socket |
 | Same-size edit and restore | CLI export | 4: names and subscription source must follow the edited IaC | Stale resource names or subscription links | Unmodified shapes | none / seconds | generated copy only |
 | Existing-flow parity | CLI export, MCP context and trace | 1: supplied base binary on identical code-only input | Shared-code regressions on a neutral code flow | Other languages and surfaces | none / seconds | supplied base binary; corpus suite also required by Scope |
@@ -80,7 +80,7 @@ with exact source key locations; physical-name declarations and unresolved refer
 not add uses. The full rows are checked separately from the unchanged application sides.
 In particular, the refused topic's SQS ARN is still a config use of `channel::sqs::signal`,
 which has no provisioner. The S3 ARN target establishes a config use but no S3 orphan group
-because no S3 provisioner is in scope. These effects follow ADR 0026, not route acceptance.
+because no S3 provisioner is in scope. These effects follow #642, not route acceptance.
 Orphan assertions require
 the complete #657 status set and row count: one unused provisioner and one missing use for
 each generated AWS group, plus the unprovisioned default EventBridge and config SQS sources.
@@ -115,7 +115,7 @@ socket; HTTP needs local loopback access and records its own started and stopped
 
 ## Focused JSON SecureString supplement
 
-ADR 0025 includes Terraform `.tf.json` and OpenTofu `.tofu.json`. The #658 SecureString
+#642 includes Terraform `.tf.json` and OpenTofu `.tofu.json`. The #658 SecureString
 criterion applies to both formats. When review discovers a format omitted from the main
 probe, drive this separate focused mode on the final rebuilt HEAD, without rerunning the
 whole AWS flow:

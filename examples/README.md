@@ -1,18 +1,18 @@
 # Exemplos de manutenção
 
-Dois executáveis auxiliam a revisão de exportações e a manutenção do mapa do repositório.
+Um executável auxilia a revisão de exportações.
 
 ## Interface
 
-`golden_diff` compara exportações por seção e identidade. `split_agents` separa um documento por títulos de segundo nível. `[golden_diff.rs:diff_docs]` `[split_agents.rs:split]`
+`golden_diff` compara exportações por seção e identidade. `[golden_diff.rs:diff_docs]`
 
 ## Invariantes
 
-O divisor recusa sobrescrever uma parte cujo conteúdo difere da divisão proposta. A comparação `A...B` exige um ancestral comum disponível no clone. `[golden_diff.rs:resolve]` `[split_agents.rs:main]`
+A comparação `A...B` exige um ancestral comum disponível no clone. `[golden_diff.rs:resolve]`
 
 ## Efeitos colaterais
 
-O comparador lê revisões do Git. O divisor escreve o índice e os arquivos das seções. `[golden_diff.rs:git]` `[split_agents.rs:main]`
+O comparador lê revisões do Git. `[golden_diff.rs:git]`
 
 ## Verificação
 

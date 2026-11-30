@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Source-authored #668 supplementary public-surface controls, no SDK runtime/network.
 
-Expected roles/names below follow ADR0026 and the official inventory. Product fixtures,
+Expected roles/names below follow #668 and the official inventory. Product fixtures,
 implementation tables and previous answers are not used to author these sources.
 """
 import argparse
@@ -553,7 +553,7 @@ resource "google_pubsub_subscription" "wrong" {
                     "consumers": ["resource::gcs", "channel::pubsub", "resource::gcs"],
                     "provisions": 0,
                 },
-                "answer_key": "#663/#668, ADR0005/0026: workload-local env; Pub/Sub operation subtype; typed-resource compatibility. Side-only env never reaches the main image.",
+                "answer_key": "#663/#668: workload-local env; Pub/Sub operation subtype; typed-resource compatibility. Side-only env never reaches the main image.",
             },
             indent=2,
         )
@@ -840,7 +840,7 @@ def main():
                 "source_hashes": inputs,
                 "cases": CASES,
                 "links": {group: link_key(group) for group in SOURCES},
-                "answer_key": "ADR0026/#668; official SDK operation and identity forms; no candidate result supplies the expected roles/names",
+                "answer_key": "#668; official SDK operation and identity forms; no candidate result supplies the expected roles/names",
                 "note": "Double-await and incompatible typed-call controls are deliberately invalid SDK uses; Meada parses syntax without compiling or executing it.",
             },
             indent=2,

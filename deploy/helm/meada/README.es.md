@@ -148,7 +148,7 @@ por pruebas HTTP/Rust y no se simula con un IdP dentro del cluster.
 ## Postgres e identidad empresarial, opcional
 
 `values-identity.yaml` (sobre `values-console.yaml`) activa la capa de datos y la identidad
-empresarial (ADR 0016): `modules.postgres`, `modules.githubApp`, `modules.oidc.github`,
+empresarial: `modules.postgres`, `modules.githubApp`, `modules.oidc.github`,
 `modules.directory` y, comentado, `modules.oidc.type: entra` con `entra.overage: directory`. Todo
 viene desactivado por defecto y no se renderiza nada de Postgres. Las URL (que llevan contraseñas),
 la clave de la App y el token SCIM salen solo de Secrets: `meada-postgres` (claves `migrate-url`,
@@ -198,7 +198,7 @@ helm upgrade --install meada deploy/helm/meada -f deploy/helm/meada/values-conso
 
 ## Cuentas locales, opcional
 
-Una consola con escritura no exige un proveedor de identidad (ADR 0024). `values-accounts.yaml`, usado
+Una consola con escritura no exige un proveedor de identidad. `values-accounts.yaml`, usado
 solo (`values-console.yaml` enciende OIDC), activa `modules.accounts`, `modules.postgres` y
 `console.operations`: usuarios y contraseñas viven en el Postgres de Meada, la consola firma tokens de
 sesión y emite tokens de agente, y los nodos los admiten sin bearer estático.

@@ -1,6 +1,6 @@
 # GCP infrastructure and Cloud Run (#667)
 
-Answer key: #667/#642 and ADR 0026's identity, subscription, level and scope rules, read at
+Answer key: #667/#642, read at
 proof time. This extends the existing app skill through create-prove-it.
 
 ```bash

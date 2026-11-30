@@ -2336,7 +2336,7 @@ pub fn contract_summaries() -> usize {
 }
 
 /// How many files this thread's refreshes have parsed for their values (`valued`), past the
-/// values cache (ADR 0027). Test-only: no command, option or setting reads it.
+/// values cache. Test-only: no command, option or setting reads it.
 #[doc(hidden)]
 pub fn value_parses() -> usize {
     VALUE_PARSES.get()

@@ -20,8 +20,8 @@ verdict. The PR Evidence names the reviewed receipt and CI artifact.
 
 ## Answer keys and methods
 
-New role names, directions, provisioning roots, keyboard access and legend answer to #675,
-parent #642 and ADR 0026 (rung 4, maintainer). The independent checker reads those specs at run
+New role names, directions, provisioning roots, keyboard access and legend answer to #675
+and parent #642 (rung 4, maintainer). The independent checker reads those specs at run
 time and inspects the neutral source files. Complete API export bytes copy the CLI on exactly
 the same manifest and repository (rung 1); the playground copies the captured console query
 answer unchanged (rung 1). Existing graph behavior answers to the unchanged chain goldens and

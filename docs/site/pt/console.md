@@ -99,7 +99,7 @@ O navegador precisa alcançar os metadados e o endpoint de token do issuer, com 
 
 ## Contas locais
 
-Sem um provedor de identidade, a console pode autenticar as próprias contas (feature `accounts`, parte de `cloud`; ADR 0024). `[accounts]` exige `[postgres]` e só fica junto de `[oidc]` como break glass (abaixo):
+Sem um provedor de identidade, a console pode autenticar as próprias contas (feature `accounts`, parte de `cloud`). `[accounts]` exige `[postgres]` e só fica junto de `[oidc]` como break glass (abaixo):
 
 ```toml
 [accounts]
@@ -126,7 +126,7 @@ Os grupos de uma conta vêm do operador global (`"groups"` na criação, e `{"ac
 "platform" = ["*"]
 ```
 
-Sem a tabela, toda conta local lê todos os repositórios. Com ela, a concessão de uma sessão local é o que os grupos do token concedem, e limita cada visão (o manifesto, o workspace e as versões, o store, os repositórios, as credenciais, o playground, os exports e o grafo) como a de um provedor de identidade; o operador global lê tudo. Um leitor cujo grupo é dono de uma entrada da versão atual do workspace que a sua concessão lê é operador de time (ADR 0015): `session` lista os times, e ele salva e aplica as entradas do time. O token de sessão leva os grupos: uma mudança vale para as escritas na hora (a linha da conta é lida antes) e para as leituras no próximo login. Com `[accounts]`, `GET /api/v1/admission` mostra o modo (`accounts` ou `break_glass`), a impressão digital da chave pública (`blake3:` e o hash BLAKE3 da chave Ed25519 crua, como `openssl pkey -pubin -in meada-signing.pub.pem -outform DER | tail -c 32 | b3sum` calcula) e a tabela de grupos limitada pela concessão de quem pergunta.
+Sem a tabela, toda conta local lê todos os repositórios. Com ela, a concessão de uma sessão local é o que os grupos do token concedem, e limita cada visão (o manifesto, o workspace e as versões, o store, os repositórios, as credenciais, o playground, os exports e o grafo) como a de um provedor de identidade; o operador global lê tudo. Um leitor cujo grupo é dono de uma entrada da versão atual do workspace que a sua concessão lê é operador de time: `session` lista os times, e ele salva e aplica as entradas do time. O token de sessão leva os grupos: uma mudança vale para as escritas na hora (a linha da conta é lida antes) e para as leituras no próximo login. Com `[accounts]`, `GET /api/v1/admission` mostra o modo (`accounts` ou `break_glass`), a impressão digital da chave pública (`blake3:` e o hash BLAKE3 da chave Ed25519 crua, como `openssl pkey -pubin -in meada-signing.pub.pem -outform DER | tail -c 32 | b3sum` calcula) e a tabela de grupos limitada pela concessão de quem pergunta.
 
 No navegador, `"sign_in": "accounts"` faz a console mostrar a própria página de entrada em vez do redirecionamento do provedor de identidade. Uma entrada que precisa trocar a senha vai direto a uma página que pede a senha atual e a nova duas vezes, mostra a regra que a recusa nomeia e não oferece mais nada até a troca dar certo, e então abre o workspace. O token de sessão fica no `sessionStorage` da aba (nunca em `localStorage`, numa URL ou num log), é enviado como bearer e é esquecido ao sair, em qualquer 401 que não seja uma senha recusada (a console volta à entrada) e quando a aba fecha. A página de perfil oferece a troca voluntária de senha e a saída. O texto está em português e inglês.
 

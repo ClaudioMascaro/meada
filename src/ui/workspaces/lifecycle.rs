@@ -6,7 +6,7 @@ use super::*;
 use crate::workspaces::Authority;
 use crate::workspaces::lifecycle::{self as ops, Error, Op, Target};
 
-// ponytail: the request bodies of the lifecycle routes (ADR 0021): a save carries a manifest of
+// ponytail: the request bodies of the lifecycle routes: a save carries a manifest of
 // at most 64 KiB and a message, the others a few short fields.
 const APPLY_BODY_MAX: usize = 1 << 10;
 const RENAME_BODY_MAX: usize = 4 << 10;

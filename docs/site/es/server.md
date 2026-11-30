@@ -88,7 +88,7 @@ Para empezar, activa las [cuentas locales](console.md#cuentas-locales): la conso
 
 ## Decidir en un pipeline
 
-El servidor no ejecuta ningún modelo (invariantes 2 y 6 del [ADR 0002](https://github.com/ClaudioMascaro/meada/blob/main/docs/adr/0002-product-invariants.md); el
+El servidor no ejecuta ningún modelo (el
 razonamiento está en [`.out-of-scope/server-side-decider.md`](https://github.com/ClaudioMascaro/meada/blob/main/.out-of-scope/server-side-decider.md)). Los ítems abiertos se deciden donde
 [`meada decide --decider`](decisions.md#decisor-por-modelo) ya corre, como un paso sobre un clon
 del repositorio (un job de CI, una activity de workflow), contra tu propio gateway de modelos:

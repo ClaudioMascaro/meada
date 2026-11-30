@@ -1605,7 +1605,7 @@ read, and text in `echo`, in a string or in a comment gives no side. `pip instal
 consumer of `package::pypi::<name>` when a repository of the workspace provides the package, with
 the range as written: `context` on the package lists the CI step, and a single provider links
 `inferred`, its reason starting with `the name alone matched`: the install names no origin, and a
-fork or a copy of a public package may hold the name (ADR 0029). A path, a URL, `-e`, the file of
+fork or a copy of a public package may hold the name. A path, a URL, `-e`, the file of
 `-r` and the value of an option give no side. A name with a part no literal `env` gives (`shared-${{
 vars.X }}`) is a pattern, linked `inferred` to the one package it fits; a whole name like that (`pip
 install $PKG`) is an unresolved consumer where the workspace provides a PyPI package, an open item
@@ -1619,7 +1619,7 @@ one.
 **Programs.** A CI step whose command is a console script of a PyPI package of the workspace (a
 name under `[project.scripts]` or `[tool.poetry.scripts]`) starts that program: the CI step
 consumes the package, and its link goes on to the function the script names. The package is
-matched by its name alone, so the link is `inferred` at best (ADR 0029); the level and the reason
+matched by its name alone, so the link is `inferred` at best; the level and the reason
 say how sure Meada is of the package that runs:
 
 | Evidence | Level |
