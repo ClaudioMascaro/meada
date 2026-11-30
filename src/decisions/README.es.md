@@ -16,7 +16,7 @@ Un proveedor solo es elegible si su contrato admite elegir el sitio. `tracked_ca
 
 ## Efectos secundarios
 
-Lee archivos del repositorio mediante la caché recibida; no crea checkout ni índice y no escribe nada. `[continuity.rs:tracked_caller]`
+Lee archivos del repositorio mediante la caché recibida; no crea checkout ni índice y no escribe nada. `[continuity.rs:Witnesses]`
 
 ## Verificación
 

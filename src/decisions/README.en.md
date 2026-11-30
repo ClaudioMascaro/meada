@@ -16,7 +16,7 @@ A provider is eligible only when its contract allows a choice of site. `tracked_
 
 ## Side effects
 
-Reads repository files through the cache it is given; creates no checkout or index and writes nothing. `[continuity.rs:tracked_caller]`
+Reads repository files through the cache it is given; creates no checkout or index and writes nothing. `[continuity.rs:Witnesses]`
 
 ## Verification
 

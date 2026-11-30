@@ -16,7 +16,7 @@ Um provedor só é elegível se o seu contrato aceita escolha de local. `tracked
 
 ## Efeitos colaterais
 
-Lê arquivos do repositório pelo cache recebido; não cria checkout nem índice e não escreve nada. `[continuity.rs:tracked_caller]`
+Lê arquivos do repositório pelo cache recebido; não cria checkout nem índice e não escreve nada. `[continuity.rs:Witnesses]`
 
 ## Verificação
 

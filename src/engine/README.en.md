@@ -16,7 +16,7 @@
 
 ## Side effects
 
-The methods refresh the index before reading. `review_changes` reads Git and writes its answer to the output it is given. `move_text` reads `meada.decisions.toml` and returns the new text without writing it. `[decision_review.rs:review_changes]` `[decision_review.rs:move_text]`
+The methods that compare with the current index refresh it before reading; `saved` only reads the loaded choices. `review_changes` reads Git, creates a temporary checkout of the base revision at `.meada/review-<pid>-<n>` with an index of its own, removed when it ends, and writes its answer to the output it is given. `move_text` reads `meada.decisions.toml` and returns the new text without writing it. `[decision_review.rs:review_changes]` `[../repo.rs:review_checkout]` `[decision_review.rs:move_text]`
 
 ## Verification
 

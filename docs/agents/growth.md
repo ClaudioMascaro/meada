@@ -6,8 +6,9 @@ direction: when a sign fires, the change that adds code also moves the code one 
 PR names the move as its follow-up issue.
 
 The examples are files on `main` when this page was written. Sizes go stale; the command for each
-sign does not. The last part, [What every stage keeps](#what-every-stage-keeps), holds the rules a
-change follows at any stage: a reviewer applies them to a diff. Terms are `GLOSSARY.md`'s.
+sign does not. The last part, [What every stage keeps](#what-every-stage-keeps), holds the
+judgement rules a change follows at any stage, what `cargo fmt`, `clippy`, the tests and the hooks
+cannot check: the `code-review` skill and every per-ticket reviewer apply them to a diff. Terms are `GLOSSARY.md`'s.
 
 ## Measuring a sign
 
@@ -32,15 +33,15 @@ The default line sign for any file is 2,000 code lines. A family below may set i
 
 ## Language packs (`src/lang/`)
 
-1. **One file per language** implementing `LanguagePack` (33 methods, 30 with a default, in
+1. **One file per language** implementing `LanguagePack` (33 methods, 29 with a default, in
    `src/lang/mod.rs`) and listed in `PACKS`. Today: `kotlin.rs` (2,338 code lines), `csharp.rs`
    (2,102), `java.rs` (1,682).
 2. **Sign**: past 2,000 code lines, or a second concern with its own state (module discovery,
    receiver typing, value reading, type uses). **Next**: a folder of concerns behind the pack
    file, which keeps the `LanguagePack` impl as the facade. Today: `ts.rs` with `ts/globals.rs`,
    `receivers.rs`, `references.rs`, `types.rs`, `uses.rs`; `go.rs` with `go/build.rs`,
-   `modfile.rs`, `values.rs`; `rust.rs` with `rust/` (six concerns); `python.rs` and `swift.rs`
-   with their manifest and value readers. `ts.rs` still holds 2,702 code lines and `rust.rs`
+   `modfile.rs`, `values.rs`; `rust.rs` with `rust/` (six concerns); `python.rs` with
+   `python/pyproject.rs`; `swift.rs` with `swift/manifest.rs` and `values.rs`. `ts.rs` still holds 2,702 code lines and `rust.rs`
    1,886: the move is half done when the pack file keeps more than the facade.
 3. **Sign**: the same reading written in two packs. **Next**: a shared reader outside the packs,
    used by each. Today: `src/jvm/` (the Maven and Gradle readers, the Spring configuration
@@ -50,13 +51,45 @@ The default line sign for any file is 2,000 code lines. A family below may set i
    needs moves to `names.rs`, not into `jvm/`. An ecosystem's rule stays in `package/maven.rs`
    and a library form in its kind (`http/java*`, `channel/java.rs`); either one in `jvm/` is a
    finding, and so is a JVM reader a second module copies instead of sharing.
-- At every stage a pack holds syntax and value evaluation, never a library's table or form: the
-  forms of the libraries a kind reads (web frameworks, HTTP clients, brokers) live under the kind,
-  one module per language. Each `&[&str]` table a pack names by a `const` or `static` is listed
-  with its class (`syntax`, `runtime`, or `exception` with its reason) in
-  `every_str_table_in_a_pack_is_listed_with_its_class` (`src/lang/mod.rs`), so a new one is a
-  decision visible in review. The decided exceptions are there and in the comment above each
-  table (`VERBS`, `GLOBAL_URL`, `CONFIG_READS`, `ENVIRONMENT_READ` ...).
+- At every stage a language pack holds syntax and value evaluation, no library table and no library form. A
+  `&[&str]` or `[&str; N]` table in a pack is of one of three classes: `syntax` (the language's grammar:
+  `FUNCTIONS`, `DECLARATION_KEYWORDS`), `runtime` (the language's own library that value
+  evaluation passes through: string methods, environment reads, standard macros, collection
+  callbacks, default imports, build constraints, and the methods of Java's `Class` that read a
+  field by name, which the pack alone can find in the bytes behind a Unicode escape) or `exception` (a library table the pack keeps
+  for a decided reason, below). The forms of the libraries a kind reads (web frameworks and HTTP
+  clients, message brokers) live under the kind, one module per language
+  (`http/<language>.rs`, `channel/<language>.rs`); a form may live in a submodule of that module
+  (`http/rust/frameworks.rs`). A table or a form of a library in a pack is a finding, and the
+  kind owns it. Six exceptions are decided. The Rust pack folds `Method::GET` constants at
+  parse time (`METHOD_CRATES` and `VERBS`) and keeps them, `VERBS` being the one pack constant table
+  a kind reads, besides the TypeScript pack's `GLOBAL_URL`, the callee it gives a two-argument
+  `new URL` of the runtime global, which the file's own declarations decide; the Go pack folds `net/http`'s `MethodGet`-style constants the same way, gated on
+  the file's `net/http` import (`METHODS` in `lang/go/values.rs`); and the Rust pack keeps
+  `ROUTE_ATTRIBUTES`, because which attributes it emits as calls that decorate a function
+  (`Call::decorates`) is a syntax decision a kind cannot take after the fact without a hook from
+  pack to kind; the TypeScript pack keeps `RESPONSES` (`Promise`, `NextResponse`) and `INFERS`
+  (`infer`, `output`, `TypeOf`) in `lang/ts/types.rs`, because it unwraps a handler's declared
+  return type at parse time to reach the schema a type infers (`z.infer<typeof S>`, io-ts
+  `t.TypeOf<typeof S>`), which no kind can do after the fact, and those are the words that walk
+  reads. The Go pack reads the `env:"X"` and `envconfig:"X"` struct tags as environment reads
+  (`tagged` in `lang/go/values.rs`, #618), and the Python pack reads the fields of a
+  pydantic-settings `BaseSettings` class as environment reads (`settings_consts` in
+  `lang/python.rs`, #619), because the read happens where the field is selected, which no kind
+  can see after the fact. A pack may recognise the one call that reads the platform's
+  environment, as a form and not a table: Java's and Kotlin's `System.getenv` (`getenv` in
+  `lang/java.rs` and `lang/kotlin.rs`) and C#'s `GetEnvironmentVariable` (`ENVIRONMENT_READ` in
+  `lang/csharp.rs`, which leaves the kind to decide whether the `Environment` is the
+  framework's). The TypeScript pack also keeps Backstage's `config.getString('a.b')` and
+  `getOptionalString` as an `exception` table (`CONFIG_READS` in `lang/ts.rs`, #617): the call
+  is a config read the kind (`http/ts/config.rs`) looks up in `app-config*.yaml`. C# also keeps
+  the trims of `System.String` (`TRIMS`) as runtime. The tables of known outside members
+  (`LanguagePack::known_outside`) are runtime, apart from Swift's entry for Vapor's
+  `RouteCollection`, an exception decided in ADR 0019. The test in `lang/mod.rs`
+  (`every_str_table_in_a_pack_is_listed_with_its_class`) lists every such `&[&str]` table named
+  by a `const` or `static` with its class (a `known_outside` table is a literal its method
+  returns), so a new one is a decision visible in review: a table anywhere else in a pack is a
+  finding.
 
 ## Language-specific state in shared code
 
@@ -88,10 +121,11 @@ The registry stage is already here: the `ContractKind` trait and `KINDS`
 - Across the stages, a kind's rule lives in its own files behind `ContractKind`. The engine, the
   items, the decisions, the trace, the entry points and the extraction loop of the index writer
   ask the seam (`contract::kind_of`, `shown`, `serves`, `place` and the other free functions) and
-  import no kind module. A behaviour every kind needs is a trait method with a default. The only
+  import no kind module; a hook added to one of them, or a kind's step added to the extraction
+  loop, is a finding. A behaviour every kind needs is a trait method with a default. The only
   places a kind is named outside its files are what cannot be a question: a stored field, the
-  manifest and tsconfig rows the index writer stores, the phrase in the MCP `search` doc string,
-  a variant of `entry::EntryKind`, a reader in `document`.
+  manifest and tsconfig rows the index writer stores as the stored format, the phrase in the MCP
+  `search` doc string, a variant of `entry::EntryKind`, a reader in `document`.
 
 ## Package ecosystems (`src/package.rs`)
 
@@ -104,7 +138,8 @@ The registry stage is here too: the `Ecosystem` trait and `ECOSYSTEMS` (`Npm`, `
    2,000 code lines. **Next**: a folder for it. Today: `package/npm/`, `package/swiftpm/`.
 - The shared package steps ask the trait, and the index writer asks the seam's free functions
   (`programs`, `inherit`, `is_manifest`, `read_manifest`); neither imports an ecosystem module
-  nor names an ecosystem. `src/package.rs` itself holds 2,050 code lines: its shared steps are
+  nor names an ecosystem, and an arm for one added to the shared code is a finding.
+  `src/package.rs` itself holds 2,050 code lines: its shared steps are
   the next candidate for the core-passes split below.
 
 ## Readers of a source (`src/iac/`, `src/image/`, `src/kube/`, `src/document/`)
@@ -174,14 +209,16 @@ arm carrying English, pt-BR and Spanish; 67 files under `src/` use it.
 1. **A module of the binary**.
 2. **Sign**: the module is needed by the console through WASM, or must stay deterministic and
    free of I/O for a second consumer. **Next**: it moves to `meada-core`. Today:
-   `meada-core/src/export.rs`, `render.rs`, `search.rs`, `trace.rs`. A decision more than one
-   surface makes (console, node, CLI, browser), such as access, visibility or text validation,
-   is one function in `meada-core` that every surface calls; the browser reaches it through the
-   WebAssembly export (`meada-core/src/wasm.rs`). Today: `meada_core::effective::effective` and
-   the checks and access helpers of `meada_core::named` (`visible`). A second copy, in TypeScript
-   or another Rust module, is a review finding.
+   `meada-core/src/export.rs`, `render.rs`, `search.rs`, `trace.rs`.
 3. **Sign**: a module serves only the cloud deployment. **Next**: behind its cargo feature in
    `src/lib.rs` (`accounts`, `snapshot`, `valkey` ...), checked by `scripts/clippy-features`.
+- At every stage, a decision that more than one surface makes (console, node, CLI, browser),
+  such as access, visibility or text validation, is one function in `meada-core`. Every surface
+  calls it; the browser reaches it through the WebAssembly export (`meada-core/src/wasm.rs`),
+  needed only when the browser decides too. Today: `meada_core::effective::effective` (the
+  console calls it and the browser reaches it through the export) and the functions in
+  `meada_core::named` (the name, description and message checks, and the access helpers such as
+  `visible`). A second copy, in TypeScript or another Rust module, is a review finding.
 
 ## What every stage keeps
 
@@ -210,7 +247,7 @@ to "certain or absent" (the fork's reader may be right) that covers what Terrafo
 variable with a block in a file only OpenTofu reads (`.tofu`, `.tofu.json`), declaring or
 overriding, has no whole Terraform answer to follow, and is unresolved where the two rules
 differ; declared in a file Terraform reads, it is Terraform's reading where OpenTofu refuses the
-directory (#767). The PR names the difference.
+directory (#767). The difference is a `ponytail:` comment at the rule that follows Terraform.
 
 ### Exactly N, only X
 
@@ -390,7 +427,10 @@ In #704 the calls of one `meada mcp` server waited for its own refresh on SQLite
 timeout: a refresh longer than the timer failed every call behind it. One fix moved the
 refreshes to a `Condvar` (`FLIGHTS` in `src/index.rs`) but left the statements of a call's open
 and queries on the timer, and the same reply came back until they got a busy handler that waits
-while a refresh is in flight (`wait`). A wait that breaks this is a review finding.
+while a refresh is in flight (`wait`). A wait that breaks this is a review finding. One is left
+from #704 to move off the timer: a run's own commit still waits 10 s for the reads other calls
+have in flight, and one read longer than that fails the run, and the calls sharing it, with
+`database is locked`.
 
 ### Claims the diff adds
 

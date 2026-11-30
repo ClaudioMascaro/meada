@@ -16,7 +16,7 @@ Métodos do `Engine` que leem as escolhas salvas em `meada.decisions.toml` contr
 
 ## Efeitos colaterais
 
-Os métodos atualizam o índice antes de ler. `review_changes` lê o Git e escreve a resposta na saída recebida. `move_text` lê `meada.decisions.toml` e devolve o texto novo, sem gravar. `[decision_review.rs:review_changes]` `[decision_review.rs:move_text]`
+Os métodos que comparam com o índice atual o atualizam antes de ler; `saved` só lê as escolhas carregadas. `review_changes` lê o Git, cria um checkout temporário da revisão base em `.meada/review-<pid>-<n>` com um índice próprio, apagado ao terminar, e escreve a resposta na saída recebida. `move_text` lê `meada.decisions.toml` e devolve o texto novo, sem gravar. `[decision_review.rs:review_changes]` `[../repo.rs:review_checkout]` `[decision_review.rs:move_text]`
 
 ## Verificação
 
