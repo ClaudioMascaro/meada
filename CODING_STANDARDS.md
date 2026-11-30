@@ -241,8 +241,7 @@ Check each claim a diff adds at its source, never against the ticket's wording:
 - A citation (a file, a constant, a test, "X derives from Y") is opened and confirmed at the
   cited place.
 - A rule is checked by asking which action clears it: read the code or the test that produces
-  or guards the artefact (for a `docs/agents` file, the test in `tests/it/docs.rs` that names
-  it). "Re-bless" with no producer found, or a sentence placed where that test expects other
+  or guards the artefact (for a doc, the test in `tests/it/docs.rs` that reads it). "Re-bless" with no producer found, or a sentence placed where that test expects other
   text, is a finding.
 - A cause or a cost (a doc, a code comment or a PR body saying why a run failed, or how much a
   change costs) is traced to the run or the test that isolates it: the verifier's report, a
@@ -269,7 +268,7 @@ updates `docs/site/*/capabilities.md` and `docs/user-guide{,.en,.es}.md` togethe
 
 A change to what the code relies on updates, in the same change, the contract `README.md` of
 each directory it touches (Interface, Invariants, Side effects), with its `README.en.md` and
-`README.es.md`. A new directory gets its contract, and its parent's lists it under Components.
+`README.es.md`. A new directory gets its contract, and its parent's README links it.
 
 - A value the index now stores (a table, a column, a field of a stored summary) changes the
   stored format. A diff that adds a form to a stored field and leaves `tests/golden/schema.txt`

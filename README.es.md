@@ -205,7 +205,7 @@ El script de compilación genera una única gramática Kotlin a partir del parse
 - [Consola de administración en el navegador](./ui/README.es.md)
 - [Despliegue con Docker Compose y Helm](./deploy/README.es.md)
 - [Verificación y herramientas de mantenimiento](./scripts/README.es.md)
-- [Comparación de exportaciones y división de los mapas](./examples/README.es.md)
+- [Comparación de exportaciones](./examples/README.es.md)
 
 ### Invariantes globales
 

@@ -104,14 +104,13 @@ write tools; one index per repository; determinism) live in
 - Prose separates clauses with commas, colons or parentheses rather than em dashes.
 - Decisions are recorded as ADRs in `docs/adr/`.
 - Domain terms are defined in `GLOSSARY.md`. Use them in code, docs and issues.
-- Each source directory's `README.md` is its contract (Interface, Invariants, Side effects, the
-  EGM bootstrap pattern): read the one of the directory you change, and update it when the
-  change alters what it states.
+- Each source directory's `README.md` is its contract (Interface, Invariants, Side effects):
+  read the one of the directory you change, and update it when the change alters what it states.
 - Where the code goes as it grows is `docs/agents/growth.md`: read it before adding to a file or
   a module. When one of its signs fires, the change moves that code one stage on, or its PR names
   the move as a follow-up issue.
-- `docs/agents/` holds only that guide and how to use Meada on Meada. Limits are not catalogued
-  there: a limit lives in the code, as a `ponytail:` comment with its reason.
+- Limits are not catalogued in `docs/agents/`: a limit lives in the code, as a `ponytail:`
+  comment with its reason.
 - Coding standards in `CODING_STANDARDS.md`: read them before writing or reviewing resolution, a
   contract kind or a language pack.
 

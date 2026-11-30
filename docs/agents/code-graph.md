@@ -25,8 +25,9 @@ what Meada reads (a pack, a kind, resolution), check its answers with the binary
 worktree:
 
 1. Build it in the worktree: `cargo build --locked` (on a machine with little memory, through
-   `bounded` when it is on `PATH`, alone). Or take the one CI kept for the pushed head:
-   `gh run download --name meada-debug-<sha>` (`diff.yml` keeps it 7 days for a product change).
+   `bounded` when it is on `PATH`, alone). Or take the one CI kept for the pushed head (`diff.yml`
+   keeps it 7 days for a product change), named with the full SHA:
+   `gh run download --name meada-debug-<full sha> -D target/debug && chmod +x target/debug/meada`.
 2. Register it beside the installed server for this project only:
    `claude mcp add --scope local meada-tree -- "$PWD/target/debug/meada" mcp`, then reconnect
    with `/mcp`. Its tools are `mcp__meada-tree__search`, `context` and `trace`.

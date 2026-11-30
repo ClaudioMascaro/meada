@@ -204,7 +204,7 @@ O script de build compila uma única gramática Kotlin, a partir do parser e do 
 - [Console de administração no navegador](./ui/README.md)
 - [Instalação com Docker Compose e Helm](./deploy/README.md)
 - [Verificadores e ferramentas de manutenção](./scripts/README.md)
-- [Comparação de exportações e divisão dos mapas](./examples/README.md)
+- [Comparação de exportações](./examples/README.md)
 
 ### Invariantes globais
 

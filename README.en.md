@@ -202,7 +202,7 @@ The build script compiles one Kotlin grammar from the vendored parser and scanne
 - [Browser administration console](./ui/README.en.md)
 - [Docker Compose and Helm deployment](./deploy/README.en.md)
 - [Checks and maintenance tools](./scripts/README.en.md)
-- [Export comparison and map splitting](./examples/README.en.md)
+- [Export comparison](./examples/README.en.md)
 
 ### Global invariants
 
