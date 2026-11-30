@@ -22,6 +22,7 @@ considera las exportaciones visibles en la consulta.
 - [Lectura de comandos de GitHub Actions](./actions/README.es.md)
 - [Rutas REST de API Gateway](./http/README.es.md)
 - [Módulos Terraform mapeados](./mapping/README.es.md)
+- [Pruebas de evaluación de Terraform](./tests/README.es.md)
 - [Contenedores ECS en Terraform](./workload/README.es.md)
 
 ## Invariantes
