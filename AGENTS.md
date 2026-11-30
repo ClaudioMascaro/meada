@@ -30,6 +30,8 @@ through the contracts they share, answers over MCP. Rust, Apache-2.0.
   the spec's claims against the code) → plan → execution inline by a fresh session
   (`superpowers:executing-plans`, never `superpowers:subagent-driven-development`) → deviation
   check (a fresh-context agent compares the delivery with the spec and the plan).
+- A spec is a design document handed to the session that implements it. It is never a GitHub
+  issue: specs in issues are off.
 - Conventional Commits.
 - Local gate before every push: `scripts/check --unpushed`. Between commits,
   `scripts/check --scope <name>` (repeatable) runs fmt, clippy and the tests whose path holds
