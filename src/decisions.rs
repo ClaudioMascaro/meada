@@ -806,7 +806,12 @@ pub(crate) fn replay_repositories(
                     && contract::site_choices(target)
                     && let Some(choices) = document_conflicts
                         .get_or_init(|| {
-                            crate::http::documents::conflicts(repositories, exports, &links)
+                            crate::http::documents::conflicts(
+                                repositories,
+                                exports,
+                                &links,
+                                &crate::items::retained(repositories, exports),
+                            )
                         })
                         .get(&d.call)
                     && let Some(c) = export.consumers.iter().find(|c| c.item_site() == d.call)

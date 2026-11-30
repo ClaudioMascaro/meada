@@ -1022,6 +1022,19 @@ impl ContractKind for Http {
                 }
             }
         }
+        let host = via.and_then(|v| v.strip_prefix("host:"));
+        if let Some(host) = host {
+            serving.retain(|(repo, p, _)| {
+                exports
+                    .iter()
+                    .find(|e| e.repository == repo.identity)
+                    .is_some_and(|e| {
+                        documents::host_origins(consumer, from, e, p, host)
+                            .next()
+                            .is_some()
+                    })
+            });
+        }
         let direct: Vec<&str> = (serving.iter())
             .filter(|(.., gateway)| gateway.is_none())
             .map(|&(m, ..)| m.identity.as_str())
@@ -1032,14 +1045,9 @@ impl ContractKind for Http {
         let peers: Vec<&str> = var
             .map(|var| from.config.peers_reading(var).collect())
             .unwrap_or_default();
-        let (fits, level, reason): (Vec<_>, _, _) = if let Some(host) =
-            via.and_then(|v| v.strip_prefix("host:"))
-        {
-            let fits = serving
-                .filter(|(_, p, _)| p.hosts.iter().any(|(h, _)| h.eq_ignore_ascii_case(host)))
-                .collect();
+        let (fits, level, reason): (Vec<_>, _, _) = if let Some(host) = host {
             (
-                fits,
+                serving.collect(),
                 Level::Exact,
                 format!("host {host}{through} is served by"),
             )

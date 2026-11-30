@@ -215,12 +215,15 @@ impl Engine {
         let processes = (exports[0].entry_points.iter())
             .map(|e| graph.export_process(e))
             .collect();
-        let documents = crate::http::documents::conflicts(&self.workspace.repos, &exports, &all);
+        let retained = items::retained(&self.workspace.repos, &exports);
+        let documents =
+            crate::http::documents::conflicts(&self.workspace.repos, &exports, &all, &retained);
         let items = items::list(
             &self.workspace.repos,
             &exports,
             &all,
             documents,
+            &retained,
             &self.workspace.missing,
             false,
         );
@@ -601,8 +604,13 @@ impl Engine {
         self.refresh()?;
         let mut partial = self.partial()?;
         let core = self.core_links(&partial.exports);
-        let documents =
-            crate::http::documents::conflicts(&self.workspace.repos, &partial.exports, &core);
+        let retained = items::retained(&self.workspace.repos, &partial.exports);
+        let documents = crate::http::documents::conflicts(
+            &self.workspace.repos,
+            &partial.exports,
+            &core,
+            &retained,
+        );
         let mut sites = items::sites(&partial.exports, &core, &documents);
         sites.extend(iac::provision::item_sites(&partial.exports));
         partial.sites(sites)?;
@@ -620,6 +628,7 @@ impl Engine {
             &exports,
             &core,
             documents,
+            &retained,
             &self.workspace.missing,
             true,
         );
