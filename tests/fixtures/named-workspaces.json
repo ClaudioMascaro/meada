@@ -1,5 +1,5 @@
 {
-  "about": "The Y/A/B matrix of named workspaces and their contracts, as data. Y grants an accepted role to groups A and B, repository A to group A only, repository B to group B only. Rows are the effective per-login rows of the permissions set (via is provenance and decides nothing). meada-core/tests/named_workspaces.rs checks the rows against the rules; the runtime tickets (#341 to #346) read the same rows in their Rust, public-process and WebAssembly tests and add rows, never rewrite one.",
+  "about": "The Y/A/B matrix of named workspaces and their contracts, as data. Y grants an accepted role to groups A and B, repository A to group A only, repository B to group B only. Rows are the effective per-login rows of the permissions set (via is provenance and decides nothing). meada-core/tests/named_workspaces.rs checks the rows against the rules; the runtime tickets (#341 to #346) read the same rows in their Rust, public-process and WebAssembly tests and add rows, never rewrite one without a recorded decision.",
   "identities": {
     "Y": "github.com/acme/y",
     "A": "github.com/acme/a",

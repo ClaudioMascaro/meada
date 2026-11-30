@@ -30,7 +30,8 @@ change and what the project expects of you. By taking part, you agree to follow 
   and feature ones; replace private names with placeholders such as `repoA` and `fn1`.
 - Issues labelled `good first issue` are meant for newcomers, and `help wanted` marks where help
   is needed most.
-- The order of work is in the [roadmap](https://claudiomascaro.github.io/meada/en/roadmap/).
+- The [roadmap](https://claudiomascaro.github.io/meada/en/roadmap/) shows what is delivered and
+  what depends on what.
 - The product invariants hold in every change: no LLM or network in indexing, local-first, no
   write tools in MCP, one index per repository, determinism.
 

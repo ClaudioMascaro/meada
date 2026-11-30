@@ -63,7 +63,7 @@ untouched PROVED baseline before planting, and distinguish script catches from f
 judgments. Pending rounds and old BROKEN receipts remain visible until actually rerun.
 
 On the release pull request, workflow `Release diff` compares the candidate's links, orphan lines
-and calls rows with the previous tag's over the pinned public corpora (#852, ADR 0029), measures the
+and calls rows with the previous tag's over the pinned public corpora (#852), measures the
 cost of both and leaves the candidate binary; [references/release-diff.md](references/release-diff.md)
 has its trigger, artifacts and how it is read. The release evidence is written by a fresh agent from
 the brief in [references/release-diff-judge.md](references/release-diff-judge.md); calls and cost

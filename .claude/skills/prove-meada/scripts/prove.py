@@ -272,7 +272,7 @@ def auto_queries(export):
 
 
 def body(export_bytes):
-    """An export without `commit` and `dirty`: checkout facts read at export time (ADR 0004, #512),
+    """An export without `commit` and `dirty`: checkout facts read at export time (#512),
     absent while an index is not fresh, so they never say whether the index itself moved."""
     return re.sub(rb'(?m)^  "(commit|dirty)": [^\n]*\n', b"", export_bytes)
 

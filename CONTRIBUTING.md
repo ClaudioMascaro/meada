@@ -30,7 +30,8 @@ que o projeto espera de você. Ao participar, você concorda em seguir o
   dos de bug e de recurso; troque nomes privados por marcadores como `repoA` e `fn1`.
 - As issues com o rótulo `good first issue` são pensadas para quem está chegando, e `help
   wanted` marca onde a ajuda faz mais falta.
-- A ordem do trabalho está no [roadmap](https://claudiomascaro.github.io/meada/roadmap/).
+- O [roadmap](https://claudiomascaro.github.io/meada/roadmap/) mostra o que já foi entregue e
+  o que depende de quê.
 - Os invariantes do produto valem em toda mudança: sem LLM nem rede na indexação, local
   primeiro, sem ferramentas de escrita no MCP, um índice por repositório, determinismo.
 

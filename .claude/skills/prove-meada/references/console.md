@@ -1,10 +1,10 @@
 # Console and its API
 
-The console is `meada ui --listen <addr> --workspace <bootstrap manifest>` (feature `ui`, ADR
-0014), serving the built front end of `ui/` and `/api/v1/`. Without `[accounts]` or `[oidc]` it
+The console is `meada ui --listen <addr> --workspace <bootstrap manifest>` (feature `ui`),
+serving the built front end of `ui/` and `/api/v1/`. Without `[accounts]` or `[oidc]` it
 admits every request as a viewer that reads everything: the case of a console behind the
-operator's proxy. `console.py` drives that mode, and with `--accounts` the local accounts of ADR
-0024 over Postgres.
+operator's proxy. `console.py` drives that mode, and with `--accounts` the local accounts
+over Postgres.
 
 It reuses the repositories, the queries and the head's stdio answers of a `prove.py run` in the
 same `$RUN`: run that first.

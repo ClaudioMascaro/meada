@@ -1,4 +1,4 @@
-# The release diff (#852, ADR 0029)
+# The release diff (#852)
 
 Before a tag, the links, orphan lines and calls rows of the candidate are compared with those of the
 previous tag over this skill's pinned public corpora, and the cost of both sides is measured. This
@@ -75,8 +75,8 @@ over budget, which the maintainer decides case by case. A comparison that fails 
 its section and the job still passes. A change of the `id` scheme between versions shows as a mass
 of vanished plus new rows of the same sites.
 
-For links and orphan lines, the counts are not a verdict. The release pull request's Evidence names the run, and ADR 0029 asks
-for an explanation per group of changes of one cause, tied to a changelog entry or an issue,
+For links and orphan lines, the counts are not a verdict. The release pull request's Evidence names the run, with
+an explanation per group of changes of one cause, tied to a changelog entry or an issue,
 written by an agent that did not make the changes, and a verdict on each vanished link and dropped
 level against the corpus code: right before (a regression, which holds the tag) or wrong before (a
 fix). A change nothing explains holds the tag.

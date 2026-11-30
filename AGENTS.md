@@ -54,7 +54,8 @@ write tools; one index per repository; determinism.
   on a clean tree, the last commit). Docs, agent instructions and harness configuration get
   pertinent static checks and harness self-checks, without rebuilding the product, running its
   full suite or producing a `.prove-it` receipt. Unknown or product paths conservatively run
-  the full applicable gate: fmt, clippy and tests, plus the relevant cloud feature checks. Before each commit in between, `scripts/check --scope <name>` (repeatable) runs fmt,
+  the full applicable gate: fmt, clippy and tests, plus the relevant cloud feature checks.
+  Before each commit in between, `scripts/check --scope <name>` (repeatable) runs fmt,
   clippy and only the unit and `tests/it` tests whose path holds a name, such as a module
   (`iac`, `alert`), plus the stored-format golden and the docs tests. Heavy commands run
   through `bounded` when it is on PATH, else one at a time under a lock. `scripts/gate` runs

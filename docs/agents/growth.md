@@ -282,8 +282,7 @@ a review finding.
   method order leaves the member unknown. The one exception is a base the pack lists among its
   known outside members (`LanguagePack::known_outside`: `Serializable`, `Comparable`,
   `IDisposable`, `Hashable`), opaque only for the names it declares: for any other name its
-  family resolves as one without bases. A
-  change to the rule has a fixture case with a listed base, a listed name and an unlisted base.
+  family resolves as one without bases. A change to the rule has a fixture case with a listed base, a listed name and an unlisted base.
 - **Unread mounts.** A router, blueprint or URLconf whose mount Meada does not read (an import
   that does not resolve, an `include()` or `include_router` whose argument cannot be read)
   yields no provider for that mount: its routes are neither guessed at the root nor under a

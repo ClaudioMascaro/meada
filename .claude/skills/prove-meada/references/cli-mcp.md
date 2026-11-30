@@ -9,7 +9,7 @@ For each corpus entry (`scripts/corpus.tsv`), with the head binary first and the
    others are shallow fetches of the pinned sha, cached in `~/.cache/prove-meada/corpus/`
    (`PROVE_MEADA_CACHE` moves it).
 2. `meada index` twice from cold (`.meada/` removed), each followed by `meada export`: wall time
-   and peak RSS of each, and whether the two exports are byte-equal (determinism, ADR 0002).
+   and peak RSS of each, and whether the two exports are byte-equal (determinism).
 3. An mtime touch of the first tracked file and `meada export` again: the refresh path must give
    the cold export's bytes. Then one symbol's name is rewritten in place with the same size (the
    first symbol by id whose name is an identifier of 3 or more characters, its last character

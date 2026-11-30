@@ -60,7 +60,7 @@ A probe of source code goes through both binaries with `--overlay DIR`: the file
 
 - the same construct in the sibling pack (TypeScript and JavaScript, Java and Kotlin), or the same route through the other HTTP client the pack reads;
 
-- a cold start: no `.meada/`, no `meada.toml`, no network (indexing never reaches it, ADR 0002).
+- a cold start: no `.meada/`, no `meada.toml`, no network (indexing never reaches it).
 
 - an edit in place that keeps the file's size, then `export` and one MCP query must show the new code: the scripts do one such edit per entry (the Determinism line); do another on the construct you changed when Scope reaches `src/index.rs`.
 

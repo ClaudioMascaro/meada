@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The release diff (#852, ADR 0029): the links and orphan lines of a candidate against the previous tag.
+"""The release diff (#852): the links and orphan lines of a candidate against the previous tag.
 
   release-diff.py run --base-bin B --head-bin H --run DIR [--repos a,b] [--base-label T] [--head-label T]
                       [--sample N]

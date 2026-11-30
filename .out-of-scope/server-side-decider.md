@@ -14,10 +14,8 @@ depend on one, and on its availability, latency and rate limits.
 The server never runs `decide`, and only `decide` writes decisions. A
 suggest-only module would keep the second rule and break the first.
 
-A suggestion costs either one more tool or a field in
-every `trace` or `context` answer, paid in tool-description tokens by every client. (Amended
-2026-10-30: the count of tools is no longer fixed, but a tool still costs those tokens, and the
-reasons above stand on their own.)
+A suggestion costs either one more tool or a field in every `trace` or `context` answer, paid in
+tool-description tokens by every client.
 
 The recipe that already works gives the same outcome as a reviewable diff: `meada decide
 --decider` runs as a step on a clone, against the operator's gateway, and the resulting
