@@ -1,9 +1,9 @@
-//! What a subject may change in a workspace version (ADR 0015): `authorize_entries`, run by the
+//! What a subject may change in a workspace version: `authorize_entries`, run by the
 //! server under the refresh lock and by the browser before a save, and `compose_entries`, the
 //! version a team operator's save stores. Entries are a version document's `repositories`
 //! (`repo`, `path`, `owner` and `added_by` when there are, and the blocks), already validated.
-//! Under the GitHub grant provider (ADR 0016, #333) both take the subject's login and the GitHub
-//! grant provider's host; without it both are none and the functions answer as ADR 0015's. Pure:
+//! Under the GitHub grant provider (#333) both take the subject's login and the GitHub
+//! grant provider's host; without it both are none and the functions answer by team ownership alone. Pure:
 //! no clock, network or file.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -86,7 +86,7 @@ pub enum Reason {
 }
 
 /// One entry the subject may not change. An `outside_grant` refusal names an identity the subject
-/// may not read: the console counts those instead of naming them (ADR 0015, #324).
+/// may not read: the console counts those instead of naming them (#324).
 #[derive(Deserialize, Serialize, Clone, Debug, PartialEq, Eq)]
 pub struct Refusal {
     pub identity: String,

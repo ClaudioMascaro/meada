@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use crate::shape::{Drift, Shape};
 
 /// How well a link is established. The order is the strength, strongest first: exact >
-/// declared > inferred > decided > ambiguous (ADR 0005), so a chain takes its greatest
+/// declared > inferred > decided > ambiguous, so a chain takes its greatest
 /// (weakest) level.
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 #[serde(rename_all = "lowercase")]
@@ -19,7 +19,7 @@ pub enum Level {
     /// From a declaration in `meada.toml`, such as a shared resource (spec #19).
     Declared,
     Inferred,
-    /// From `meada.decisions.toml` (ADR 0006).
+    /// From `meada.decisions.toml`.
     Decided,
     Ambiguous,
 }
@@ -49,7 +49,7 @@ impl Level {
     }
 }
 
-/// The shape of the export `meada export` writes (ADR 0004, #512). It rises when a reader of
+/// The shape of the export `meada export` writes (#512). It rises when a reader of
 /// the previous shape would misread the new one (a field renamed or removed, a meaning
 /// changed), never for an added optional field.
 pub const FORMAT: u32 = 1;
@@ -103,28 +103,28 @@ pub struct Export {
     /// The repository's communities (spec #31), by name, each with its sorted members.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub communities: Vec<Community>,
-    /// The IaC nodes of the repository that hold a contract side (ADR 0026, #656), by
+    /// The IaC nodes of the repository that hold a contract side (#656), by
     /// identity, then root.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub iac_nodes: Vec<IacNode>,
     /// Direct workload paths and the code reached through a local chart runner's image links.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub executions: Vec<Execution>,
-    /// The provisioner sides of the repository (ADR 0026, #656), by contract, node, root.
+    /// The provisioner sides of the repository (#656), by contract, node, root.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub provisioners: Vec<Provisioner>,
     /// Directionless config uses (#661), by contract and key site. No config value text.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub uses: Vec<Use>,
-    /// Policy grants (ADR 0026, "Orphan sides"), by contract and key site, apart from `uses`.
+    /// Policy grants, by contract and key site, apart from `uses`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub policy_grants: Vec<PolicyGrant>,
     pub links: Vec<Link>,
-    /// The provisioning links that touch the repository (ADR 0026, #656): from every other
+    /// The provisioning links that touch the repository (#656): from every other
     /// side of a contract to each of its provisioners, by side, provisioner, root, contract.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub provisions: Vec<Provision>,
-    /// IaC subscriptions (ADR 0026), by source, target, node and root. Their consumer links
+    /// IaC subscriptions, by source, target, node and root. Their consumer links
     /// remain in `links`, as a binding's do.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub subscriptions: Vec<Subscription>,
@@ -272,7 +272,7 @@ pub struct Consumer {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub root: Option<String>,
     /// The Git ref a CI call names its provider at, as written after the `@`: a branch, a tag
-    /// or a commit id (ADR 0028). Never resolved, and no part of the contract.
+    /// or a commit id. Never resolved, and no part of the contract.
     #[serde(rename = "ref", default, skip_serializing_if = "Option::is_none")]
     pub git_ref: Option<String>,
     /// The keys of `with` a CI call passes, as written, sorted.
@@ -282,7 +282,7 @@ pub struct Consumer {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub secrets: Option<Secrets>,
     /// Whether the path a CI call names holds no provider at the indexed commit of its
-    /// repository, so the export holds no link for it (ADR 0028). The file may exist at the Git
+    /// repository, so the export holds no link for it. The file may exist at the Git
     /// ref: absent is not broken.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub absent: bool,
@@ -292,7 +292,7 @@ pub struct Consumer {
     pub permissions: Option<Permissions>,
 }
 
-/// A `permissions` block as a pipeline file declares it (ADR 0028): one of the words
+/// A `permissions` block as a pipeline file declares it: one of the words
 /// `read-all` and `write-all` (`"permissions": "read-all"`), or the permissions it names with
 /// their levels (`"permissions": {"contents": "read"}`). The block is closed: a permission it
 /// does not name is `none`. Declared, never granted: no setting of a repository or of an
@@ -350,7 +350,7 @@ impl Access {
     }
 }
 
-/// The secrets a CI job passes to the reusable pipeline it calls (ADR 0028): the word `inherit`
+/// The secrets a CI job passes to the reusable pipeline it calls: the word `inherit`
 /// (`"secrets": "inherit"`), or the keys it names, as written, sorted (`"secrets": ["token"]`).
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(untagged)]
@@ -566,7 +566,7 @@ pub struct Community {
     pub members: Vec<String>,
 }
 
-/// An IaC node that holds a contract side (ADR 0025, ADR 0026): its identity
+/// An IaC node that holds a contract side: its identity
 /// (`<repository>::<path>::<address>`), its address, its type, the label of the root module that
 /// roots its evaluation and its span, by line (`line` to `end_line`, 1-based, in `path`). A
 /// local module two roots instantiate gives one node per root, of the same identity.
@@ -594,7 +594,7 @@ pub struct Execution {
     pub reason: String,
 }
 
-/// A provisioner side (ADR 0026): the IaC node `node` (an [`IacNode`]'s identity) of the root
+/// A provisioner side: the IaC node `node` (an [`IacNode`]'s identity) of the root
 /// `root` creates what the contract `contract` names.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
 #[non_exhaustive]
@@ -614,7 +614,7 @@ pub struct Subscription {
     pub root: String,
 }
 
-/// A provisioning link (ADR 0026): the side `side` of the contract `contract` (a producer,
+/// A provisioning link: the side `side` of the contract `contract` (a producer,
 /// consumer, writer or reader: a call site, a symbol or a repository) to its provisioner
 /// `provisioner` of the root `root`, with a level and a reason like any link. Never a consumer
 /// to provider link, so it has an array of its own.
@@ -655,7 +655,7 @@ impl Provision {
     }
 }
 
-/// A config use has no direction. Its repository-level site is located by `at` (ADR 0026).
+/// A config use has no direction. Its repository-level site is located by `at`.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
 #[non_exhaustive]
 pub struct Use {
@@ -669,7 +669,7 @@ pub struct Use {
 }
 
 /// A structured identifier in the resource list of an IAM policy statement: who may touch the
-/// resource, with no direction and no link (ADR 0026, "Orphan sides"). Its repository-level site
+/// resource, with no direction and no link. Its repository-level site
 /// is located by `at`, as a use's is.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
 #[non_exhaustive]
@@ -696,7 +696,7 @@ pub struct Link {
     /// The probability a model stated for a `decided` link.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub p: Option<f64>,
-    /// The shape drift of an HTTP link with a shape on both sides (spec #23, ADR 0009).
+    /// The shape drift of an HTTP link with a shape on both sides (spec #23).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drift: Option<Drift>,
     /// The OpenAPI operation selected by a documentary decision.

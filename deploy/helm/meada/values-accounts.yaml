@@ -1,4 +1,4 @@
-# Local accounts (ADR 0024), the proof-of-concept shape: a writable console and nodes that admit
+# Local accounts, the proof-of-concept shape: a writable console and nodes that admit
 # agent tokens, with no identity provider.
 #   helm upgrade --install meada deploy/helm/meada -f deploy/helm/meada/values-accounts.yaml -f my-values.yaml
 # Create the Secrets first; no key, password or URL lives in these values:

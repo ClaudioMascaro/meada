@@ -5,7 +5,7 @@
 ## Prueba de concepto con cuentas locales
 
 Un comando levanta la flota de generaciones, Valkey, el store, Postgres con su migración, una
-consola escribible con cuentas locales y nodos que admiten tokens de agente (ADR 0024). No
+consola escribible con cuentas locales y nodos que admiten tokens de agente. No
 necesita proveedor de identidad. Solo se publican `127.0.0.1:8443` (nodos) y `127.0.0.1:8444`
 (consola).
 
@@ -18,7 +18,7 @@ docker compose ps
 ```
 
 Requiere Docker Compose v2.24 o posterior (`!reset`) e imágenes 1.2.0 o posteriores: la 1.1.0 es la
-primera con `[accounts]` (ADR 0024), y la 1.2.0 la primera que genera la primera contraseña de
+primera con `[accounts]`, y la 1.2.0 la primera que genera la primera contraseña de
 `admin` que se lee abajo. Para ejecutar este checkout antes de un release,
 construya sus dos imágenes y apunte `MEADA_VERSION` a la etiqueta:
 
@@ -282,7 +282,7 @@ cubiertos por pruebas HTTP/Rust; el perfil OIDC del chart pasa lint/template. Va
 ## Postgres e identidad empresarial, opcional
 
 `compose.postgres.yaml` suma al overlay de la consola un Postgres 15 con TLS y el paso único
-`meada postgres migrate` (ADR 0016). Sin ese archivo no arranca ningún Postgres. Define en `.env`
+`meada postgres migrate`. Sin ese archivo no arranca ningún Postgres. Define en `.env`
 `POSTGRES_PASSWORD` y las contraseñas de los tres roles (`POSTGRES_MIGRATE_PASSWORD`,
 `POSTGRES_WRITE_PASSWORD`, `POSTGRES_READ_PASSWORD`; solo letras y dígitos, porque van en URLs).
 El job `certificates` emite también el certificado de Postgres (la CA se recrea una vez si el
@@ -327,7 +327,7 @@ fallo están en la página de workspaces nombrados del sitio.
 
 ### Servidor de propuestas
 
-`compose.proposals.yaml` suma el servidor de propuestas (`meada workspaces mcp`, ADR 0022) al overlay de Postgres, en un proceso propio junto a la consola y los nodos: `proposals-first-pull` y `proposals-pull` traen la generación como los nodos, en un volumen solo suyo (`proposals-data`, `node_name = "proposals"`); `proposals` escucha en `0.0.0.0:8090` en la red interna, sin puerto publicado; `proposals-proxy` publica `https://localhost:8445` con el TLS de Caddy, que no crea `Origin` y preserva `Authorization`. Lee Postgres con el rol de lectura (`MEADA_POSTGRES_READ_URL`), y toda sesión es de solo lectura. El servidor no arranca hasta que descomente, en `proposals.workspace.toml`, las secciones iguales a las de la consola (`[oidc]`, `[oidc.github]`, `[catalog]`, `[workspaces]`, `operations` y el selector de `[ui]`, `[directory]` si existe) y `[proposals]`, cuya `audience` registra como recurso en el proveedor de identidad ([recetas de token](https://github.com/ClaudioMascaro/meada/blob/main/docs/site/es/identity-providers.md#un-token-para-el-servidor-de-propuestas)). Actualice antes `job.workspace.toml` y `console.workspace.toml` con `[catalog]` y `[workspaces]`.
+`compose.proposals.yaml` suma el servidor de propuestas (`meada workspaces mcp`) al overlay de Postgres, en un proceso propio junto a la consola y los nodos: `proposals-first-pull` y `proposals-pull` traen la generación como los nodos, en un volumen solo suyo (`proposals-data`, `node_name = "proposals"`); `proposals` escucha en `0.0.0.0:8090` en la red interna, sin puerto publicado; `proposals-proxy` publica `https://localhost:8445` con el TLS de Caddy, que no crea `Origin` y preserva `Authorization`. Lee Postgres con el rol de lectura (`MEADA_POSTGRES_READ_URL`), y toda sesión es de solo lectura. El servidor no arranca hasta que descomente, en `proposals.workspace.toml`, las secciones iguales a las de la consola (`[oidc]`, `[oidc.github]`, `[catalog]`, `[workspaces]`, `operations` y el selector de `[ui]`, `[directory]` si existe) y `[proposals]`, cuya `audience` registra como recurso en el proveedor de identidad ([recetas de token](https://github.com/ClaudioMascaro/meada/blob/main/docs/site/es/identity-providers.md#un-token-para-el-servidor-de-propuestas)). Actualice antes `job.workspace.toml` y `console.workspace.toml` con `[catalog]` y `[workspaces]`.
 
 ```sh
 compose_proposals() {

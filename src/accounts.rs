@@ -162,7 +162,7 @@ pub struct Config {
     private_key: Option<Secret>,
     admin_password: Secret,
     /// `break_glass = true`: beside `[oidc]`, only the default account signs in to the console,
-    /// as the global operator, and nothing else of local accounts exists (ADR 0024).
+    /// as the global operator, and nothing else of local accounts exists.
     pub break_glass: bool,
     /// `[accounts.groups]` (#558): a group of local accounts to the identities it grants, `*` for
     /// all, with `[oidc.groups]`'s rules and comparison; without it (and `[accounts.github]`)

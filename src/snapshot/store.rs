@@ -1,4 +1,4 @@
-//! The snapshot store's client (ADR 0012): an S3-compatible bucket reached only at the endpoint
+//! The snapshot store's client: an S3-compatible bucket reached only at the endpoint
 //! the `[snapshot]` section names, and at the one credential endpoint its `credentials` source
 //! chose. Every request goes through `Guard`, which refuses any other origin and follows no
 //! redirect. Credentials are read from that one source only and kept in memory; every error

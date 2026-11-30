@@ -1,9 +1,9 @@
-//! The MCP server: a thin adapter over the query engine (ADR 0008), over two transports that
+//! The MCP server: a thin adapter over the query engine, over two transports that
 //! share one tool definition. No tool writes. Over stdio (`serve`) it answers about the
 //! client's first root (asked through a multi round-trip request, SEP-2322, on protocol
 //! 2026-07-28 and later, else through `roots/list`), and the only write is the index refresh
 //! every query does first; stdout is the protocol channel, so anything else goes to stderr.
-//! Over streamable HTTP (`listen`, server mode, ADR 0011) it serves one endpoint per
+//! Over streamable HTTP (`listen`, server mode) it serves one endpoint per
 //! repository of a workspace manifest and only reads.
 
 use std::collections::HashMap;
@@ -633,7 +633,7 @@ fn endpoint(source: Source, config: &StreamableHttpServerConfig) -> Endpoint {
     )
 }
 
-/// Server mode (ADR 0011): serves the tools over MCP streamable HTTP at `listen` (`host:port`,
+/// Server mode: serves the tools over MCP streamable HTTP at `listen` (`host:port`,
 /// `:port` or `port`, the loopback interface without a host), one endpoint per repository the
 /// manifest at `manifest` lists, at `/<identity>`. Refuses to start unless every repository is
 /// servable (`engine::served`). The first line on stderr is the bound address.

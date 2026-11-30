@@ -121,7 +121,7 @@ A new flow without parity needs the user's spec. Look, in order:
 
 If you find none, ask the user for it. If they have none, check the new flow anyway and mark it `no answer key (rung 5)` on the receipt. The verdict is then UNPROVEN, not PROVED. Never write the spec yourself, and never edit the one you found.
 
-In Meada the issue wins. A PR body, a `CHANGELOG.md` line or a golden written by the same change is not a spec: use them only to find the issue. A deviation a PR body lists is a question for the maintainer, BROKEN until they approve it in words. Docs as they stand at the base (`git show "$BASE":docs/site/...`) are spec too: they predate the change. For a release range, the issues are the ones its `CHANGELOG.md` entry names.
+In Meada the issue wins. A PR body, a `CHANGELOG.md` line or a golden written by the same change is not a spec: use them only to find the issue. A deviation a PR body lists is a question for the maintainer, BROKEN until they approve it in words. Docs and ADRs as they stand at the base (`git show "$BASE":docs/site/...`) are spec too: they predate the change. For a release range, the issues are the ones its `CHANGELOG.md` entry names.
 
 ## Answer keys
 

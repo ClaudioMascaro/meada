@@ -1,4 +1,4 @@
-//! The management console's process (ADR 0014, feature `ui`): `meada ui --listen <addr>
+//! The management console's process (feature `ui`): `meada ui --listen <addr>
 //! --workspace <bootstrap manifest>` serves the front end's files from `[ui] dir` and the
 //! JSON API under `/api/v1/`, on the listener `meada mcp --listen` uses (`mcp::serve_http`). It is
 //! never a node's route and never an MCP server. Every request goes through, in order, the `Host`
@@ -6,15 +6,15 @@
 //! `Access-Control-*` header.
 //!
 //! Admission: behind the operator's proxy every request is a viewer's that reads everything.
-//! With `[accounts]` (feature `accounts`, ADR 0024) the console signs in local accounts itself and
+//! With `[accounts]` (feature `accounts`) the console signs in local accounts itself and
 //! admits its own session tokens (`accounts`); beside `[oidc]`, with `break_glass = true`, only the
 //! default account's, told apart from the identity provider's tokens by issuer. With `[oidc]`
 //! (feature `oidc`) the console is a resource server as a node is: a bearer token for
 //! `[ui] audience`, checked by the nodes' own module (`Oidc::admit_console`), except for the
 //! static files and `config`, which the browser needs to log in. Every admitted subject is a
 //! viewer unless its verified groups or boolean claim admit it as an operator, or one of its
-//! groups owns an entry of the current workspace version its grant reads (a team operator, ADR
-//! 0015). A viewer's or team operator's token grant bounds every view (`Session::reads`, #290);
+//! groups owns an entry of the current workspace version its grant reads (a team operator).
+//! A viewer's or team operator's token grant bounds every view (`Session::reads`, #290);
 //! operators see the whole fleet and may write when operations are enabled; a team operator
 //! saves and applies changes to its teams' entries. Each write is authorized before its body is consumed
 //! and leaves one escaped audit line (`write`).
@@ -455,7 +455,7 @@ pub fn listen(listen: &str, manifest: &Path) -> Result<()> {
     })
 }
 
-/// `meada workspaces mcp` (ADR 0022, feature `proposals`): the proposal server, the console's
+/// `meada workspaces mcp` (feature `proposals`): the proposal server, the console's
 /// named-workspace functions answered over MCP to agents with persistence off.
 #[cfg(feature = "proposals")]
 pub fn proposals(listen: &str, manifest: &Path) -> Result<()> {

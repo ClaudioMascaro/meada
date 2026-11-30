@@ -1,4 +1,4 @@
-//! The snapshot store (ADR 0012, feature `snapshot`): the manifest's `[snapshot]` section, the
+//! The snapshot store (feature `snapshot`): the manifest's `[snapshot]` section, the
 //! ids of bundles and generations, and `meada snapshot publish`, which uploads the workspace as
 //! a generation once every index equals its mirror and every mirror is clean. Publishing reads
 //! the mirrors and the indexes and writes nothing on the machine it runs on; indexing stays
@@ -256,14 +256,14 @@ pub use meada_core::ids::{bundle_id, entry_blocks, fence, generation_id, is_id};
 #[derive(Serialize, Deserialize)]
 pub struct Document {
     pub generation: String,
-    /// The workspace version that produced the generation (`source = "store"`, ADR 0014),
+    /// The workspace version that produced the generation (`source = "store"`),
     /// absent with `source = "file"`. Not part of any id; a document stored keeps the version
     /// that first produced it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub workspace: Option<String>,
     /// In manifest order.
     pub repositories: Vec<Entry>,
-    /// The repositories only named workspaces select (#342, ADR 0021), sorted by identity, each
+    /// The repositories only named workspaces select (#342), sorted by identity, each
     /// in the shape of a `repositories` entry. A generation without named workspaces holds none
     /// and its document has no such field, so every earlier document reads as before.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -273,7 +273,7 @@ pub struct Document {
     pub contexts: Vec<Context>,
 }
 
-/// A named workspace as a generation records it (ADR 0021): no name, description or operator,
+/// A named workspace as a generation records it: no name, description or operator,
 /// which exist only in Postgres. A pinned generation reproduces the context from this alone.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Context {

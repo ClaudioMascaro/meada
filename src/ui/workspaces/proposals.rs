@@ -20,7 +20,7 @@ use super::super::catalog::{
 };
 use super::*;
 
-// ponytail: ADR 0022's bounds: a request body (a manifest of at most 64 KiB and its few other
+// ponytail: the proposal server's bounds: a request body (a manifest of at most 64 KiB and its few other
 // fields), a tool's answer, the calls in flight, and the hints and a hint's note. The catalog's
 // prefix and cursor are the console's own.
 const BODY_MAX: usize = 80 << 10;

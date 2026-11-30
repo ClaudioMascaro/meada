@@ -5,7 +5,7 @@
 ## Proof of concept with local accounts
 
 One command starts the generations fleet, Valkey, the store, Postgres with its migration, a
-writable console with local accounts and nodes that admit agent tokens (ADR 0024). It needs no
+writable console with local accounts and nodes that admit agent tokens. It needs no
 identity provider. Only `127.0.0.1:8443` (nodes) and `127.0.0.1:8444` (console) are published.
 
 ```sh
@@ -17,7 +17,7 @@ docker compose ps
 ```
 
 It needs Docker Compose v2.24 or newer (`!reset`) and images at 1.2.0 or newer: 1.1.0 is the first to
-carry `[accounts]` (ADR 0024), and 1.2.0 the first to generate the `admin` first password read
+carry `[accounts]`, and 1.2.0 the first to generate the `admin` first password read
 below. To run this checkout ahead of a release, build its two
 images and point `MEADA_VERSION` at the tag:
 
@@ -277,7 +277,7 @@ covered by HTTP/Rust tests; the chart's OIDC profile passes lint/template. Valid
 ## Postgres and enterprise identity, optional
 
 `compose.postgres.yaml` adds to the console overlay a Postgres 15 with TLS and the one-shot
-`meada postgres migrate` step (ADR 0016). Without that file no Postgres starts. Set
+`meada postgres migrate` step. Without that file no Postgres starts. Set
 `POSTGRES_PASSWORD` and the three roles' passwords in `.env` (`POSTGRES_MIGRATE_PASSWORD`,
 `POSTGRES_WRITE_PASSWORD`, `POSTGRES_READ_PASSWORD`; letters and digits only, since they sit in
 URLs). The `certificates` job also issues Postgres's certificate (the CA is recreated once if the
@@ -321,7 +321,7 @@ its failure modes are in the site's named-workspaces page.
 
 ### Proposal server
 
-`compose.proposals.yaml` adds the proposal server (`meada workspaces mcp`, ADR 0022) to the Postgres overlay, as a process of its own beside the console and the nodes: `proposals-first-pull` and `proposals-pull` pull the generation as the nodes do, into a volume of its own (`proposals-data`, `node_name = "proposals"`); `proposals` listens on `0.0.0.0:8090` on the internal network, with no published port; `proposals-proxy` publishes `https://localhost:8445` with Caddy's TLS, which adds no `Origin` and preserves `Authorization`. It reads Postgres with the read role (`MEADA_POSTGRES_READ_URL`), and every session is read-only. The server does not start until you uncomment, in `proposals.workspace.toml`, the sections equal to the console's (`[oidc]`, `[oidc.github]`, `[catalog]`, `[workspaces]`, `[ui]`'s `operations` and selector, `[directory]` if any) and `[proposals]`, whose `audience` you register as a resource in the identity provider ([token recipes](https://github.com/ClaudioMascaro/meada/blob/main/docs/site/en/identity-providers.md#a-token-for-the-proposal-server)). Update `job.workspace.toml` and `console.workspace.toml` with `[catalog]` and `[workspaces]` first.
+`compose.proposals.yaml` adds the proposal server (`meada workspaces mcp`) to the Postgres overlay, as a process of its own beside the console and the nodes: `proposals-first-pull` and `proposals-pull` pull the generation as the nodes do, into a volume of its own (`proposals-data`, `node_name = "proposals"`); `proposals` listens on `0.0.0.0:8090` on the internal network, with no published port; `proposals-proxy` publishes `https://localhost:8445` with Caddy's TLS, which adds no `Origin` and preserves `Authorization`. It reads Postgres with the read role (`MEADA_POSTGRES_READ_URL`), and every session is read-only. The server does not start until you uncomment, in `proposals.workspace.toml`, the sections equal to the console's (`[oidc]`, `[oidc.github]`, `[catalog]`, `[workspaces]`, `[ui]`'s `operations` and selector, `[directory]` if any) and `[proposals]`, whose `audience` you register as a resource in the identity provider ([token recipes](https://github.com/ClaudioMascaro/meada/blob/main/docs/site/en/identity-providers.md#a-token-for-the-proposal-server)). Update `job.workspace.toml` and `console.workspace.toml` with `[catalog]` and `[workspaces]` first.
 
 ```sh
 compose_proposals() {

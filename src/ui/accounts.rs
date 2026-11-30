@@ -673,7 +673,7 @@ impl Console {
     }
 }
 
-/// `meada ui reset-admin --workspace <manifest>` (ADR 0024): the default account `admin` created,
+/// `meada ui reset-admin --workspace <manifest>`: the default account `admin` created,
 /// or reactivated as an operator with its lock cleared, its password the value of
 /// `admin_password_env` or `admin_password_file` when set (which must pass the policy), else one
 /// generated now, with a change required either way. The record `account.reset_admin`, `via`

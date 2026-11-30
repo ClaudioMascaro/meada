@@ -1,4 +1,4 @@
-//! Shapes (spec #21, ADR 0009): what a contract carries in its payload, as a set of field paths,
+//! Shapes (spec #21): what a contract carries in its payload, as a set of field paths,
 //! in one form whatever it was read from, so shape drift (spec #23) compares shapes without
 //! caring about their source.
 

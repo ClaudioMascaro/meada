@@ -1,5 +1,5 @@
 //! The CLI's message catalog: pt-BR, English and Spanish, one match arm per message. The language
-//! comes from `LANG` (ADR 0008): pt-BR when it starts with `pt`, Spanish with `es`, English
+//! comes from `LANG`: pt-BR when it starts with `pt`, Spanish with `es`, English
 //! otherwise. Only the CLI calls `init`, so the MCP server and the library tests stay in English.
 //! The messages of the checks `meada-core` holds are its catalog's, and the language is its
 //! setting: `init` sets it for both.
@@ -24,7 +24,7 @@ pub enum Fix<'a> {
     Generation { id: &'a str, dir: &'a str },
 }
 
-/// The side an orphan line says is missing (ADR 0026, "Orphans").
+/// The side an orphan line says is missing.
 #[derive(Clone, Copy)]
 pub enum Absent {
     Use,
@@ -62,7 +62,7 @@ impl Absent {
 }
 
 /// Where an orphan line's absence holds: an absence in the workspace asked, never in the
-/// deployment (ADR 0020, "The bound of an answer").
+/// deployment.
 #[derive(Clone, Copy)]
 pub enum Scope<'a> {
     Workspace,
@@ -104,7 +104,7 @@ const REPORT_URL: &str =
     "https://github.com/ClaudioMascaro/meada/issues/new?template=inference.yml";
 
 pub enum Msg<'a> {
-    /// A side whose counterpart the scope does not hold; `place` locates it (ADR 0026).
+    /// A side whose counterpart the scope does not hold; `place` locates it.
     Orphan {
         contract: &'a str,
         absent: Absent,
@@ -1090,26 +1090,26 @@ pub enum Msg<'a> {
     /// An apply of the version that is current (#343).
     #[cfg(feature = "workspaces")]
     WorkspacesAlreadyCurrent,
-    /// `meada workspaces mcp` and its arguments' help (ADR 0022).
+    /// `meada workspaces mcp` and its arguments' help.
     #[cfg(feature = "proposals")]
     ProposalsCmd,
     #[cfg(feature = "proposals")]
     ProposalsListenHelp,
     #[cfg(feature = "proposals")]
     ProposalsWorkspaceHelp,
-    /// A bootstrap manifest without `[proposals]` given to `meada workspaces mcp` (ADR 0022).
+    /// A bootstrap manifest without `[proposals]` given to `meada workspaces mcp`.
     #[cfg(feature = "proposals")]
     ProposalsNoSection,
-    /// A tool's argument past its bound (ADR 0022): what the argument takes, never its value.
+    /// A tool's argument past its bound: what the argument takes, never its value.
     #[cfg(feature = "proposals")]
     ProposalsArgument(&'a str),
-    /// A tool's answer past the output cap (ADR 0022): the cap in bytes.
+    /// A tool's answer past the output cap: the cap in bytes.
     #[cfg(feature = "proposals")]
     ProposalsTooLarge(usize),
-    /// A call while the most calls are in flight (ADR 0022).
+    /// A call while the most calls are in flight.
     #[cfg(feature = "proposals")]
     ProposalsBusy,
-    /// A call that reached a tool without the admission the listener gives (ADR 0022).
+    /// A call that reached a tool without the admission the listener gives.
     #[cfg(feature = "proposals")]
     ProposalsNotAdmitted,
     /// An operator list that would hold none or too many (#343): the reason.
@@ -1135,7 +1135,7 @@ pub enum Msg<'a> {
         file: &'a str,
         line: usize,
     },
-    /// `meada ui` (feature `ui`, ADR 0014).
+    /// `meada ui` (feature `ui`).
     #[cfg(feature = "ui")]
     Ui,
     #[cfg(feature = "ui")]
@@ -1204,7 +1204,7 @@ pub enum Msg<'a> {
     /// A write needs an admitted operator with an authenticated subject.
     #[cfg(feature = "ui")]
     UiOperatorRequired,
-    /// A team operator asking for an action that stays the global operator's (ADR 0015).
+    /// A team operator asking for an action that stays the global operator's.
     #[cfg(feature = "ui")]
     UiGlobalOperatorRequired,
     /// A fixed audit refusal that never records invalid editor identities or text.
@@ -1228,7 +1228,7 @@ pub enum Msg<'a> {
     /// A subject the identity provider deactivated (#335): the 403 `deprovisioned`.
     #[cfg(all(feature = "ui", feature = "directory"))]
     UiDeprovisioned,
-    /// `[accounts]` with both keys of a pair: the other key's name (ADR 0024).
+    /// `[accounts]` with both keys of a pair: the other key's name.
     #[cfg(feature = "accounts")]
     AccountsBoth(&'a str),
     /// A variable `[accounts]` names that is not set.
@@ -1646,7 +1646,7 @@ pub enum Msg<'a> {
     WorkspaceNotVersion(&'a str),
     #[cfg(feature = "generation-pointer")]
     WorkspaceNoVersion(&'a str),
-    /// How many entries a version's apply may not change (ADR 0015); the console answers its
+    /// How many entries a version's apply may not change; the console answers its
     /// English text.
     #[cfg(feature = "refresh-lock")]
     WorkspaceRefused(usize),
@@ -2841,9 +2841,9 @@ impl Msg<'_> {
             ),
             #[cfg(feature = "snapshot")]
             Msg::Snapshot => pick(
-                "Server mode: the snapshot store of generations (ADR 0012).".into(),
-                "Modo servidor: o armazenamento de gerações (ADR 0012).".into(),
-                "Modo servidor: el almacenamiento de generaciones (ADR 0012).".into(),
+                "Server mode: the snapshot store of generations.".into(),
+                "Modo servidor: o armazenamento de gerações.".into(),
+                "Modo servidor: el almacenamiento de generaciones.".into(),
             ),
             #[cfg(feature = "snapshot")]
             Msg::SnapshotPublish => pick(

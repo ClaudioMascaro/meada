@@ -354,7 +354,7 @@ fn aws_subscription_summaries_export_their_source_target_and_declaration() {
     let data: Value = serde_json::from_str(&text).unwrap();
     let summaries = data["subscriptions"]
         .as_array()
-        .expect("ADR 0026 subscription summaries");
+        .expect("subscription summaries");
     assert_eq!(summaries.len(), 4, "{text}");
     for summary in summaries {
         assert!(

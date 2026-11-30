@@ -8,7 +8,7 @@ use super::{Authority, Reason};
 use crate::msg::Msg;
 use crate::postgres;
 
-// ponytail: the most operators one workspace holds (ADR 0021), the most versions and history
+// ponytail: the most operators one workspace holds, the most versions and history
 // rows a page lists.
 pub(crate) const OPERATORS_MAX: usize = 20;
 pub(crate) const PAGE_MAX: usize = 50;

@@ -1,5 +1,5 @@
 {
-  "about": "The effective configuration of named-workspace entries (ADR 0021 contract 6, #344), as data. Each row gives the entries a version document holds (no path, owner or added_by), the facts the console reads from the generation it holds (held: a bundle exists; own: its mirror has a meada.toml; documents: its ingestion configuration declares [serve]; excluded: no sponsor) and what the pure function answers per entry: source, ignored blocks, coverage and diagnostic codes. meada-core/tests/effective.rs and ui/tests/named-core.test.ts read the same rows; a row is never rewritten without an ADR amendment.",
+  "about": "The effective configuration of named-workspace entries (#344), as data. Each row gives the entries a version document holds (no path, owner or added_by), the facts the console reads from the generation it holds (held: a bundle exists; own: its mirror has a meada.toml; documents: its ingestion configuration declares [serve]; excluded: no sponsor) and what the pure function answers per entry: source, ignored blocks, coverage and diagnostic codes. meada-core/tests/effective.rs and ui/tests/named-core.test.ts read the same rows; a row is never rewritten.",
   "identities": {
     "Y": "github.com/acme/y",
     "A": "github.com/acme/a",

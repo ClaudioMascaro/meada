@@ -1,4 +1,4 @@
-# The proposal server (ADR 0022, compose.proposals.yaml). Its bootstrap is the console's
+# The proposal server (compose.proposals.yaml). Its bootstrap is the console's
 # (console.workspace.toml) for [oidc], [oidc.github], [catalog], [workspaces], [ui] and
 # [directory], plus [proposals]: copy those sections from the console's file. Only [oidc] issuer
 # may differ (Okta: a second authorization server whose Audience is the [proposals] audience).

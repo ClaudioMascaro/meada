@@ -1,4 +1,4 @@
-//! The ids of ADR 0012 (bundle, generation) and ADR 0014 (workspace version), their shared shape
+//! The ids of a bundle, a generation and a workspace version, their shared shape
 //! and the decimal fence: what anything read from a store, a pointer or Valkey is checked against
 //! before it becomes part of a path or a key.
 
@@ -37,7 +37,7 @@ pub fn generation_id(bundles: &[(&str, &str)]) -> String {
     generation_id_of(bundles, &[], &[])
 }
 
-/// The generation id with named workspaces (ADR 0021): besides `bundles`' lines, one
+/// The generation id with named workspaces: besides `bundles`' lines, one
 /// `# member <identity> <bundle id>` for each repository only named workspaces select and one
 /// `# context <id> <digest>` for each context, all sorted together. Without members and contexts
 /// it is `generation_id`'s, byte for byte.
@@ -55,7 +55,7 @@ pub fn generation_id_of(
     id(&lines.concat())
 }
 
-/// A context's digest as the generation id hashes it (ADR 0021): the first 16 hex characters of
+/// A context's digest as the generation id hashes it: the first 16 hex characters of
 /// the BLAKE3 hash of its canonical JSON `{"id","repositories","version"}` as recorded, with
 /// `"excluded"` first when the context excludes an identity (#510), so a context without one
 /// keeps its digest.
@@ -63,7 +63,7 @@ pub fn context_digest(context: &Json) -> String {
     id(&context.to_string())
 }
 
-/// The id of a named workspace (ADR 0021): the first 16 hex characters of the BLAKE3 hash of the
+/// The id of a named workspace: the first 16 hex characters of the BLAKE3 hash of the
 /// canonical JSON array `["meada workspace", <creator subject>, <name>, <first version id>]`.
 /// Deterministic and immutable after creation: a rename, a delegation or a deletion does not
 /// change it, and it reads no clock, host or address.
@@ -77,7 +77,7 @@ pub fn workspace_id(creator: &str, name: &str, first_version: &str) -> String {
     id(&parts.to_string())
 }
 
-/// The version id of a named workspace's entries (ADR 0021), in manifest order: `{"blocks",
+/// The version id of a named workspace's entries, in manifest order: `{"blocks",
 /// "repo"}` for each, with no `path`, `owner` or `added_by`, so a named version never equals a
 /// deployment version and the same entries in two workspaces are one version.
 pub fn named_version_id(entries: &[(&str, &Json)]) -> String {

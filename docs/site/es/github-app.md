@@ -82,7 +82,7 @@ si no por el `x-ratelimit-reset` cuando `x-ratelimit-remaining` es 0, si no dura
 GET.
 
 En GitHub.com y GitHub Enterprise Cloud, `api` queda fuera de la frontera del operador; se acepta
-porque los fetches del job ya van a ese host (ADR 0013).
+porque los fetches del job ya van a ese host.
 
 ## Verificación de roles
 
@@ -127,8 +127,7 @@ verificación no publica nada.
 
 Con la feature `workspaces` (incluida en `cloud`) y `[catalog]` en el bootstrap, el mismo job
 descubre también los repositorios que un mantenedor podría seleccionar antes de que exista un
-manifiesto, con independencia del workspace aplicado ([#341](https://github.com/ClaudioMascaro/meada/issues/341),
-ADR 0021):
+manifiesto, con independencia del workspace aplicado ([#341](https://github.com/ClaudioMascaro/meada/issues/341)):
 
 ```toml
 [catalog]

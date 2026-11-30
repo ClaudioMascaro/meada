@@ -1,6 +1,6 @@
 # Provenance
 
-The Kotlin grammar Meada compiles (`build.rs`, ADR 0017): the published tree-sitter-kotlin-ng
+The Kotlin grammar Meada compiles (`build.rs`): the published tree-sitter-kotlin-ng
 1.1.0 with two upstream pull requests not merged at the time of vendoring, and one local patch
 (below). Every file but `src/scanner.c` is a byte copy of an upstream file; `src/scanner.c` is
 PR #13's head plus the patch, which is kept as a file and applied, never edited in place.
@@ -42,7 +42,7 @@ is to be offered upstream. A patch is dropped when upstream ships it.
   name or annotation (`set(value)`, `set(@Ann v)`; a name starts with a letter of any script,
   `_` or a backtick), with or without a space before the parenthesis (`set ("k") {` is a call);
   anything else inserts the statement separator. The accessor forms of `src/lang/kotlin.rs`'s `accessors_stay_accessors_beside_the_scanner_patch` parse as before.
-  Measured on the 1,691-file corpus of ADR 0017: files with an ERROR 71 to 69, the only
+  Measured on a 1,691-file corpus: files with an ERROR 71 to 69, the only
   declaration change a false `P /list` removed, and the trees of the other fixtures unchanged.
   Offered upstream as pull request tree-sitter-grammars/tree-sitter-kotlin#24, which fixes
   issue tree-sitter-grammars/tree-sitter-kotlin#25: when either merges (that pull request, or

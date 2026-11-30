@@ -2725,7 +2725,7 @@
     "refused": []
   },
   {
-    "name": "authorize under the GitHub grant provider: without the GitHub grant provider an addition on the host outside the grant is ADR 0015's outside_grant",
+    "name": "authorize under the GitHub grant provider: without the GitHub grant provider an addition on the host outside the grant is team ownership's outside_grant",
     "role": "team_operator",
     "groups": [
       "team-a"
@@ -2810,7 +2810,7 @@
     ]
   },
   {
-    "name": "authorize under the GitHub grant provider: without the GitHub grant provider an added_by change alone is ADR 0015's edit",
+    "name": "authorize under the GitHub grant provider: without the GitHub grant provider an added_by change alone is team ownership's edit",
     "role": "team_operator",
     "groups": [
       "team-a"

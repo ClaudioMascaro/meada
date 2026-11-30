@@ -6,7 +6,7 @@ O token prova a identidade; o grant define os repositórios que podem aparecer n
 
 ## Contas locais
 
-**Contas locais** (feature `accounts`, parte de `cloud`; ADR 0024) admitem os nós sem provedor de identidade. Com `[accounts]` e sem `[oidc]`, o nó (`meada mcp --listen`) lê a chave pública Ed25519 na partida (nunca a privada) e exige `Authorization: Bearer <token de agente>`. A pessoa gera o token no perfil da [console](console.md#contas-locais) (superfície `nodes`, de 1 a 168 horas): ele leva o papel e os grupos da conta e, com `[accounts.github]`, o login verificado, e o nó calcula a concessão a partir deles, como faz com o token de um provedor de identidade. O manifesto do nó traz `[accounts]` com `public_key_file` (ou `public_key_env`), `[postgres]` e a `[ui] public_url` da console, que é o emissor:
+**Contas locais** (feature `accounts`, parte de `cloud`) admitem os nós sem provedor de identidade. Com `[accounts]` e sem `[oidc]`, o nó (`meada mcp --listen`) lê a chave pública Ed25519 na partida (nunca a privada) e exige `Authorization: Bearer <token de agente>`. A pessoa gera o token no perfil da [console](console.md#contas-locais) (superfície `nodes`, de 1 a 168 horas): ele leva o papel e os grupos da conta e, com `[accounts.github]`, o login verificado, e o nó calcula a concessão a partir deles, como faz com o token de um provedor de identidade. O manifesto do nó traz `[accounts]` com `public_key_file` (ou `public_key_env`), `[postgres]` e a `[ui] public_url` da console, que é o emissor:
 
 ```toml
 [accounts]

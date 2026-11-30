@@ -1,4 +1,4 @@
-//! Compact answers: line-oriented text under a token budget (ADR 0008). Every query shares
+//! Compact answers: line-oriented text under a token budget. Every query shares
 //! this, so the CLI, each MCP tool and the console cut answers the same way.
 
 use crate::export::{CallSite, Level};

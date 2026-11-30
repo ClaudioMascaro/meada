@@ -1,4 +1,4 @@
-//! `meada decide` (spec #18, ADR 0006): resolves the open items of the repository where Meada
+//! `meada decide` (spec #18): resolves the open items of the repository where Meada
 //! runs and records the picks in `meada.decisions.toml`. Human mode asks on a terminal, or reads
 //! the same lines from a script; it reads no environment variable and opens no connection.
 //! Decider mode (`--decider`, `crate::decider`) asks a model instead.

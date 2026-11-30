@@ -27,7 +27,7 @@ keep = 3
 [refresh_lock]
 ttl_seconds = 300
 
-# Identity automation (ADR 0016), with compose.postgres.yaml. Uncomment these sections to run the
+# Identity automation, with compose.postgres.yaml. Uncomment these sections to run the
 # role check: the refresh then runs `meada github-app roles` after `meada workspace pull` and
 # fetches the mirrors that `meada workspace show --pulled` lists. Also export MEADA_GITHUB_APP_KEY
 # (or give the job git credentials) and set the login claim your identity provider issues.
@@ -49,7 +49,7 @@ ttl_seconds = 300
 # app_id = 123456
 # private_key_env = "MEADA_GITHUB_APP_KEY"
 
-# Named workspaces (spec S5, ADR 0020 to 0022), on top of the identity sections above and
+# Named workspaces (spec S5), on top of the identity sections above and
 # `meada postgres migrate`. Upgrade every image, the nodes included, before the first refresh that
 # records a workspace. Every process that reads [workspaces] also reads [ui] with operations = true,
 # the refresh job included: copy the console's [ui] block here, and the same [catalog] and

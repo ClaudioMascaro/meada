@@ -116,7 +116,7 @@ enum Command {
     },
 }
 
-/// `meada workspaces` (ADR 0021, feature `workspaces`): the named workspaces' operations as the
+/// `meada workspaces` (feature `workspaces`): the named workspaces' operations as the
 /// platform administrator.
 #[cfg(feature = "workspaces")]
 #[derive(Subcommand)]
@@ -202,7 +202,7 @@ enum WorkspacesCommand {
         #[arg(long)]
         workspace: PathBuf,
     },
-    /// The proposal server (ADR 0022, feature `proposals`).
+    /// The proposal server (feature `proposals`).
     #[cfg(feature = "proposals")]
     Mcp {
         #[arg(long)]
@@ -212,7 +212,7 @@ enum WorkspacesCommand {
     },
 }
 
-/// `meada postgres` (ADR 0016, feature `postgres`).
+/// `meada postgres` (feature `postgres`).
 #[cfg(feature = "postgres")]
 #[derive(Subcommand)]
 enum PostgresCommand {
@@ -222,7 +222,7 @@ enum PostgresCommand {
     },
 }
 
-/// `meada ui reset-admin` (ADR 0024, feature `accounts`): the one CLI twin of account
+/// `meada ui reset-admin` (feature `accounts`): the one CLI twin of account
 /// administration.
 #[cfg(all(feature = "ui", feature = "accounts"))]
 #[derive(Subcommand)]
@@ -233,7 +233,7 @@ enum UiCommand {
     },
 }
 
-/// `meada workspace` (ADR 0014, feature `generation-pointer`).
+/// `meada workspace` (feature `generation-pointer`).
 #[cfg(feature = "generation-pointer")]
 #[derive(Subcommand)]
 enum WorkspaceCommand {
@@ -457,7 +457,7 @@ fn pointer_audited(
     )
 }
 
-/// `meada github-app` (ADR 0013, feature `github-app`).
+/// `meada github-app` (feature `github-app`).
 #[cfg(feature = "github-app")]
 #[derive(Subcommand)]
 enum GithubAppCommand {
@@ -512,7 +512,7 @@ fn github_app(command: GithubAppCommand) -> ! {
     }
 }
 
-/// `meada snapshot` (ADR 0012, feature `snapshot`).
+/// `meada snapshot` (feature `snapshot`).
 #[cfg(feature = "snapshot")]
 #[derive(Subcommand)]
 enum SnapshotCommand {
@@ -545,7 +545,7 @@ enum SnapshotCommand {
     },
 }
 
-/// `meada snapshot pointer` (ADR 0014, feature `refresh-lock`).
+/// `meada snapshot pointer` (feature `refresh-lock`).
 #[cfg(feature = "refresh-lock")]
 #[derive(Subcommand)]
 enum PointerCommand {
@@ -566,7 +566,7 @@ enum PointerCommand {
     },
 }
 
-/// `meada snapshot fence` (ADR 0014, feature `refresh-lock`).
+/// `meada snapshot fence` (feature `refresh-lock`).
 #[cfg(feature = "refresh-lock")]
 #[derive(Subcommand)]
 enum FenceCommand {

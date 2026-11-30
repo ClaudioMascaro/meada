@@ -1,4 +1,4 @@
-# Identity automation (ADR 0016) on top of values-console.yaml:
+# Identity automation on top of values-console.yaml:
 #   helm upgrade --install meada deploy/helm/meada -f deploy/helm/meada/values-console.yaml \
 #     -f deploy/helm/meada/values-identity.yaml -f my-values.yaml
 # Create the Secrets first; no URL, password, key or token lives in these values:

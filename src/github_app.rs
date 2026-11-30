@@ -1,4 +1,4 @@
-//! The GitHub App module (ADR 0013, feature `github-app`, blocks `[[github_app]]`): git's
+//! The GitHub App module (feature `github-app`, blocks `[[github_app]]`): git's
 //! credential helper for the operator's indexing job, answering with GitHub App installation
 //! tokens. Meada never fetches: git does, and asks `meada github-app credential` for a password.
 //!
@@ -1127,7 +1127,7 @@ fn run_fence(read: &crate::workspace::Manifest) -> Result<u64, String> {
 }
 
 /// `meada github-app roles --workspace <manifest>` (#331): every identity of the workspace on
-/// `[oidc.github] host`, its collaborators listed through the installation ADR 0013's selection
+/// `[oidc.github] host`, its collaborators listed through the installation the module's selection
 /// picks, into one permissions set in Postgres, replacing the one before, and with
 /// `source = "store"` the exclusions file of the pulled version. A listing that fails fails the
 /// run and nothing is written; see `check` for the order of the writes.

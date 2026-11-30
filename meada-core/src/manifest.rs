@@ -1,4 +1,4 @@
-//! A workspace manifest's `[[repository]]` entries (ADR 0011) and every check their text
+//! A workspace manifest's `[[repository]]` entries and every check their text
 //! decides: the shapes of `serve`, `resource` and `peer` (those of `meada.toml`, the peer without
 //! `path`), unknown keys, and the identities. Errors name the file, the line and the dotted key.
 //! The checks that need a mirror, and the module sections, are the binary's.
@@ -433,10 +433,10 @@ fn not_empty<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
 
 /// The most characters an entry's `owner` may hold.
 // ponytail: an owner names one OIDC group, so 256 characters is ample; a longer name is refused
-// where it is read (ADR 0015).
+// where it is read.
 pub const OWNER_MAX: usize = 256;
 
-/// What an `owner` may not be (ADR 0015): empty, over `OWNER_MAX` characters, holding a control
+/// What an `owner` may not be: empty, over `OWNER_MAX` characters, holding a control
 /// character (Unicode category Cc) or with whitespace at either end.
 pub fn owner_problem(name: &str) -> Option<Msg<'static>> {
     let padded = name.chars().next().is_some_and(char::is_whitespace)
@@ -522,7 +522,7 @@ fn added_by_time<'de, D: Deserializer<'de>>(d: D) -> Result<Option<String>, D::E
 pub struct EntryFile {
     pub repo: String,
     pub path: String,
-    /// The OIDC group that answers for the repository (ADR 0015): entry metadata of a workspace
+    /// The OIDC group that answers for the repository: entry metadata of a workspace
     /// version, not a block; nothing here reads it to decide anything.
     #[serde(default, deserialize_with = "owner")]
     pub owner: Option<String>,
@@ -646,7 +646,7 @@ fn env_name_ok(name: &str) -> bool {
         && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
 }
 
-/// The entries of a named workspace's text `src`, shown as `file` (ADR 0021), at most
+/// The entries of a named workspace's text `src`, shown as `file`, at most
 /// `max_entries` and `TEXT_MAX` bytes: every problem as the CLI prints them. Each entry's `path`
 /// is empty and its `owner` and `added_by` none: a named entry holds neither. `path`, `owner`,
 /// `added_by` and `serve.documents` are refused, a peer's `base_url_env` holds names of

@@ -3,7 +3,7 @@
 Meada does not offer ambiguous package links to `meada decide`. A dependency entry that several
 providers fit links to each of them at the level `ambiguous`, and so does a call through an import
 of it; neither becomes an open item, so `meada decide` never asks about them. The open items stay
-what spec A5 (#22) and ADR 0006 set for v1: ambiguous links of the other kinds and dynamic URLs.
+what spec A5 (#22) set for v1: ambiguous links of the other kinds and dynamic URLs.
 
 ## Why this is out of scope
 
@@ -37,8 +37,8 @@ repositories already applies, but only to the entry's own link. Beyond that case
 
 What already exists: a dependency entry is a consumer with a stable identity
 (`<repository>::<manifest>::<field>::<name>`), and a decision's `call` accepts a consumer site, so
-the entry needs no new identity (ADR 0004). Even so, the change is a spec of several tickets (an
-amendment to ADR 0006, a decision rule per link rather than per kind, the decisions file key, two
+the entry needs no new identity. Even so, the change is a spec of several tickets (a
+decision rule per link rather than per kind, the decisions file key, two
 replay rules, the `meada decide` prompt and its excerpt) for a case no real workspace shows.
 
 What works today: an `ambiguous` package link names every fitting provider with its reason, so a
@@ -49,8 +49,8 @@ a fork's package, or leaving the fork out of the peers) makes the link `exact`.
 
 Reopen from a real workspace, not a fixture, where a dependency entry fits several providers and
 the workspace cannot keep a single provider of the name. Attach the `meada export` link lines of
-the entry and of the calls through it. The design above (the target key, the replay rules and the
-ADR 0006 amendment) starts from that case.
+the entry and of the calls through it. The design above (the target key and the replay rules) starts
+from that case.
 
 ## Prior requests
 

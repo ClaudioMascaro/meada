@@ -1,4 +1,4 @@
-//! Named workspaces (spec S5, ADR 0020 and 0021, feature `workspaces`): the `[workspaces]` section
+//! Named workspaces (spec S5, feature `workspaces`): the `[workspaces]` section
 //! and the contexts the job reads. A named workspace is a named query context over the shared
 //! indexing of a deployment: it selects repositories and describes the links between them, and
 //! changes nothing about how a repository is indexed or published. This file holds what the
@@ -74,7 +74,7 @@ impl Authority {
     }
 }
 
-// ponytail: the most workspaces `max_workspaces` may allow, and its default (ADR 0021).
+// ponytail: the most workspaces `max_workspaces` may allow, and its default.
 const WORKSPACES_MAX: i64 = 2000;
 const WORKSPACES_DEFAULT: i64 = 200;
 // ponytail: the most entries `max_entries` may allow, and its default; also what a reader of
@@ -136,7 +136,7 @@ impl File {
     }
 }
 
-/// The contexts file in `<index_dir>/workspace/` (ADR 0021): what `meada workspace pull` read
+/// The contexts file in `<index_dir>/workspace/`: what `meada workspace pull` read
 /// from Postgres and the store in one transaction, which every other reader takes from disk.
 pub const CONTEXTS: &str = "contexts";
 
@@ -263,7 +263,7 @@ pub fn write_contexts(dir: &Path, contexts: &[Context]) -> Result<String, String
     Ok(contexts_digest(&text))
 }
 
-/// What the pulled contexts and the role check's exclusions decide (ADR 0021): the named
+/// What the pulled contexts and the role check's exclusions decide: the named
 /// workspaces with the entries the sponsor rule left in and the ones it excluded (dropping the
 /// workspaces left empty), and the repositories only they select, sorted by identity.
 pub struct Membership {

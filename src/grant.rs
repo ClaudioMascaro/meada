@@ -68,7 +68,7 @@ impl Grant {
     }
 }
 
-/// The GitHub grant provider's settings (ADR 0016), `[oidc.github]` as validated: what `meada
+/// The GitHub grant provider's settings, `[oidc.github]` as validated: what `meada
 /// github-app roles` checks against (#331) and the grant at admission reads (#332). Every reader
 /// but `Manifest::read`, which fills it, reaches it through `Manifest::github`.
 #[derive(Clone, Debug, PartialEq)]

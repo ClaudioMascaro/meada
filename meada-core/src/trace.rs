@@ -1,5 +1,5 @@
 //! `trace`'s result and its answer: the chain's lines, cut under the token budget and closed by
-//! the chain footer (ADR 0008), with the peers the workspace names and cannot find.
+//! the chain footer, with the peers the workspace names and cannot find.
 
 use std::collections::HashSet;
 

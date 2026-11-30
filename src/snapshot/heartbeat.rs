@@ -1,4 +1,4 @@
-//! The node heartbeat (ADR 0014, #298, feature `generation-pointer`): with `[generations]`,
+//! The node heartbeat (#298, feature `generation-pointer`): with `[generations]`,
 //! every round of `meada snapshot pull --every <seconds>` ends by writing the node's state into
 //! Valkey, whether the round moved the pointer, changed nothing or failed. A node gains no HTTP
 //! surface: the console reads these keys, under the pointer's hash tag.
