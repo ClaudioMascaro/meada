@@ -314,22 +314,44 @@ impl Engine {
                     Some(ids) => partial.symbols(Some(n), &ids)?,
                 }
             }
-            let decided: Vec<&str> = (repo.decisions.items.iter())
-                .map(|d| d.call.as_str())
-                .collect();
-            partial.calls(Some(n), &decided)?;
-            let scopes: std::collections::BTreeSet<_> = repo
+            let decided: Vec<_> = repo
                 .decisions
                 .items
                 .iter()
-                .filter_map(|d| {
+                .map(|d| partial.exports[n].decision_call(d).to_owned())
+                .collect();
+            let ids: Vec<_> = decided.iter().map(String::as_str).collect();
+            partial.calls(Some(n), &ids)?;
+            let mut scopes: std::collections::BTreeSet<String> = repo
+                .decisions
+                .items
+                .iter()
+                .zip(&ids)
+                .filter_map(|(d, id)| {
                     d.witness
                         .as_ref()
                         .map(|w| w.scope())
-                        .or_else(|| d.call.rsplit_once("::").map(|(scope, _)| scope))
+                        .or_else(|| id.rsplit_once("::").map(|(scope, _)| scope))
                 })
+                .map(str::to_owned)
                 .collect();
-            let scopes = scopes.into_iter().collect::<Vec<_>>();
+            let legacy: std::collections::BTreeSet<_> = repo
+                .decisions
+                .items
+                .iter()
+                .filter(|d| d.site.is_none() && d.witness.is_none())
+                .filter_map(|d| d.call.rsplit_once("::").map(|(scope, _)| scope))
+                .collect();
+            scopes.extend(legacy.iter().copied().map(str::to_owned));
+            for (old, current) in &partial.exports[n].legacy_calls {
+                if let Some((scope, _)) = old.rsplit_once("::")
+                    && legacy.contains(scope)
+                    && let Some((scope, _)) = current.rsplit_once("::")
+                {
+                    scopes.insert(scope.to_owned());
+                }
+            }
+            let scopes: Vec<_> = scopes.iter().map(String::as_str).collect();
             partial.symbols(Some(n), &scopes)?;
             partial.callees(Some(n), &scopes)?;
             let old_sites: Vec<_> = self
@@ -551,7 +573,17 @@ impl Engine {
     /// as the core sees it (every candidate, as if undecided): what `meada decide --item`
     /// redoes. `None` when the call is no such item.
     pub fn local_item(&self, id: &str) -> Result<Option<OpenItem>> {
-        Ok((self.items()?.into_iter())
+        let items = self.items()?;
+        let alias = if self
+            .saved(id)
+            .is_some_and(|d| d.site.is_none() && d.witness.is_none())
+        {
+            index::legacy_calls(&self.dbs[0])?.remove(id)
+        } else {
+            None
+        };
+        let id = alias.as_deref().unwrap_or(id);
+        Ok((items.into_iter())
             .map(|(item, _)| item)
             .find(|i| i.id == id && i.repository == self.identity))
     }

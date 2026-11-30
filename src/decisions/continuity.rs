@@ -21,7 +21,32 @@ pub(crate) struct Witnesses {
 
 impl Witnesses {
     pub(crate) fn new(export: &Export, for_picker: bool, files: &mut Files) -> Self {
+        Self::in_scopes(export, for_picker, files, &Default::default())
+    }
+
+    /// A legacy ordinal counted calls in the factory and its returned handlers together.
+    pub(crate) fn legacy(export: &Export, files: &mut Files) -> Self {
+        let scopes = export
+            .legacy_calls
+            .iter()
+            .filter_map(|(old, current)| Some((current.as_str(), old.rsplit_once("::")?.0)))
+            .collect();
+        Self::in_scopes(export, true, files, &scopes)
+    }
+
+    fn in_scopes<'a>(
+        export: &'a Export,
+        for_picker: bool,
+        files: &mut Files,
+        projected: &std::collections::HashMap<&str, &'a str>,
+    ) -> Self {
         use std::collections::{HashMap, HashSet};
+        let caller = |row: &'a crate::index::CallSite| {
+            projected
+                .get(row.id.as_str())
+                .copied()
+                .unwrap_or(row.caller.as_str())
+        };
         let mut out = Self {
             by_id: HashMap::new(),
             unique: HashMap::new(),
@@ -43,14 +68,13 @@ impl Witnesses {
             .calls
             .iter()
             .filter(|r| {
-                consumers.contains_key(r.id.as_str())
-                    && (for_picker || scopes.contains(r.caller.as_str()))
+                consumers.contains_key(r.id.as_str()) && (for_picker || scopes.contains(caller(r)))
             })
-            .map(|r| (r.caller.as_str(), callee(&r.id), r.span.path.as_str()))
+            .map(|r| (caller(r), callee(&r.id), r.span.path.as_str()))
             .collect();
         let mut rows: HashMap<_, Vec<_>> = HashMap::new();
         for row in &export.calls {
-            let key = (row.caller.as_str(), callee(&row.id), row.span.path.as_str());
+            let key = (caller(row), callee(&row.id), row.span.path.as_str());
             if groups.contains(&key) {
                 rows.entry(key).or_default().push(row);
             }
@@ -184,7 +208,13 @@ impl Witness {
                 group,
                 ..
             } => {
-                let ordinal = site.rsplit_once('#')?.1.parse::<usize>().ok()?;
+                let (caller, suffix) = site.rsplit_once("::")?;
+                let name = caller
+                    .split_once("::")?
+                    .1
+                    .strip_prefix(path)?
+                    .trim_start_matches("::");
+                let ordinal = suffix.rsplit_once('#')?.1.parse::<usize>().ok()?;
                 let mut calls: Vec<_> = facts
                     .calls
                     .iter()

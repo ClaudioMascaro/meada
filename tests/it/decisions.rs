@@ -448,3 +448,273 @@ fn a_missing_historical_blob_keeps_the_legacy_choice_and_names_the_inspection_ga
         "{out} {err}"
     );
 }
+
+#[test]
+fn a_reference_readers_pick_survives_naming_the_returned_callback() {
+    let repo = fixture_repo(
+        "decisions_returned_caller",
+        "returned-caller",
+        Some("https://example.com/acme/jobs.git"),
+    );
+    let old = "example.com/acme/jobs::factories.ts::make::fetch#0";
+    let current = "example.com/acme/jobs::factories.ts::make.GET /jobs::fetch#0";
+    let record = repo.join("meada.decisions.toml");
+    let legacy = format!(
+        "[[decision]]\nkind = \"dynamic-url\"\ncall = \"{old}\"\ntarget = \"example.com/acme/jobs::http::GET::/tasks\"\nby = \"trial-model\"\np = 0.91\n"
+    );
+    fs::write(&record, &legacy).unwrap();
+    common::commit_all(&repo, "Record the reference reader's choice");
+    let export = || -> serde_json::Value {
+        serde_json::from_str(&Engine::open(&repo).unwrap().export().unwrap()).unwrap()
+    };
+    let run = |args: &[&str], input: &str| {
+        let (out, err, ok) = common::meada(&repo, args, input, |_| {});
+        assert!(ok, "{err}");
+        out
+    };
+    let source = repo.join("factories.ts");
+    let original = fs::read_to_string(&source).unwrap();
+    for text in [
+        original.clone(),
+        format!("// A comment before the factory.\n{original}"),
+    ] {
+        fs::write(&source, text).unwrap();
+        let graph = export();
+        let edges: Vec<_> = graph["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|l| l["consumer"] == current)
+            .collect();
+        assert_eq!(edges.len(), 1);
+        assert_eq!(edges[0]["level"], "decided");
+        assert_eq!(edges[0]["by"], "trial-model");
+        assert_eq!(edges[0]["p"], 0.91);
+        assert!(
+            edges[0]["provider"]
+                .as_str()
+                .unwrap()
+                .ends_with("::GET /tasks")
+        );
+        assert!(run(&["decide", "--list", "--item", current], "").contains("trial-model"));
+        let listed = run(&["decide", "--list", "--item", old], "");
+        assert!(
+            listed.contains("trial-model") && listed.contains(current),
+            "{listed}"
+        );
+        run(&["decide", "--prune"], "");
+        assert_eq!(fs::read_to_string(&record).unwrap(), legacy);
+    }
+    let routes = repo.join("routes.ts");
+    let registered = fs::read_to_string(&routes).unwrap();
+    fs::write(&source, &original).unwrap();
+    fs::write(repo.join("note.md"), "Independent documentation change.\n").unwrap();
+    common::git(&repo, &["add", "note.md"]);
+    let review = ["decide", "--list", "--changes", "uncommitted"];
+    assert!(run(&review, "").is_empty());
+    fs::write(&routes, registered.replace("res.json([])", "res.json([2])")).unwrap();
+    let changed = run(&review, "");
+    assert_eq!(changed.matches(old).count(), 1, "{changed}");
+    assert!(
+        changed.contains("trial-model") && changed.contains("0.91"),
+        "{changed}"
+    );
+    let affected: serde_json::Value = serde_json::from_str(&run(
+        &["trace", "--changes", "uncommitted", "--affected"],
+        "",
+    ))
+    .unwrap();
+    assert!(
+        affected["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|f| f["path"] == "factories.ts"
+                && f["level"] == "decided"
+                && f["by"] == "trial-model")
+    );
+    fs::write(
+        &routes,
+        format!("{registered}\napp.get('/tasks', (req, res) => res.json([1]));\n"),
+    )
+    .unwrap();
+    let open = export();
+    assert_eq!(
+        open["open_items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|i| i["call"] == current)
+            .count(),
+        1
+    );
+    assert!(
+        !open["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|l| l["consumer"] == current && l["level"] == "decided")
+    );
+    run(&["decide", "--item", old], "2\n");
+    let saved: toml::Value = toml::from_str(&fs::read_to_string(&record).unwrap()).unwrap();
+    let rows = saved["decision"].as_array().unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0]["call"].as_str(), Some(current));
+    assert_eq!(rows[0]["by"].as_str(), Some("human"));
+    assert!(
+        export()["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|l| l["consumer"] == current
+                && l["provider"] == rows[0]["site"].as_str().unwrap()
+                && l["level"] == "decided")
+    );
+    let both = format!("{}\n{legacy}", fs::read_to_string(&record).unwrap());
+    fs::write(&record, &both).unwrap();
+    assert!(
+        !export()["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|l| l["consumer"] == current && l["level"] == "decided")
+    );
+    run(&["decide", "--prune"], "");
+    assert_eq!(fs::read_to_string(&record).unwrap(), both);
+    run(&["decide", "--item", current], "1\n");
+    let replaced: toml::Value = toml::from_str(&fs::read_to_string(&record).unwrap()).unwrap();
+    assert_eq!(replaced["decision"].as_array().unwrap().len(), 1);
+}
+
+#[test]
+fn a_legacy_factory_ordinal_never_replays_on_an_earlier_inserted_fetch() {
+    let repo = fixture_repo(
+        "decisions_returned_insert",
+        "returned-caller",
+        Some("https://example.com/acme/jobs.git"),
+    );
+    let old = "example.com/acme/jobs::factories.ts::make::fetch#1";
+    let current = "example.com/acme/jobs::factories.ts::make.GET /jobs::fetch#0";
+    let source = repo.join("factories.ts");
+    let original = fs::read_to_string(&source).unwrap().replace(
+        "  return async",
+        "  fetch(opts.ping + '/tasks');\n  return async",
+    );
+    fs::write(&source, &original).unwrap();
+    let legacy = format!(
+        "[[decision]]\nkind = \"dynamic-url\"\ncall = \"{old}\"\ntarget = \"example.com/acme/jobs::http::GET::/tasks\"\nby = \"human\"\n"
+    );
+    let file = repo.join("meada.decisions.toml");
+    fs::write(&file, &legacy).unwrap();
+    common::commit_all(&repo, "Record the second expression in the factory");
+    let graph = || -> serde_json::Value {
+        serde_json::from_str(&Engine::open(&repo).unwrap().export().unwrap()).unwrap()
+    };
+    assert!(
+        graph()["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|l| l["consumer"] == current && l["level"] == "decided")
+    );
+    fs::write(
+        &source,
+        original.replace(
+            "    const response",
+            "    await fetch(opts.other + '/tasks');\n    const response",
+        ),
+    )
+    .unwrap();
+    let changed = graph();
+    assert!(
+        !changed["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|l| l["level"] == "decided")
+    );
+    assert!(
+        changed["open_items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|i| i["call"] == current)
+    );
+    let (_, err, ok) = common::meada(&repo, &["decide", "--prune"], "", |_| {});
+    assert!(ok, "{err}");
+    assert_eq!(fs::read_to_string(&file).unwrap(), legacy);
+
+    // The newly inserted copy belongs to the factory but takes the callback's old ordinal.
+    fs::write(
+        &source,
+        original.replace(
+            "  return async",
+            "  fetch(opts.url + '/tasks');\n  return async",
+        ),
+    )
+    .unwrap();
+    let duplicated = graph();
+    assert!(
+        !duplicated["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|l| l["level"] == "decided"),
+        "{duplicated}"
+    );
+    let (_, err, ok) = common::meada(&repo, &["decide", "--prune"], "", |_| {});
+    assert!(ok, "{err}");
+    assert_eq!(fs::read_to_string(file).unwrap(), legacy);
+}
+
+#[test]
+fn a_witness_and_a_legacy_alias_converging_on_one_shifted_call_require_a_choice() {
+    let repo = fixture_repo(
+        "decisions_returned_convergence",
+        "returned-caller",
+        Some("https://example.com/acme/jobs.git"),
+    );
+    let original_id = "example.com/acme/jobs::factories.ts::make.GET /jobs::fetch#0";
+    let destination = "example.com/acme/jobs::factories.ts::make.GET /jobs::fetch#1";
+    let (_, err, ok) = common::meada(&repo, &["decide", "--item", original_id], "1\n", |_| {});
+    assert!(ok, "{err}");
+    let source = repo.join("factories.ts");
+    let text = fs::read_to_string(&source).unwrap();
+    fs::write(
+        &source,
+        text.replace(
+            "    const response",
+            "    await fetch(opts.other + '/tasks');\n    const response",
+        ),
+    )
+    .unwrap();
+    let file = repo.join("meada.decisions.toml");
+    let both = format!(
+        "{}\n[[decision]]\nkind = \"dynamic-url\"\ncall = \"example.com/acme/jobs::factories.ts::make::fetch#1\"\ntarget = \"example.com/acme/jobs::http::GET::/tasks\"\nby = \"old-author\"\np = 0.85\n",
+        fs::read_to_string(&file).unwrap()
+    );
+    fs::write(&file, &both).unwrap();
+    common::commit_all(&repo, "Save both formats");
+    let graph: serde_json::Value =
+        serde_json::from_str(&Engine::open(&repo).unwrap().export().unwrap()).unwrap();
+    assert!(
+        !graph["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|l| l["consumer"] == destination && l["level"] == "decided"),
+        "{graph}"
+    );
+    assert_eq!(
+        graph["open_items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|i| i["call"] == destination)
+            .count(),
+        1
+    );
+    let (_, err, ok) = common::meada(&repo, &["decide", "--prune"], "", |_| {});
+    assert!(ok, "{err}");
+    assert_eq!(fs::read_to_string(file).unwrap(), both);
+}

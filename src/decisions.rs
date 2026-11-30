@@ -240,15 +240,18 @@ pub(crate) fn load_up_to(root: &Path, max: Option<u64>) -> Result<Decisions> {
 
 pub(crate) fn canonical(root: &Path, new: Vec<Decision>) -> Result<String> {
     let mut all = load(root)?;
-    if new.iter().any(|picked| picked.site.is_some()) {
-        crate::engine::Engine::open(root)?.validate_picks(&new)?;
-    }
+    let replaced = if new.iter().any(|picked| picked.site.is_some()) {
+        crate::engine::Engine::open(root)?.validate_picks(&new)?
+    } else {
+        Default::default()
+    };
     for picked in &new {
         if picked.site.is_some() && picked.witness.is_none() {
             return Err(format!("{}: caller evidence unavailable", picked.call).into());
         }
     }
-    all.items.retain(|d| new.iter().all(|n| n.call != d.call));
+    all.items
+        .retain(|d| !replaced.contains(&d.call) && new.iter().all(|n| n.call != d.call));
     all.items.extend(new);
     render(all)
 }
@@ -661,18 +664,37 @@ pub(crate) fn replay_repositories(
         };
         let mut files = crate::render::Files::new(&repo.root);
         let witnesses = Witnesses::new(export, false, &mut files);
-        for saved in repo.decisions.items.iter().filter(|d| include(d)) {
-            let mut d = saved.clone();
-            let current = witnesses.current(&d);
-            if let Some((id, _)) = &current {
-                d.call.clone_from(id);
+        let destinations: Vec<_> = repo
+            .decisions
+            .items
+            .iter()
+            .map(|saved| {
+                let witness = witnesses.current(saved);
+                let id = witness
+                    .as_ref()
+                    .map_or_else(|| export.decision_call(saved), |(id, _)| id.as_str());
+                (saved, id.to_owned(), witness.is_some())
+            })
+            .collect();
+        let mut seen = std::collections::HashSet::new();
+        let collisions: std::collections::HashSet<_> = destinations
+            .iter()
+            .filter_map(|(_, id, _)| (!seen.insert(id.as_str())).then_some(id.as_str()))
+            .collect();
+        for (saved, id, witnessed) in &destinations {
+            if !include(saved) {
+                continue;
             }
-            let fate = if export.legacy.get(&d.call) == Some(&LegacyCaller::Collision) {
+            let mut d = (*saved).clone();
+            d.call.clone_from(id);
+            let fate = if collisions.contains(d.call.as_str())
+                || export.legacy.get(&saved.call) == Some(&LegacyCaller::Collision)
+            {
                 Fate::Confirm
             } else if d.site.is_some() {
                 if d.witness.is_none()
                     || d.evidence.is_empty()
-                    || current.is_none() && export.consumers.iter().any(|c| c.item_site() == d.call)
+                    || !*witnessed && export.consumers.iter().any(|c| c.item_site() == d.call)
                 {
                     Fate::Confirm
                 } else {

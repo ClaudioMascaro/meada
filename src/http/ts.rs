@@ -279,6 +279,11 @@ fn express(code: &Code, literals: &mut Literals) -> (Vec<Found>, Vec<(String, St
                     path: path.into(),
                     name: name.into(),
                 },
+                (Value::Call(_), Some((path, def))) => Site::Returned {
+                    path: path.into(),
+                    def: def.into(),
+                    name: format!("{method} {full}"),
+                },
                 (_, Some((path, def))) => Site::Inline {
                     path: path.into(),
                     def: def.into(),

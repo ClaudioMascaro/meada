@@ -100,6 +100,11 @@ pub enum Site {
         def: String,
         name: String,
     },
+    Returned {
+        path: String,
+        def: String,
+        name: String,
+    },
     Call {
         path: String,
         index: usize,
@@ -115,6 +120,7 @@ impl Site {
         match self {
             Site::Def { path, .. }
             | Site::Inline { path, .. }
+            | Site::Returned { path, .. }
             | Site::File(path)
             | Site::Call { path, .. }
             | Site::Reference { path, .. } => path,
@@ -839,15 +845,42 @@ pub fn entry(role: Role, contract: &str) -> Option<EntryKind> {
 #[derive(Default)]
 pub struct Names {
     named: HashMap<(String, String), String>,
+    legacy: Option<(HashSet<String>, Box<Names>)>,
     unknown: HashSet<String>,
     missed: Cell<bool>,
 }
 
 impl Names {
     pub fn new(found: &[Found]) -> Self {
+        let mut names = Self::from_sites(found, true);
+        let paths: HashSet<_> = found
+            .iter()
+            .filter_map(|f| match &f.site {
+                Site::Returned { path, .. } => Some(path.clone()),
+                _ => None,
+            })
+            .collect();
+        if !paths.is_empty() {
+            names.legacy = Some((paths, Box::new(Self::from_sites(found, false))));
+        }
+        names
+    }
+
+    /// The reference reader attributed calls inside a returned handler to its factory.
+    pub(crate) fn before_returned_handlers(&self, path: &str) -> Option<&Self> {
+        let (paths, names) = self.legacy.as_ref()?;
+        paths.contains(path).then_some(names)
+    }
+
+    fn from_sites(found: &[Found], returned: bool) -> Self {
         let mut proposed: Vec<(&str, usize, &str, &str)> = Vec::new();
         for f in found {
-            if let Site::Inline { path, def, name } = &f.site {
+            let inline = match &f.site {
+                Site::Inline { path, def, name } => Some((path, def, name)),
+                Site::Returned { path, def, name } if returned => Some((path, def, name)),
+                _ => None,
+            };
+            if let Some((path, def, name)) = inline {
                 let segment = def.rsplit('.').next().unwrap_or(def);
                 let offset = segment
                     .trim_start_matches('@')
