@@ -122,6 +122,8 @@ impl Side {
 
 #[derive(Serialize, Deserialize, Debug, PartialEq)]
 pub struct Route {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub servers: Option<Vec<Server>>,
     pub path: String,
     pub method: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -129,6 +131,21 @@ pub struct Route {
 }
 
 impl Route {
+    pub(crate) fn servers<'a>(&'a self, doc: &'a Summary) -> &'a [Server] {
+        self.servers.as_deref().unwrap_or(&doc.servers)
+    }
+
+    pub(crate) fn matches_label(label: &str, target: &str) -> bool {
+        label.split_once(' ').is_some_and(|(method, path)| {
+            openapi::METHODS
+                .iter()
+                .any(|m| m.to_ascii_uppercase() == method)
+                && path.starts_with('/')
+                && path == http::normalize_path(path)
+                && http::contract(method, path) == target
+        })
+    }
+
     pub fn contract(&self) -> String {
         http::contract(&self.method, &self.path)
     }

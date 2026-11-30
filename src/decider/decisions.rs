@@ -139,6 +139,7 @@ mod tests {
             offers: ["1", "2", "3"]
                 .map(|k| Offer {
                     site: None,
+                    document: None,
                     key: k.into(),
                     description: format!("r GET /{k}"),
                     target: format!("r::http::GET::/{k}"),

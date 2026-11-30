@@ -89,3 +89,7 @@ The same tracked file accepts `[[move]]` tables with `target`, `from` and `to`. 
 Upgrade all readers before recording extended data. The strict earlier reader can reject a required member or skip a discovered consumer. Use a reviewed compatible file revision for rollback.
 
 The [local-history rule](0030-local-history-for-legacy-decisions.md) describes how a tracked legacy choice can be checked for reuse of its caller ordinal.
+
+### Documented HTTP operations
+
+When the available provider is an OpenAPI operation, a person or model may select its documented contract. The choice writes the qualified operation in `document`. The `site` field is reserved for handler choices. Replay checks the caller, the operation in its own document and the applicable server binding. The decided edge terminates at the operation, including after discovery of a source handler. Losing the operation or its binding reopens the call. Handler moves apply only to handler choices.

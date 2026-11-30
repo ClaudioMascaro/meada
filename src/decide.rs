@@ -149,6 +149,7 @@ fn ask(
                         .and_then(|n| item.candidates.get(n));
                     let saved = moved.unwrap();
                     if let Some(c) = candidate
+                        && c.handler().is_some()
                         && Decision::target(c) == saved.target
                     {
                         let movement = decisions::ProviderMove {
@@ -236,7 +237,7 @@ pub fn run(
             "{} {} -> {} ({})",
             Msg::DecideStored.text(),
             saved.call,
-            saved.site.as_ref().unwrap_or(&saved.target),
+            saved.selected().unwrap_or(&saved.target),
             saved.reason()
         )?;
         if let Some(p) = saved.p {
@@ -271,7 +272,7 @@ pub fn run(
                     r.saved.call,
                     r.id,
                     r.expression,
-                    r.saved.site.as_ref().unwrap_or(&r.saved.target),
+                    r.saved.selected().unwrap_or(&r.saved.target),
                     r.saved.reason()
                 )?;
             }

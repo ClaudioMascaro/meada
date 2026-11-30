@@ -126,7 +126,11 @@ impl<'a> Graph<'a> {
             graph
                 .providers
                 .extend(provided.map(|p| (p.contract.as_str(), p.site.as_str())));
-            let sites = (export.providers.iter().map(|p| &p.site))
+            let sites = export
+                .providers
+                .iter()
+                .map(|p| &p.site)
+                .chain(export.documented_http.sites())
                 .chain(export.consumers.iter().map(|c| &c.site));
             for site in sites {
                 if let Some(doc) = export.document_of(site) {

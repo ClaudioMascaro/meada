@@ -41,6 +41,7 @@ pub struct Candidate {
     /// The provider's site, such as `example.com/web::app/api/health/route.ts::GET`.
     pub site: String,
     pub(crate) detail: Option<String>,
+    pub(crate) document_evidence: Vec<crate::decisions::Association>,
 }
 
 #[derive(Default)]
@@ -51,6 +52,15 @@ pub(crate) struct NameCandidates {
 }
 
 impl Candidate {
+    pub(crate) fn handler(&self) -> Option<&str> {
+        (self.document_evidence.is_empty() && contract::site_choices(&self.contract))
+            .then_some(self.site.as_str())
+    }
+
+    pub(crate) fn document(&self) -> Option<&str> {
+        (!self.document_evidence.is_empty()).then_some(self.site.as_str())
+    }
+
     /// The contract as its kind labels it: method and path for a route.
     pub fn label(&self) -> String {
         contract::label(&self.contract)
@@ -59,6 +69,12 @@ impl Candidate {
     /// The candidate as a person or a decider sees it: repository identity and label.
     pub fn describe(&self) -> String {
         let label = format!("{} {}", self.repository, self.label());
+        if let Some(document) = self.document() {
+            return format!(
+                "{label} [{}: {document}]",
+                crate::msg::Msg::DocumentedHttpContract.text()
+            );
+        }
         self.detail.as_ref().map_or(label.clone(), |why| {
             format!("{label} [{}] {why}", self.site)
         })
@@ -123,6 +139,13 @@ impl OpenItem {
             meada_core::export::OpenItem::new(self.id.clone(), self.decision_kind(), targets);
         let mut sites = BTreeMap::<_, Vec<_>>::new();
         for c in &self.candidates {
+            if let Some(document) = c.document() {
+                item.candidate_documents
+                    .entry(crate::decisions::Decision::target(c))
+                    .or_default()
+                    .push(document.into());
+                continue;
+            }
             sites
                 .entry(crate::decisions::Decision::target(c))
                 .or_default()
@@ -159,14 +182,21 @@ impl OpenItem {
     }
 }
 
-pub(crate) fn sites(exports: &[Export], links: &[Link]) -> Vec<(usize, String)> {
+pub(crate) fn sites(
+    exports: &[Export],
+    links: &[Link],
+    documents: &HashMap<String, Vec<Candidate>>,
+) -> Vec<(usize, String)> {
     let ambiguous: HashSet<String> = (links.iter())
         .filter(|l| contract::consumer_item(l, exports))
         .map(|l| l.item_site().into_owned())
         .collect();
     let items = exports.iter().enumerate().flat_map(|(n, e)| {
-        let open =
-            |c: &&Consumer| c.contract.is_none() || ambiguous.contains(c.item_site().as_ref());
+        let open = |c: &&Consumer| {
+            c.contract.is_none()
+                || ambiguous.contains(c.item_site().as_ref())
+                || documents.contains_key(c.item_site().as_ref())
+        };
         (e.consumers.iter().filter(open)).map(move |c| (n, c.site.clone()))
     });
     items.collect()
@@ -186,6 +216,7 @@ pub(crate) fn list(
     repos: &[Repository],
     exports: &[Export],
     links: &[Link],
+    mut documents: HashMap<String, Vec<Candidate>>,
     missing: &[Missing],
     for_picker: bool,
 ) -> Vec<OpenItem> {
@@ -201,7 +232,12 @@ pub(crate) fn list(
                 .map(|(id, _)| id.clone()),
         );
         let witnesses = crate::decisions::Witnesses::new(export, false, &mut files);
-        for d in repo.decisions.items.iter().filter(|d| d.site.is_some()) {
+        for d in repo
+            .decisions
+            .items
+            .iter()
+            .filter(|d| d.selected().is_some())
+        {
             let id = witnesses
                 .current(d)
                 .map_or_else(|| d.call.clone(), |(id, _)| id);
@@ -210,6 +246,7 @@ pub(crate) fn list(
     }
     for link in links.iter().filter(|l| {
         contract::consumer_item(l, exports)
+            || documents.contains_key(l.item_site().as_ref())
             || (l.level != crate::contract::Level::Decided
                 && contract::site_choices(&l.contract)
                 && retained.contains(l.item_site().as_ref()))
@@ -264,7 +301,8 @@ pub(crate) fn list(
                 }
                 (Some(contract), None)
                     if contract::site_choices(contract)
-                        && retained.contains(consumer.item_site().as_ref())
+                        && (retained.contains(consumer.item_site().as_ref())
+                            || documents.contains_key(consumer.item_site().as_ref()))
                         && !links.iter().any(|l| {
                             l.item_site() == consumer.item_site()
                                 && l.level == crate::contract::Level::Decided
@@ -302,24 +340,38 @@ pub(crate) fn list(
                         .join(" ")
                 })
                 .unwrap_or_else(|| callee(&consumer.site).to_string());
-            let mut candidates: Vec<Candidate> = candidates
-                .into_iter()
-                .map(|(repository, contract, site)| Candidate {
+            let mut choices = documents
+                .remove(consumer.item_site().as_ref())
+                .unwrap_or_default();
+            for (repository, contract, site) in candidates {
+                let make = |site: &str, document_evidence| Candidate {
                     repository: repository.into(),
                     contract: contract.into(),
                     site: site.into(),
                     detail: None,
-                })
-                .collect();
+                    document_evidence,
+                };
+                if contract::eligible_site(contract, exports, site) {
+                    choices.push(make(site, Vec::new()));
+                } else if let Some(provider) = exports.iter().find(|e| e.repository == repository)
+                    && provider.document_of(site).is_some()
+                {
+                    for (operation, evidence) in
+                        crate::http::documents::choices(consumer, repo, provider, contract)
+                    {
+                        choices.push(make(operation, evidence));
+                    }
+                }
+            }
+            let mut candidates = choices;
             candidates.sort_by_cached_key(|c| (c.repository.clone(), c.label(), c.site.clone()));
             let mut listed = HashSet::new();
             candidates.retain(|c| {
-                contract::eligible_site(&c.contract, exports, &c.site)
-                    && listed.insert((
-                        c.repository.clone(),
-                        c.contract.clone(),
-                        contract::site_choices(&c.contract).then(|| c.site.clone()),
-                    ))
+                listed.insert((
+                    c.repository.clone(),
+                    c.contract.clone(),
+                    contract::site_choices(&c.contract).then(|| c.site.clone()),
+                ))
             });
             let mut counts = HashMap::new();
             for c in &candidates {

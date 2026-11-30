@@ -215,10 +215,12 @@ impl Engine {
         let processes = (exports[0].entry_points.iter())
             .map(|e| graph.export_process(e))
             .collect();
+        let documents = crate::http::documents::conflicts(&self.workspace.repos, &exports, &all);
         let items = items::list(
             &self.workspace.repos,
             &exports,
             &all,
+            documents,
             &self.workspace.missing,
             false,
         );
@@ -337,7 +339,7 @@ impl Engine {
                 .decisions
                 .items
                 .iter()
-                .filter(|d| d.site.is_none() && d.witness.is_none())
+                .filter(|d| d.selected().is_none() && d.witness.is_none())
                 .filter_map(|d| d.call.rsplit_once("::").map(|(scope, _)| scope))
                 .collect();
             scopes.extend(legacy.iter().copied().map(str::to_owned));
@@ -574,7 +576,7 @@ impl Engine {
         let items = self.items()?;
         let alias = if self
             .saved(id)
-            .is_some_and(|d| d.site.is_none() && d.witness.is_none())
+            .is_some_and(|d| d.selected().is_none() && d.witness.is_none())
         {
             index::legacy_calls(&self.dbs[0])?.remove(id)
         } else {
@@ -599,7 +601,9 @@ impl Engine {
         self.refresh()?;
         let mut partial = self.partial()?;
         let core = self.core_links(&partial.exports);
-        let mut sites = items::sites(&partial.exports, &core);
+        let documents =
+            crate::http::documents::conflicts(&self.workspace.repos, &partial.exports, &core);
+        let mut sites = items::sites(&partial.exports, &core, &documents);
         sites.extend(iac::provision::item_sites(&partial.exports));
         partial.sites(sites)?;
         for n in 0..partial.exports.len() {
@@ -615,6 +619,7 @@ impl Engine {
             &self.workspace.repos,
             &exports,
             &core,
+            documents,
             &self.workspace.missing,
             true,
         );

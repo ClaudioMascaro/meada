@@ -1,4 +1,4 @@
-extraction revision 13
+extraction revision 16
 
 CREATE TABLE meta (identity TEXT NOT NULL, configs TEXT NOT NULL);
 CREATE TABLE files (

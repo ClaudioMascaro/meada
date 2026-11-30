@@ -64,6 +64,7 @@ write tools; one index per repository; determinism) live in
 - When extraction changes a caller ID, save a choice with the reference reader and reopen it on the
   same source with the candidate. Verify the selected handler, original author and survival of pruning.
 - When handler eligibility changes, reopen and prune a legacy choice whose sole provider is an OpenAPI route.
+- Verify a documentary choice against its own operation and server after a same-route handler appears in another service.
 - When multiple deployment sources implement the same provider rule, test each with distinct
   route aliases for the same handler and with different handlers for the same expression.
 - Whoever changes a file maintains it. A change made for an issue leaves the unit and `tests/it`

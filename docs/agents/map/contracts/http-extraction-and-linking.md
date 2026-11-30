@@ -170,3 +170,5 @@ An Express factory call identifies its returned handler when a synchronous local
   ...)`, `first` has no path only when it is a router (a call, also one `Code::origins` reaches
   through arguments and return values) or a handler (a function or a definition); anything
   else is an unreadable prefix, so what it mounts is served under no prefix.
+
+`http/documents.rs` matches a documented choice against the operation and the hostname and path of one OpenAPI server entry. Operation servers override the path servers, which override the root servers. A repository prefix, strip or host applies only inside its serving unit. The operation index shares server lists and response shapes. Ordinary HTTP links keep their existing provider grouping.

@@ -1447,6 +1447,7 @@ pub enum Msg<'a> {
     DecideNothingToPrune,
     DecideNoItems,
     DecideUnknownItem(&'a str),
+    DocumentedHttpContract,
     DecideNoCandidates,
     /// The line of an open item's block that names why value flow stopped at its URL (#801).
     ItemLimit(&'a crate::lang::Limit),
@@ -5362,6 +5363,7 @@ impl Msg<'_> {
                 format!("`{id}` não é um item aberto nem decidido deste repositório"),
                 format!("`{id}` no es un elemento abierto ni decidido de este repositorio"),
             ),
+            Msg::DocumentedHttpContract => pick("documented HTTP contract".into(), "contrato HTTP documentado".into(), "contrato HTTP documentado".into()),
             Msg::DecideNoCandidates => pick(
                 "no candidate fits; skipped".into(),
                 "nenhum candidato serve; pulado".into(),

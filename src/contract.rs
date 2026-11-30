@@ -789,7 +789,7 @@ pub(crate) fn consumer_item(link: &Link, exports: &[Export]) -> bool {
                 e.decisions
                     .items
                     .iter()
-                    .any(|d| d.site.is_some() && d.call == link.item_site())
+                    .any(|d| d.selected().is_some() && d.call == link.item_site())
             })))
         && kind_of(&link.contract).is_none_or(|kind| kind.consumer_item(link, exports))
 }

@@ -209,6 +209,403 @@ fn openapi(servers: &[&str], paths: &[&str]) -> String {
 }
 
 #[test]
+fn a_documentary_choice_uses_the_server_of_its_own_operation() {
+    let (web, gateway, catalog) = crate::common::chain("document_choice_gateway");
+    let client = web.join("src/document.ts");
+    fs::write(client, "export function load() { return fetch('/a/orders'); }\nexport function crossed() { return fetch('https://alpha.example/b/orders'); }\n").unwrap();
+    let server = gateway.join("src/server.ts");
+    let mut source = fs::read_to_string(&server).unwrap();
+    source.push_str("\napp.get('/a/orders', (_req,res) => res.send('ok'));\n");
+    fs::write(server, source).unwrap();
+    fs::write(
+        gateway.join("public.openapi.yaml"),
+        openapi(&["https://alpha.example/b"], &["/orders"]),
+    )
+    .unwrap();
+    let first = catalog.join("a.openapi.yaml");
+    let second = catalog.join("b.openapi.yaml");
+    fs::write(
+        &first,
+        openapi(
+            &["https://alpha.example/a", "https://beta.example/b"],
+            &["/orders"],
+        ),
+    )
+    .unwrap();
+    fs::write(&second, openapi(&["https://beta.example/b"], &["/orders"])).unwrap();
+    let call = "example.com/chain/web::src/document.ts::load::fetch#0";
+    let a = "example.com/chain/catalog::a.openapi.yaml::GET /orders";
+    let b = "example.com/chain/catalog::b.openapi.yaml::GET /orders";
+    let offers = || {
+        Engine::open(&web)
+            .unwrap()
+            .local_items()
+            .unwrap()
+            .into_iter()
+            .find(|i| i.id == call)
+            .unwrap()
+            .candidates
+            .into_iter()
+            .map(|c| c.site)
+            .collect::<Vec<_>>()
+    };
+    let crossed = Engine::open(&web)
+        .unwrap()
+        .local_items()
+        .unwrap()
+        .into_iter()
+        .find(|i| i.id.contains("::crossed::"))
+        .unwrap();
+    assert!(
+        crossed
+            .candidates
+            .iter()
+            .all(|c| c.repository != "example.com/chain/catalog")
+    );
+    assert!(
+        crossed
+            .candidates
+            .iter()
+            .any(|c| c.site.ends_with("::public.openapi.yaml::GET /orders"))
+    );
+    let before = offers();
+    assert!(
+        before.iter().any(|s| s == a) && !before.iter().any(|s| s == b),
+        "{before:?}"
+    );
+    let pick = before.iter().position(|s| s == a).unwrap() + 1;
+    let (_, err, ok) = crate::common::meada(
+        &web,
+        &["decide", "--item", call],
+        &format!("{pick}\n"),
+        |_| {},
+    );
+    assert!(ok, "{err}");
+    let original = crate::common::written(&web).unwrap();
+    fs::write(&first, openapi(&["https://alpha.example/b"], &["/orders"])).unwrap();
+    fs::write(&second, openapi(&["https://alpha.example/a"], &["/orders"])).unwrap();
+    let after = offers();
+    assert!(
+        !after.iter().any(|s| s == a) && after.iter().any(|s| s == b),
+        "{after:?}"
+    );
+    let g: serde_json::Value =
+        serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
+    assert!(
+        g["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|l| l["consumer"] != call || l["level"] != "decided")
+    );
+    let (_, err, ok) = crate::common::meada(&web, &["decide", "--prune"], "", |_| {});
+    assert!(ok, "{err}");
+    assert_eq!(crate::common::written(&web).unwrap(), original);
+}
+
+#[test]
+fn an_operation_server_overrides_its_path_and_root_and_reopens_the_original_pick() {
+    let (web, gateway, catalog) = crate::common::chain("document_servers_override");
+    fs::write(
+        web.join("src/call.ts"),
+        "export function call() { return fetch('https://alpha.example/v1/orders'); }",
+    )
+    .unwrap();
+    let path = catalog.join("openapi.yaml");
+    let baseline = openapi(&["https://alpha.example/v1"], &["/orders"]);
+    fs::write(&path, &baseline).unwrap();
+    fs::write(gateway.join("openapi.yaml"), &baseline).unwrap();
+    let call = "example.com/chain/web::src/call.ts::call::fetch#0";
+    let (_, err, ok) = crate::common::meada(&web, &["decide", "--item", call], "1\n", |_| {});
+    assert!(ok, "{err}");
+    let record = crate::common::written(&web).unwrap();
+    let doc = "example.com/chain/catalog::openapi.yaml::GET /orders";
+    assert!(record.contains(doc), "{record}");
+    let links = || {
+        let graph: serde_json::Value =
+            serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
+        graph["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|l| l["consumer"] == call && l["level"] == "decided")
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    assert!(matches!(links().as_slice(),[l] if l["document"] == doc));
+    let sibling = catalog.join("sibling");
+    fs::create_dir_all(&sibling).unwrap();
+    fs::write(
+        sibling.join("package.json"),
+        r#"{"name":"sibling","version":"1.0.0"}"#,
+    )
+    .unwrap();
+    fs::write(sibling.join("server.ts"), "import express from 'express'; const app = express(); app.get('/orders', (_req, res) => res.send('ok'));").unwrap();
+    assert!(matches!(links().as_slice(),[l] if l["document"] == doc));
+    for replacement in [
+        "servers: [{url: https://beta.example/v2}]\n    get: {}",
+        "servers: [{url: https://alpha.example/v1}]\n    get: {servers: [{url: https://beta.example/v2}]}",
+    ] {
+        fs::write(&path, baseline.replace("get: {}", replacement)).unwrap();
+        assert!(links().is_empty());
+        let item = Engine::open(&web)
+            .unwrap()
+            .local_items()
+            .unwrap()
+            .into_iter()
+            .find(|i| i.id == call)
+            .unwrap();
+        assert!(item.candidates.iter().all(|c| c.site != doc));
+        let (_, err, ok) = crate::common::meada(&web, &["decide", "--prune"], "", |_| {});
+        assert!(ok, "{err}");
+        assert_eq!(crate::common::written(&web).unwrap(), record);
+        fs::write(&path, &baseline).unwrap();
+        assert!(matches!(links().as_slice(),[l] if l["document"] == doc));
+    }
+}
+
+#[test]
+fn a_known_host_can_choose_a_second_document_hidden_by_an_unrelated_service() {
+    let (web, gateway, catalog) = crate::common::chain("document_hidden_host");
+    fs::write(
+        web.join("src/call.ts"),
+        "export function call() { return fetch('https://right.example/orders'); }",
+    )
+    .unwrap();
+    let call = "example.com/chain/web::src/call.ts::call::fetch#0";
+    fs::write(
+        gateway.join("openapi.yaml"),
+        openapi(&["https://right.example"], &["/orders"]),
+    )
+    .unwrap();
+    for (left, right) in [("a", "z"), ("z", "a")] {
+        for (service, host) in [(left, "left.example"), (right, "right.example")] {
+            let dir = catalog.join(service);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(
+                dir.join("package.json"),
+                format!(r#"{{"name":"{service}","version":"1.0.0"}}"#),
+            )
+            .unwrap();
+            fs::write(
+                dir.join("openapi.yaml"),
+                openapi(&[&format!("https://{host}")], &["/orders"]),
+            )
+            .unwrap();
+        }
+        let expected = format!("example.com/chain/catalog::{right}/openapi.yaml::GET /orders");
+        let wrong = format!("example.com/chain/catalog::{left}/openapi.yaml::GET /orders");
+        let file = web.join("meada.decisions.toml");
+        let legacy = format!(
+            "[[decision]]\nkind = \"ambiguous-link\"\ncall = \"{call}\"\ntarget = \"example.com/chain/catalog::http::GET::/orders\"\nby = \"human\"\n"
+        );
+        fs::write(&file, &legacy).unwrap();
+        let graph: serde_json::Value =
+            serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
+        assert!(
+            graph["links"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|l| l["consumer"] == call && l["document"] == expected && l["by"] == "human")
+        );
+        let (_, err, ok) = crate::common::meada(&web, &["decide", "--prune"], "", |_| {});
+        assert!(ok, "{err}");
+        assert_eq!(fs::read_to_string(&file).unwrap(), legacy);
+        fs::remove_file(&file).unwrap();
+        let picks = Engine::open(&web)
+            .unwrap()
+            .local_items()
+            .unwrap()
+            .into_iter()
+            .find(|i| i.id == call)
+            .unwrap()
+            .candidates;
+        assert!(picks.iter().all(|c| c.site != wrong));
+        let pick = picks.iter().position(|c| c.site == expected).unwrap() + 1;
+        let (_, err, ok) = crate::common::meada(
+            &web,
+            &["decide", "--item", call],
+            &format!("{pick}\n"),
+            |_| {},
+        );
+        assert!(ok, "{err}");
+        let graph: serde_json::Value =
+            serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
+        assert!(
+            graph["links"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|l| l["consumer"] == call && l["document"] == expected && l["by"] == "human")
+        );
+        fs::remove_file(web.join("meada.decisions.toml")).unwrap();
+    }
+}
+
+#[test]
+fn losing_a_named_base_reopens_a_document_even_when_its_path_still_matches() {
+    let (web, gateway, catalog) = crate::common::chain("document_peer_binding");
+    let config = web.join("meada.toml");
+    let original = fs::read_to_string(&config).unwrap();
+    fs::write(&config,original.replace("GATEWAY_URL","SERVICE_URL") + "\n[[peer]]\nrepo = \"example.com/chain/catalog\"\nbase_url_env = [\"SERVICE_URL\"]\n").unwrap();
+    fs::write(
+        web.join("src/call.ts"),
+        "export function call() { return fetch(process.env.SERVICE_URL + '/orders'); }",
+    )
+    .unwrap();
+    for repo in [&catalog, &gateway] {
+        fs::write(repo.join("openapi.yaml"), openapi(&[], &["/orders"])).unwrap();
+    }
+    let call = "example.com/chain/web::src/call.ts::call::fetch#0";
+    let (_, err, ok) = crate::common::meada(&web, &["decide", "--item", call], "1\n", |_| {});
+    assert!(ok, "{err}");
+    let file = crate::common::written(&web).unwrap();
+    assert!(file.contains("catalog::openapi.yaml::GET /orders"));
+    fs::write(config, original).unwrap();
+    let g: serde_json::Value =
+        serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
+    assert!(
+        g["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|l| l["consumer"] != call || l["level"] != "decided")
+    );
+    assert!(
+        g["open_items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|i| i["call"] == call)
+    );
+    assert_eq!(crate::common::written(&web).unwrap(), file);
+}
+
+#[test]
+fn a_root_strip_keeps_the_documented_url_of_a_sibling_service_in_the_picker() {
+    let (web, gateway, catalog) = crate::common::chain("document_sibling_strip");
+    fs::write(
+        web.join("src/call.ts"),
+        "export function call() { return fetch('https://right.example/v1/internal/orders'); }",
+    )
+    .unwrap();
+    let call = "example.com/chain/web::src/call.ts::call::fetch#0";
+    fs::create_dir_all(catalog.join("sibling")).unwrap();
+    fs::write(
+        catalog.join("sibling/package.json"),
+        r#"{"name":"sibling","version":"1.0.0"}"#,
+    )
+    .unwrap();
+    fs::write(
+        catalog.join("sibling/openapi.yaml"),
+        openapi(&["https://right.example/v1"], &["/internal/orders"]),
+    )
+    .unwrap();
+    fs::write(
+        gateway.join("openapi.yaml"),
+        openapi(&["https://right.example"], &["/v1/internal/orders"]),
+    )
+    .unwrap();
+    let selected = "example.com/chain/catalog::sibling/openapi.yaml::GET /internal/orders";
+    let write = || {
+        let item = Engine::open(&web)
+            .unwrap()
+            .local_items()
+            .unwrap()
+            .into_iter()
+            .find(|i| i.id == call)
+            .unwrap();
+        assert_eq!(item.candidates.len(), 2);
+        let pick = item
+            .candidates
+            .iter()
+            .position(|c| c.site == selected)
+            .unwrap()
+            + 1;
+        let (_, err, ok) = crate::common::meada(
+            &web,
+            &["decide", "--item", call],
+            &format!("{pick}\n"),
+            |_| {},
+        );
+        assert!(ok, "{err}");
+    };
+    write();
+    let conf = catalog.join("meada.toml");
+    fs::write(
+        &conf,
+        fs::read_to_string(&conf)
+            .unwrap()
+            .replace("[serve]", "[serve]\nstrip = \"/internal\""),
+    )
+    .unwrap();
+    let g: serde_json::Value =
+        serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
+    assert!(
+        g["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|l| l["consumer"] == call && l["document"] == selected)
+    );
+    let record = crate::common::written(&web).unwrap();
+    fs::remove_file(web.join("meada.decisions.toml")).unwrap();
+    write();
+    assert_eq!(crate::common::written(&web).unwrap(), record);
+}
+
+#[test]
+fn a_document_only_inherits_gateway_configuration_from_its_own_unit() {
+    let (web, gateway, catalog) = crate::common::chain("document_gateway_unit");
+    fs::write(
+        web.join("src/call.ts"),
+        "export function call() { return fetch('/shop/orders'); }",
+    )
+    .unwrap();
+    let conf = catalog.join("meada.toml");
+    fs::write(
+        &conf,
+        fs::read_to_string(&conf)
+            .unwrap()
+            .replace("[serve]", "[serve]\nprefix = \"/shop\""),
+    )
+    .unwrap();
+    fs::write(
+        gateway.join("openapi.yaml"),
+        openapi(&[], &["/shop/orders"]),
+    )
+    .unwrap();
+    let sibling = catalog.join("sibling");
+    fs::create_dir_all(&sibling).unwrap();
+    fs::write(
+        sibling.join("package.json"),
+        r#"{"name":"sibling","version":"1.0.0"}"#,
+    )
+    .unwrap();
+    fs::write(sibling.join("openapi.yaml"), openapi(&[], &["/orders"])).unwrap();
+    let call = "example.com/chain/web::src/call.ts::call::fetch#0";
+    let catalog_offers = || {
+        Engine::open(&web)
+            .unwrap()
+            .local_items()
+            .unwrap()
+            .into_iter()
+            .filter(|i| i.id == call)
+            .flat_map(|i| i.candidates)
+            .filter(|c| c.repository == "example.com/chain/catalog")
+            .map(|c| c.site)
+            .collect::<Vec<_>>()
+    };
+    assert!(catalog_offers().is_empty());
+    fs::rename(sibling.join("openapi.yaml"), catalog.join("openapi.yaml")).unwrap();
+    assert_eq!(
+        catalog_offers(),
+        ["example.com/chain/catalog::openapi.yaml::GET /orders"]
+    );
+}
+
+#[test]
 fn each_document_gives_its_own_gateway_forms() {
     let case = "documents_gateway_forms";
     let a = openapi(&["/edge"], &["/v1/items", "/v1/a-only", "/v1/orders"]);
