@@ -1,10 +1,10 @@
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use super::{PROXY_VIA, contract, fits, gateway_path, route_fits, tail_fits, under};
 use crate::contract::{Level, Link};
 use crate::decisions::{Association, digest};
 use crate::document::{Route, Server};
-use crate::index::{Consumer, Document, Export};
+use crate::index::{Consumer, Document, Export, Provider};
 use crate::items::Candidate;
 use crate::workspace::Repository;
 use meada_core::manifest::Serve;
@@ -78,6 +78,7 @@ pub(crate) fn conflicts(
     repos: &[Repository],
     exports: &[Export],
     links: &[Link],
+    retained: &HashSet<String>,
 ) -> HashMap<String, Vec<Candidate>> {
     let mut at = HashMap::<_, BTreeSet<_>>::new();
     for (n, e) in exports.iter().enumerate() {
@@ -116,6 +117,7 @@ pub(crate) fn conflicts(
                 continue;
             };
             let id = c.item_site();
+            let reopened = retained.contains(id.as_ref());
             let ordinary = by_call
                 .get(&(id.clone(), c.contract.as_deref().unwrap_or_default()))
                 .map(Vec::as_slice)
@@ -146,7 +148,8 @@ pub(crate) fn conflicts(
                 }) {
                     continue;
                 }
-                if !addressed
+                if !reopened
+                    && !addressed
                     && !ordinary
                         .iter()
                         .any(|l| e.document_of(&l.provider).is_some())
@@ -169,12 +172,34 @@ pub(crate) fn conflicts(
                 .iter()
                 .filter(|l| crate::http::handler(exports, &l.provider))
                 .count();
-            if !docs.is_empty() && handlers + docs.len() > 1 {
+            if !docs.is_empty() && (reopened || handlers + docs.len() > 1) {
                 conflicts.insert(id.into_owned(), docs);
             }
         }
     }
     conflicts
+}
+
+/// A document vouches for a code route only at a URL served by its own operation.
+pub(crate) fn host_origins<'a>(
+    c: &'a Consumer,
+    from: &'a Repository,
+    export: &'a Export,
+    provider: &'a Provider,
+    host: &'a str,
+) -> impl Iterator<Item = &'a str> {
+    let operations = std::cell::OnceCell::new();
+    provider.hosts.iter().filter_map(move |(name, origin)| {
+        if !name.eq_ignore_ascii_case(host) {
+            return None;
+        }
+        let matches = origin == "meada.toml"
+            || operations
+                .get_or_init(|| choices(c, from, export, &provider.contract))
+                .keys()
+                .any(|site| super::path_of(site, &export.repository) == Some(origin.as_str()));
+        matches.then_some(origin.as_str())
+    })
 }
 
 pub(crate) fn choices<'a>(

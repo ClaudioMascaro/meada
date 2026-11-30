@@ -368,7 +368,7 @@ pub(crate) fn associations(
             .next()
             .and_then(|v| v.strip_prefix("host:"))
         {
-            for (_, origin) in p.hosts.iter().filter(|(h, _)| h.eq_ignore_ascii_case(host)) {
+            for origin in crate::http::documents::host_origins(c, repo, e, p, host) {
                 add(
                     &mut found,
                     &["host", &e.repository, origin, &p.contract, boundary, host],

@@ -212,15 +212,7 @@ pub(crate) fn fits(consumer: &Consumer, provider: &Provider) -> bool {
     kind_of(&provider.contract).is_some_and(|k| k.candidate(consumer, provider))
 }
 
-pub(crate) fn list(
-    repos: &[Repository],
-    exports: &[Export],
-    links: &[Link],
-    mut documents: HashMap<String, Vec<Candidate>>,
-    missing: &[Missing],
-    for_picker: bool,
-) -> Vec<OpenItem> {
-    let mut ambiguous: HashMap<String, Vec<&Link>> = HashMap::new();
+pub(crate) fn retained(repos: &[Repository], exports: &[Export]) -> HashSet<String> {
     let mut retained = HashSet::new();
     for (export, repo) in exports.iter().zip(repos) {
         let mut files = Files::new(&repo.root);
@@ -244,6 +236,19 @@ pub(crate) fn list(
             retained.insert(id);
         }
     }
+    retained
+}
+
+pub(crate) fn list(
+    repos: &[Repository],
+    exports: &[Export],
+    links: &[Link],
+    mut documents: HashMap<String, Vec<Candidate>>,
+    retained: &HashSet<String>,
+    missing: &[Missing],
+    for_picker: bool,
+) -> Vec<OpenItem> {
+    let mut ambiguous: HashMap<String, Vec<&Link>> = HashMap::new();
     for link in links.iter().filter(|l| {
         contract::consumer_item(l, exports)
             || documents.contains_key(l.item_site().as_ref())
