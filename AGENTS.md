@@ -30,10 +30,12 @@ per repository; determinism.
   `scripts/check --scope <name>` (repeatable) runs fmt, clippy and the tests whose path holds
   the name; `scripts/gate` runs the push gate detached in its own worktree. Docs, agent
   instructions and harness configuration get static checks and harness self-checks; product
-  paths run fmt, clippy and tests. `.githooks/` runs part of it on commit and push: enable it
+  paths run fmt, clippy and tests. For a product integration handoff, also run
+  `scripts/clippy-features`. `.githooks/` runs part of the gate on commit and push: enable it
   once per clone with `git config core.hooksPath .githooks`.
 - GitHub Actions owns the full integration, UI and deployment checks. CI for the exact PR head
-  must be green before marking the PR ready for review or merging into main.
+  must be green before marking the PR ready for review or merging into main. A branch push runs
+  `diff.yml` first: a fast answer, never the gate.
 - Product E2E runs only in GitHub Actions, for a relevant large implementation marked with the
   `e2e` label on a non-draft PR; `/prove-meada` holds how. `CAPTURED` is never `PROVED`. A docs,
   instructions or harness-only change reports E2E `N/A`. Mutation audits are manual
