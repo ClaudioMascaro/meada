@@ -4,7 +4,7 @@ This extends the permanent application proof through `/create-prove-it`; the exi
 and MCP surfaces remain. The answer keys are maintainer #668 and parent #642,
 and the official SDK samples below. The issues
 have no concrete SDK operation inventory. The coordinating SDK research supplies this adopted
-minimum; say so in the receipt. The amendment and user docs from the implementation are
+minimum; say so in the receipt. The user docs from the implementation are
 descriptions, never independent answer keys. No SDK or cloud service is contacted.
 
 | Group | Pub/Sub publish / subscription receive | GCS write / read | Secret Manager read |

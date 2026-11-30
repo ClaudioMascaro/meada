@@ -12,7 +12,10 @@ Proof means reviewed evidence shows the running app did the thing against its an
 Every check has three parts: the surface you drive, the answer key that says what right looks like, and the comparison between them.
 
 `AGENTS.md` (Workflow) owns when E2E is selected, where the product runs and what a docs-only
-change reports. The commands that build, start or drive Meada, in the feature skills and the
+change reports. Locally this skill prepares the scope and answer keys or reads CI evidence: it
+does not build or start the product. A docs-only follow-up commit skips E2E, an existing
+artifact keeps its original SHA, and the PR Evidence section names the workflow run, the tested
+SHA and the artifact or receipt. The commands that build, start or drive Meada, in the feature skills and the
 references, describe a run in GitHub Actions: `scripts/prove-ci` runs the ones a receipt's steps
 name. A probe or a query of your own has no evidence until an input in the tree carries it
 ("An input for a new flow" in [references/scope.md](references/scope.md)).

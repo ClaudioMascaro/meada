@@ -2,7 +2,7 @@
 
 This extends the permanent app skill through `/create-prove-it`, rather than introducing a
 second skill. The CLI and MCP stdio are the primary surfaces. MCP HTTP copies stdio. The
-answer keys for the new flows are maintainer issue #658, and its parent #642,
+answer keys for the new flows are maintainer issue #658 and its parent #642,
 never the feature's type table, tests or goldens. Fetch both issues and their
 comments at run time. The issue wins if these instructions and it disagree.
 
@@ -115,7 +115,7 @@ socket; HTTP needs local loopback access and records its own started and stopped
 
 ## Focused JSON SecureString supplement
 
-The formats include Terraform `.tf.json` and OpenTofu `.tofu.json`. The #658 SecureString
+#642 includes Terraform `.tf.json` and OpenTofu `.tofu.json`. The #658 SecureString
 criterion applies to both formats. When review discovers a format omitted from the main
 probe, drive this separate focused mode on the final rebuilt HEAD, without rerunning the
 whole AWS flow:

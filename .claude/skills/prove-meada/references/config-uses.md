@@ -43,7 +43,7 @@ It imports only the existing MCP transport mechanics. `oracle.json` retains ever
 contract, key, line, level, provisioner/root and provisioning link; `input.sha256.json` pins every
 non-Git input byte. Every raw exit, stderr, stdout and MCP wire response is retained as produced.
 
-The source contains all AWS ARN kinds in the curated table (SQS, SNS, EventBridge,
+The source contains these AWS ARN kinds (SQS, SNS, EventBridge,
 Kinesis, S3, DynamoDB, RDS instance/cluster, ElastiCache cluster/replication group, SSM and
 Secrets Manager), an SQS queue URL and S3 object URIs with ordinary, fragment-like and space-containing
 opaque suffixes. Only the bucket establishes the resource identity. Spring YAML, Helm values and JSON cover

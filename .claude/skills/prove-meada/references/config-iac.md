@@ -135,7 +135,7 @@ and Python's `json`, never Meada's code or tables), indexes the copy with both b
 writes `values.md`:
 
 1. **Oracle**: the files the walk visits (`git ls-files` under `.gitignore`, every `.ignore` and
-   `.meadaignore` of the tree, hidden paths out but the six CI paths, `node_modules`,
+   `.meadaignore` of the tree, hidden paths out but the hidden CI paths #642 lists, `node_modules`,
    `Pods`, `Carthage/Checkouts`, .NET `bin` and `obj` and symlinks out), each one a lockfile by
    name, unreadable (past 1 MiB, not UTF-8, not JSON for a `.json`, not YAML, past 1,000
    documents) or read into rows: key path, value, type, line, redacted, cut.
@@ -208,7 +208,7 @@ type, physical name, file, first and last line, root module) and the references,
 - `var`, `local` and module outputs are followed (at most 32 names), the first one kept as `via`;
   a module output that names nothing references the module's node.
 - Ties sort by path, line, address and root (search) and path, line, address and via (context,
-  trace), as `docs/reference/output-grammar.md` and #649 give them.
+  trace), as `docs/reference/output-grammar.md` gives them.
 - A block's last line is found by matching braces outside strings, comments and heredocs.
 - A physical name is the `name` of a resource or data block as `tf_names.py` evaluates it (#650);
   a module call has none (its `name` is one of its inputs), except a call to one of the six
@@ -222,7 +222,7 @@ type, physical name, file, first and last line, root module) and the references,
   cannot evaluate matches any name in `search` and its node is not sampled; a root with a `count`
   or `for_each` it cannot evaluate is left out (its lines dropped from both answers). The report
   counts both. A data source, a resource attribute, a registry module output,
-  `terraform.workspace`, a sensitive or undeclared variable, and a call outside the ticket's list
+  `terraform.workspace`, a sensitive or undeclared variable, and a call outside the oracle's `PURE` set
   are `*`; a function over anything not known is `*` whole.
 - A root's variable is the last value of `terraform.tfvars`, `terraform.tfvars.json`, then the
   `*.auto.tfvars` and `*.auto.tfvars.json` in name order, else its default, and is `overridable` (the value's line, or the variable block's first
@@ -243,8 +243,7 @@ type, physical name, file, first and last line, root module) and the references,
   `${Resource.Attribute}` variables of `Fn::Sub` that its map does not define, and `DependsOn`,
   anywhere in the resource; a name that is no resource of the template is dropped; at most 64
   per resource.
-- A physical name is the property the oracle's own table gives per type (`NAMED`, the same short
-  list the ticket names), evaluated with `Ref`, `Fn::Sub`, `Fn::GetAtt` and
+- A physical name is the property the oracle's own table gives per type (`NAMED`), evaluated with `Ref`, `Fn::Sub`, `Fn::GetAtt` and
   `Fn::Join`; `Ref` of a resource is its name only where the table says so; any other function, a
   pseudo parameter, an import, a `NoEcho`, list or default-less parameter is `*`; a name over 1,024
   bytes, or nested over 32 deep, is `*`. A parameter's default is `overridable` at its `Default`'s

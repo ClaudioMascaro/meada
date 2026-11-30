@@ -2,8 +2,8 @@
 
 This extends the permanent application proof through `/create-prove-it`. It adds flows to
 existing CLI/MCP surfaces. The CLI export and MCP stdio are primary; HTTP copies stdio.
-The answer keys are maintainer #660 and parent #642, and the indexed neutral source. Fetch those issues through connected
-GitHub reads before checking. Feature code, its fixtures, goldens and newly written docs
+The answer keys are maintainer #660 and parent #642, and the indexed neutral source.
+Fetch those issues through connected GitHub reads before checking. Feature code, its fixtures, goldens and newly written docs
 are never answer keys.
 
 The issues contain no operation inventory. The coordinating brief fixes the

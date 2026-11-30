@@ -1,12 +1,12 @@
 """The static evaluation oracle of prove-meada (#650): evaluates a Terraform node's `name`, `count`
 and `for_each` from python-hcl2's reading of the files (expressions come as `${...}` text), by
-ticket #650's criteria's rules, never Meada's code. It knows a subset of the forms:
+ticket #650's criteria, never Meada's code. It knows a subset of the forms:
 literals, templates, `var.<x>`, `local.<x>`, `each.key`, `each.value`, `count.index`,
 `module.<call>[key].<output>`, lists and the calls `upper`, `lower`, `format` (`%s`, `%d`),
 `join`, `toset` and `length`. A form outside the subset is UNCHECKED: the node's name is not
 compared. A part the ticket says is never evaluated (a data source, a resource attribute, a
-registry module, `terraform.workspace`, a sensitive or undeclared variable, a call outside the
-ticket's list) is a `*`, and the name a pattern.
+registry module, `terraform.workspace`, a sensitive or undeclared variable, a call outside
+`PURE`) is a `*`, and the name a pattern.
 """
 
 import json

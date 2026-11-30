@@ -482,7 +482,7 @@ jobs:
   # control: ref_differs
   ref_equal:
     uses: acme/ref-provider/.github/workflows/build.yml@{HEAD_REF}
-  # A branch of this shape reads as a commit id too: a listed ceiling.
+  # A branch of this shape reads as a commit id too (#820: 40 or 64 hexadecimal digits).
   # case: ref_differs
   # control: ref_equal
   ref_differs:
@@ -1740,8 +1740,8 @@ def corpus_sets():
 
 
 def uses_form(uses, job):
-    """A `uses` as (its form in #820's table, the repository a full name names, lower-cased as Meada
-    reads it, else None)."""
+    """A `uses` as (its form in #820's table, the repository a full name names, lower-cased as #820
+    says, else None)."""
     if '${{' in uses:
         return 'expression', None
     if uses.startswith(('docker://', '$/')):

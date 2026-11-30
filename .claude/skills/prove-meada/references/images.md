@@ -7,7 +7,7 @@ python3 $S/images.py --historical-bin "$RUN/bin/meada-pre-image" --pr-base-bin "
   --ui-bin "$RUN/bin/meada-head-ui" --ui-dir ui/dist
 ```
 
-The answer keys are issue #662, and its parent #642.
+The answer keys are issue #662 and its parent #642.
 Read the issues through the connected GitHub tools at run time. The driver imports no
 product readers and uses no feature-test fixture or new golden as an answer key. Its neutral
 repositories, SHA256 inventory, complete exports and every raw CLI/MCP/HTTP response remain
@@ -92,7 +92,7 @@ Docker Hub expansion must add no registry evidence. A contradictory synthetic pr
 
 `image-ko.py` requires the exact set of eleven literal publications: simple bare build/publish,
 explicit bash/sh, an omitted package target, step/job shell overrides of a Python workflow
-default and, since #860 reads ko through the command table with no shell evaluated, a
+default and, since #860 reads ko through #820's command table with no shell evaluated, a
 command after `&&`, on a later line and before `;`. Heredoc text, substitutions, quoted command
 text, non-bare mode, help flags, unknown flags, repeated `--bare`, multiple targets and
 Python/custom shells create no guessed publication. It checks each complete contract context,
