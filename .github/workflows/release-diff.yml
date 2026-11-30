@@ -100,7 +100,7 @@ jobs:
           name: decision-reader-matrix-${{ github.event.pull_request.head.sha }}
           path: ${{ runner.temp }}/reader-matrix
           if-no-files-found: error
-      - name: Diff links and orphan lines over the pinned public corpora
+      - name: Diff links, orphan lines and calls, and measure cost, over the pinned public corpora
         run: |
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check PyYAML==6.0.3
@@ -118,6 +118,7 @@ jobs:
           path: |
             ${{ runner.temp }}/release-diff/diff.json
             ${{ runner.temp }}/release-diff/summary.md
+            ${{ runner.temp }}/release-diff/calls.json
             ${{ runner.temp }}/release-diff/base
             ${{ runner.temp }}/release-diff/head
             !${{ runner.temp }}/release-diff/*/*/indexes
