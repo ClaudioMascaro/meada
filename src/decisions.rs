@@ -601,7 +601,7 @@ fn evaluate_document(
     if c.contract.is_none() && owned(c) {
         return Fate::Confirm;
     }
-    let choices = crate::http::documents::choices(c, repo, provider, target);
+    let choices = crate::http::documents::choices(c, repo, export, provider, target);
     if choices.get(operation) == Some(&d.evidence) {
         return Fate::Applies(
             operation.into(),
@@ -794,7 +794,8 @@ pub(crate) fn replay_repositories(
                     && contract::site_choices(target)
                     && let Some(c) = export.consumers.iter().find(|c| c.item_site() == d.call)
                 {
-                    let choices = crate::http::documents::choices(c, repo, provider, target);
+                    let choices =
+                        crate::http::documents::choices(c, repo, export, provider, target);
                     let mut operations = choices.keys();
                     match (operations.next(), operations.next()) {
                         (Some(&only), None) => Fate::Applies(only.into(), used.clone()),

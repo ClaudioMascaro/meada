@@ -362,7 +362,7 @@ pub(crate) fn list(
                     && provider.document_of(site).is_some()
                 {
                     for (operation, evidence) in
-                        crate::http::documents::choices(consumer, repo, provider, contract)
+                        crate::http::documents::choices(consumer, repo, export, provider, contract)
                     {
                         choices.push(make(operation, evidence));
                     }

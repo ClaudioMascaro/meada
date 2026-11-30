@@ -155,7 +155,7 @@ impl Engine {
                             .iter()
                             .find(|e| e.repository == identity)
                             .and_then(|e| {
-                                crate::http::documents::choices(c, repo, e, target)
+                                crate::http::documents::choices(c, repo, export, e, target)
                                     .remove(operation.as_str())
                             })
                             .unwrap_or_default();

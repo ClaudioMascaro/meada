@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(crate) struct Pair {
     pub directory: String,
     pub prefix: String,
+    pub bases: std::sync::Arc<BTreeSet<String>>,
     pub reason: String,
     pub sources: BTreeSet<String>,
 }
@@ -64,6 +65,17 @@ pub(crate) fn paired<'e>(
         .get(&(site.to_owned(), variable.to_owned()))
 }
 
+fn absolute_base(value: &str) -> std::borrow::Cow<'_, str> {
+    if value
+        .split_once("://")
+        .is_some_and(|(scheme, _)| !scheme.contains(['/', '?', '#']))
+    {
+        value.into()
+    } else {
+        format!("http://{value}").into()
+    }
+}
+
 pub(crate) fn host_and_path(value: &str) -> Option<(String, String)> {
     if !value.is_ascii()
         || value.chars().any(char::is_whitespace)
@@ -73,17 +85,8 @@ pub(crate) fn host_and_path(value: &str) -> Option<(String, String)> {
     {
         return None;
     }
-    let url;
-    let value = if value
-        .split_once("://")
-        .is_some_and(|(scheme, _)| !scheme.contains(['/', '?', '#']))
-    {
-        value
-    } else {
-        url = format!("http://{value}");
-        &url
-    };
-    let (authority, path) = crate::http::base_url(value)?;
+    let value = absolute_base(value);
+    let (authority, path) = crate::http::base_url(&value)?;
     let host = if let Some((host, port)) = authority.split_once(':') {
         port.parse::<u16>().ok()?;
         host
@@ -140,10 +143,15 @@ struct Evidence {
 impl Chain<'_> {
     fn pair(&self, variable: &str) -> Option<Result<(Pair, BTreeSet<String>), Unpaired>> {
         let mut values = Vec::new();
+        let mut bases = BTreeSet::new();
         for chart in &self.charts {
             for map in &chart.summary.envs {
                 for (_, value) in map.entries.iter().filter(|(v, _)| v == variable) {
-                    values.push((chart, &map.key, host_and_path(value)));
+                    let parsed = host_and_path(value);
+                    if parsed.is_some() {
+                        bases.insert(absolute_base(value).into_owned());
+                    }
+                    values.push((chart, &map.key, parsed));
                 }
             }
         }
@@ -265,6 +273,7 @@ impl Chain<'_> {
         let pair = Pair {
             directory,
             prefix,
+            bases: bases.into(),
             reason: result.reasons.into_iter().collect::<Vec<_>>().join("; "),
             sources: result.sources,
         };
