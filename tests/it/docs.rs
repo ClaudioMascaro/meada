@@ -377,7 +377,7 @@ fn source_comments_use_ponytail_instead_of_shortcut() {
                     if line.contains("shortcut:") {
                         let line = node.start_position().row + offset + 1;
                         problems.push(format!(
-                            "{path}:{line}: use `ponytail:` instead of `shortcut:` (CODING_STANDARDS.md)"
+                            "{path}:{line}: use `ponytail:` instead of `shortcut:`"
                         ));
                     }
                 }

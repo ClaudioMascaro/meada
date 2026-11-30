@@ -48,7 +48,7 @@ either binary. Its report is development evidence; E2E evidence stays with `prov
 
 6. **Cost, when the change adds work.** Optional, yours, after the verdict: with nothing else
    building, index one generated repository cold with PREV and AFTER, alternating, at least
-   twice each, and report the commit, the build, the case and the numbers (`CODING_STANDARDS.md`,
+   twice each, and report the commit, the build, the case and the numbers (`docs/agents/growth.md`,
    "Claims the diff adds"). Done when the PR body has them, or says no time was measured.
 
 ## Scripts

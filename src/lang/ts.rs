@@ -2399,7 +2399,7 @@ fn env_read(node: Node, src: &[u8], up: &Parents, depth: usize) -> Option<Part> 
     }
 }
 
-// ponytail: the one library form of this pack beside C#'s (`CODING_STANDARDS.md`).
+// ponytail: the one library form of this pack beside C#'s (`docs/agents/growth.md`).
 const CONFIG_READS: &[&str] = &["getString", "getOptionalString"];
 
 fn config_read(call: Node, function: Node, src: &[u8]) -> Option<Part> {

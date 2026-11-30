@@ -111,8 +111,8 @@ write tools; one index per repository; determinism) live in
   the move as a follow-up issue.
 - Limits are not catalogued in `docs/agents/`: a limit lives in the code, as a `ponytail:`
   comment with its reason.
-- Coding standards in `CODING_STANDARDS.md`: read them before writing or reviewing resolution, a
-  contract kind or a language pack.
+- The review rules are the last part of `docs/agents/growth.md` ("What every stage keeps"): read
+  them before writing or reviewing resolution, a contract kind or a language pack.
 
 ## Code graph
 

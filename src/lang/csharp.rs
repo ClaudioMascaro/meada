@@ -1722,7 +1722,7 @@ thread_local! {
 }
 
 // ponytail: the one library form of this pack, as Java's and Kotlin's `getenv` are of theirs
-// (`CODING_STANDARDS.md`): the kind decides whether the `Environment` is the framework's.
+// (`docs/agents/growth.md`): the kind decides whether the `Environment` is the framework's.
 const ENVIRONMENT_READ: &str = "GetEnvironmentVariable";
 
 const TRIMS: &[&str] = &["Trim", "TrimEnd", "TrimStart"];
