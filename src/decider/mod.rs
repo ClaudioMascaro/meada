@@ -144,6 +144,7 @@ pub(crate) struct Offer {
     pub description: String,
     pub target: String,
     pub site: Option<String>,
+    pub document: Option<(String, Vec<crate::decisions::Association>)>,
 }
 
 impl Question {
@@ -173,7 +174,10 @@ impl Question {
                     key: (n + 1).to_string(),
                     description: c.describe(),
                     target: Decision::target(c),
-                    site: crate::contract::site_choices(&c.contract).then(|| c.site.clone()),
+                    site: c.handler().map(str::to_owned),
+                    document: c
+                        .document()
+                        .map(|s| (s.to_owned(), c.document_evidence.clone())),
                 })
                 .collect(),
             kind: item.decision_kind(),

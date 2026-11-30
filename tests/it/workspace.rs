@@ -461,6 +461,79 @@ fn decision_reader_matrix() {
         }
     }
     assert_eq!(cells.len(), 12);
+    let mut documentary = Vec::new();
+    for placement in ["root", "named", "discovered"] {
+        let (web, peer, catalog) = common::chain(&format!("reader_document_{placement}"));
+        fs::remove_file(catalog.join("app/api/health/route.ts")).unwrap();
+        fs::write(
+            catalog.join("openapi.yaml"),
+            "openapi: 3.0.3\npaths:\n  /api/health:\n    get: {}\n",
+        )
+        .unwrap();
+        if placement == "named" {
+            writeln!(
+                fs::OpenOptions::new()
+                    .append(true)
+                    .open(peer.join("meada.toml"))
+                    .unwrap(),
+                "\n[[peer]]\nrepo = \"example.com/chain/web\""
+            )
+            .unwrap();
+        }
+        let root = if placement == "root" { &web } else { &peer };
+        let mut writer = Command::new(var("MEADA_TEST_CANDIDATE_BIN"))
+            .args(["decide", "--item", common::HEALTH])
+            .current_dir(&web)
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        writer.stdin.take().unwrap().write_all(b"1\n").unwrap();
+        assert!(writer.wait_with_output().unwrap().status.success());
+        let bytes = fs::read(web.join("meada.decisions.toml")).unwrap();
+        let d: toml::Value = toml::from_str(std::str::from_utf8(&bytes).unwrap()).unwrap();
+        let operation = "example.com/chain/catalog::openapi.yaml::GET /api/health";
+        assert_eq!(d["decision"][0]["document"].as_str(), Some(operation));
+        for reader in ["REFERENCE", "CANDIDATE"] {
+            let bin = PathBuf::from(var(&format!("MEADA_TEST_{reader}_BIN")));
+            let result = run(&bin, root, &["status"]);
+            let output = String::from_utf8_lossy(&result.stdout);
+            let err = String::from_utf8_lossy(&result.stderr);
+            let member = output
+                .lines()
+                .any(|l| l.starts_with("example.com/chain/web"));
+            if reader == "CANDIDATE" {
+                assert!(
+                    result.status.success() && member,
+                    "{placement}: {output} {err}"
+                );
+                let graph = run(&bin, &web, &["export"]);
+                let g: Value = serde_json::from_slice(&graph.stdout).unwrap();
+                assert!(g["links"].as_array().unwrap().iter().any(|l| l["consumer"]
+                    == common::HEALTH
+                    && l["document"] == operation
+                    && l["by"] == "human"
+                    && l["level"] == "decided"));
+            } else if placement == "discovered" {
+                assert!(result.status.success() && !member, "{output} {err}");
+            } else {
+                assert!(
+                    !result.status.success()
+                        && err.contains("meada.decisions.toml")
+                        && err.contains("decision.document"),
+                    "{err}"
+                );
+            }
+            documentary.push(json!({"reader":reader,"revision":var(&format!("MEADA_TEST_{reader}_SHA")),
+                "placement":placement,"operation":operation,"exit":result.status.code(),"consumer_present":member,"stderr":err}));
+        }
+        assert_eq!(fs::read(web.join("meada.decisions.toml")).unwrap(), bytes);
+    }
+    fs::write(
+        capture.join("documentary.json"),
+        serde_json::to_vec_pretty(&documentary).unwrap(),
+    )
+    .unwrap();
 
     let consumer = fixture_repo(
         "reader_returned_callback",

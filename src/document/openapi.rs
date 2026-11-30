@@ -6,7 +6,7 @@ use super::{Format, Problem, Route, Server, Summary, schema};
 use crate::http::{PARAM, normalize_path};
 use crate::shape::Source;
 
-const METHODS: &[&str] = &[
+pub(super) const METHODS: &[&str] = &[
     "get", "put", "post", "delete", "options", "head", "patch", "trace",
 ];
 
@@ -36,7 +36,7 @@ pub fn read(path: &str, doc: &Value) -> Summary {
         for &method in METHODS {
             if let Some(operation) = item.get(method).filter(|o| o.is_object()) {
                 let route = normalize_path(&template(route));
-                operations.push((route, method.to_uppercase(), operation));
+                operations.push((route, method.to_uppercase(), operation, item));
             }
         }
     }
@@ -44,7 +44,7 @@ pub fn read(path: &str, doc: &Value) -> Summary {
     operations.dedup_by(|a, b| (&a.0, &a.1) == (&b.0, &b.1));
     let mut work = schema::Work::default();
     let routes = (operations.into_iter())
-        .map(|(route, method, operation)| {
+        .map(|(route, method, operation, item)| {
             let shape = response(doc, operation).map(|response| {
                 let source = Source::Document(path.to_string());
                 let (shape, refs) = schema::read(doc, response, source, &mut work);
@@ -52,6 +52,10 @@ pub fn read(path: &str, doc: &Value) -> Summary {
                 shape
             });
             Route {
+                servers: [operation, item]
+                    .into_iter()
+                    .find(|level| level.get("servers").is_some())
+                    .map(servers),
                 path: route,
                 method,
                 shape,
@@ -219,6 +223,35 @@ mod tests {
                 server(Some("eu.example.com:8443"), "/v3"),
             ]
         );
+    }
+
+    #[test]
+    fn operations_inherit_the_nearest_server_list_and_keep_root_servers_shared() {
+        let api = serde_json::json!({"openapi":"3.1.0",
+            "servers":[{"url":"https://one.example/v1"},{"url":"https://two.example/v2"},{"url":"https://three.example/v3"}],
+            "paths":{"/direct":{"get":{},"post":{}},"/special":{"servers":[{"url":"https://path.example/v4"}],
+                "get":{"servers":[{"url":"https://op.example/v5"}]},"post":{}}}});
+        let summary = read("openapi.json", &api);
+        for route in &summary.routes {
+            let names: Vec<_> = route
+                .servers(&summary)
+                .iter()
+                .map(|s| s.host.as_deref().unwrap())
+                .collect();
+            match route.label().as_str() {
+                "GET /direct" | "POST /direct" => {
+                    assert!(route.servers.is_none());
+                    assert_eq!(names.len(), 3);
+                }
+                "GET /special" => assert_eq!(names, ["op.example"]),
+                "POST /special" => assert_eq!(names, ["path.example"]),
+                other => panic!("{other}"),
+            }
+        }
+        assert!(super::Route::matches_label(
+            "TRACE /orders/{}",
+            "http::TRACE::/orders/{}"
+        ));
     }
 
     #[test]

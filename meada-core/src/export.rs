@@ -699,6 +699,9 @@ pub struct Link {
     /// The shape drift of an HTTP link with a shape on both sides (spec #23, ADR 0009).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drift: Option<Drift>,
+    /// The OpenAPI operation selected by a documentary decision.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub document: Option<String>,
     /// The workload side's evaluation root, retained when a decision is replayed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub root: Option<String>,
@@ -738,6 +741,7 @@ impl Link {
             by,
             p,
             drift,
+            document: None,
             root: None,
         }
     }
@@ -925,6 +929,8 @@ pub struct OpenItem {
     pub candidates: Vec<String>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub candidate_sites: BTreeMap<String, Vec<String>>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub candidate_documents: BTreeMap<String, Vec<String>>,
     /// Why the call's base could not be read, where the index has that evidence.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<String>,
@@ -937,6 +943,7 @@ impl OpenItem {
             kind,
             candidates,
             candidate_sites: BTreeMap::new(),
+            candidate_documents: BTreeMap::new(),
             limit: None,
         }
     }

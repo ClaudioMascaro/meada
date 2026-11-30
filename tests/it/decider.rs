@@ -1162,6 +1162,83 @@ fn a_failed_second_save_keeps_the_first_answer() {
 }
 
 #[test]
+fn both_protocols_select_the_documented_operation_with_its_model_and_probability() {
+    for protocol in ["chat", "decisions"] {
+        let (web, _, catalog) = chain(&format!("decider_document_{protocol}"));
+        fs::remove_file(catalog.join("app/api/health/route.ts")).unwrap();
+        fs::write(catalog.join("openapi.yaml"), "openapi: 3.0.3\npaths:\n  /api/health:\n    get: {responses: {'200': {description: ok}}}\n").unwrap();
+        let operation = "example.com/chain/catalog::openapi.yaml::GET /api/health";
+        let graph: serde_json::Value =
+            serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
+        let item = graph["open_items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|i| i["call"] == HEALTH)
+            .unwrap();
+        assert_eq!(
+            item["candidate_documents"]["example.com/chain/catalog::http::GET::/api/health"],
+            serde_json::json!([operation])
+        );
+        let reply = if protocol == "chat" {
+            Reply::chat("local/document-model", answer("1", 0.92))
+        } else {
+            Reply::ok(verdict(
+                serde_json::json!({"item1": choice("1", 0.89, serde_json::json!({"1":0.92,"2":0.08}))}),
+            ))
+        };
+        let stub = Stub::start(vec![reply]);
+        let env = if protocol == "chat" {
+            chat(&stub)
+        } else {
+            decisions(&stub)
+        };
+        let (preview, err, ok) = meada(
+            &web,
+            &["decide", "--decider", "--item", HEALTH, "--show-request"],
+            &env,
+            "",
+            Some(&stub),
+        );
+        assert!(
+            ok && preview.contains("documented HTTP contract") && preview.contains(operation),
+            "{preview} {err}"
+        );
+        let (out, err, ok) = meada(
+            &web,
+            &["decide", "--decider", "--item", HEALTH],
+            &env,
+            "",
+            Some(&stub),
+        );
+        assert!(ok, "{out} {err}");
+        let file: toml::Value = toml::from_str(&written(&web).unwrap()).unwrap();
+        let d = &file["decision"][0];
+        let by = if protocol == "chat" {
+            "local/document-model"
+        } else {
+            "typesafe/jev-1.13-20260301"
+        };
+        assert_eq!(d["document"].as_str(), Some(operation));
+        assert!(d.get("site").is_none());
+        assert_eq!(d["by"].as_str(), Some(by));
+        assert_eq!(d["p"].as_float(), Some(0.92));
+        let graph: serde_json::Value =
+            serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
+        let links: Vec<_> = graph["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|l| l["consumer"] == HEALTH)
+            .collect();
+        assert!(
+            matches!(links.as_slice(), [l] if l["document"] == operation && l["provider"] == operation && l["level"] == "decided" && l["by"] == by && l["p"] == 0.92),
+            "{links:?}"
+        );
+    }
+}
+
+#[test]
 fn both_protocols_bind_each_number_to_its_handler_and_model_tier() {
     for protocol in ["chat", "decisions"] {
         for pick in [1, 2] {

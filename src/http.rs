@@ -12,6 +12,7 @@ use crate::shape::{self, Shape};
 use crate::workspace::Repository;
 
 mod csharp;
+pub(crate) mod documents;
 mod go;
 mod iac;
 mod infrastructure;
@@ -915,11 +916,13 @@ impl ContractKind for Http {
         let mut forms: HashMap<String, Vec<Gateway>> = HashMap::new();
         let mut shapes = HashMap::new();
         for doc in &export.documents {
-            let prefixes = (doc.summary.servers.iter())
-                .map(|s| s.path.as_str())
-                .filter(|p| !p.is_empty());
-            let prefixes: Vec<&str> = prefixes.collect();
             for route in &doc.summary.routes {
+                let prefixes: Vec<_> = route
+                    .servers(&doc.summary)
+                    .iter()
+                    .map(|s| s.path.as_str())
+                    .filter(|p| !p.is_empty())
+                    .collect();
                 let contract = route.contract();
                 shapes.entry(contract.clone()).or_insert(&route.shape);
                 let found: Vec<(String, String)> = match prefixes.is_empty() {
@@ -1012,6 +1015,16 @@ impl ContractKind for Http {
                 }
             }
         }
+        export.documented_http = documents::Index::new(repo, &export.documents, |path| {
+            let unit = service(path);
+            unit == service("meada.toml")
+                && !applications.get(&unit).is_some_and(Option::is_none)
+                && if builds.is_empty() {
+                    matches!(directory(path), "" | "src")
+                } else {
+                    unit.1.is_some()
+                }
+        });
         for p in &mut export.providers {
             let Some((_, path)) = route(&p.contract) else {
                 continue;
@@ -1105,17 +1118,13 @@ impl ContractKind for Http {
                 );
             }
             for doc in &export.documents {
-                if shares_unit(&doc.path)
-                    && doc
-                        .summary
-                        .routes
-                        .iter()
-                        .any(|r| r.contract() == p.contract)
-                {
+                if shares_unit(&doc.path) {
                     p.hosts.extend(
                         doc.summary
-                            .servers
+                            .routes
                             .iter()
+                            .filter(|r| r.contract() == p.contract)
+                            .flat_map(|r| r.servers(&doc.summary))
                             .filter_map(|s| Some((s.host.clone()?, doc.path.clone()))),
                     );
                 }

@@ -41,7 +41,7 @@ this file, and a change to these modules updates it.
   outside them (`NotCandidate`). For a dynamic URL, `items::fits` matches a provider, and a
   `OnceCell` loads the kind-owned causes only when a candidate would otherwise fit. The display
   diagnostics that explain why an HTTP URL has no candidates run when rendering items.
-  For HTTP replay, a legacy target requires one eligible site. A site-bound target also checks its caller and provider evidence. A stale or waiting decision changes no link. `Evaluation {
+  For HTTP replay, a legacy target requires one eligible site. A unique OpenAPI route can satisfy the saved repository and contract. New HTTP choices bind the caller to either a handler (`site`) or a documented operation (`document`). Revalidate the selected evidence under the writer lock and during replay. A stale or waiting decision changes no link. `Evaluation {
   repository, stale: Vec<Stale {call, target, cause}>, waiting: Vec<Waiting {call, target, peer}>
   }` is per repository, in file order; `Engine::decision_report()` returns them for the workspace
   (`Engine::local_decisions()` the one of the repository where Meada runs,

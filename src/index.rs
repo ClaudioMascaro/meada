@@ -35,7 +35,7 @@ pub(crate) use meada_core::export::{Binding, CallSite, File, Process, Publish, S
 mod values;
 
 #[cfg(test)]
-const EXTRACTION_REVISION: u32 = 15;
+const EXTRACTION_REVISION: u32 = 17;
 
 pub(crate) fn schema_version() -> i32 {
     let hash = blake3::hash(include_bytes!("../tests/golden/schema.txt"));
@@ -2736,6 +2736,7 @@ pub(crate) struct Export {
     pub(crate) bindings: Vec<Binding>,
     pub(crate) provision_uses: Vec<crate::contract::ProvisionUse>,
     pub(crate) documents: Vec<Document>,
+    pub(crate) documented_http: crate::http::documents::Index,
     /// The RabbitMQ publishes to a named exchange (spec #20), producers of the queues the
     /// bindings route them to.
     pub(crate) publishes: Vec<Publish>,
@@ -3342,6 +3343,7 @@ pub(crate) fn contracts(db: &Connection, identity: &str) -> Result<Export> {
         http: None,
         pairs: Default::default(),
         unpaired: Default::default(),
+        documented_http: Default::default(),
         workload_images: db
             .prepare(
                 "SELECT root, address, image FROM iac_images ORDER BY root, address, container",

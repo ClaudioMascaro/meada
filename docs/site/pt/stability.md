@@ -201,6 +201,8 @@ Quem abre um PR que altera um desses goldens, ou o esquema de uma configuração
 
 ## Atualização dos leitores de decisões
 
-Atualize primeiro os leitores do workspace nas máquinas de desenvolvimento, agentes, CI e serviços. Confira suas versões antes do primeiro commit com `site`, `witness`, `evidence` ou `[[move]]`. Um leitor antigo pode rejeitar a raiz ou um par declarado e omitir silenciosamente um consumidor descoberto. Para reverter, mantenha um leitor compatível enquanto restaura e revisa uma revisão conhecida do arquivo. Remover só o site de uma escolha ambígua pode redirecioná-la.
+Atualize primeiro os leitores do workspace nas máquinas de desenvolvimento, agentes, CI e serviços. Confira suas versões antes do primeiro commit com `site`, `document`, `witness`, `evidence` ou `[[move]]`. Um leitor antigo pode rejeitar a raiz ou um par declarado e omitir silenciosamente um consumidor descoberto. Para reverter, mantenha um leitor compatível enquanto restaura e revisa uma revisão conhecida do arquivo. Remover só o site de uma escolha ambígua pode redirecioná-la.
 
 O export mantém `open_items[].candidates` e acrescenta `candidate_sites` quando uma opção corresponde a vários handlers. A pipeline controla os parâmetros de consulta e a execução dos testes.
+
+O mapa `candidate_documents` identifica os documentos oferecidos por destino. Um vínculo escolhido dessa forma contém `document` com a identidade da operação.

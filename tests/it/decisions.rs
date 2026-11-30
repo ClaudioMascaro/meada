@@ -19,6 +19,246 @@ fn decisions_link_the_ambiguous_path_and_the_dynamic_url_at_the_level_decided() 
 }
 
 #[test]
+fn legacy_repository_picks_keep_a_uniquely_documented_contract_on_reopen_and_prune() {
+    let (web, _, catalog) = chain("decisions_legacy_document");
+    for path in ["app/api/health/route.ts", "app/api/events/route.ts"] {
+        fs::remove_file(catalog.join(path)).unwrap();
+    }
+    let document = "openapi: 3.0.3
+info: {title: Catalog, version: '1'}
+paths:
+  /api/health:
+    get: {responses: {'200': {description: ok}}}
+  /api/events:
+    post: {responses: {'202': {description: accepted}}}
+";
+    fs::write(catalog.join("openapi.yaml"), document).unwrap();
+    decisions(&web, "chain-web");
+    let path = web.join("meada.decisions.toml");
+    let original = fs::read_to_string(&path)
+        .unwrap()
+        .replace("gateway::http", "catalog::http");
+    fs::write(&path, &original).unwrap();
+    for _ in 0..2 {
+        let export: serde_json::Value =
+            serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
+        for (call, route, author, probability) in [
+            (common::HEALTH, "GET /api/health", "human", None),
+            (TRACK, "POST /api/events", "openrouter/jev", Some(0.62)),
+        ] {
+            let links: Vec<_> = export["links"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|l| l["consumer"] == call)
+                .collect();
+            assert_eq!(links[0]["document"], links[0]["provider"]);
+            assert!(
+                matches!(links.as_slice(), [link] if link["level"] == "decided"
+                && link["provider"] == format!("example.com/chain/catalog::openapi.yaml::{route}")
+                && link["by"] == author
+                && link["p"].as_f64() == probability),
+                "{links:?}"
+            );
+            assert!(
+                export["open_items"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .all(|item| item["call"] != call)
+            );
+        }
+        assert!(
+            export["stale_decisions"]
+                .as_array()
+                .is_none_or(Vec::is_empty)
+        );
+        let (_, err, ok) = common::meada(&web, &["decide", "--prune"], "", |_| {});
+        assert!(ok, "{err}");
+        assert_eq!(fs::read_to_string(&path).unwrap(), original);
+    }
+}
+
+#[test]
+fn a_documentary_pick_stays_on_its_operation_when_a_handler_appears() {
+    let (web, _, catalog) = chain("decisions_select_document");
+    let source = catalog.join("app/api/health/route.ts");
+    let handler = fs::read(&source).unwrap();
+    fs::remove_file(&source).unwrap();
+    let document = "openapi: 3.0.3\ninfo: {title: Catalog, version: '1'}\npaths:\n  /api/health:\n    get: {responses: {'200': {description: ok}}}\n";
+    for file in ["openapi.yaml", "alt.openapi.yaml"] {
+        fs::write(catalog.join(file), document).unwrap();
+    }
+    let operation = "example.com/chain/catalog::openapi.yaml::GET /api/health";
+    let target = "example.com/chain/catalog::http::GET::/api/health";
+    let items = Engine::open(&web).unwrap().local_items().unwrap();
+    let item = items.iter().find(|i| i.id == common::HEALTH).unwrap();
+    let sites: Vec<_> = item.candidates.iter().map(|c| c.site.as_str()).collect();
+    assert!(
+        sites.contains(&"example.com/chain/catalog::alt.openapi.yaml::GET /api/health"),
+        "{sites:?}"
+    );
+    let index = sites.iter().position(|s| *s == operation).unwrap() + 1;
+    let graph: serde_json::Value =
+        serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
+    let offered = graph["open_items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|i| i["call"] == common::HEALTH)
+        .unwrap();
+    assert_eq!(
+        offered["candidate_documents"][target],
+        serde_json::json!([
+            "example.com/chain/catalog::alt.openapi.yaml::GET /api/health",
+            operation
+        ])
+    );
+    assert!(
+        offered["candidates"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|t| t == target)
+    );
+    let (dry, err, ok) = common::meada(
+        &web,
+        &["decide", "--dry-run", "--item", common::HEALTH],
+        &format!("{index}\n"),
+        |_| {},
+    );
+    assert!(
+        ok && dry.contains(&format!("document = \"{operation}\"")),
+        "{dry} {err}"
+    );
+    assert!(common::written(&web).is_none());
+    let (out, err, ok) = common::meada(
+        &web,
+        &["decide", "--item", common::HEALTH],
+        &format!("{index}\n"),
+        |_| {},
+    );
+    assert!(
+        ok && out.contains("documented HTTP contract"),
+        "{out}\n{err}"
+    );
+    let saved = common::written(&web).unwrap();
+    let file: toml::Value = toml::from_str(&saved).unwrap();
+    let d = &file["decision"][0];
+    assert_eq!(d["target"].as_str(), Some(target));
+    assert_eq!(d["document"].as_str(), Some(operation));
+    assert!(d.get("site").is_none());
+    assert_eq!(d["by"].as_str(), Some("human"));
+    for invalid in [
+        operation.replace("catalog::", "other::"),
+        operation.replace("openapi.yaml", "../openapi.yaml"),
+        operation.replace("GET /api/health", "GET /api/health?extra"),
+        operation.replace("GET", "BREW"),
+    ] {
+        let mut record = saved.replace(operation, &invalid);
+        if invalid.contains("BREW") {
+            record = record.replace("::http::GET::", "::http::BREW::");
+        }
+        fs::write(web.join("meada.decisions.toml"), record).unwrap();
+        assert!(Engine::open(&web).is_err(), "{invalid}");
+    }
+    let both = saved.replace(
+        "document = ",
+        &format!("site = \"{operation}\"\ndocument = "),
+    );
+    fs::write(web.join("meada.decisions.toml"), both).unwrap();
+    assert!(Engine::open(&web).is_err());
+    fs::write(web.join("meada.decisions.toml"), &saved).unwrap();
+    let export = || {
+        serde_json::from_str::<serde_json::Value>(&Engine::open(&web).unwrap().export().unwrap())
+            .unwrap()
+    };
+    let chosen = |g: &serde_json::Value| {
+        g["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|l| l["consumer"] == common::HEALTH && l["level"] == "decided")
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    let handler_test = "app/api/health/route.test.ts";
+    for add_handler in [false, true] {
+        if add_handler {
+            fs::write(&source, &handler).unwrap();
+            fs::write(
+                catalog.join(handler_test),
+                "import { GET } from './route'; export function checkHealth() { return GET(); }",
+            )
+            .unwrap();
+        }
+        let graph = export();
+        assert!(
+            matches!(chosen(&graph).as_slice(), [l] if l["provider"] == operation && l["document"] == operation && l["by"] == "human"),
+            "{:?}",
+            chosen(&graph)
+        );
+        assert!(
+            graph["open_items"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .all(|i| i["call"] != common::HEALTH)
+        );
+    }
+    let trace = Engine::open(&web)
+        .unwrap()
+        .trace(Start::From(common::HEALTH), Direction::Down, None)
+        .unwrap();
+    assert!(
+        trace.contains("openapi.yaml") && !trace.contains("app/api/health/route.ts"),
+        "{trace}"
+    );
+    let changed = common::of_files(&catalog, &["openapi.yaml"]);
+    assert_eq!(
+        common::in_repo(&changed, "example.com/chain/web", "src/status.ts").unwrap()["tier"],
+        "certain"
+    );
+    assert!(
+        common::in_repo(&changed, "example.com/chain/catalog", handler_test)
+            .is_none_or(|row| row["tier"] != "certain")
+    );
+    let changed = common::of_files(&catalog, &["app/api/health/route.ts"]);
+    assert_eq!(
+        common::in_repo(&changed, "example.com/chain/catalog", handler_test).unwrap()["tier"],
+        "certain"
+    );
+    assert!(
+        common::in_repo(&changed, "example.com/chain/web", "src/status.ts")
+            .is_none_or(|r| r["tier"] != "certain")
+    );
+    common::commit_all(&web, "record the documented choice");
+    fs::write(web.join("notes.md"), "Unrelated edit.\n").unwrap();
+    let (out, err, ok) = common::meada(
+        &web,
+        &["decide", "--list", "--changes", "uncommitted"],
+        "",
+        |_| {},
+    );
+    assert!(ok && !out.contains(common::HEALTH), "{out} {err}");
+    fs::remove_file(catalog.join("openapi.yaml")).unwrap();
+    let graph = export();
+    assert!(chosen(&graph).is_empty());
+    assert_eq!(
+        graph["open_items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|i| i["call"] == common::HEALTH)
+            .count(),
+        1
+    );
+    let (_, err, ok) = common::meada(&web, &["decide", "--prune"], "", |_| {});
+    assert!(ok, "{err}");
+    assert_eq!(common::written(&web).unwrap(), saved);
+}
+
+#[test]
 fn a_decision_applies_from_a_peer_that_queries_the_workspace() {
     let (web, _, catalog) = chain("decided_peer");
     decisions(&web, "chain-web");

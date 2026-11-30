@@ -104,3 +104,7 @@ Constantes fixas:
 **Mudança de local.** Se o handler escolhido desapareceu, `m 2` propõe registrar a segunda opção como destino das escolhas daquele contrato neste consumidor. Confira a origem, o destino e o repositório antes de digitar `yes`. A tabela `[[move]]` preserva o autor e a probabilidade das escolhas aplicáveis. Uma divergência no destino do deploy reabre a escolha. Quando chamadas identificáveis mudam de posição, o comando apresenta os IDs antigos e novos para confirmação conjunta.
 
 **Inspeção.** Antes do commit, execute `meada decide --list --changes uncommitted` no checkout alterado. Antes do push, use `meada decide --list --changes BASE..HEAD` com o head em uso e a árvore limpa. No checkout consumidor indicado, `meada decide --list --item '<id salvo>'` mostra a decisão. A inspeção preserva o arquivo. A revisão compara os membros do workspace nos dois lados do diff. Se o manifesto identificar um consumidor e seu arquivo de decisões estiver ilegível, a saída indica o checkout com inspeção inconclusiva.
+
+## Escolher um contrato documentado
+
+Quando o provedor disponível é uma operação OpenAPI, o picker mostra “contrato HTTP documentado”, o arquivo e a operação. Ao selecionar essa opção, o registro grava, por exemplo, `document = "example.com/api::openapi.yaml::POST /orders"`. O vínculo termina na operação do documento. Se surgir um handler de código, a escolha continua documental. Se a operação ou a associação com a chamada desaparecer, o item reabre para revisão. O modo humano e os dois protocolos de modelo usam as mesmas opções.

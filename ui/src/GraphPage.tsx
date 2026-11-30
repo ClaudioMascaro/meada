@@ -112,7 +112,7 @@ export function GraphPage({ api, locale }: { api: Api; locale: Language }) {
           <code>{row.contract}</code>, <code>{row.side}{row.at ? ` ${row.at}` : ''}</code>,
           <code>{row.provisioner} (root {row.root})</code>, row.level, row.reason,
         ]))}
-      {view === 'links' && table(t.links, [t.contract, t.consumer, t.provider, t.level], graph.links.map(row => [<code>{row.contract}</code>, <code>{row.consumer}</code>, <code>{row.provider}</code>, row.level]))}
+      {view === 'links' && table(t.links, [t.contract, t.consumer, t.provider, t.level], graph.links.map(row => [<code>{row.contract}</code>, <code>{row.consumer}</code>, <code>{row.document && `${t.documentedContract}: `}{row.provider}</code>, row.level]))}
       {isKind(view) && <>
         {table(t[kinds[view].sides],
           [t.contract, t[kinds[view].many[0]], t[kinds[view].many[1]]],
@@ -131,7 +131,7 @@ export function GraphPage({ api, locale }: { api: Api; locale: Language }) {
       ]))}
       {view === 'decisions' && <>
         {table(t.decisions, [t.contract, t.consumer, t.provider, t.decider, t.probability], graph.decisions.map(row => [
-          <code>{row.contract}</code>, <code>{row.consumer}</code>, <code>{row.provider}</code>, row.by ?? t.notRecorded, row.p ?? t.notRecorded,
+          <code>{row.contract}</code>, <code>{row.consumer}</code>, <code>{row.document && `${t.documentedContract}: `}{row.provider}</code>, row.by ?? t.notRecorded, row.p ?? t.notRecorded,
         ]))}
         {table(t.stale, [t.call, t.target, t.cause], graph.stale.map(row => [<code>{row.call}</code>, <code>{row.target}</code>, row.cause]))}
       </>}

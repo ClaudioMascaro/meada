@@ -103,3 +103,7 @@ Fixed constants:
 **Move.** When the selected handler has disappeared, `m 2` offers to record the second candidate as the destination for choices of this contract in this consumer. Check the old site, destination and repository before typing `yes`. The `[[move]]` table preserves the author and probability of applicable choices. A conflicting deployment redirect reopens the choice. When distinguishable calls change position, the picker presents the old and new IDs for confirmation together.
 
 **Inspection.** Before committing, run `meada decide --list --changes uncommitted` in the modified checkout. Before pushing, use `meada decide --list --changes BASE..HEAD` with the head checked out and a clean tree. Run `meada decide --list --item '<saved-id>'` in the reported consumer checkout to see the saved decision. Inspection preserves the file. Review compares workspace membership on both sides of the diff. If a manifest identifies a consumer whose decisions file is unreadable, the output names the checkout where inspection is inconclusive.
+
+## Selecting a documented contract
+
+When the available provider is an OpenAPI operation, the picker shows “documented HTTP contract”, its file and operation. Selecting it writes, for example, `document = "example.com/api::openapi.yaml::POST /orders"`. The link terminates at the documented operation. A handler discovered later leaves the choice documentary. If the operation or its association with the call disappears, the item reopens for review. Human picks and both model protocols use the same offers.

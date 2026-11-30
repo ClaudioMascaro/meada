@@ -38,14 +38,14 @@ impl Engine {
         if saved.is_some()
             || !choices
                 .iter()
-                .any(|d| d.site.is_none() && d.witness.is_none())
+                .any(|d| d.selected().is_none() && d.witness.is_none())
         {
             return Ok(saved);
         }
         self.refresh()?;
         let aliases = index::legacy_calls(&self.dbs[0])?;
         Ok(choices.iter().find(|d| {
-            d.site.is_none()
+            d.selected().is_none()
                 && d.witness.is_none()
                 && aliases.get(&d.call).is_some_and(|current| current == id)
         }))
@@ -58,7 +58,7 @@ impl Engine {
                 .items
                 .iter()
                 .filter(|d| {
-                    d.site.is_none()
+                    d.selected().is_none()
                         && d.target
                             .split_once("::")
                             .is_some_and(|(_, c)| crate::contract::site_choices(c))
@@ -147,6 +147,19 @@ impl Engine {
                     .map_or_else(|| export.decision_call(d), |(id, _)| id.as_str());
                 let consumer = export.consumers.iter().find(|c| c.item_site() == id);
                 let evidence = consumer.map_or_else(Vec::new, |c| {
+                    if let Some(operation) = &d.document {
+                        let Some((identity, target)) = d.target.split_once("::") else {
+                            return Vec::new();
+                        };
+                        return exports
+                            .iter()
+                            .find(|e| e.repository == identity)
+                            .and_then(|e| {
+                                crate::http::documents::choices(c, repo, e, target)
+                                    .remove(operation.as_str())
+                            })
+                            .unwrap_or_default();
+                    }
                     decisions::associations(c, &core, &exports, repo)
                 });
                 let current = consumer.map(|c| (c.item_site().into_owned(), witnesses.get(c)));
@@ -268,7 +281,7 @@ impl Engine {
                     repo.identity,
                     repo.root.display(),
                     d.call,
-                    d.site.as_ref().unwrap_or(&d.target),
+                    d.selected().unwrap_or(&d.target),
                     d.by,
                     reason.text()
                 )?;
@@ -315,14 +328,19 @@ impl Engine {
             }
         }
         let items = self.items()?;
-        for picked in picks.iter().filter(|p| p.site.is_some()) {
+        for picked in picks.iter().filter(|p| p.selected().is_some()) {
             let current = items.iter().map(|(i, _)| i).find(|i| i.id == picked.call);
             if !current.is_some_and(|i| {
                 i.witness == picked.witness
-                    && i.evidence == picked.evidence
                     && i.candidates.iter().any(|c| {
-                        picked.site.as_ref() == Some(&c.site)
-                            && Decision::target(c) == picked.target
+                        Decision::target(c) == picked.target
+                            && c.handler() == picked.site.as_deref()
+                            && c.document() == picked.document.as_deref()
+                            && if picked.document.is_some() {
+                                &c.document_evidence
+                            } else {
+                                &i.evidence
+                            } == &picked.evidence
                     })
             }) {
                 return Err(format!(
@@ -419,9 +437,10 @@ impl Engine {
     pub(crate) fn move_text(&self, saved: &Decision, movement: ProviderMove) -> Result<String> {
         if self.move_from(&saved.call)? != Some(saved)
             || !self.local_item(&saved.call)?.is_some_and(|i| {
-                i.candidates
-                    .iter()
-                    .any(|c| c.site == movement.to && Decision::target(c) == movement.target)
+                i.candidates.iter().any(|c| {
+                    c.handler() == Some(movement.to.as_str())
+                        && Decision::target(c) == movement.target
+                })
             })
         {
             return Err("handler move changed before confirmation".into());

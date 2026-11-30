@@ -92,6 +92,7 @@ pub(super) fn prepare(exports: &mut [Export]) {
                     }
                     candidates.push(Candidate {
                         detail: None,
+                        document_evidence: Vec::new(),
                         repository: e.repository.clone(),
                         contract: contract.into(),
                         site: c.site.clone(),

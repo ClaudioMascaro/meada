@@ -2865,6 +2865,7 @@ mod tests {
             http: None,
             pairs: Default::default(),
             unpaired: Default::default(),
+            documented_http: Default::default(),
             workload_images: Vec::new(),
             executions: Vec::new(),
             repository: name.into(),

@@ -43,8 +43,13 @@ pub(super) fn proposal(
             call: question.id.clone(),
             target: offer.target.clone(),
             site: offer.site.clone(),
+            document: offer.document.as_ref().map(|(id, _)| id.clone()),
             witness: question.witness.clone(),
-            evidence: question.evidence.clone(),
+            evidence: offer
+                .document
+                .as_ref()
+                .map_or(&question.evidence, |(_, evidence)| evidence)
+                .clone(),
             by: shown,
             p: Some(p),
         },

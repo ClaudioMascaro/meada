@@ -521,6 +521,7 @@ impl<'a> Choices<'a> {
             };
             let candidate = crate::items::Candidate {
                 detail: None,
+                document_evidence: Vec::new(),
                 repository: repository.into(),
                 contract: literal.into(),
                 site: site.into(),
