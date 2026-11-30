@@ -1,5 +1,3 @@
-//! A builder's unresolved name is a source item when several literal runner names fit.
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::contract::Link;
@@ -30,7 +28,8 @@ impl Builder<'_> {
     }
 
     fn ambiguous(&self) -> bool {
-        self.names().is_some_and(|names| names.distinct > 1)
+        self.provider.cap != Some(crate::contract::Level::Declared)
+            && self.names().is_some_and(|names| names.distinct > 1)
     }
 
     fn evaluate<'a>(&self, decision: &'a Decision, exports: &[Export]) -> Result<&'a str, Cause> {
@@ -64,7 +63,6 @@ impl Builder<'_> {
     }
 }
 
-/// The cross-side scan happens once per distinct builder pattern, never once per runner.
 pub(super) fn prepare(exports: &mut [Export]) {
     let mut prepared = Vec::new();
     for (at, export) in exports.iter().enumerate() {
@@ -93,6 +91,8 @@ pub(super) fn prepare(exports: &mut [Export]) {
                         continue;
                     }
                     candidates.push(Candidate {
+                        detail: None,
+                        document_evidence: Vec::new(),
                         repository: e.repository.clone(),
                         contract: contract.into(),
                         site: c.site.clone(),
@@ -142,7 +142,6 @@ pub(super) fn prepare(exports: &mut [Export]) {
     }
 }
 
-/// Orphan reporting follows a valid name choice while retaining direct-code counterparts.
 pub(super) fn active_match(exports: &[Export], provider: &Provider, contract: &str) -> bool {
     super::matches(&provider.contract, contract)
         && builder(exports, provider)
@@ -151,9 +150,13 @@ pub(super) fn active_match(exports: &[Export], provider: &Provider, contract: &s
 
 fn builders(export: &Export) -> Vec<Builder<'_>> {
     let mut seen = BTreeSet::new();
+    // A template shares candidate names with an expression but never owns its decision.
+    let declared = |p: &&Provider| p.cap == Some(crate::contract::Level::Declared);
     export
         .providers
         .iter()
+        .filter(|p| !declared(p))
+        .chain(export.providers.iter().filter(declared))
         .filter(|p| p.contract.starts_with("image::") && seen.insert(&p.contract))
         .map(|provider| Builder { export, provider })
         .collect()
@@ -166,11 +169,30 @@ pub(super) fn builder<'a>(exports: &'a [Export], provider: &'a Provider) -> Opti
     builder.ambiguous().then_some(builder)
 }
 
+pub(super) fn several(exports: &[Export], provider: &Provider) -> Option<Vec<String>> {
+    if provider.cap != Some(crate::contract::Level::Declared) {
+        return None;
+    }
+    let export = exports
+        .iter()
+        .find(|e| e.repository == super::repository(&provider.site))?;
+    let b = Builder { export, provider };
+    let names = b.names().filter(|n| n.distinct > 1)?;
+    Some(
+        names
+            .candidates
+            .iter()
+            .map(|c| c.contract.clone())
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect(),
+    )
+}
+
 pub(super) fn handles(decision: &Decision) -> bool {
     decision.call.starts_with("image-builder::")
 }
 
-/// Several builders remain a consumer choice. One ambiguous builder belongs to its own item.
 pub(super) fn consumer_item(link: &Link, exports: &[Export]) -> bool {
     let candidates = exports
         .iter()
@@ -195,6 +217,8 @@ pub(super) fn items(exports: &[Export]) -> Vec<(OpenItem, bool)> {
             let selected = builder.selected().is_some();
             items.push((
                 OpenItem {
+                    witness: None,
+                    evidence: Vec::new(),
                     id: builder.id(),
                     kind: ItemKind::Ambiguous,
                     repository: export.repository.clone(),

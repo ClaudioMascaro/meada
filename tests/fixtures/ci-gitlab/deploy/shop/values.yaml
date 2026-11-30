@@ -1,0 +1,2 @@
+image: {repository: registry.example.com/acme/shop}
+env: {WEB_URL: https://web.example.com}

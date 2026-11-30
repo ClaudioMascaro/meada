@@ -121,5 +121,5 @@
   human`.
 - Decision `target`: `<provider repository identity>::<contract>`, such as
   `example.com/chain/gateway::http::GET::/api/health`; split at the first `::`. The target names
-  no site: if the repository serves the contract from several, the link goes to the first by site.
+  the repository and contract. An HTTP pick records its handler separately in the optional field `site`. Several eligible sites for a legacy HTTP target reopen the choice.
   Decision `call` is a consumer's call-site identity.

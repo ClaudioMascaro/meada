@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: {{ .Release.Name }}-{{ .Chart.Name }}}
+spec:
+  schedule: "0 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: app
+              image: {{ (default dict .Values.image).repository | default "nginx:stable" | quote }}
+              {{- with .Values.env }}
+              env:
+                {{- range $name, $value := . }}
+                - name: {{ $name | quote }}
+                  value: {{ $value | quote }}
+                {{- end }}
+              {{- end }}
+          initContainers:
+            - name: setup
+              image: {{ printf "%s/acme/sidecar:1" (.Values.mirror | default "mirror.example.com") | quote }}
+{{- with .Values.ingress }}
+{{- if and .enabled .hosts }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: {name: {{ $.Release.Name }}}
+spec:
+  rules:
+    {{- range .hosts }}
+    - host: {{ if kindIs "map" . }}{{ .host | quote }}{{ else }}{{ . | quote }}{{ end }}
+    {{- end }}
+{{- end }}
+{{- end }}

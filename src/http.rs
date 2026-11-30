@@ -1,6 +1,3 @@
-//! The HTTP contract kind: routes served by providers and the `fetch` calls that consume them.
-//! A contract is `http::<METHOD>::<normalized path>`.
-
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use crate::config::gateway_path;
@@ -15,6 +12,7 @@ use crate::shape::{self, Shape};
 use crate::workspace::Repository;
 
 mod csharp;
+pub(crate) mod documents;
 mod go;
 mod iac;
 mod infrastructure;
@@ -25,63 +23,60 @@ mod python;
 mod rust;
 mod swift;
 mod ts;
-pub(crate) use infrastructure::Prepared;
+pub(crate) use infrastructure::{Prepared, base_url};
+pub(crate) use ts::Config as AppConfig;
 #[cfg(test)]
 pub(crate) use ts::app_config_probe;
 pub(crate) use ts::{INCLUDE_DEPTH, INCLUDES, IncludeReason, config_inputs};
 
 pub use meada_core::http::{PARAM, normalize_path};
 
-/// The method of a provider that serves every method: `http::ANY::<path>`.
 const ANY: &str = "ANY";
 
 pub struct Http;
 
-/// The contract identifier of `method` on `path`.
+fn handler(exports: &[IndexExport], site: &str) -> bool {
+    let Some((repo, rest)) = site.split_once("::") else {
+        return false;
+    };
+    rest.split_once("::")
+        .is_some_and(|(_, handler)| !handler.is_empty())
+        && exports
+            .iter()
+            .find(|e| e.repository == repo)
+            .is_some_and(|e| e.document_of(site).is_none())
+}
+
 pub fn contract(method: &str, path: &str) -> String {
     format!("http::{}::{}", method.to_uppercase(), normalize_path(path))
 }
 
 const METHODS: &[&str] = &["GET", "HEAD", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"];
 
-/// What one `fetch` call gives: its contract (`None` when the URL or the method cannot be read),
-/// how it names the provider's repository, and, for an unresolved one, what could still be
-/// read: its method (`None` when unknown) and the literal fragments of its path.
+#[derive(Default)]
 struct Read {
     contract: Option<String>,
     via: Option<String>,
     method: Option<String>,
     fragments: Vec<String>,
     lead: Option<Lead>,
+    bare_env: bool,
 }
 
-/// What `fetch(url, init)` reads, or `None` when the URL or the method depends on a parameter.
 fn fetch(args: &[Value]) -> Option<Read> {
-    let (contract, via, lead) = locate(args)?;
-    let (mut method, mut texts) = (None, Vec::new());
-    if contract.is_none() {
-        method = self::method(args.get(1))
+    let mut read = locate(args)?;
+    if read.contract.is_none() {
+        read.method = self::method(args.get(1))
             .ok()
             .flatten()
             .map(|m| m.to_uppercase());
         if let Some(Value::Str(parts)) = args.first() {
-            texts = fragments(parts);
+            read.fragments = fragments(parts);
         }
     }
-    Some(Read {
-        contract,
-        via,
-        method,
-        fragments: texts,
-        lead,
-    })
+    Some(read)
 }
 
-/// `fetch`, with a URL whose base is an environment read with a default (`Part::EnvOr`, Spring's
-/// `${X:http://api.example.com}`) read both ways: through the variable, as `Part::Env`, and,
-/// when the default names a host, through the default by that host. The two readings are
-/// twins marked in their `via` (`env:X|host:api.example.com` and `host:api.example.com|default`)
-/// until `Http::workspace_step` keeps the one that applies (`DEFAULT`).
 fn fetches(args: &[Value]) -> Option<Vec<Read>> {
     let Some(Value::Str(parts)) = args.first() else {
         return Some(vec![fetch(args)?]);
@@ -96,7 +91,6 @@ fn fetches(args: &[Value]) -> Option<Vec<Read>> {
         args
     };
     let mut through = fetch(&with(vec![Part::Env(var.clone())]))?;
-    // `${X:http://h/}` + `/path` joins with one `/`.
     let mut default = default.clone();
     if let (Some(Part::Text(end)), Some(Part::Text(next))) = (default.last_mut(), tail.first())
         && next.starts_with('/')
@@ -117,26 +111,16 @@ fn fetches(args: &[Value]) -> Option<Vec<Read>> {
     })
 }
 
-/// The `via` prefix of a consumer whose host is unresolved but whose client names itself (a
-/// declarative client without a base URL): the rest is how the reason names the client, as the
-/// language's reader writes it.
 const CLIENT_VIA: &str = "client:";
 
-/// What a consumer's `via` holds between how it names the provider's repository and the proxy
-/// endpoint its URL went through (`env:API_URL through proxy endpoint /api`): the reason of its
-/// link names the endpoint.
 const PROXY_VIA: &str = " through proxy endpoint ";
 
-/// The mark of the default's reading of `${X:default}` (`fetches`), after its `host:` `via`.
 const DEFAULT: &str = "|default";
 
-/// Of the twin readings of each `${X:default}` (`fetches`), the one that applies, its mark
-/// dropped from its `via`: the default's when a provider of the workspace serves its host
-/// (`Provider::hosts`, as `declare` filled them), else the variable's.
 fn keep_applicable(exports: &mut [IndexExport]) {
     let served: HashSet<String> = (exports.iter().flat_map(|e| &e.providers))
         .flat_map(|p| &p.hosts)
-        .map(|h| h.to_lowercase())
+        .map(|(host, _)| host.to_lowercase())
         .collect();
     let served = |host: &str| {
         host.strip_prefix("host:")
@@ -160,8 +144,6 @@ fn keep_applicable(exports: &mut [IndexExport]) {
     }
 }
 
-/// The literal parts of the path of a URL, in order: what is left of `parts` once its scheme
-/// and host and its query are dropped, split at every part that is not literal.
 fn fragments(parts: &[Part]) -> Vec<String> {
     const GAP: &str = "\0";
     let text: String = parts
@@ -176,7 +158,6 @@ fn fragments(parts: &[Part]) -> Vec<String> {
         None => &text,
     };
     let path = path.split(['?', '#']).next().unwrap_or("");
-    // Route paths lose their trailing `/` (`normalize_path`), so a path ending in a literal does.
     let path = match path.ends_with(GAP) {
         true => path,
         false => path.trim_end_matches('/'),
@@ -186,9 +167,6 @@ fn fragments(parts: &[Part]) -> Vec<String> {
         .collect()
 }
 
-/// Whether a repository-relative `path` is a test file by its language's convention: `*_test.go`,
-/// `*.test.*` and `*.spec.*`, `test_*.py` and `*_test.py`, a `tests` or `__tests__` directory
-/// and a JVM `src/test` tree.
 // ponytail: only the conventions the ticket names (#620), not `*Test.java` or `*Tests.cs`; add
 // one when a repository needs it, or let it set `test_routes`.
 pub(crate) fn is_test_file(path: &str) -> bool {
@@ -206,10 +184,6 @@ pub(crate) fn is_test_file(path: &str) -> bool {
         || dirs.windows(2).any(|w| w == ["src", "test"])
 }
 
-/// Drops the providers whose site is in a test file, and the route entry points of those sites:
-/// a test builds a router or a fake upstream to exercise the code, it serves nothing. The
-/// site is where the handler is defined, so a route a test registers with a handler of the
-/// repository's own code stays a provider. A document's route is not read here.
 fn drop_test_providers(repo: &Repository, export: &mut IndexExport) {
     let in_test = |site: &str| {
         let own = site
@@ -231,38 +205,42 @@ fn drop_test_providers(repo: &Repository, export: &mut IndexExport) {
         .retain(|e| !dropped.contains(&e.identity));
 }
 
-/// The method and path of an HTTP contract identifier: `("GET", "/users/{}")`.
+pub(crate) fn base_variable(c: &Consumer) -> Option<&str> {
+    if c.contract.as_deref().and_then(route).is_none()
+        && !matches!(
+            c.identity,
+            Some(crate::contract::ReceiverIdentity::HttpBase { .. })
+        )
+    {
+        return None;
+    }
+    let via = c.via.as_deref()?;
+    via.split_once(PROXY_VIA)
+        .map_or(via, |(v, _)| v)
+        .strip_prefix("env:")
+}
+
 fn route(contract: &str) -> Option<(&str, &str)> {
     contract.strip_prefix("http::")?.split_once("::")
 }
 
-/// The contracts `provider` serves at its gateway paths, each with the reason for the rewrite.
 fn gateway_contracts(provider: &Provider) -> impl Iterator<Item = (String, &str)> {
     let method = route(&provider.contract).map(|(method, _)| method);
     (provider.gateways.iter())
         .filter_map(move |g| Some((contract(method?, &g.path), g.reason.as_str())))
 }
 
-/// Whether a provider of the route `provided` serves the route `wanted`: the same route, or
-/// the same path when the provider serves every method (`ANY`).
 fn fits(provided: &str, wanted: &str) -> bool {
     provided == wanted
         || matches!((route(provided), route(wanted)), (Some((ANY, p)), Some((_, w))) if p == w)
 }
 
-/// Whether `provider` serves `contract`, by its own path or by a gateway path.
 fn serves(provider: &Provider, contract: &str) -> bool {
     fits(&provider.contract, contract)
         || gateway_contracts(provider).any(|(g, _)| fits(&g, contract))
 }
 
-/// Sets the drift (spec #23) of every HTTP link of `links` with a single provider (any level
-/// but `ambiguous`) and a shape on both sides: the consumer's at its call site, and that of the
-/// provider at the link's provider site serving the link's contract. Run on the links of the
-/// whole workspace once the decisions are replayed, so everything reading links sees it.
 fn drift(links: &mut [Link], exports: &[IndexExport]) {
-    // A call site holds one consumer per contract it reaches (a wrapper fetching two routes);
-    // the same contract from several hosts (`via`) counts only when they read alike.
     let mut consumers: HashMap<(&str, Option<&str>), Vec<Option<&Shape>>> = HashMap::new();
     for c in exports.iter().flat_map(|e| &e.consumers) {
         let key = (c.site.as_str(), c.contract.as_deref());
@@ -282,7 +260,6 @@ fn drift(links: &mut [Link], exports: &[IndexExport]) {
         if link.level == Level::Ambiguous || route(&link.contract).is_none() {
             continue;
         }
-        // A decided link of an unresolved consumer carries the provider's contract.
         let site = link.consumer.as_str();
         let Some(consumer) = read(site, Some(&link.contract)).or_else(|| read(site, None)) else {
             continue;
@@ -295,8 +272,6 @@ fn drift(links: &mut [Link], exports: &[IndexExport]) {
     }
 }
 
-/// The path of the route `contract` when a call of `method` can reach it: a route of that
-/// method or of every method (`ANY`), or of any method when `method` is unknown.
 fn route_path<'a>(contract: &'a str, method: Option<&str>) -> Option<&'a str> {
     let (route_method, path) = route(contract)?;
     method
@@ -304,9 +279,6 @@ fn route_path<'a>(contract: &'a str, method: Option<&str>) -> Option<&'a str> {
         .then_some(path)
 }
 
-/// Whether the route `contract` can be what a dynamic URL reaches: it is an HTTP route of
-/// `method` when that is known (or of every method), and its path holds every literal
-/// fragment, in order.
 fn route_fits(contract: &str, method: Option<&str>, fragments: &[String]) -> bool {
     let Some(mut path) = route_path(contract, method) else {
         return false;
@@ -320,10 +292,6 @@ fn route_fits(contract: &str, method: Option<&str>, fragments: &[String]) -> boo
     true
 }
 
-/// Whether the route `contract` can be what a URL reaches whose start Meada could not read and
-/// whose known rest is the path `known` (#801): it is a route of `method` when that is known,
-/// and some suffix of its path that starts at a `/` is `known`, as a whole path fits a route.
-/// A rest that is no path (`/`) may follow any base.
 fn tail_fits(contract: &str, method: Option<&str>, known: &str) -> bool {
     let Some(path) = route_path(contract, method) else {
         return false;
@@ -331,29 +299,41 @@ fn tail_fits(contract: &str, method: Option<&str>, known: &str) -> bool {
     known == "/" || path.match_indices('/').any(|(at, _)| path[at..] == *known)
 }
 
-/// The contract and `via` of `fetch(url, init)`, or `None` when the URL or the method
-/// depends on a parameter; the contract is `None` when the URL or the method cannot be read,
-/// and when the URL starts with a part Meada could not read, which its `Lead` names (#801).
-fn locate(args: &[Value]) -> Option<(Option<String>, Option<String>, Option<Lead>)> {
+fn locate(args: &[Value]) -> Option<Read> {
     let method = method(args.get(1)).ok()?;
     let parts = match args.first() {
         Some(Value::Str(parts)) if parts.iter().any(|p| p.parameter().is_some()) => return None,
         Some(Value::Str(parts)) => parts,
         Some(Value::Ref(_)) => return None,
-        _ => return Some((None, None, None)),
+        _ => return Some(Read::default()),
     };
-    // Only a terminal optional query is irrelevant. If path text follows it, that text
-    // can be either part of the path or part of the query.
+    if parts.iter().any(|p| {
+        matches!(
+            p,
+            Part::StripStart | Part::StripEnd(_) | Part::RecordValues { .. }
+        )
+    }) {
+        return Some(Read::default());
+    }
     let end = parts.iter().rposition(|p| {
         !matches!(p, Part::QuerySuffix) && !matches!(p, Part::Text(t) if t.is_empty())
     });
     let path_parts = end.map_or(&[][..], |end| &parts[..=end]);
     if path_parts.is_empty() || path_parts.iter().any(|p| matches!(p, Part::QuerySuffix)) {
-        return Some((None, None, None));
+        return Some(Read::default());
     }
     let (via, path, lead) = match path_parts.split_first() {
         Some((Part::Env(var) | Part::EnvOr(var, _), rest)) => {
-            (Some(format!("env:{var}")), Some(render(rest)), None)
+            let via = Some(format!("env:{var}"));
+            let path = render(rest);
+            if path.is_empty() || path.starts_with(['?', '#']) {
+                return Some(Read {
+                    via,
+                    bare_env: true,
+                    ..Read::default()
+                });
+            }
+            (via, Some(path), None)
         }
         _ => {
             let url = render(path_parts);
@@ -368,10 +348,7 @@ fn locate(args: &[Value]) -> Option<(Option<String>, Option<String>, Option<Lead
                         (Some(via), Some(rest[end..].to_string()), None)
                     }
                 }
-                // `/users`: no base, the host unresolved.
                 None if !matches!(parts.first(), Some(p) if unknown(p)) => (None, Some(url), None),
-                // `${base}/users`: the rest is appended to a base Meada could not read, which may
-                // hold a path of its own, so only the end of the path is known.
                 None => {
                     let rest =
                         render(&path_parts[path_parts.iter().take_while(|p| unknown(p)).count()..]);
@@ -388,15 +365,17 @@ fn locate(args: &[Value]) -> Option<(Option<String>, Option<String>, Option<Lead
             }
         }
     };
-    // A path that does not start at the root, such as `${base}${path}`, is not read.
     let path = path.filter(|p| p.is_empty() || p.starts_with(['/', '?', '#']));
-    Some(match (method, path) {
-        (Some(method), Some(path)) => (Some(contract(&method, &path)), via, None),
-        _ => (None, via, lead),
+    Some(Read {
+        contract: method
+            .zip(path)
+            .map(|(method, path)| contract(&method, &path)),
+        via,
+        lead,
+        ..Read::default()
     })
 }
 
-/// A part of a URL Meada could not read, which a base may hold (#801).
 fn unknown(part: &Part) -> bool {
     matches!(
         part,
@@ -404,17 +383,10 @@ fn unknown(part: &Part) -> bool {
     )
 }
 
-/// The base of a client Meada did not read (#801): a path appended to it leaves the consumer an
-/// open item that names the client's base.
 pub(in crate::http) fn client_base() -> Vec<Part> {
     vec![Part::Limit(Limit::ClientBase)]
 }
 
-/// Whether `url` is a path from the root (`/orders`, not `//host`) over a `base` whose origin is
-/// a part Meada could not read (it starts with one, and no literal `://` places a host after
-/// it). A library that joins as RFC 3986 does (C#'s `Uri`, Retrofit, Ktor's `defaultRequest`,
-/// aiohttp, Foundation's `URL(string:relativeTo:)`) replaces whatever path the base has with it,
-/// so that URL is its path alone: certain, with its host unresolved (#801).
 pub(in crate::http) fn rooted_over_unread(base: &[Part], url: &Value) -> bool {
     let rooted = |t: &str| t.starts_with('/') && !t.starts_with("//");
     matches!(url, Value::Str(parts) if matches!(parts.first(), Some(Part::Text(t)) if rooted(t)))
@@ -422,8 +394,6 @@ pub(in crate::http) fn rooted_over_unread(base: &[Part], url: &Value) -> bool {
         && !(base.iter()).any(|p| matches!(p, Part::Text(t) if t.contains("://")))
 }
 
-/// The method `init` gives: `GET` when it gives none (the `fetch` default), `None` when it
-/// cannot be read.
 fn method(init: Option<&Value>) -> Result<Option<String>, Depends> {
     let Some(init) = init else {
         return Ok(Some("GET".into()));
@@ -444,9 +414,6 @@ fn method(init: Option<&Value>) -> Result<Option<String>, Depends> {
     }
 }
 
-/// `url` with the client's `base` URL joined in front, when `url` is a path relative to it: it
-/// starts with literal text that is not a scheme. An absolute URL, and one whose start is not
-/// known, are left as they are.
 fn based(base: Option<&[Part]>, url: &Value) -> Value {
     let (Some(base), Value::Str(parts)) = (base, url) else {
         return url.clone();
@@ -473,8 +440,6 @@ fn based(base: Option<&[Part]>, url: &Value) -> Value {
     Value::Str(out)
 }
 
-/// The methods a list of literal strings names (`methods=["GET", "post"]`), upper-cased; none
-/// for anything but a list.
 fn methods(list: Value) -> Vec<String> {
     let Value::List(items) = list else {
         return Vec::new();
@@ -487,7 +452,6 @@ fn methods(list: Value) -> Vec<String> {
         .collect()
 }
 
-/// A provider of `contract` at `site`.
 fn provider(site: Site, contract: String) -> Found {
     Found {
         identity: None,
@@ -499,11 +463,11 @@ fn provider(site: Site, contract: String) -> Found {
         fragments: Vec::new(),
         shape: None,
         lead: None,
+        cap: None,
+        client: None,
     }
 }
 
-/// The consumer at the call `index` of `path`, as `read` reads it, with the shape it reads of
-/// the response (spec #23), if any.
 fn consumer(path: &str, index: usize, read: Read, shape: Option<Shape>) -> Found {
     let site = Site::Call {
         path: path.into(),
@@ -512,11 +476,14 @@ fn consumer(path: &str, index: usize, read: Read, shape: Option<Shape>) -> Found
     consumer_at(site, read, shape)
 }
 
-/// The consumer at `site`, as `read` reads it: a call, or a definition (a method of a declarative
-/// client, which has no call of its own).
 fn consumer_at(site: Site, read: Read, shape: Option<Shape>) -> Found {
     Found {
-        identity: None,
+        identity: read
+            .bare_env
+            .then(|| crate::contract::ReceiverIdentity::HttpBase {
+                strips: Vec::new(),
+                suffix: String::new(),
+            }),
         role: Role::Consumer,
         site,
         contract: read.contract,
@@ -525,10 +492,11 @@ fn consumer_at(site: Site, read: Read, shape: Option<Shape>) -> Found {
         fragments: read.fragments,
         lead: read.lead,
         shape,
+        cap: None,
+        client: None,
     }
 }
 
-/// `parts` as a path, every non-literal part a parameter.
 fn render(parts: &[Part]) -> String {
     parts
         .iter()
@@ -539,6 +507,11 @@ fn render(parts: &[Part]) -> String {
             | Part::Read { .. }
             | Part::Invoke { .. }
             | Part::EnvKey { .. }
+            | Part::RecordStart { .. }
+            | Part::RecordEnd
+            | Part::RecordValues { .. }
+            | Part::StripStart
+            | Part::StripEnd(_)
             | Part::QuerySuffix
             | Part::Ref(_)
             | Part::Limit(_)
@@ -547,28 +520,17 @@ fn render(parts: &[Part]) -> String {
         .collect()
 }
 
-/// The HTTP methods as lower-case names: Express and FastAPI register routes with them, and
-/// Python clients send requests with them.
 const HTTP_METHODS: &[&str] = &["get", "post", "put", "delete", "patch", "options", "head"];
 
-/// An HTTP client library of Python or Rust, by what it names outside the repository: the
-/// Python rows are `python/clients.rs`'s, the Rust rows `rust/frameworks.rs`'s.
 struct Library {
-    /// The modules whose functions send a request (`requests.get`, `reqwest.blocking.get`).
     modules: &'static [&'static str],
-    /// What constructs a client, an object whose methods send requests. A Rust builder chain
-    /// (`Client::builder().build()?`) is the constructor that starts it.
     clients: &'static [&'static str],
 }
 
-/// A call by its file and index: what creates an app or a router, or a URLconf entry.
 type CallAt<'a> = (&'a str, usize);
 
-/// For each router, the routers it is mounted on and the segment the mount puts before its
-/// routes, `None` when it cannot be read.
 type Mounts<'a, N = CallAt<'a>> = BTreeMap<N, Vec<(N, Option<String>)>>;
 
-/// `prefix` and `path` joined with one `/`.
 fn join(prefix: &str, path: &str) -> String {
     let prefix = prefix.trim_end_matches('/');
     match path.starts_with('/') {
@@ -577,8 +539,6 @@ fn join(prefix: &str, path: &str) -> String {
     }
 }
 
-/// Whether every `{` of `path` closes within its segment, as `{id:[0-9]{3}}` does: a pattern
-/// with a `/` inside braces is not read.
 fn balanced(path: &str) -> bool {
     path.split('/').all(|segment| {
         let mut depth = 0usize;
@@ -596,19 +556,13 @@ fn balanced(path: &str) -> bool {
     })
 }
 
-/// How many mounts deep a router's prefixes are read.
 // ponytail: a router nested deeper than this is served nowhere; the stack is not Meada's to spend.
 const PREFIX_DEPTH: usize = 64;
 
-/// How many mounts are walked to give the prefixes of one router.
 // ponytail: a router whose mounts fan out past this (one router nested twice, 40 levels up) is
 // served nowhere rather than under a part of its prefixes; memoizing the walk would lift it.
 const PREFIX_WORK: usize = 4096;
 
-/// Every prefix the routes of `router` take, sorted: the segment of each mount under every
-/// prefix of the router it is mounted on, or its `root` prefix when nothing mounts it (`None`
-/// when such a router is not served). A prefix that cannot be read adds none, and a router
-/// mounted too deep or through too many mounts (`PREFIX_DEPTH`, `PREFIX_WORK`) has none.
 fn prefixes<'a, N: Copy + Ord>(
     router: N,
     mounts: &Mounts<'a, N>,
@@ -619,7 +573,6 @@ fn prefixes<'a, N: Copy + Ord>(
     prefixes_within(router, mounts, root, seen, &mut work).unwrap_or_default()
 }
 
-/// `prefixes`, `None` when `work` mounts do not cover it.
 fn prefixes_within<'a, N: Copy + Ord>(
     router: N,
     mounts: &Mounts<'a, N>,
@@ -630,7 +583,6 @@ fn prefixes_within<'a, N: Copy + Ord>(
     let Some(parents) = mounts.get(&router) else {
         return Some(root(router).into_iter().collect());
     };
-    // A router mounted inside itself, through any depth, adds nothing.
     if seen.contains(&router) {
         return Some(Vec::new());
     }
@@ -654,8 +606,6 @@ fn prefixes_within<'a, N: Copy + Ord>(
     Some(out)
 }
 
-/// A provider's prefix or path as written: `None` when it is not a string, or when a part of it
-/// cannot be read. A path parameter written in the literal (`{id}`, `<int:id>`) stays one.
 // ponytail: a prefix or path that depends on a parameter is not read through the callers, as
 // `Code::expand` reads a client wrapper's URL; it yields no route.
 fn path_literal(value: Value) -> Option<String> {
@@ -665,9 +615,6 @@ fn path_literal(value: Value) -> Option<String> {
     }
 }
 
-/// Where the route `method` `full` of a handler written in `scope` of `path` starts a trace: a
-/// closure is an inline handler named for its route, a function of the repository the function,
-/// and anything else the file.
 fn handler_site<'a>(
     code: &Code<'a>,
     path: &'a str,
@@ -691,6 +638,160 @@ fn handler_site<'a>(
         },
         _ => Site::File(path.into()),
     }
+}
+
+fn match_routes(
+    consumer: &Consumer,
+    from: &Repository,
+    providers: &[(&Repository, &Provider)],
+    exports: &[IndexExport],
+    chart: Option<&crate::image::pairing::Pair>,
+) -> Vec<Link> {
+    let Some(contract) = &consumer.contract else {
+        return Vec::new();
+    };
+    let (via, endpoint) = match consumer.via.as_deref().map(|v| v.split_once(PROXY_VIA)) {
+        Some(Some((via, endpoint))) => (Some(via), Some(endpoint)),
+        _ => (consumer.via.as_deref(), None),
+    };
+    let through = endpoint.map(|e| format!(" through the proxy endpoint {e}"));
+    let through = through.as_deref().unwrap_or_default();
+    let var = via.and_then(|v| v.strip_prefix("env:"));
+    let dir = chart
+        .map(|p| p.directory.as_str())
+        .or_else(|| var.and_then(|var| from.config.declared_dir(var)));
+    let mut serving: Vec<_> = (providers.iter())
+        .filter(|(m, p)| {
+            dir.is_none_or(|dir| m.identity == from.identity && under(&p.site, &m.identity, dir))
+        })
+        .filter_map(|&(m, p)| {
+            if fits(&p.contract, contract) {
+                return Some((m, p, None));
+            }
+            let (_, reason) = gateway_contracts(p).find(|(g, _)| fits(g, contract))?;
+            Some((m, p, Some(reason.to_string())))
+        })
+        .collect();
+    if via.is_none() {
+        let manifests = (exports.iter())
+            .find(|e| e.repository == from.identity)
+            .map_or(&[][..], |e| &e.manifests[..]);
+        let package = |site: &str, identity: &str| {
+            let owner = crate::package::owner_of(manifests, path_of(site, identity)?)?;
+            Some(owner.path.as_str())
+        };
+        if let Some(own) = package(&consumer.site, &from.identity) {
+            let mine = |(m, p, _): &(&Repository, &Provider, Option<String>)| {
+                m.identity == from.identity && package(&p.site, &m.identity) == Some(own)
+            };
+            if serving.iter().any(mine) {
+                serving.retain(mine);
+            }
+        }
+    }
+    let host = via.and_then(|v| v.strip_prefix("host:"));
+    if let Some(host) = host {
+        serving.retain(|(repo, p, _)| {
+            exports
+                .iter()
+                .find(|e| e.repository == repo.identity)
+                .is_some_and(|e| {
+                    documents::host_origins(consumer, from, e, p, host)
+                        .next()
+                        .is_some()
+                })
+        });
+    }
+    let direct: Vec<&str> = (serving.iter())
+        .filter(|(.., gateway)| gateway.is_none())
+        .map(|&(m, ..)| m.identity.as_str())
+        .collect();
+    serving.retain(|(m, _, gateway)| gateway.is_none() || !direct.contains(&m.identity.as_str()));
+    let serving = serving.into_iter();
+    let peers: Vec<&str> = var
+        .map(|var| from.config.peers_reading(var).collect())
+        .unwrap_or_default();
+    let (fits, level, reason): (Vec<_>, _, _) = if let Some(host) = host {
+        (
+            serving.collect(),
+            Level::Exact,
+            format!("host {host}{through} is served by"),
+        )
+    } else if let Some(chart) = chart {
+        (
+            serving.collect(),
+            Level::Declared,
+            format!("{}{through}; served by", chart.reason),
+        )
+    } else if let (Some(var), Some(dir)) = (var, dir) {
+        (
+            serving.collect(),
+            Level::Declared,
+            format!("base URL from {var}{through}, declared for {dir}/ in meada.toml; served by"),
+        )
+    } else if let (Some(var), false) = (var, peers.is_empty()) {
+        let fits = serving
+            .filter(|(m, ..)| peers.contains(&m.identity.as_str()))
+            .collect();
+        (
+            fits,
+            Level::Inferred,
+            format!("base URL from {var}{through}, a base_url_env of peer"),
+        )
+    } else {
+        let fits: Vec<_> = serving.collect();
+        let mut repos: Vec<&str> = fits.iter().map(|(m, ..)| m.identity.as_str()).collect();
+        repos.sort();
+        repos.dedup();
+        let client = via.and_then(|v| v.strip_prefix(CLIENT_VIA));
+        let why = match (var, client) {
+            (Some(var), _) => format!("base URL from {var}{through}, no peer's base_url_env"),
+            (None, Some(client)) => format!("host unresolved ({client})"),
+            (None, None) => "host unresolved".to_string(),
+        };
+        let reason = match repos.len() {
+            1 => format!("{why}; the only repository serving it is"),
+            _ => format!("{why}; served by"),
+        };
+        (fits, Level::Inferred, reason)
+    };
+    let ambiguous = fits.len() > 1;
+    fits.iter()
+        .map(|(repo, provider, gateway)| {
+            let n = fits.len();
+            let mut reason = match (gateway, ambiguous) {
+                (Some(rewrite), true) => format!("{n} providers fit; {rewrite}"),
+                (Some(rewrite), false) => rewrite.clone(),
+                (None, true) => format!("{n} providers fit; {reason} {}", repo.identity),
+                (None, false) => format!("{reason} {}", repo.identity),
+            };
+            if route(&provider.contract).is_some_and(|(method, _)| method == ANY) {
+                reason.push_str("; any method");
+            }
+            if let Some(evidence) = &provider.evidence {
+                reason.push_str("; ");
+                reason.push_str(evidence);
+            }
+            let level = match (ambiguous, gateway) {
+                (true, _) => Level::Ambiguous,
+                (_, Some(_)) => Level::Inferred,
+                _ if provider.evidence.is_some() || !handler(exports, &provider.site) => {
+                    Level::Inferred
+                }
+                _ => level,
+            };
+            Link::new(
+                consumer.site.clone(),
+                provider.site.clone(),
+                contract.clone(),
+                consumer.cap.map_or(level, |cap| level.max(cap)),
+                reason,
+                None,
+                None,
+                None,
+            )
+        })
+        .collect()
 }
 
 impl ContractKind for Http {
@@ -733,8 +834,6 @@ impl ContractKind for Http {
         true
     }
 
-    /// A route is listed by its providers alone: its consumers are calls. Its shape is a
-    /// `response`.
     fn view(&self, contract: &str) -> Option<View> {
         route(contract).map(|_| View {
             provider: "provider",
@@ -763,9 +862,7 @@ impl ContractKind for Http {
     fn extract(&self, code: &Code, indexed: &Indexed) -> Vec<Found> {
         code.with_returned_strings(|| {
             let mut found = Vec::new();
-            // One reader of each shape source for the whole extraction: each budget per file once.
             let mut literals = Literals::default();
-            // One reader of Backstage's `app-config*.yaml` for the extraction (`ts::Config`).
             let config = ts::Config::new(indexed);
             let mut consumers = ts::consumers(code, &config, &mut literals);
             let (providers, mounted) = ts::providers(code, &mut literals);
@@ -791,8 +888,6 @@ impl ContractKind for Http {
         })
     }
 
-    /// Keeps, of the two readings of a `${X:default}` base, the one that applies
-    /// (`keep_applicable`), once every repository declared its hosts.
     fn workspace_step(&self, exports: &mut [IndexExport], _: &[Repository]) {
         keep_applicable(exports);
     }
@@ -815,22 +910,10 @@ impl ContractKind for Http {
         })
     }
 
-    /// Adds the routes of the repository's documents (spec #21), then the gateway paths and
-    /// hosts. A document route with the contract of a code route merges into it: the code
-    /// keeps the handler. Any other is a provider of its own, without a handler, at
-    /// `<repository>::<document>::<METHOD> <path>`; a route an earlier document (by path)
-    /// already listed adds nothing of its own.
-    ///
-    /// Each document listing a route gives it its own gateway forms: one per `servers` path of
-    /// the document (the server path as the prefix, with the `[serve]` strip), or the `[serve]`
-    /// form when the document has no server path. A code route keeps its `[serve]` form and
-    /// adds those of the documents listing it. The hosts of every HTTP provider are the
-    /// `[serve]` hosts and the hosts of every document's servers.
     fn declare(&self, repo: &Repository, export: &mut IndexExport) {
         if !repo.config.test_routes {
             drop_test_providers(repo, export);
         }
-        // IaC is an explicit serving declaration, including a handler in a test-named file.
         iac::declare(repo, export);
         let serve = &repo.config.serve;
         let code: HashSet<String> = (export.providers.iter())
@@ -839,14 +922,15 @@ impl ContractKind for Http {
         let mut listed = code.clone();
         let mut documented = Vec::new();
         let mut forms: HashMap<String, Vec<Gateway>> = HashMap::new();
-        // The first document by path listing a route gives its shape, merged or not.
         let mut shapes = HashMap::new();
         for doc in &export.documents {
-            let prefixes = (doc.summary.servers.iter())
-                .map(|s| s.path.as_str())
-                .filter(|p| !p.is_empty());
-            let prefixes: Vec<&str> = prefixes.collect();
             for route in &doc.summary.routes {
+                let prefixes: Vec<_> = route
+                    .servers(&doc.summary)
+                    .iter()
+                    .map(|s| s.path.as_str())
+                    .filter(|p| !p.is_empty())
+                    .collect();
                 let contract = route.contract();
                 shapes.entry(contract.clone()).or_insert(&route.shape);
                 let found: Vec<(String, String)> = match prefixes.is_empty() {
@@ -872,18 +956,87 @@ impl ContractKind for Http {
                 }
             }
         }
+        let mut route_files = export
+            .providers
+            .iter()
+            .filter(|p| route(&p.contract).is_some())
+            .filter_map(|p| path_of(&p.site, &repo.identity));
+        let single_route_file = route_files
+            .next()
+            .filter(|file| route_files.all(|other| other == *file))
+            .map(str::to_owned);
         export.providers.extend(documented);
         index::sort_providers(&mut export.providers);
-        let mut hosts: Vec<String> = serve.hosts.iter().map(|h| h.to_lowercase()).collect();
-        let servers = export.documents.iter().flat_map(|d| &d.summary.servers);
-        hosts.extend(servers.filter_map(|s| s.host.clone()));
-        hosts.sort();
-        hosts.dedup();
+        // A package without a build manifest can still contain the entire application.
+        let flat_source_dir = export
+            .files
+            .first()
+            .map(|f| directory(&f.path))
+            .filter(|dir| {
+                !dir.is_empty()
+                    && !dir.contains('/')
+                    && export.files.iter().all(|f| directory(&f.path) == *dir)
+                    && ((*dir == "Sources"
+                        && export.files.iter().all(|f| f.path.ends_with(".swift")))
+                        || export
+                            .files
+                            .iter()
+                            .any(|f| f.path.ends_with("/__init__.py"))
+                            && export.files.iter().all(|f| f.path.ends_with(".py")))
+            });
+        let owner = |path: &str| crate::package::owner_of(&export.manifests, path);
+        let builds: Vec<_> = export
+            .iac
+            .iter()
+            .filter(|n| n.ty == "service")
+            .filter_map(|n| {
+                let build = n.build.as_ref()?;
+                let dir = n.path.rsplit_once('/').map_or("", |(dir, _)| dir);
+                crate::repo::relative(dir, &build.text)
+            })
+            .collect();
+        let boundary = |file: &str| {
+            builds
+                .iter()
+                .filter(|dir| {
+                    dir.is_empty()
+                        || file == *dir
+                        || file
+                            .strip_prefix(dir.as_str())
+                            .is_some_and(|s| s.starts_with('/'))
+                })
+                .max_by_key(|s| s.len())
+        };
+        let service = |file: &str| (owner(file).map(|m| m.path.as_str()), boundary(file));
+        let mut applications = HashMap::new();
+        for p in &export.providers {
+            if let Some(crate::contract::ReceiverIdentity::HttpApplication {
+                application_file,
+                single_application,
+            }) = &p.identity
+            {
+                let unique = applications
+                    .entry(service(application_file))
+                    .or_insert_with(|| Some(application_file.clone()));
+                if !single_application || unique.as_ref() != Some(application_file) {
+                    *unique = None;
+                }
+            }
+        }
+        export.documented_http = documents::Index::new(repo, &export.documents, |path| {
+            let unit = service(path);
+            unit == service("meada.toml")
+                && !applications.get(&unit).is_some_and(Option::is_none)
+                && if builds.is_empty() {
+                    matches!(directory(path), "" | "src")
+                } else {
+                    unit.1.is_some()
+                }
+        });
         for p in &mut export.providers {
             let Some((_, path)) = route(&p.contract) else {
                 continue;
             };
-            // A document's shape wins over the one the code gives.
             if let Some(Some(shape)) = shapes.get(&p.contract) {
                 p.shape = Some(shape.clone());
             }
@@ -891,8 +1044,6 @@ impl ContractKind for Http {
                 .gateway_path(path)
                 .map(|(path, reason)| Gateway { path, reason });
             let from_documents = forms.get(&p.contract).cloned().unwrap_or_default();
-            // The `[serve]` form first: a code route has it, a documented one when a document
-            // without server paths lists it.
             let served =
                 served.filter(|s| code.contains(&p.contract) || from_documents.contains(s));
             p.gateway = served.as_ref().map(|s| s.path.clone());
@@ -902,7 +1053,92 @@ impl ContractKind for Http {
                     p.gateways.push(form);
                 }
             }
-            p.hosts = hosts.clone();
+            let Some(file) = path_of(&p.site, &repo.identity)
+                .or_else(|| (p.site == repo.identity).then_some("meada.toml"))
+            else {
+                continue;
+            };
+            let unit = boundary(file);
+            let project = owner(file);
+            let shares_unit = |origin: &str| {
+                let local = (project.map(|m| m.path.as_str()), unit);
+                if service(origin) != local || applications.get(&local).is_some_and(Option::is_none)
+                {
+                    return false;
+                }
+                if let Some(crate::contract::ReceiverIdentity::HttpApplication {
+                    application_file,
+                    ..
+                }) = &p.identity
+                    && service(application_file) != local
+                {
+                    return false;
+                }
+                if !builds.is_empty() {
+                    return unit.is_some();
+                }
+                let origin_dir = directory(origin);
+                if p.registrations.iter().any(|r| directory(r) == origin_dir) {
+                    return true;
+                }
+                if origin_dir.is_empty() && ts::next_route(file).is_some() {
+                    return true;
+                }
+                // A common ancestor manifest cannot assign unrelated nested servers to one unit.
+                let source_dir = directory(file);
+                if source_dir == origin_dir
+                    || source_dir.strip_suffix("/src") == Some(origin_dir)
+                    || origin_dir.is_empty() && source_dir == "src"
+                {
+                    return true;
+                }
+                if !origin_dir.is_empty() || single_route_file.as_deref() != Some(file) {
+                    return false;
+                }
+                match file.rsplit_once('.').map(|(_, ext)| ext) {
+                    Some("java" | "kt") => project.is_some_and(|m| {
+                        directory(&m.path).is_empty() && m.jvm_test_source(file) == Some(false)
+                    }),
+                    Some("cs") => {
+                        source_dir == "Controllers"
+                            && project
+                                .is_some_and(|m| directory(&m.path).is_empty() && m.summary.project)
+                    }
+                    Some("py" | "swift") => {
+                        flat_source_dir == Some(source_dir)
+                            && matches!(
+                                p.identity,
+                                Some(crate::contract::ReceiverIdentity::HttpApplication {
+                                    single_application: true,
+                                    ..
+                                })
+                            )
+                    }
+                    _ => false,
+                }
+            };
+            if shares_unit("meada.toml") {
+                p.hosts.extend(
+                    serve
+                        .hosts
+                        .iter()
+                        .map(|h| (h.to_lowercase(), "meada.toml".into())),
+                );
+            }
+            for doc in &export.documents {
+                if shares_unit(&doc.path) {
+                    p.hosts.extend(
+                        doc.summary
+                            .routes
+                            .iter()
+                            .filter(|r| r.contract() == p.contract)
+                            .flat_map(|r| r.servers(&doc.summary))
+                            .filter_map(|s| Some((s.host.clone()?, doc.path.clone()))),
+                    );
+                }
+            }
+            p.hosts.sort();
+            p.hosts.dedup();
         }
     }
 
@@ -911,129 +1147,23 @@ impl ContractKind for Http {
         consumer: &Consumer,
         from: &Repository,
         providers: &[(&Repository, &Provider)],
-        _exports: &[IndexExport],
+        exports: &[IndexExport],
     ) -> Vec<Link> {
-        let Some(contract) = &consumer.contract else {
-            return Vec::new();
-        };
-        // The proxy endpoint a URL went through, which the reason names.
-        let (via, endpoint) = match consumer.via.as_deref().map(|v| v.split_once(PROXY_VIA)) {
-            Some(Some((via, endpoint))) => (Some(via), Some(endpoint)),
-            _ => (consumer.via.as_deref(), None),
-        };
-        let through = endpoint.map(|e| format!(" through the proxy endpoint {e}"));
-        let through = through.as_deref().unwrap_or_default();
-        // A route serves a consumer by its code path, or by its gateway path with the reason
-        // for the rewrite. Within one repository a code path match wins over gateway path
-        // matches; across repositories both are candidates.
-        let mut serving: Vec<_> = (providers.iter())
-            .filter_map(|&(m, p)| {
-                if fits(&p.contract, contract) {
-                    return Some((m, p, None));
-                }
-                let (_, reason) = gateway_contracts(p).find(|(g, _)| fits(g, contract))?;
-                Some((m, p, Some(reason.to_string())))
-            })
-            .collect();
-        let direct: Vec<&str> = (serving.iter())
-            .filter(|(.., gateway)| gateway.is_none())
-            .map(|&(m, ..)| m.identity.as_str())
-            .collect();
-        serving
-            .retain(|(m, _, gateway)| gateway.is_none() || !direct.contains(&m.identity.as_str()));
-        let serving = serving.into_iter();
-        let var = via.and_then(|v| v.strip_prefix("env:"));
-        let peers: Vec<&str> = var
-            .map(|var| from.config.peers_reading(var).collect())
-            .unwrap_or_default();
-        let (fits, level, reason): (Vec<_>, _, _) = if let Some(host) =
-            via.and_then(|v| v.strip_prefix("host:"))
-        {
-            let fits = serving
-                .filter(|(_, p, _)| p.hosts.iter().any(|h| h.eq_ignore_ascii_case(host)))
-                .collect();
-            (
-                fits,
-                Level::Exact,
-                format!("host {host}{through} is served by"),
-            )
-        } else if let (Some(var), false) = (var, peers.is_empty()) {
-            let fits = serving
-                .filter(|(m, ..)| peers.contains(&m.identity.as_str()))
-                .collect();
-            (
-                fits,
-                Level::Inferred,
-                format!("base URL from {var}{through}, a base_url_env of peer"),
-            )
-        } else {
-            // The host is unresolved: a relative URL, an unknown base, or a variable no
-            // peer names. Exactly one repository serving the route is enough.
-            let fits: Vec<_> = serving.collect();
-            let mut repos: Vec<&str> = fits.iter().map(|(m, ..)| m.identity.as_str()).collect();
-            repos.sort();
-            repos.dedup();
-            // A client that names itself says so (`CLIENT_VIA`).
-            let client = via.and_then(|v| v.strip_prefix(CLIENT_VIA));
-            let why = match (var, client) {
-                (Some(var), _) => format!("base URL from {var}{through}, no peer's base_url_env"),
-                (None, Some(client)) => format!("host unresolved ({client})"),
-                (None, None) => "host unresolved".to_string(),
-            };
-            let reason = match repos.len() {
-                1 => format!("{why}; the only repository serving it is"),
-                _ => format!("{why}; served by"),
-            };
-            (fits, Level::Inferred, reason)
-        };
-        let ambiguous = fits.len() > 1;
-        fits.iter()
-            .map(|(repo, provider, gateway)| {
-                let n = fits.len();
-                // Through a gateway the link is inferred, whatever the consumer side gave, and
-                // its reason is the rewrite.
-                let mut reason = match (gateway, ambiguous) {
-                    (Some(rewrite), true) => format!("{n} providers fit; {rewrite}"),
-                    (Some(rewrite), false) => rewrite.clone(),
-                    (None, true) => format!("{n} providers fit; {reason} {}", repo.identity),
-                    (None, false) => format!("{reason} {}", repo.identity),
-                };
-                if route(&provider.contract).is_some_and(|(method, _)| method == ANY) {
-                    reason.push_str("; any method");
-                }
-                if let Some(evidence) = &provider.evidence {
-                    reason.push_str("; ");
-                    reason.push_str(evidence);
-                }
-                let level = match (ambiguous, gateway) {
-                    (true, _) => Level::Ambiguous,
-                    (_, Some(_)) => Level::Inferred,
-                    _ if provider.evidence.is_some() => Level::Inferred,
-                    _ => level,
-                };
-                Link::new(
-                    consumer.site.clone(),
-                    provider.site.clone(),
-                    contract.clone(),
-                    level,
-                    reason,
-                    None,
-                    None,
-                    None,
-                )
-            })
-            .collect()
+        infrastructure::ordinary(consumer, from, providers, exports)
     }
 
-    /// A method of a declarative client (an interface whose methods are the requests) calls on
-    /// the route it consumes.
+    fn site_choices(&self) -> bool {
+        true
+    }
+
+    fn eligible_site(&self, exports: &[IndexExport], site: &str) -> bool {
+        handler(exports, site)
+    }
+
     fn calls_from_definition(&self) -> bool {
         true
     }
 
-    /// The Backstage plugins whose routers stay at the root for want of a literal `pluginId`
-    /// (#615), the proxy endpoints whose target is not read (#616), with their calls, and the
-    /// `$include`s of `app-config*.yaml` not followed, with their reason (#689).
     fn status(&self, repo: &Repository, export: &IndexExport, _links: &[Link]) -> Vec<String> {
         let prefix = format!("{}::", repo.identity);
         let mut lines: Vec<String> = (export.unmounted.iter())
@@ -1062,15 +1192,19 @@ impl ContractKind for Http {
             }
             .text()
         }));
+        lines.extend(
+            export
+                .unpaired
+                .iter()
+                .map(|(variable, cause)| Msg::BaseUrlUnpaired { variable, cause }.text()),
+        );
         lines
     }
 
-    /// The drift of the links, once the decisions are replayed (`drift`).
     fn after_links(&self, links: &mut [Link], exports: &[IndexExport]) {
         drift(links, exports);
     }
 
-    /// A route is labelled by its method and path.
     fn label(&self, contract: &str) -> String {
         match route(contract) {
             Some((method, path)) => format!("{method} {path}"),
@@ -1100,8 +1234,6 @@ impl ContractKind for Http {
         if paths.peek().is_none() {
             return Some(crate::msg::Msg::UrlNoMethod(method.unwrap_or_default()).text());
         }
-        // Suggest a prefix only when the whole server path is an exact suffix at a
-        // segment boundary. A fragment in the middle of a path proves less.
         let written = consumer.lead.as_ref().map(|l| l.path.as_str()).or(
             match consumer.fragments.as_slice() {
                 [one] => Some(one.as_str()),
@@ -1114,8 +1246,6 @@ impl ContractKind for Http {
         Some(crate::msg::Msg::UrlNoPath { prefix }.text())
     }
 
-    /// A route fits a dynamic URL by its code path or by a gateway path: by the literal fragments
-    /// of the URL, or, after a base Meada could not read, by the end of the path (#801).
     fn candidate(&self, consumer: &Consumer, provider: &Provider) -> bool {
         let method = consumer.method.as_deref();
         let fits = |c: &str| match &consumer.lead {
@@ -1125,7 +1255,6 @@ impl ContractKind for Http {
         fits(&provider.contract) || gateway_contracts(provider).any(|(g, _)| fits(&g))
     }
 
-    /// A route is a whole contract (`GET /users` names one too), or a path on any method.
     fn starts<'a>(&self, from: &str, providers: &[(&'a str, &'a str)]) -> Vec<&'a str> {
         let (contract, path) = if route(from).is_some() {
             (Some(from.to_string()), None)
@@ -1148,26 +1277,44 @@ impl ContractKind for Http {
             .collect()
     }
 
-    /// A provider of a route is a door.
     fn entry(&self, role: Role, contract: &str) -> Option<EntryKind> {
         (role == Role::Provider && route(contract).is_some()).then_some(EntryKind::Route)
     }
+}
+
+fn under(site: &str, identity: &str, dir: &str) -> bool {
+    (path_of(site, identity).and_then(|p| p.strip_prefix(dir)))
+        .is_some_and(|rest| rest.starts_with('/'))
+}
+
+fn directory(path: &str) -> &str {
+    path.rsplit_once('/').map_or("", |(dir, _)| dir)
+}
+
+fn path_of<'s>(site: &'s str, identity: &str) -> Option<&'s str> {
+    let rest = site.strip_prefix(identity)?.strip_prefix("::")?;
+    Some(rest.split_once("::").map_or(rest, |(path, _)| path))
 }
 
 #[cfg(test)]
 mod tests {
     use super::{
         CallAt, Http, Mounts, PREFIX_DEPTH, fragments, normalize_path, prefixes, route_fits,
-        tail_fits,
+        tail_fits, under,
     };
     use crate::contract::{ContractKind, Role, Search, View};
     use crate::entry::EntryKind;
     use crate::index::{Consumer, Gateway, Provider};
     use crate::lang::{Limit, Part, Value};
 
-    /// A base Meada could not read (a hole, a read no kind decided, a limit of value flow), with
-    /// a path appended, may hold a path of its own: the consumer is unresolved, and its lead
-    /// names why and the known end of the path (#801). With no base, the path is the URL's.
+    #[test]
+    fn a_whole_file_site_lies_under_its_directory() {
+        assert!(under("acme::svc-b/main.go", "acme", "svc-b"));
+        assert!(under("acme::svc-b/routes.go::Routes.run", "acme", "svc-b"));
+        assert!(!under("acme::svc-bx/main.go", "acme", "svc-b"));
+        assert!(!under("other::svc-b/main.go", "acme", "svc-b"));
+    }
+
     #[test]
     fn a_base_meada_could_not_read_leaves_the_consumer_unresolved_with_its_lead() {
         let read = Part::Read {
@@ -1197,8 +1344,6 @@ mod tests {
         assert!(found[0].lead.is_none());
     }
 
-    /// After a base Meada could not read, a route fits by the end of its path, at a `/`, as a
-    /// whole path fits a route (#801).
     #[test]
     fn a_route_fits_a_known_end_by_a_suffix_of_its_path_at_a_slash() {
         for (contract, method, known, expected) in [
@@ -1210,7 +1355,6 @@ mod tests {
             ("http::GET::/v2/orders/{}", None, "/orders", false),
             ("http::POST::/v2/orders", Some("GET"), "/orders", false),
             ("http::ANY::/v2/orders", Some("GET"), "/orders", true),
-            // A rest that is no path may follow any base.
             ("http::GET::/v2/orders", None, "/", true),
             ("channel::orders", None, "/", false),
         ] {
@@ -1263,8 +1407,6 @@ mod tests {
         assert_eq!(Http.search_word(), Search::Filter("route"));
     }
 
-    /// `context` on a route lists its providers and calls its shape `response`; a contract that
-    /// is no route has no such view.
     #[test]
     fn a_route_is_viewed_by_its_providers_with_a_response_and_a_non_route_not_at_all() {
         let view = Http.view("http::GET::/users/{}").unwrap();
@@ -1314,6 +1456,8 @@ mod tests {
             hops: Vec::new(),
             root: None,
             lead: None,
+            cap: None,
+            client: None,
         };
         let direct = provider("http::GET::/shop/users");
         let gateway = Provider {
@@ -1335,8 +1479,6 @@ mod tests {
         assert_eq!(Http.label("resource::db::orders"), "resource::db::orders");
     }
 
-    /// `n` routers, each mounted on the next under `/{i}`, as many times as `ways`; the last
-    /// is the app.
     fn nested(n: usize, ways: usize) -> (Mounts<'static>, CallAt<'static>) {
         let mut mounts = Mounts::new();
         for i in 0..n {
@@ -1399,14 +1541,10 @@ mod tests {
             route_fits(contract, method, &fragments)
         };
         for (contract, method, parts, expected) in [
-            // No method, no fragment: every route.
             ("http::GET::/api/users", None, &[][..], true),
-            // The method filters when known.
             ("http::GET::/api/users", Some("GET"), &[][..], true),
             ("http::POST::/api/users", Some("GET"), &[][..], false),
-            // A route of every method fits any method.
             ("http::ANY::/api/users", Some("DELETE"), &[][..], true),
-            // Every fragment must be in the path, in order, without overlapping.
             ("http::GET::/api/users/{}", None, &["/api/"][..], true),
             (
                 "http::GET::/api/users/{}",
@@ -1434,14 +1572,12 @@ mod tests {
             ),
             ("http::GET::/api/orders", None, &["/users"][..], false),
             ("http::GET::/api/users", None, &["/api/users"][..], true),
-            // Both filters apply together.
             (
                 "http::DELETE::/api/users/{}",
                 Some("GET"),
                 &["/api/"][..],
                 false,
             ),
-            // Not an HTTP route.
             ("channel::orders", None, &[][..], false),
         ] {
             assert_eq!(
@@ -1473,7 +1609,6 @@ mod tests {
                 vec!["/api/users"],
             ),
             (vec![Hole, Hole], vec![]),
-            // The trailing `/` of the end of the path is dropped, as route paths drop it.
             (vec![text("/api/users/?page="), Hole], vec!["/api/users"]),
             (
                 vec![text("/api/users/"), Hole, text("/")],

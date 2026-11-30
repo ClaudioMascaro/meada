@@ -73,6 +73,18 @@ test('decisions retain the decider and probability, and stale decisions retain t
   });
 });
 
+test('a documentary decision survives the WASM round trip in both views', () => {
+  const data = JSON.parse(golden('chain-web.decided'));
+  const operation = 'example.com/chain/catalog::openapi.yaml::POST /api/events';
+  const pick = data.links.find((link: { by?: string }) => link.by === 'openrouter/jev');
+  pick.provider = operation;
+  pick.document = operation;
+  const graph = graphModel(JSON.stringify(data));
+  for (const rows of [graph.links, graph.decisions]) {
+    expect(rows).toContainEqual(expect.objectContaining({ document: operation, provider: operation, by: 'openrouter/jev', p: 0.62 }));
+  }
+});
+
 test('an invalid export is refused with the core parse error before building any view', () => {
   expect(() => graphModel('{"repository":"x","files":[{"path":"a","hash":7}]}'))
     .toThrow('files[0].hash');

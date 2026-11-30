@@ -1,0 +1,3 @@
+app:
+  image: {repository: ghcr.io/acme/web}
+  env: {B_URL: https://service.example.com}

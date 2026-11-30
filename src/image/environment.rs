@@ -1,5 +1,3 @@
-//! Resolve directed contract reads only through the container that runs their code.
-
 use crate::contract::Level;
 use crate::contract::{EnvironmentScope, EnvironmentValue, ReceiverIdentity};
 use crate::iac::environment::Entry;
@@ -9,8 +7,6 @@ use crate::workspace::Repository;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-// Legacy channel sides exposed no environment provenance before workload resolution.
-// Keep their new variable data distinct from established SDK `env:` metadata.
 const PENDING: &str = "pending-workload-env:";
 
 pub(crate) fn pending(variable: &str) -> String {
@@ -22,37 +18,55 @@ struct Scope<'a> {
     root: &'a str,
     entry: &'a Entry,
     certain: bool,
+    through: Option<Level>,
+    helm: Option<Helm<'a>>,
+}
+
+#[derive(Clone)]
+struct Helm<'a> {
+    chart: &'a str,
+    file: &'a str,
+    key: &'a str,
+    environments: Arc<[String]>,
 }
 
 type Paths<'a> = BTreeMap<&'a str, Vec<Scope<'a>>>;
 type Variables<'a> = BTreeMap<&'a str, Paths<'a>>;
 
-/// Workload-scoped values, shared with kinds that resolve an HTTP base or a resource name.
 pub(crate) struct Environments<'a> {
     scopes: BTreeMap<String, Variables<'a>>,
+    manifests: BTreeMap<&'a str, &'a [crate::package::Manifest]>,
 }
 
-/// A base URL carries its workload scope without putting identities in human reason text.
 pub(crate) struct ScopedValue<'a> {
     pub value: Option<&'a str>,
     pub reason: String,
+    pub container: &'a str,
     pub workload: &'a str,
     pub root: &'a str,
 }
 
 impl<'a> Environments<'a> {
     pub(crate) fn new(exports: &'a [Export], repositories: &[Repository]) -> Self {
+        Self::from_links(exports, || super::execution_links(exports, repositories))
+    }
+
+    fn from_links<L: AsRef<[crate::contract::Link]>>(
+        exports: &'a [Export],
+        links: impl FnOnce() -> L,
+    ) -> Self {
         if !exports
             .iter()
             .any(|e| e.iac.iter().any(|n| !n.environment.is_empty()))
         {
             return Self {
                 scopes: BTreeMap::new(),
+                manifests: BTreeMap::new(),
             };
         }
-        let links = super::execution_links(exports, repositories);
+        let links = links();
         let mut builders = BTreeMap::<_, BTreeMap<_, bool>>::new();
-        for link in &links {
+        for link in links.as_ref() {
             builders
                 .entry((
                     link.consumer.clone(),
@@ -70,19 +84,42 @@ impl<'a> Environments<'a> {
             executions
                 .entry((x.workload.as_str(), x.root.as_str()))
                 .or_default()
-                .push((x.repository.as_str(), x.path.as_str()));
+                .push((
+                    x.repository.as_str(),
+                    x.path.as_str(),
+                    x.reason
+                        .starts_with(super::CHART_IMAGE_RUNS)
+                        .then_some(x.level),
+                ));
         }
         let mut out = Self {
             scopes: BTreeMap::new(),
+            manifests: (exports.iter())
+                .map(|e| (e.repository.as_str(), e.manifests.as_slice()))
+                .collect(),
         };
         for export in exports {
+            let charts: BTreeMap<String, Arc<[String]>> = if export.iac.iter().any(super::chart_env)
+            {
+                (super::summaries(export).into_iter())
+                    .filter(|(_, s)| !s.envs.is_empty())
+                    .map(|(path, s)| (path, s.chart.into()))
+                    .collect()
+            } else {
+                BTreeMap::new()
+            };
             for node in &export.iac {
                 if node.environment.is_empty() {
                     continue;
                 }
+                let helm = super::chart_env(node).then(|| Helm {
+                    chart: &node.root,
+                    file: &node.path,
+                    key: &node.address,
+                    environments: charts.get(&node.path).cloned().unwrap_or_else(|| [].into()),
+                });
                 let workload: Arc<str> = node.identity(&export.repository).into();
                 let direct = executions.get(&(workload.as_ref(), node.root.as_str()));
-                // Resolve one container image once, independently of how many variables it sets.
                 let mut images = BTreeMap::new();
                 for entry in &node.environment {
                     let repositories = images.entry(entry.image.as_deref()).or_insert_with(|| {
@@ -108,9 +145,20 @@ impl<'a> Environments<'a> {
                     let paths = direct
                         .into_iter()
                         .flatten()
-                        .map(|(repository, path)| (*repository, *path, true))
-                        .chain(repositories.iter().map(|(r, certain)| (*r, ".", *certain)));
-                    for (repository, path, certain) in paths {
+                        .map(|(repository, path, through)| {
+                            (
+                                *repository,
+                                *path,
+                                through.is_none_or(|l| l != Level::Ambiguous),
+                                *through,
+                            )
+                        })
+                        .chain(
+                            repositories
+                                .iter()
+                                .map(|(r, certain)| (*r, ".", *certain, None)),
+                        );
+                    for (repository, path, certain, through) in paths {
                         out.scopes
                             .entry(repository.into())
                             .or_default()
@@ -123,6 +171,8 @@ impl<'a> Environments<'a> {
                                 root: &node.root,
                                 entry,
                                 certain,
+                                through,
+                                helm: helm.clone(),
                             });
                     }
                 }
@@ -131,16 +181,13 @@ impl<'a> Environments<'a> {
         out
     }
 
-    /// HTTP keeps unread entries too, so a Secret cannot fall back to a guessed base URL.
     pub(crate) fn scoped_values(
         &self,
         repository: &str,
         site: &str,
         variable: &str,
     ) -> Vec<ScopedValue<'_>> {
-        let mut entries = self.entries(repository, site, variable);
-        // An unresolved envFrom can hold any matching name, except an explicit override in
-        // that same container. Reuse the indexed paths rather than scan source or processes.
+        let mut entries = self.entries(repository, site, variable, false);
         if let Some(variables) = self.scopes.get(repository) {
             let unread = variables
                 .keys()
@@ -148,7 +195,7 @@ impl<'a> Environments<'a> {
                     name.strip_suffix('*')
                         .is_some_and(|prefix| variable.starts_with(prefix))
                 })
-                .flat_map(|name| self.entries(repository, site, name))
+                .flat_map(|name| self.entries(repository, site, name, false))
                 .filter(|scope| {
                     !entries.iter().any(|exact| {
                         exact.workload == scope.workload
@@ -168,29 +215,62 @@ impl<'a> Environments<'a> {
                     .as_deref()
                     .filter(|_| scope.certain && scope.entry.contract.is_none()),
                 reason: scope.reason(variable),
+                container: &scope.entry.container,
                 workload: &scope.workload,
                 root: scope.root,
             })
             .collect()
     }
 
-    /// Values and their explanations for one variable at one code site. No process is read.
-    pub(crate) fn values(
+    fn values(
         &self,
         repository: &str,
         site: &str,
         variable: &str,
-    ) -> Vec<(&str, String)> {
-        self.entries(repository, site, variable)
-            .into_iter()
+        helm: bool,
+    ) -> Vec<(&str, String, Option<Level>)> {
+        let scopes = (self.entries(repository, site, variable, helm).into_iter())
             .filter(|s| s.certain && s.entry.contract.is_none())
-            .filter_map(|s| Some((s.entry.value.as_deref()?, s.reason(variable))))
+            .collect::<Vec<_>>();
+        let charts = scopes.iter().filter_map(|s| s.helm.as_ref());
+        let set: std::collections::HashSet<(&str, &str)> =
+            charts.clone().map(|h| (h.chart, h.file)).collect();
+        let every: BTreeMap<&str, &[String]> =
+            charts.map(|h| (h.chart, &*h.environments)).collect();
+        let mut values = scopes.iter().filter(|s| s.helm.is_some());
+        let first = values.next().and_then(|s| s.entry.value.as_deref());
+        let agreed = first.is_some()
+            && values.all(|s| s.entry.value.as_deref() == first)
+            && (every.iter()).all(|(chart, environments)| {
+                (environments.iter()).all(|env| set.contains(&(*chart, env.as_str())))
+            });
+        let cap = if agreed {
+            Level::Declared
+        } else {
+            Level::Inferred
+        };
+        (scopes.into_iter())
+            .filter_map(|s| {
+                let value = s.entry.value.as_deref()?;
+                Some((
+                    value,
+                    s.reason(variable),
+                    s.helm
+                        .as_ref()
+                        .map(|_| s.through.map_or(cap, |l| l.max(cap))),
+                ))
+            })
             .collect()
     }
 
-    /// Typed known resource references share exactly the same code/container/root scope.
-    fn targets(&self, repository: &str, site: &str, variable: &str) -> Vec<(&str, String)> {
-        self.entries(repository, site, variable)
+    fn targets(
+        &self,
+        repository: &str,
+        site: &str,
+        variable: &str,
+        helm: bool,
+    ) -> Vec<(&str, String)> {
+        self.entries(repository, site, variable, helm)
             .into_iter()
             .filter(|s| s.certain)
             .filter_map(|s| Some((s.entry.contract.as_deref()?, s.reason(variable))))
@@ -202,8 +282,9 @@ impl<'a> Environments<'a> {
         repository: &str,
         site: &str,
         variable: &str,
+        helm: bool,
     ) -> Vec<EnvironmentValue> {
-        self.entries(repository, site, variable)
+        self.entries(repository, site, variable, helm)
             .into_iter()
             .filter(|scope| scope.certain)
             .map(|scope| EnvironmentValue {
@@ -219,7 +300,7 @@ impl<'a> Environments<'a> {
             .collect()
     }
 
-    fn entries(&self, repository: &str, site: &str, variable: &str) -> Vec<&Scope<'a>> {
+    fn entries(&self, repository: &str, site: &str, variable: &str, helm: bool) -> Vec<&Scope<'a>> {
         let Some(path) = site
             .strip_prefix(repository)
             .and_then(|s| s.strip_prefix("::"))
@@ -234,34 +315,56 @@ impl<'a> Environments<'a> {
         else {
             return Vec::new();
         };
-        // Only the file and its ancestors can contain this site; unrelated build paths are skipped.
+        let owner = helm
+            .then(|| self.manifests.get(repository))
+            .flatten()
+            .and_then(|manifests| crate::package::owner_of(manifests, path))
+            .map(|m| m.path.rsplit_once('/').map_or(".", |(dir, _)| dir));
         let ancestors =
             std::iter::successors(Some(path), |p| p.rsplit_once('/').map(|(parent, _)| parent));
-        std::iter::once(".")
+        let mut scopes: Vec<_> = std::iter::once(".")
             .chain(ancestors)
-            .filter_map(|path| paths.get(path))
-            .flatten()
-            .collect()
+            .filter_map(|path| Some((path, paths.get(path)?)))
+            .flat_map(|(path, scopes)| scopes.iter().map(move |s| (path, s)))
+            .filter(|(path, s)| {
+                s.helm.is_none() || (helm && (s.through.is_some() || owner == Some(*path)))
+            })
+            .map(|(_, s)| s)
+            .collect();
+        let owners: std::collections::HashSet<_> = scopes
+            .iter()
+            .filter(|s| s.helm.is_some() && s.through.is_none())
+            .map(|s| s.workload.clone())
+            .collect();
+        scopes.retain(|s| s.through.is_none() || !owners.contains(&s.workload));
+        scopes
     }
 }
 
 impl Scope<'_> {
     fn reason(&self, variable: &str) -> String {
+        let key = self.helm.as_ref();
+        let key = key.map_or(String::new(), |h| format!(", helm_env {}", h.key));
         format!(
-            "workload:{} (root {}), env:{variable}",
+            "workload:{} (root {}), env:{variable}{key}",
             self.workload, self.root
         )
     }
 }
 
-pub(super) fn resolve(exports: &mut [Export], repositories: &[Repository]) {
-    let environments = Environments::new(exports, repositories);
-    if environments.scopes.is_empty() {
-        clear_pending(exports);
-        return;
-    }
-    // Compute replacements before mutating the exports that own each scope's stored entries.
-    let replacements = exports
+pub(super) fn resolve(
+    exports: &mut [Export],
+    repositories: &[Repository],
+    links: &[crate::contract::Link],
+) {
+    let environments = Environments::from_links(exports, || links);
+    let pairs = super::pairing::pairs(exports, repositories, &environments, links);
+    let scoped = if environments.scopes.is_empty() {
+        &[]
+    } else {
+        &*exports
+    };
+    let replacements = scoped
         .iter()
         .map(|export| {
             let resolve = |site: &str,
@@ -277,30 +380,39 @@ pub(super) fn resolve(exports: &mut [Export], repositories: &[Repository]) {
                     return None;
                 }
                 let kind = crate::contract::kind_of(contract)?;
+                let helm = kind.prefix() == "channel";
                 if let Some(identity) = identity
                     && let Some(values) =
                         kind.environment_identity(contract, identity, &|variable| {
-                            environments.receiver_values(&export.repository, site, variable)
+                            environments.receiver_values(&export.repository, site, variable, helm)
                         })
                 {
-                    return (!values.is_empty()).then_some(values);
+                    let values = values.into_iter().map(|(name, via)| (name, via, None));
+                    return Some(values.collect::<Vec<_>>()).filter(|v| !v.is_empty());
                 }
-                let mut values =
-                    std::collections::BTreeMap::<String, std::collections::BTreeSet<String>>::new();
-                for (value, reason) in environments.values(&export.repository, site, variable) {
+                type Sources = (std::collections::BTreeSet<String>, Option<Level>);
+                let mut values = std::collections::BTreeMap::<String, Sources>::new();
+                let repository = &export.repository;
+                for (value, reason, cap) in environments.values(repository, site, variable, helm) {
                     if let Some(name) = kind.environment_name(contract, value, operation) {
-                        values.entry(name).or_default().insert(reason);
+                        let (reasons, side) = values.entry(name).or_default();
+                        reasons.insert(reason);
+                        *side = [*side, cap].into_iter().flatten().min();
                     }
                 }
-                for (target, reason) in environments.targets(&export.repository, site, variable) {
+                for (target, reason) in environments.targets(repository, site, variable, helm) {
                     if kind.environment_target(contract, target, operation) {
-                        values.entry(target.into()).or_default().insert(reason);
+                        values.entry(target.into()).or_default().0.insert(reason);
                     }
                 }
                 let values = values
                     .into_iter()
-                    .map(|(name, reasons)| {
-                        (name, reasons.into_iter().collect::<Vec<_>>().join("; "))
+                    .map(|(name, (reasons, cap))| {
+                        (
+                            name,
+                            reasons.into_iter().collect::<Vec<_>>().join("; "),
+                            cap,
+                        )
                     })
                     .collect::<Vec<_>>();
                 (!values.is_empty()).then_some(values)
@@ -336,6 +448,10 @@ pub(super) fn resolve(exports: &mut [Export], repositories: &[Repository]) {
             (providers, consumers)
         })
         .collect::<Vec<_>>();
+    for (e, (found, refused)) in exports.iter_mut().zip(pairs) {
+        e.pairs = found;
+        e.unpaired = refused;
+    }
     for (export, (providers, consumers)) in exports.iter_mut().zip(replacements) {
         export.providers = std::mem::take(&mut export.providers)
             .into_iter()
@@ -344,10 +460,11 @@ pub(super) fn resolve(exports: &mut [Export], repositories: &[Repository]) {
                 None => vec![p],
                 Some(values) => values
                     .into_iter()
-                    .map(|(contract, via)| {
+                    .map(|(contract, via, cap)| {
                         let mut p = p.clone();
                         p.contract = contract;
                         p.via = Some(via);
+                        p.cap = cap;
                         p
                     })
                     .collect(),
@@ -360,10 +477,11 @@ pub(super) fn resolve(exports: &mut [Export], repositories: &[Repository]) {
                 None => vec![c],
                 Some(values) => values
                     .into_iter()
-                    .map(|(contract, via)| {
+                    .map(|(contract, via, cap)| {
                         let mut c = c.clone();
                         c.contract = Some(contract);
                         c.via = Some(via);
+                        c.cap = cap;
                         c
                     })
                     .collect(),

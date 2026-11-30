@@ -1,0 +1,6 @@
+global: {imageRegistry: registry.example.com}
+api:
+  image: {repository: acme/orders}
+  ingress: {enabled: true}
+worker:
+  image: {repository: acme/jobs, registry: other.example.com}

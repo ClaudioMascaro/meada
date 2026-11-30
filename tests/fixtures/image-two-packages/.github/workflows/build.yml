@@ -1,0 +1,16 @@
+name: build
+on: push
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker/build-push-action@v6
+        with:
+          tags: ghcr.io/acme/app:latest
+          context: ./apps/a
+          file: ./apps/a/Dockerfile
+      - uses: docker/build-push-action@v6
+        with:
+          tags: ghcr.io/acme/app:latest
+          context: ./apps/b
+          file: ./apps/b/Dockerfile

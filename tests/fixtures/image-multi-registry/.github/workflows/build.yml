@@ -1,0 +1,8 @@
+name: build
+on: push
+jobs:
+  shop:
+    uses: acme/ci/.github/workflows/build.yml@v1
+    with:
+      image_name: acme/shop
+      context: services/shop

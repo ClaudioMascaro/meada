@@ -18743,7 +18743,13 @@
         "example.com/acme/conformance::http::GET::/tools/audit",
         "example.com/acme/conformance::http::GET::/v1/admin/accounts/{}",
         "example.com/acme/conformance::http::GET::/{raw}"
-      ]
+      ],
+      "candidate_sites": {
+        "example.com/acme/conformance::http::ANY::/echo": [
+          "example.com/acme/conformance::crates/actix/src/orders.rs::echo",
+          "example.com/acme/conformance::crates/web/src/health.rs::echo"
+        ]
+      }
     },
     {
       "call": "example.com/acme/conformance::crates/worker/src/dynamic.rs::unresolved::reqwest.get#0",
@@ -18786,7 +18792,13 @@
         "example.com/acme/conformance::http::GET::/tools/audit",
         "example.com/acme/conformance::http::GET::/v1/admin/accounts/{}",
         "example.com/acme/conformance::http::GET::/{raw}"
-      ]
+      ],
+      "candidate_sites": {
+        "example.com/acme/conformance::http::ANY::/echo": [
+          "example.com/acme/conformance::crates/actix/src/orders.rs::echo",
+          "example.com/acme/conformance::crates/web/src/health.rs::echo"
+        ]
+      }
     },
     {
       "call": "example.com/acme/conformance::crates/worker/src/env.rs::optional::reqwest.get#0",
@@ -18859,7 +18871,13 @@
         "example.com/acme/conformance::http::GET::/tools/audit",
         "example.com/acme/conformance::http::GET::/v1/admin/accounts/{}",
         "example.com/acme/conformance::http::GET::/{raw}"
-      ]
+      ],
+      "candidate_sites": {
+        "example.com/acme/conformance::http::ANY::/echo": [
+          "example.com/acme/conformance::crates/actix/src/orders.rs::echo",
+          "example.com/acme/conformance::crates/web/src/health.rs::echo"
+        ]
+      }
     },
     {
       "call": "example.com/acme/conformance::crates/worker/src/not_env.rs::hidden.closure::reqwest.get#0",

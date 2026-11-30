@@ -36,6 +36,269 @@ pub struct Serve {
     pub declared: bool,
 }
 
+/// A `[[base_url]]` entry of `meada.toml` (a Base URL declaration): a consumer whose base URL
+/// comes from one of `env` calls the routes served under `dir`, a directory of the same
+/// repository.
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct BaseUrl {
+    #[serde(deserialize_with = "variables")]
+    pub env: Vec<String>,
+    /// Repository-relative, `/` separated, without a trailing `/`.
+    #[serde(deserialize_with = "repo_dir")]
+    pub dir: String,
+}
+
+/// An image, host or environment key in a chart's values.
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct HelmKey {
+    #[serde(deserialize_with = "dotted_key")]
+    pub key: String,
+}
+
+pub type HelmEnv = HelmKey;
+
+/// A call that builds an image from inputs written in the same document.
+#[derive(Deserialize, serde::Serialize, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct BuilderTemplate {
+    pub files: Option<String>,
+    #[serde(deserialize_with = "pattern_path")]
+    pub at: String,
+    #[serde(deserialize_with = "plain_path")]
+    pub callee: String,
+    pub calls: String,
+    #[serde(deserialize_with = "plain_path")]
+    pub inputs: String,
+    #[serde(deserialize_with = "template")]
+    pub image: String,
+    #[serde(default, deserialize_with = "optional_template")]
+    pub context: Option<String>,
+    #[serde(default, deserialize_with = "optional_template")]
+    pub dockerfile: Option<String>,
+    #[serde(default)]
+    pub skip: std::collections::BTreeMap<String, Vec<String>>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum BuilderStep {
+    Key(String),
+    Index(usize),
+    AnyKey,
+    AnyIndex,
+}
+
+/// A config-values path, with optional wildcards for a builder's match.
+pub fn builder_path(mut path: &str, wildcards: bool) -> Option<Vec<BuilderStep>> {
+    let mut steps = Vec::new();
+    while !path.is_empty() {
+        if let Some(rest) = path.strip_prefix('[') {
+            if rest.starts_with('"') {
+                let mut strings = serde_json::Deserializer::from_str(rest).into_iter::<String>();
+                let key = strings.next()?.ok()?;
+                path = rest[strings.byte_offset()..].strip_prefix(']')?;
+                steps.push(BuilderStep::Key(key));
+            } else {
+                let (index, rest) = rest.split_once(']')?;
+                steps.push(if wildcards && index == "*" {
+                    BuilderStep::AnyIndex
+                } else {
+                    if !index.bytes().all(|b| b.is_ascii_digit()) {
+                        return None;
+                    }
+                    BuilderStep::Index(index.parse().ok()?)
+                });
+                path = rest;
+            }
+        } else {
+            let end = path.find(['.', '[']).unwrap_or(path.len());
+            let key = &path[..end];
+            steps.push(if wildcards && key == "*" {
+                BuilderStep::AnyKey
+            } else {
+                if key.is_empty() || key.contains(['*', ']']) {
+                    return None;
+                }
+                BuilderStep::Key(key.into())
+            });
+            path = &path[end..];
+        }
+        if let Some(rest) = path.strip_prefix('.') {
+            if rest.is_empty() || rest.starts_with('[') {
+                return None;
+            }
+            path = rest;
+        } else if !path.is_empty() && !path.starts_with('[') {
+            return None;
+        }
+    }
+    (!steps.is_empty()).then_some(steps)
+}
+
+fn read_path<'de, D: Deserializer<'de>>(d: D, wildcards: bool) -> Result<String, D::Error> {
+    let path = String::deserialize(d)?;
+    builder_path(&path, wildcards)
+        .map(|_| path)
+        .ok_or_else(|| D::Error::custom(Msg::NotBuilderPath.text()))
+}
+fn pattern_path<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    read_path(d, true)
+}
+fn plain_path<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    read_path(d, false)
+}
+
+fn template<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    let text = String::deserialize(d)?;
+    let mut rest = text.as_str();
+    while let Some(at) = rest.find(['{', '}']) {
+        let field = rest[at..].strip_prefix('{').and_then(|s| s.split_once('}'));
+        let Some((field, tail)) = field else {
+            return Err(D::Error::custom(Msg::NotBuilderTemplate.text()));
+        };
+        if field.contains('{') || field.split('|').next().unwrap_or("").is_empty() {
+            return Err(D::Error::custom(Msg::NotBuilderTemplate.text()));
+        }
+        rest = tail;
+    }
+    Ok(text)
+}
+fn optional_template<'de, D: Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
+    template(d).map(Some)
+}
+
+fn dotted_key<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    let key = String::deserialize(d)?;
+    match key.split('.').any(|s| s.is_empty() || s.contains('*')) {
+        true => Err(D::Error::custom(Msg::NotDottedKey.text())),
+        false => Ok(key),
+    }
+}
+
+/// A `[[channel_client]]` entry of `meada.toml` (a Client declaration): a call that resolves to
+/// `call` produces to or consumes from a channel of `broker`, named by the value at `topic`.
+#[derive(Deserialize, Clone, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct ChannelClient {
+    /// An external function by its import path and name (`example.com/acme/flow.NewProducer`),
+    /// or a definition of the repository by its file and qualified name
+    /// (`svc/kafka/client.go::Client.Consume`).
+    #[serde(deserialize_with = "client_call")]
+    pub call: String,
+    pub role: ClientRole,
+    pub broker: Broker,
+    pub topic: TopicAt,
+}
+
+impl ChannelClient {
+    /// The definition of the repository `call` names: its file and qualified name.
+    pub fn definition(&self) -> Option<(&str, &str)> {
+        self.call.split_once("::")
+    }
+
+    /// The external function `call` names: its import path and name.
+    pub fn external(&self) -> Option<(&str, &str)> {
+        external_call(&self.call)
+    }
+}
+
+fn external_call(call: &str) -> Option<(&str, &str)> {
+    let (path, name) = call.rsplit_once('.')?;
+    (path.contains('/') && !name.is_empty() && !name.contains('/') && !call.contains("::"))
+        .then_some((path, name))
+}
+
+fn client_call<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    let call = String::deserialize(d)?;
+    let defined = call
+        .split_once("::")
+        .is_some_and(|(file, name)| !file.is_empty() && !name.is_empty());
+    match defined || external_call(&call).is_some() {
+        true => Ok(call),
+        false => Err(D::Error::custom(Msg::NotClientCall.text())),
+    }
+}
+
+#[derive(Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(rename_all = "lowercase")]
+pub enum ClientRole {
+    Producer,
+    Consumer,
+}
+
+#[derive(Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(rename_all = "lowercase")]
+pub enum Broker {
+    Kafka,
+}
+
+impl Broker {
+    /// The broker kind as a channel contract names it.
+    pub fn name(self) -> &'static str {
+        match self {
+            Broker::Kafka => "kafka",
+        }
+    }
+}
+
+/// Where a declared call holds its topic: argument `arg`, or its field `field` when the
+/// argument is a composite literal. Written `"<n>"` or `"<n>.<Field>"`.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct TopicAt {
+    pub arg: usize,
+    pub field: Option<String>,
+}
+
+impl<'de> Deserialize<'de> for TopicAt {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let written = String::deserialize(d)?;
+        let (arg, field) = match written.split_once('.') {
+            Some((arg, field)) => (arg, Some(field)),
+            None => (written.as_str(), None),
+        };
+        let identifier = |f: &str| {
+            let mut chars = f.chars();
+            chars
+                .next()
+                .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
+                && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
+        };
+        let arg = (!arg.is_empty() && arg.bytes().all(|b| b.is_ascii_digit()))
+            .then(|| arg.parse::<usize>().ok())
+            .flatten();
+        match (arg, field) {
+            (Some(arg), None) => Ok(TopicAt { arg, field: None }),
+            (Some(arg), Some(field)) if identifier(field) => Ok(TopicAt {
+                arg,
+                field: Some(field.into()),
+            }),
+            _ => Err(D::Error::custom(Msg::NotTopicPosition.text())),
+        }
+    }
+}
+
+fn variables<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<String>, D::Error> {
+    let names = Vec::<String>::deserialize(d)?;
+    match names.is_empty() || names.iter().any(String::is_empty) {
+        true => Err(D::Error::custom(Msg::Empty.text())),
+        false => Ok(names),
+    }
+}
+
+fn repo_dir<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    let written = String::deserialize(d)?;
+    let dir = written.strip_suffix('/').unwrap_or(&written);
+    if dir.is_empty() {
+        return Err(D::Error::custom(Msg::Empty.text()));
+    }
+    let loose = |s: &str| matches!(s, "" | "." | "..");
+    match dir.starts_with('/') || dir.contains('\\') || dir.split('/').any(loose) {
+        true => Err(D::Error::custom(Msg::NotRepoDir.text())),
+        false => Ok(dir.into()),
+    }
+}
+
 /// A `[serve]` table that is present: `declared` is set.
 pub fn declared<'de, D: Deserializer<'de>>(d: D) -> Result<Serve, D::Error> {
     let serve = Serve::deserialize(d)?;
@@ -81,8 +344,6 @@ pub fn gateway_path(
     (!reasons.is_empty() && path != code_path).then(|| (path, reasons.join(", ")))
 }
 
-/// Repository-relative paths: none may be absolute or climb out with `..`. `.` segments and
-/// doubled `/` are dropped.
 fn repo_paths<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<String>, D::Error> {
     let mut paths = Vec::new();
     for path in Vec::<String>::deserialize(d)? {
@@ -101,8 +362,6 @@ fn repo_paths<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<String>, D::Error> 
     Ok(paths)
 }
 
-/// A `[serve]` rewrite: it must start with `/`, and is normalized like a path with its
-/// trailing `/` dropped; `/` alone is no rewrite.
 fn gateway_key<'de, D: Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
     let Some(value) = Option::<String>::deserialize(d)? else {
         return Ok(None);
@@ -153,7 +412,6 @@ impl Role {
     }
 }
 
-/// Lowercase ASCII letters, digits and hyphens, starting with a letter.
 fn kind<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
     let kind = String::deserialize(d)?;
     let mut chars = kind.chars();
@@ -196,7 +454,6 @@ pub fn owner_problem(name: &str) -> Option<Msg<'static>> {
     }
 }
 
-/// One string that `owner_problem` accepts; an array or a number is not an owner.
 fn owner<'de, D: Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
     let toml::Value::String(name) = toml::Value::deserialize(d)? else {
         return Err(D::Error::custom(Msg::OwnerNotString.text()));
@@ -228,7 +485,6 @@ pub fn added_by_problem(login: &str) -> Option<Msg<'static>> {
     }
 }
 
-/// One string that `added_by_problem` accepts; an array or a number is not a login.
 fn added_by<'de, D: Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
     let toml::Value::String(login) = toml::Value::deserialize(d)? else {
         return Err(D::Error::custom(Msg::AddedByNotString.text()));
@@ -252,7 +508,6 @@ pub fn is_time(text: &str) -> bool {
         })
 }
 
-/// One string that `is_time` accepts; a TOML date-time is not one.
 fn added_by_time<'de, D: Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
     match toml::Value::deserialize(d)? {
         toml::Value::String(time) if is_time(&time) => Ok(Some(time)),
@@ -351,8 +606,6 @@ pub fn entry_problems<'a>(repos: impl IntoIterator<Item = &'a str>) -> Vec<Optio
         .collect()
 }
 
-/// A named workspace's `[[repository]]` (ADR 0021): the blocks of an entry and nothing the platform
-/// owns, so no `path`, `owner`, `added_by` or `added_by_time`.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct NamedEntry {
@@ -365,7 +618,6 @@ struct NamedEntry {
     peers: Vec<EntryPeer>,
 }
 
-/// The text of a named workspace: its `[[repository]]` entries and nothing else.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct NamedEntries {
@@ -373,7 +625,6 @@ struct NamedEntries {
     repositories: Vec<NamedEntry>,
 }
 
-/// The keys a named workspace's entry may not set (ADR 0021), as dotted keys of the text.
 const NAMED_RESERVED: [&str; 5] = [
     "repository.path",
     "repository.owner",
@@ -459,7 +710,6 @@ pub fn validate_named(
     checked(entries)
 }
 
-/// The text of a workspace: its `[[repository]]` entries and nothing else.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Entries {
@@ -467,8 +717,6 @@ struct Entries {
     repositories: Vec<EntryFile>,
 }
 
-/// The `[[repository]]` entries of a whole manifest's text, every other key left unread: what
-/// `meada workspace import` takes from a file.
 #[derive(Deserialize)]
 struct Imported {
     #[serde(default, rename = "repository")]
@@ -507,7 +755,6 @@ pub fn validate_import(file: &str, src: &str) -> Result<Vec<EntryFile>, Vec<Stri
     })
 }
 
-/// `entries`, or each one's `<repo>: <problem>` that its identity decides.
 fn checked(entries: Vec<EntryFile>) -> Result<Vec<EntryFile>, Vec<String>> {
     let problems = entry_problems(entries.iter().map(|e| e.repo.as_str()));
     let problems: Vec<String> = (entries.iter().zip(problems))
@@ -551,15 +798,12 @@ pub fn error_at(file: &str, src: &str, key: &str, message: &str) -> String {
     format!("{file}:{}: `{key}`: {message}", line_of(src, at))
 }
 
-/// The error message with the dotted key it is about.
 fn describe(src: &str, at: usize, message: &str, file: &str) -> String {
-    // A syntax error leaves no table to find the key in.
     let Ok(table) = DeTable::parse(src) else {
         return message.to_string();
     };
     let mut keys = Vec::new();
     flatten(table.get_ref(), "", &mut keys);
-    // Parents come before their children, so the last key around `at` is the innermost.
     let around = keys
         .iter()
         .rfind(|(_, key, value)| key.contains(&at) || value.contains(&at))
@@ -573,9 +817,6 @@ fn describe(src: &str, at: usize, message: &str, file: &str) -> String {
             Msg::KeyMissing(&qualify(parent.unwrap_or(""), field)).text()
         }
         (Some(_), Some(key)) => Msg::KeyUnknown { key, file }.text(),
-        // Serde quotes the written value in `invalid type`, `invalid value` and `unknown
-        // variant`; a secret pasted under the wrong key must not reach a log. Meada's own rule
-        // errors name the key and the rule only, so what reaches the fallback quotes nothing.
         (_, Some(key)) if message.starts_with("invalid type") => Msg::WrongType {
             key,
             expected: expected_kind(message),
@@ -592,8 +833,6 @@ fn describe(src: &str, at: usize, message: &str, file: &str) -> String {
     }
 }
 
-/// The variants serde's `unknown variant` message lists after `, expected `: the schema's own
-/// names, never the written value (which comes first, and may itself hold a backtick).
 fn accepted_variants(message: &str) -> Vec<&str> {
     let Some((_, expected)) = message.rsplit_once(", expected ") else {
         return Vec::new();
@@ -601,7 +840,6 @@ fn accepted_variants(message: &str) -> Vec<&str> {
     expected.split('`').skip(1).step_by(2).collect()
 }
 
-/// The kind of value serde's `invalid type` message expected, in words that carry no value.
 fn expected_kind(message: &str) -> Kind {
     let expected = message.rsplit_once(", expected ").map_or("", |(_, e)| e);
     let number = |prefix: char| {
@@ -621,8 +859,6 @@ fn expected_kind(message: &str) -> Kind {
     }
 }
 
-/// Every key of `table` with its dotted name, key span and value span; a table's keys follow
-/// the table itself.
 fn flatten(table: &DeTable, prefix: &str, out: &mut Vec<(String, Range<usize>, Range<usize>)>) {
     for (key, value) in table.iter() {
         let name = qualify(prefix, key.get_ref());

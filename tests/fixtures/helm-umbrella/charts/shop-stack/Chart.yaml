@@ -1,0 +1,12 @@
+apiVersion: v2
+name: shop-stack
+version: 0.1.0
+dependencies:
+  - name: app
+    version: 0.1.0
+    repository: file://charts/app
+    alias: api
+  - name: app
+    version: 0.1.0
+    repository: file://charts/app
+    alias: worker

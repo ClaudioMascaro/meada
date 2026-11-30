@@ -79,3 +79,17 @@ default, but Jev answers through the decisions API, not chat completions.)
   The review is where a wrong decision gets caught.
 - The excerpt `meada decide` sends is the minimal code needed for the judgment (invariant 2).
   What counts as minimal belongs to the track A spec.
+
+### Handler identity and consumer-scoped moves
+
+An HTTP pick keeps the repository and contract in `target` and records the qualified handler in `site`. Replay requires continuity of the call and its routing evidence. A legacy target with several eligible handlers leaves one choice open. The human picker and both model protocols bind each numbered offer to its site.
+
+The same tracked file accepts `[[move]]` tables with `target`, `from` and `to`. A confirmed move applies within that consumer repository when the old site has disappeared, each hop has a unique successor, the destination is eligible for that call and the independent evidence agrees. A fork or cycle requires inspection. A normal pick affects only its call. The original author and probability follow a supported move.
+
+Upgrade all readers before recording extended data. The strict earlier reader can reject a required member or skip a discovered consumer. Use a reviewed compatible file revision for rollback.
+
+The [local-history rule](0030-local-history-for-legacy-decisions.md) describes how a tracked legacy choice can be checked for reuse of its caller ordinal.
+
+### Documented HTTP operations
+
+When the available provider is an OpenAPI operation, a person or model may select its documented contract. The choice writes the qualified operation in `document`. The `site` field is reserved for handler choices. Replay checks the caller, the operation in its own document and the applicable server binding. The decided edge terminates at the operation, including after discovery of a source handler. Losing the operation or its binding reopens the call. Handler moves apply only to handler choices.

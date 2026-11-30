@@ -26,7 +26,7 @@ const en = {
   ciLegend: 'A reusable pipeline or an action is called by CI jobs and CI steps. Pipelines and actions are providers and callers are consumers; the reason shows the Git ref as written and the commit the provider was indexed at.',
   keyboardHelp: 'Use Tab to reach the view selector and tables, arrow keys to choose a view and scroll a focused table. Links retain their level and reason; a side without a counterpart stays visible in its contracts table.',
   level: 'Level', missing: 'Missing paths and levels', unchecked: 'Unchecked paths and open parts',
-  decider: 'Decided by', probability: 'Probability', stale: 'Stale decisions', call: 'Call site', target: 'Target', cause: 'Cause',
+  documentedContract: 'Documented HTTP contract', decider: 'Decided by', probability: 'Probability', stale: 'Stale decisions', call: 'Call site', target: 'Target', cause: 'Cause',
   notRecorded: 'Not recorded', exportLoaded: 'Loaded repository',
 } as const;
 export type GraphCopy = { [K in keyof typeof en]: string };
@@ -58,7 +58,7 @@ export const graphCopy: Record<Language, GraphCopy> = {
     ciLegend: 'Um pipeline reutilizável ou uma action é chamado por jobs de CI e passos de CI. Pipelines e actions são provedores e chamadores são consumidores; o motivo mostra o ref Git como escrito e o commit em que o provedor foi indexado.',
     keyboardHelp: 'Use Tab para chegar ao seletor de visão e às tabelas, e as setas para escolher uma visão e rolar a tabela em foco. As ligações mantêm nível e motivo; um lado sem contraparte continua visível na tabela de contratos.',
     level: 'Nível', missing: 'Caminhos ausentes e níveis', unchecked: 'Caminhos não verificados e partes abertas',
-    decider: 'Decidido por', probability: 'Probabilidade', stale: 'Decisões obsoletas', call: 'Call site', target: 'Destino', cause: 'Causa',
+    documentedContract: 'Contrato HTTP documentado', decider: 'Decidido por', probability: 'Probabilidade', stale: 'Decisões obsoletas', call: 'Call site', target: 'Destino', cause: 'Causa',
     notRecorded: 'Não registrado', exportLoaded: 'Repositório carregado',
   },
 };

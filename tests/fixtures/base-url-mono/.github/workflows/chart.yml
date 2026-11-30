@@ -1,0 +1,21 @@
+name: build
+on: push
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker/build-push-action@v6
+        with:
+          tags: ghcr.io/acme/service-c:${{ github.sha }}
+          context: ./svc-c
+          file: ./svc-c/Dockerfile.helm
+      - uses: docker/build-push-action@v6
+        with:
+          tags: ghcr.io/acme/service-b:${{ github.sha }}
+          context: ./svc-b
+          file: ./svc-b/Dockerfile.helm
+      - uses: docker/build-push-action@v6
+        with:
+          tags: ghcr.io/acme/web:${{ github.sha }}
+          context: ./web
+          file: ./web/Dockerfile.helm

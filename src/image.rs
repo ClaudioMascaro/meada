@@ -1,5 +1,3 @@
-//! Images connect workload runners to the repositories whose configuration builds them.
-
 use crate::contract::Level;
 use crate::contract::{ContractKind, Found, Link, Role};
 use crate::iac::actions::run::{Part, Word, literal};
@@ -9,19 +7,23 @@ use crate::workspace::Repository;
 use serde_json::Value;
 use std::collections::HashSet;
 
+mod builder;
+mod chart;
 pub(crate) mod code;
 mod config;
 mod dockerfile;
 pub(crate) mod environment;
 mod jib;
+#[cfg(test)]
+mod oracle;
+pub(crate) mod pairing;
 mod patterns;
+mod rows;
 
 pub(crate) use config::named_file;
 
 pub struct Image;
 
-/// Effective image links for execution, without replacing the raw links used to validate
-/// decisions and list open items. Every consumer of workload scope shares this projection.
 pub(crate) fn execution_links(exports: &[Export], repositories: &[Repository]) -> Vec<Link> {
     let providers = exports
         .iter()
@@ -47,8 +49,6 @@ pub(crate) fn execution_links(exports: &[Export], repositories: &[Repository]) -
                 .flat_map(|c| Image.link(c, r, &providers, exports))
         })
         .collect();
-    // Missing-target decisions cannot change these visible links. Their waiting/stale
-    // reports are still computed with the real workspace by the ordinary Engine replay.
     crate::decisions::replay_repositories(links, repositories, &[], exports, |d| {
         d.target
             .split_once("::")
@@ -88,20 +88,38 @@ impl ContractKind for Image {
     }
     fn declare(&self, repo: &Repository, export: &mut Export) {
         let mut read = summaries(export);
-        // The CI steps of the repository by file and address: a builder is sited on the one
-        // that holds its form, found without a scan of the nodes for each. The builders come
-        // first, since a runner adds a node.
         let builds = read.iter().any(|(_, s)| !s.builders.is_empty());
         let steps: HashSet<(&str, &str)> = (export.iac.iter())
             .filter(|n| builds && n.ty == crate::iac::actions::STEP)
             .map(|n| (n.path.as_str(), n.address.as_str()))
             .collect();
+        let sites: HashSet<_> = export
+            .iac
+            .iter()
+            .filter(|n| {
+                builds
+                    && matches!(
+                        n.ty.as_str(),
+                        crate::iac::actions::JOB | crate::iac::actions::STEP
+                    )
+            })
+            .map(|n| (n.path.as_str(), n.address.as_str()))
+            .collect();
         for (_, summary) in &mut read {
             for side in summary.builders.drain(..) {
+                let site = if side.template {
+                    side.at
+                        .split_once('#')
+                        .filter(|at| sites.contains(at))
+                        .map(|(file, key)| format!("{}::{file}::{key}", repo.identity))
+                } else {
+                    step(&steps, &export.repository, &side.at)
+                };
                 export.providers.push(Provider {
+                    cap: (side.template && !side.inferred && side.image.contains('*'))
+                        .then_some(Level::Declared),
                     contract: format!("image::{}", side.image),
-                    site: step(&steps, &export.repository, &side.at)
-                        .unwrap_or_else(|| repo.identity.clone()),
+                    site: site.unwrap_or_else(|| repo.identity.clone()),
                     at: Some(side.at.clone()),
                     evidence: side.inferred.then_some(side.at),
                     ..Provider::default()
@@ -109,8 +127,9 @@ impl ContractKind for Image {
             }
         }
         for (path, summary) in read {
+            chart_envs(repo, export, &path, summary.envs);
             for side in summary.runners {
-                export.consumers.push(runner(
+                let mut consumer = runner(
                     &repo.identity,
                     &path,
                     &side.key,
@@ -120,8 +139,16 @@ impl ContractKind for Image {
                     } else {
                         crate::config_values::parent(&path)
                     },
-                    Some(format!("image: {path}#{} (Helm value)", side.key)),
-                ));
+                    Some(format!(
+                        "image: {path}#{} ({})",
+                        side.key,
+                        side.declared
+                            .as_ref()
+                            .map_or_else(|| "Helm value".into(), |k| format!("helm_image {k}"))
+                    )),
+                );
+                consumer.cap = side.declared.map(|_| Level::Declared);
+                export.consumers.push(consumer);
                 export.iac.push(crate::iac::Node {
                     address: side.key.clone(),
                     root: if crate::config_values::parent(&path).is_empty() {
@@ -138,7 +165,6 @@ impl ContractKind for Image {
                 });
             }
         }
-        // The builder rows of the command table (ADR 0028): the CI step is the site.
         for script in &export.scripts {
             let step = script.site.strip_prefix(&repo.identity);
             let Some((path, step)) = step.and_then(|s| s.strip_prefix("::")?.split_once("::"))
@@ -146,7 +172,6 @@ impl ContractKind for Image {
                 continue;
             };
             let at = format!("{path}#{step}.run");
-            // An image the script pushes under two tags is one side.
             let images: std::collections::BTreeSet<String> =
                 script.commands.iter().flat_map(|c| pushed(c)).collect();
             for image in images {
@@ -228,7 +253,9 @@ impl ContractKind for Image {
     }
     fn workspace_step(&self, exports: &mut [Export], repositories: &[Repository]) {
         patterns::prepare(exports);
-        environment::resolve(exports, repositories);
+        let links = execution_links(exports, repositories);
+        rows::attach(exports, &links);
+        environment::resolve(exports, repositories, &links);
     }
     fn link(
         &self,
@@ -263,11 +290,21 @@ impl ContractKind for Image {
                 .chain(p.evidence.as_deref())
                 .collect::<Vec<_>>();
             let pattern = p.contract.contains('*') || contract.contains('*');
-            let mut level = if evidence.is_empty() && !pattern {
-                Level::Exact
-            } else {
+            let runner = consumer.cap.unwrap_or(if consumer.via.is_some() {
                 Level::Inferred
+            } else {
+                Level::Exact
+            });
+            let builder_level = if p.evidence.is_some() || contract.contains('*') {
+                Level::Inferred
+            } else {
+                p.cap.unwrap_or(if p.contract.contains('*') {
+                    Level::Inferred
+                } else {
+                    Level::Exact
+                })
             };
+            let mut level = runner.max(builder_level);
             let mut reason: String = if evidence.is_empty() {
                 contract.into()
             } else {
@@ -277,7 +314,10 @@ impl ContractKind for Image {
                 reason.push_str(&format!("; pattern {} on {contract}", p.contract));
             }
             let mut attribution = None;
-            if let Some(choice) = patterns::builder(exports, p) {
+            if patterns::several(exports, p).is_some() {
+                level = Level::Inferred;
+                reason.push_str("; multiple literal runner names");
+            } else if let Some(choice) = patterns::builder(exports, p) {
                 match choice.selected() {
                     Some((selected, decision)) => {
                         if selected != contract {
@@ -308,43 +348,39 @@ impl ContractKind for Image {
                 link.by = Some(by);
                 link.p = p;
             }
-            // A repository builds an image in each CI step that names it: one link a site.
             let key = (
                 builder.identity.as_str(),
                 p.site.clone(),
                 p.contract.clone(),
             );
-            // With whether the builder's own name is evidence, not a literal.
-            let found = (p.evidence.is_some(), link);
+            let found = (p.evidence.is_some(), p.cap == Some(Level::Declared), link);
             let prior = candidates.entry(key).or_insert_with(|| found.clone());
-            if (found.1.level, &found.1.reason) < (prior.1.level, &prior.1.reason) {
+            if (found.2.level, &found.2.reason) < (prior.2.level, &prior.2.reason) {
                 *prior = found;
             }
         }
-        // A builder repository's literal name covers its pattern that matches the same runner.
         let literal = (candidates.keys())
             .filter(|(_, _, c)| !c.contains('*'))
             .map(|&(repository, ..)| repository)
             .collect::<std::collections::BTreeSet<_>>();
         candidates
             .retain(|(repository, _, c), _| !c.contains('*') || !literal.contains(repository));
-        // Of the sites of one repository that build one image, those on its best evidence
-        // link: a Compose default beside a CI step that names the image adds no link.
-        let rank = |(weak, link): &(bool, Link)| (link.level, *weak);
+        // A declared wildcard and a wildcard supplied by an expression have independent evidence.
+        let rank = |(weak, _, link): &(bool, bool, Link)| (link.level, *weak);
         let mut best = std::collections::HashMap::new();
         for ((repository, _, contract), found) in &candidates {
-            let held = (best.entry((*repository, contract.clone()))).or_insert(rank(found));
+            let held =
+                (best.entry((*repository, contract.clone(), found.1))).or_insert(rank(found));
             *held = rank(found).min(*held);
         }
         candidates.retain(|(repository, _, contract), found| {
-            best[&(*repository, contract.clone())] == rank(found)
+            best[&(*repository, contract.clone(), found.1)] == rank(found)
         });
-        // Several CI steps of a repository that build one image are one candidate.
         let builders = (candidates.keys())
             .map(|(repository, _, contract)| (*repository, contract.as_str()))
             .collect::<std::collections::BTreeSet<_>>()
             .len();
-        let mut links: Vec<Link> = candidates.into_values().map(|(_, link)| link).collect();
+        let mut links: Vec<Link> = candidates.into_values().map(|(_, _, link)| link).collect();
         if builders > 1 {
             for l in &mut links {
                 l.level = Level::Ambiguous;
@@ -395,10 +431,8 @@ impl ContractKind for Image {
         _: &Repository,
         export: &Export,
         exports: &[Export],
-        _: &[Link],
+        links: &[Link],
     ) -> Vec<String> {
-        // Asked per group: a side whose group lacks a builder or a runner is no orphan. A
-        // literal image has its group's roles, asked once per group.
         let mut asked = std::collections::HashMap::<String, (bool, bool)>::new();
         let mut scoped = |contract: &str| {
             if !resolved(contract) {
@@ -456,45 +490,15 @@ impl ContractKind for Image {
                 );
             }
         }
+        rows.extend(chain_status(export, exports, links));
         rows.into_iter().collect()
     }
     fn executions(&self, exports: &[Export], links: &[Link]) -> Vec<meada_core::export::Execution> {
-        let mut out = exports
+        let mut out: Vec<_> = exports
             .iter()
             .flat_map(|e| e.executions.iter().cloned())
-            .collect::<Vec<_>>();
-        // The CI steps of one repository that build an image run its code once, at the best
-        // level of their links.
-        let mut run = std::collections::HashMap::new();
-        for link in links.iter().filter(|l| l.contract.starts_with("image::")) {
-            for e in exports {
-                for n in &e.iac {
-                    let identity = n.identity(&e.repository);
-                    if link.consumer == identity
-                        && link.root.as_deref().is_none_or(|r| r == n.root)
-                        && runs(e, n, &link.contract)
-                    {
-                        let repository = repository(&link.provider);
-                        let key = (identity.clone(), &n.root, repository, &link.contract);
-                        let at = *run.entry(key).or_insert(out.len());
-                        let execution = meada_core::export::Execution {
-                            workload: identity,
-                            root: n.root.clone(),
-                            repository: repository.into(),
-                            path: ".".into(),
-                            level: link.level,
-                            reason: link.reason.clone(),
-                        };
-                        match out.get_mut(at) {
-                            Some(prior)
-                                if (prior.level, &prior.reason) <= (link.level, &link.reason) => {}
-                            Some(prior) => *prior = execution,
-                            None => out.push(execution),
-                        }
-                    }
-                }
-            }
-        }
+            .collect();
+        out.extend(rows::image_rows(exports, links));
         out
     }
     fn context_at(
@@ -540,7 +544,6 @@ impl ContractKind for Image {
                     ));
                 }
             }
-            // A builder at the node, a CI step: the image it builds and what runs it.
             let built = |p: &&Provider| p.site == symbol && p.contract.starts_with("image::");
             for p in e.providers.iter().filter(built) {
                 lines.push(format!("builds {}", p.contract));
@@ -594,14 +597,169 @@ impl ContractKind for Image {
     }
 }
 
-/// The repository of a builder's site: the site itself, or the repository of its CI step.
-fn repository(site: &str) -> &str {
+fn chain_status(export: &Export, exports: &[Export], links: &[Link]) -> Vec<String> {
+    use crate::msg::Msg;
+    use std::collections::{BTreeMap, BTreeSet};
+    let mut lines = Vec::new();
+    let mut charts = BTreeMap::new();
+    for (file, summary) in summaries(export) {
+        if !summary.chart.is_empty() && !summary.skip_chart_status {
+            let chart = crate::config_values::parent(&file).to_owned();
+            let runners = charts.entry(chart).or_insert_with(Vec::new);
+            runners.extend(
+                summary
+                    .runners
+                    .iter()
+                    .map(|r| format!("{}::{file}::{}", export.repository, r.key)),
+            );
+        }
+        let template_sites: BTreeSet<_> = summary
+            .builders
+            .iter()
+            .filter(|builder| builder.template)
+            .map(|builder| builder.at.as_str())
+            .collect();
+        for refused in summary.refused {
+            let at = &refused.at;
+            let line = match &refused.why {
+                config::Why::NoImageInput(input) => Msg::BuilderNoImage { at, input }.text(),
+                config::Why::NoDockerfile(dockerfile) if template_sites.contains(at.as_str()) => {
+                    Msg::BuilderNoDockerfile { at, dockerfile }.text()
+                }
+                config::Why::NoDockerfile(_) => continue,
+            };
+            lines.push(line);
+        }
+        for built in summary.built {
+            for source in &built.missing {
+                lines.push(
+                    Msg::DockerfileSourceMissing {
+                        dockerfile: &built.dockerfile,
+                        source,
+                    }
+                    .text(),
+                );
+            }
+        }
+    }
+    if !charts.is_empty() {
+        let running: BTreeSet<_> = rows::image_rows(exports, links)
+            .into_iter()
+            .map(|r| r.workload)
+            .collect();
+        for (chart, runners) in charts {
+            if !runners.iter().any(|site| running.contains(site)) {
+                lines.push(Msg::ChartRunsNoCode { chart: &chart }.text());
+            }
+        }
+    }
+    for provider in &export.providers {
+        if let Some(names) = patterns::several(exports, provider) {
+            let at = provider.at.as_deref().unwrap_or(&provider.site);
+            lines.push(
+                Msg::TemplateNames {
+                    at,
+                    names: &names.join(", "),
+                }
+                .text(),
+            );
+        }
+    }
+    let mut images = BTreeMap::new();
+    for link in links.iter().filter(|l| {
+        l.contract.starts_with("image::") && repository(&l.provider) == export.repository
+    }) {
+        images
+            .entry(&link.contract)
+            .or_insert_with(Vec::new)
+            .push(link);
+    }
+    for (image, links) in images {
+        if let Err(rows::NoDir::Packages(dirs)) =
+            rows::provider_dir(exports, &export.repository, &links)
+        {
+            lines.push(
+                Msg::ImagePackages {
+                    image,
+                    packages: &dirs.join(", "),
+                }
+                .text(),
+            );
+        }
+    }
+    lines
+}
+
+fn chart_envs(repo: &Repository, export: &mut Export, path: &str, envs: Vec<config::ChartEnv>) {
+    let Some(owner) = (!envs.is_empty())
+        .then(|| crate::package::owner_of(&export.manifests, path))
+        .flatten()
+    else {
+        return;
+    };
+    let owner = match owner.path.rsplit_once('/') {
+        Some((dir, _)) => dir.to_string(),
+        None => ".".to_string(),
+    };
+    for env in envs {
+        let node = chart_env_node(path, env);
+        export.executions.push(meada_core::export::Execution {
+            workload: node.identity(&repo.identity),
+            root: node.root.clone(),
+            repository: repo.identity.clone(),
+            path: owner.clone(),
+            level: Level::Declared,
+            reason: format!("{CHART_RUNS}{} ({path})", node.address),
+        });
+        export.iac.push(node);
+    }
+}
+
+fn chart_env_node(path: &str, env: config::ChartEnv) -> crate::iac::Node {
+    let root = match crate::config_values::parent(path) {
+        "" => ".",
+        parent => parent,
+    };
+    let environment = (env.entries.into_iter())
+        .map(|(name, value)| crate::iac::environment::Entry {
+            container: String::new(),
+            image: None,
+            name,
+            target: "Helm value".into(),
+            // A template a chart may render later is no literal.
+            value: crate::iac::environment::literal(&value).filter(|v| !v.contains("{{")),
+            contract: None,
+        })
+        .collect();
+    crate::iac::Node {
+        address: env.key.clone(),
+        root: root.into(),
+        ty: "HelmValues".into(),
+        path: path.into(),
+        line: env.line,
+        end_line: env.line,
+        block: "env".into(),
+        environment,
+        ..Default::default()
+    }
+}
+
+const CHART_RUNS: &str = "helm_env ";
+const CHART_IMAGE_RUNS: &str = "chart image ";
+
+pub(crate) fn chart_execution(x: &meada_core::export::Execution) -> bool {
+    x.reason.starts_with(CHART_RUNS)
+}
+
+pub(crate) fn chart_env(node: &crate::iac::Node) -> bool {
+    node.ty == "HelmValues" && node.block == "env"
+}
+
+pub(crate) fn repository(site: &str) -> &str {
     site.split_once("::")
         .map_or(site, |(repository, _)| repository)
 }
 
-/// The CI step that holds the builder form at `at` (`<file>#<key path>`), when the CI reader
-/// gives the file its nodes: the step's address is the key path up to one of its `.`.
 fn step(steps: &HashSet<(&str, &str)>, repository: &str, at: &str) -> Option<String> {
     let (path, key) = at.split_once('#')?;
     let mut cuts = key.match_indices('.').map(|(end, _)| &key[..end]);
@@ -609,8 +767,6 @@ fn step(steps: &HashSet<(&str, &str)>, repository: &str, at: &str) -> Option<Str
     Some(format!("{repository}::{path}::{address}"))
 }
 
-/// The options of `docker push` that take no value. The word after any other option is its
-/// value, never an image: a flag missing here costs the image after it, and gives no wrong one.
 const PUSH_FLAGS: [&str; 5] = [
     "-a",
     "--all-tags",
@@ -619,9 +775,6 @@ const PUSH_FLAGS: [&str; 5] = [
     "--disable-content-trust",
 ];
 
-/// The images a command of a `run` script publishes (ADR 0028, the command table): the one
-/// `docker push` names, and each `-t` or `--tag` of a `docker buildx build` with `--push`.
-/// No other word of the command is read for a name.
 fn pushed(command: &[Word]) -> Vec<String> {
     let words: Vec<Option<&str>> = command.iter().map(|w| literal(w)).collect();
     let mut tags = Vec::new();
@@ -641,7 +794,6 @@ fn pushed(command: &[Word]) -> Vec<String> {
             tags.truncate(usize::from(tags.len() == 1));
         }
         [Some("docker"), Some("buildx"), Some("build"), ..] => {
-            // A `--push` that is the value of a tag option pushes nothing.
             let mut push = false;
             let mut rest = command[3..].iter();
             while let Some(word) = rest.next() {
@@ -670,8 +822,6 @@ fn pushed(command: &[Word]) -> Vec<String> {
     images
 }
 
-/// The image the word names from its byte `from` on: an open part is the `*` of a pattern, and
-/// a name left open whole is `*`, an unresolved side.
 fn named(word: &[Part], from: usize) -> Option<String> {
     let mut name = String::new();
     for part in word {
@@ -682,15 +832,12 @@ fn named(word: &[Part], from: usize) -> Option<String> {
             Part::Open(_) => name.push('*'),
         }
     }
-    // A name that starts as an option is none: Docker refuses it.
     normalize_name(
         name.get(from..).filter(|name| !name.starts_with('-'))?,
         true,
     )
 }
 
-/// Whether `execution` runs a local path for the workload side `consumer` in its root: a module
-/// run from a local path in one root may run an image in another.
 fn runs_locally(execution: &meada_core::export::Execution, consumer: &Consumer) -> bool {
     execution.workload == consumer.site
         && (consumer.root.as_ref()).is_none_or(|root| *root == execution.root)
@@ -710,8 +857,7 @@ fn runs(export: &Export, node: &crate::iac::Node, contract: &str) -> bool {
         .any(|(_, image, _)| evaluated(image).is_some_and(|i| format!("image::{i}") == contract))
 }
 
-/// The one projection of stored format facts into image runners.
-fn images(export: &Export) -> Vec<(&crate::iac::Node, &str, Option<String>)> {
+pub(crate) fn images(export: &Export) -> Vec<(&crate::iac::Node, &str, Option<String>)> {
     let mut out = Vec::new();
     let mut nodes = std::collections::BTreeMap::new();
     for node in &export.iac {
@@ -762,8 +908,6 @@ fn images(export: &Export) -> Vec<(&crate::iac::Node, &str, Option<String>)> {
     out
 }
 
-/// Whether the scope holds a builder and a runner of a resolved image name in the group of
-/// `contract`, the image's orphan scope (ADR 0026, "Orphan sides").
 fn roles(exports: &[Export], contract: &str) -> (bool, bool) {
     let side = |c: &str| resolved(c) && same_group(c, contract);
     (
@@ -805,6 +949,8 @@ fn runner(
         hops: Vec::new(),
         root: Some(root.into()),
         lead: None,
+        cap: None,
+        client: None,
     }
 }
 
@@ -817,7 +963,6 @@ fn matches(left: &str, right: &str) -> bool {
     }
 }
 
-/// Unresolved config interpolation keeps a pattern, without evaluating a process environment.
 fn evaluated(written: &str) -> Option<String> {
     if let Some(name) = normalize(written) {
         return Some(name);
@@ -855,9 +1000,6 @@ fn evaluated(written: &str) -> Option<String> {
     normalize_name(&out, true)
 }
 
-/// The registry and namespace an image's orphan scope is asked in: the registry and the first
-/// segment of the repository path (`ghcr.io/acme/shop` and `ghcr.io/acme/tools/lint` are in
-/// `ghcr.io/acme`), or the registry alone for a path of one segment.
 fn group(contract: &str) -> &str {
     let name = contract.strip_prefix("image::").unwrap_or(contract);
     let Some((registry, path)) = name.split_once('/') else {
@@ -869,13 +1011,7 @@ fn group(contract: &str) -> &str {
     }
 }
 
-/// Whether two images are in one group. A name is in its own group; a pattern (a name with an
-/// unresolved part, `*`) is in every group whose names its text before the `*` can start:
-/// `ghcr.io/*` is in `ghcr.io/acme` and in `ghcr.io` (names of one segment), `ghcr.io/acme-*` is
-/// not in `ghcr.io/acme`, nor `ghcr.io/acme/*` in `ghcr.io`.
 fn same_group(a: &str, b: &str) -> bool {
-    // What the names of an image's groups start with, and whether they end one segment later
-    // (the group of a registry alone).
     let start = |c: &str| {
         let name = c.strip_prefix("image::").unwrap_or(c);
         match name.split_once('*') {
@@ -891,8 +1027,6 @@ fn same_group(a: &str, b: &str) -> bool {
     if let Some(rest) = long.strip_prefix(short.as_str()) {
         return !single || !rest.contains('/');
     }
-    // Starts that part ways share a group only where what they share already holds one: a
-    // registry and a namespace, or a registry while neither start goes past one segment.
     let shared = (short.bytes().zip(long.bytes()))
         .take_while(|(x, y)| x == y)
         .filter(|(x, _)| *x == b'/')
@@ -904,12 +1038,10 @@ fn same_group(a: &str, b: &str) -> bool {
     }
 }
 
-/// Whether `contract` is an image the kind resolved, a name or a pattern it links by.
 fn resolved(contract: &str) -> bool {
     contract.starts_with("image::") && !crate::contract::unresolved(contract)
 }
 
-/// The registry and repository of an image, without its deployment tag or digest.
 fn normalize(written: &str) -> Option<String> {
     normalize_name(written, false)
 }
@@ -942,14 +1074,10 @@ fn normalize_name(written: &str, pattern: bool) -> Option<String> {
     {
         return None;
     }
-    // Normalization must not invent a pattern's literal evidence by adding Docker Hub's
-    // default registry and namespace to an unknown or unsupported source name.
     if pattern && name.contains('*') && !crate::iac::pattern::supported(&name) {
         return Some(name);
     }
     let (first, rest) = name.split_once('/').unwrap_or((&name, ""));
-    // An unresolved first component may be a registry. Docker Hub's default would
-    // turn that uncertainty into a different pattern and hide literal candidates.
     if first.contains('*') {
         return Some(name);
     }
@@ -1001,15 +1129,12 @@ mod tests {
                 "docker push --platform=linux/amd64 ${{ env.IMAGE }}@$DIGEST",
                 &["ghcr.io/acme/orders"],
             ),
-            // A part of the name left open is a pattern, the whole name an unresolved side.
             (
                 "docker push ghcr.io/$OWNER/orders:v1",
                 &["ghcr.io/*/orders"],
             ),
             ("docker push $OTHER", &["*"]),
             ("docker push ${{ inputs.image }}:${{ github.sha }}", &["*"]),
-            // The word after an option the row does not know is its value, and two names fit
-            // no `docker push`.
             ("docker push --unknown ghcr.io/acme/orders", &[]),
             ("docker push ghcr.io/acme/a ghcr.io/acme/b", &[]),
             ("docker push", &[]),
@@ -1017,7 +1142,6 @@ mod tests {
             ("docker push https://ghcr.io/acme/orders", &[]),
             ("docker image push ghcr.io/acme/orders", &[]),
             ("echo docker push ghcr.io/acme/orders", &[]),
-            // A build publishes only with `--push`, and only what its tag options name.
             ("docker build -t ghcr.io/acme/orders .", &[]),
             ("docker build --push -t ghcr.io/acme/orders .", &[]),
             ("docker buildx build -t ghcr.io/acme/orders .", &[]),
@@ -1037,8 +1161,6 @@ mod tests {
                 &["ghcr.io/acme/orders"],
             ),
             ("docker buildx build --push -t $OTHER .", &["*"]),
-            // A tag option takes the word after it, also `--push` (found by the verifier of
-            // #833): nothing is pushed, and an option is no image name.
             ("docker buildx build -t --push .", &[]),
             ("docker buildx build --tag --push .", &[]),
             ("docker buildx build --push -t --load .", &[]),
@@ -1070,7 +1192,6 @@ mod tests {
         assert!(same_group(shop, "image::ghcr.io/acme/tools/lint"));
         assert!(!same_group(shop, redis));
         assert!(!same_group(shop, "image::ghcr.io/other/shop"));
-        // A pattern is in the groups its text before the `*` can start.
         assert!(same_group("image::ghcr.io/*/orders", shop));
         assert!(same_group("image::ghcr.io/*", shop));
         assert!(same_group("image::ghcr.io/acme/orders-*", shop));
@@ -1081,15 +1202,12 @@ mod tests {
             "image::ghcr.io/acme-tools/lint"
         ));
         assert!(!same_group("image::ghcr.io/*/orders", redis));
-        // The group of one-segment names takes a pattern only while it stays in one segment.
         let orders = "image::localhost:5000/orders";
         assert!(same_group("image::localhost:5000/*", orders));
         assert!(same_group(orders, "image::localhost:5000/ord-*"));
         assert!(!same_group("image::localhost:5000/acme/*", orders));
         assert!(!same_group(orders, "image::localhost:5000/acme/*"));
         assert!(!same_group("image::localhost:5000/acme/shop", orders));
-        // Two patterns share a group when one start leads to the other, or when what they share
-        // holds a registry and a namespace, or a registry while neither goes past one segment.
         assert!(same_group(
             "image::ghcr.io/acme/orders-*",
             "image::ghcr.io/acme/billing-*"

@@ -18,7 +18,11 @@ afterEach(async () => { await act(() => root.render(null)); });
 
 test.each(['en', 'pt-BR'] as const)('all five named keyboard-accessible tables derive from one export fetch in %s', async locale => {
   const t = graphCopy[locale];
-  const fetch = vi.fn().mockResolvedValue(new Response(readFileSync('../tests/golden/chain-web.decided.export.json', 'utf8')));
+  const data = JSON.parse(readFileSync('../tests/golden/chain-web.decided.export.json', 'utf8'));
+  const operation = 'example.com/chain/catalog::openapi.yaml::GET /api/health';
+  const decided = data.links.find((link: {level: string}) => link.level === 'decided');
+  decided.provider = decided.document = operation;
+  const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(data)));
   vi.stubGlobal('fetch', fetch);
   await act(() => root.render(<GraphPage api={new Api(new Auth(config))} locale={locale} />));
   await act(() => {
@@ -32,6 +36,9 @@ test.each(['en', 'pt-BR'] as const)('all five named keyboard-accessible tables d
     const region = getByRole(host, 'region', { name: t[view] });
     expect(region.tabIndex).toBe(0);
     expect(getByRole(region, 'table', { name: t[view] })).toBeDefined();
+    if (view === 'links' || view === 'decisions') {
+      expect(getByRole(region, 'cell', {name: `${t.documentedContract}: ${operation}`})).toBeDefined();
+    }
   }
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(fetch.mock.calls[0]![0]).toBe('/api/v1/repositories/example.com%2Fchain%2Fweb/export?generation=0123456789abcdef');
@@ -214,14 +221,12 @@ test.each(['en', 'pt-BR'] as const)('CI links are a group of their own, with its
   ]);
   const rows = Array.from(links.querySelectorAll('tbody tr')).map(row =>
     Array.from(row.querySelectorAll('td')).map(cell => cell.textContent));
-  // A call to another repository, with the Git ref as written and the indexed commit.
   expect(rows[0]).toEqual([
     'ci::github.com/acme/workflows/.github/workflows/lint.yml',
     'github.com/acme/workflows::.github/workflows/lint.yml::.',
     'github.com/acme/app-a::.github/workflows/ci.yml::jobs.lint',
     'exact', '@main (indexed 2344e45)',
   ]);
-  // A call inside the repository is in the group too.
   expect(rows[6]).toEqual([
     'ci::github.com/acme/app-a/tools/local',
     'github.com/acme/app-a::tools/local/action.yml::.',

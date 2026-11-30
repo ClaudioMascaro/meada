@@ -1,19 +1,8 @@
-//! The channel kind's Go forms: the message libraries of the Go pack (spec #25),
-//! segmentio/kafka-go, confluent-kafka-go, sarama, amqp091-go, aws-sdk-go-v2's SQS, nats.go and
-//! go-redis. A form is a method called on a value that the source says the library made
-//! (`Code::origins` with `Follow::Declarations`: written as its type, or made by its constructor,
-//! through the methods that hand the object on, such as `Connection.Channel`; the constructor is
-//! spelled from the origin's outside name and steps), so a `Publish` or a `Send` on anything else
-//! is no producer. A function of the library is a callee that `Code::outside` names with the
-//! package itself as its head. The names are folded like URLs (`Code::expand`), struct fields of
-//! composite literals included.
-//!
-//! A client that calls back (`Subscribe(subject, handler)`) has the callback as its handler; a
-//! polling one, the function that holds the call naming the topic or the queue.
-
 use crate::channel::message::{
-    Handler, Message, bind, channel_name as name, consume, produce, publish, topic, topics,
+    Handler, Message, bind, channel_name as name, consume, consume_env, env_of, produce,
+    produce_env, publish, topic, topics,
 };
+use crate::config::ChannelClient;
 use crate::lang::go::modfile::unversioned;
 use crate::lang::go::package_call;
 use crate::lang::{Call, Value, property};
@@ -32,9 +21,6 @@ enum Client {
     Redis,
 }
 
-/// A library by the packages it is imported from (without a major version), what makes its
-/// client (the type it is written as, or the function that constructs it) and the methods that
-/// hand the client on (`Connection.Channel`).
 struct Library {
     client: Client,
     packages: &'static [&'static str],
@@ -43,7 +29,6 @@ struct Library {
 }
 
 impl Library {
-    /// Whether `origin`, what a value is made by outside the repository, is the library's client.
     fn made(&self, origin: &str) -> bool {
         self.packages.iter().any(|package| {
             let rest = origin.strip_prefix(package);
@@ -141,7 +126,6 @@ const LIBRARIES: &[Library] = &[
     },
 ];
 
-/// The methods a form is made of.
 const METHODS: &[&str] = &[
     "WriteMessages",
     "Produce",
@@ -161,7 +145,7 @@ const METHODS: &[&str] = &[
     "NewReader",
 ];
 
-pub(super) fn messages(code: &Code) -> Vec<Message> {
+pub(super) fn messages(code: &Code, clients: &[ChannelClient]) -> Vec<Message> {
     if !code.pack().extensions().contains(&"go") {
         return Vec::new();
     }
@@ -169,16 +153,19 @@ pub(super) fn messages(code: &Code) -> Vec<Message> {
     for (&path, facts) in code.files() {
         for (n, stored) in facts.calls.iter().enumerate() {
             let method = (stored.callee.rsplit_once('.')).map_or(stored.callee.as_str(), |m| m.1);
+            if let Some(client) = declared(code, path, n, method, clients) {
+                out.extend(client_sides(code, path, n, client));
+                continue;
+            }
             if !METHODS.contains(&method) {
                 continue;
             }
-            // The values of the call: `files` holds none, only the facts the index keeps.
             let Some(call) = code.call(path, n) else {
                 continue;
             };
             if method == "NewReader" {
                 if is_kafka_reader(code, path, call) {
-                    out.extend(consume(code, path, n, "kafka", &reader, None));
+                    out.extend(consume_env(code, path, n, "kafka", &reader, None));
                 }
                 continue;
             }
@@ -201,11 +188,65 @@ pub(super) fn messages(code: &Code) -> Vec<Message> {
     out
 }
 
-/// What the source says the value `name`, written in `scope` of `path`, is made by outside the
-/// repository, spelled as the imports name it: a type it is written as
-/// (`github.com/segmentio/kafka-go.Writer`), or the function that made it with the methods
-/// called on the way (`github.com/rabbitmq/amqp091-go.Dial.Channel`). The `Declarations`
-/// origin, its outside name and its steps.
+fn declared<'a, 'c>(
+    code: &Code<'a>,
+    path: &'a str,
+    n: usize,
+    method: &str,
+    clients: &'c [ChannelClient],
+) -> Option<&'c ChannelClient> {
+    let named = |c: &&ChannelClient| match (c.definition(), c.external()) {
+        (Some((_, name)), _) => name.rsplit('.').next() == Some(method),
+        (None, Some((_, name))) => name == method,
+        _ => false,
+    };
+    let mut named = clients.iter().filter(named).peekable();
+    named.peek()?;
+    let call = code.call(path, n)?;
+    let reached = code.reaches(path, n);
+    named.find(|c| match (c.definition(), c.external()) {
+        (Some((file, name)), _) => reached.is_some_and(|t| t.path == file && t.name == name),
+        (None, Some(_)) => {
+            let outside = (call.callee.contains('.'))
+                .then(|| package_call(code, path, &call.scope, &call.callee))
+                .flatten();
+            outside.is_some_and(|o| unversioned(&o) == unversioned(&c.call))
+        }
+        _ => false,
+    })
+}
+
+fn client_sides<'a>(
+    code: &Code<'a>,
+    path: &'a str,
+    n: usize,
+    client: &ChannelClient,
+) -> Vec<Message> {
+    let at = &client.topic;
+    let read = |args: &[Value], _: &Keywords| {
+        let value = arg(args, at.arg);
+        let value = match &at.field {
+            None => value,
+            Some(key) => match field(value, key)? {
+                Some(value) => value,
+                None => return Some((vec![None], None)),
+            },
+        };
+        Some((vec![topic(value)?], env_of(value)))
+    };
+    let broker = client.broker.name();
+    let mut sides = match client.role {
+        meada_core::manifest::ClientRole::Producer => produce_env(code, path, n, broker, &read),
+        meada_core::manifest::ClientRole::Consumer => {
+            consume_env(code, path, n, broker, &read, None)
+        }
+    };
+    for side in &mut sides {
+        side.client = Some(client.call.clone());
+    }
+    sides
+}
+
 fn made_by<'a>(code: &Code<'a>, path: &'a str, scope: &'a str, name: &'a str) -> Option<String> {
     let found = code.origins(path, scope, Of::Name(name), Follow::Declarations);
     let origin = found.into_iter().next()?;
@@ -216,7 +257,6 @@ fn made_by<'a>(code: &Code<'a>, path: &'a str, scope: &'a str, name: &'a str) ->
     Some(made)
 }
 
-/// What the call at `n` of `path`, `method` of a `client`, produces or consumes.
 fn form<'a>(
     code: &Code<'a>,
     path: &'a str,
@@ -230,15 +270,16 @@ fn form<'a>(
         (Client::KafkaWriter, "WriteMessages") => {
             let given = configured(code, path, call, receiver);
             let read = move |a: &[Value], _: &Keywords| match &given {
-                Some(topic) => Some(vec![topic.clone()]),
+                Some((topic, environment)) => Some((vec![topic.clone()], environment.clone())),
                 None => (a.get(1..).unwrap_or(&[]).iter())
                     .map(messages_topics)
                     .try_fold(Vec::new(), |mut all, next| {
                         all.extend(next?);
                         Some(all)
-                    }),
+                    })
+                    .map(|names| (names, None)),
             };
-            produce(code, path, n, "kafka", &read)
+            produce_env(code, path, n, "kafka", &read)
         }
         (Client::ConfluentProducer, "Produce") => {
             produce(code, path, n, "kafka", &|a, _| confluent_topic(arg(a, 0)))
@@ -277,7 +318,6 @@ fn form<'a>(
         }
         (Client::Amqp, "Consume") => consume(code, path, n, "amqp", &one, None),
         (Client::Amqp, "QueueBind") => {
-            // `QueueBind(queue, key, exchange, ..)`.
             let read = |a: &[Value], _: &Keywords| {
                 Some((name(arg(a, 0))?, name(arg(a, 2))?, name(arg(a, 1))?))
             };
@@ -299,12 +339,10 @@ fn form<'a>(
     }
 }
 
-/// Whether the call `NewReader` of `call` is kafka-go's: a function of the package.
 fn is_kafka_reader<'a>(code: &Code<'a>, path: &'a str, call: &'a Call) -> bool {
     is_library(code, path, &call.scope, &call.callee, "NewReader")
 }
 
-/// Whether `callee`, written in `scope` of `path`, is the function `function` of kafka-go.
 fn is_library<'a>(
     code: &Code<'a>,
     path: &'a str,
@@ -320,8 +358,7 @@ fn is_library<'a>(
         .is_some_and(|n| unversioned(&n) == format!("{KAFKA_GO}.{function}"))
 }
 
-/// The topics of `kafka.NewReader(kafka.ReaderConfig{Topic:, GroupTopics:})`.
-fn reader(args: &[Value], _: &Keywords) -> Option<Vec<Option<String>>> {
+fn reader(args: &[Value], _: &Keywords) -> Option<(Vec<Option<String>>, Option<String>)> {
     let config = arg(args, 0);
     let (single, group) = (field(config, "Topic")?, field(config, "GroupTopics")?);
     let mut names = Vec::new();
@@ -331,48 +368,40 @@ fn reader(args: &[Value], _: &Keywords) -> Option<Vec<Option<String>>> {
     if let Some(v) = group {
         names.extend(topics(v)?);
     }
-    Some(match names.is_empty() {
+    let names = match names.is_empty() {
         true => vec![None],
         false => names,
-    })
+    };
+    Some((names, single.and_then(env_of)))
 }
 
-/// The topic the Writer `receiver` is configured with when it is a constant the source builds:
-/// `Writer{Topic:}` or `NewWriter(WriterConfig{Topic:})`. `None` when it sets none (the messages
-/// name it), the name `Some(None)` when it cannot be evaluated.
 fn configured<'a>(
     code: &Code<'a>,
     path: &'a str,
     call: &'a Call,
     receiver: &'a str,
-) -> Option<Option<String>> {
+) -> Option<(Option<String>, Option<String>)> {
     let ((file, constant), value) = code.constant(path, &call.scope, receiver)?;
     let scope = crate::parent(constant);
     let config = match value {
-        // Only the library's constructor: a function of the repository of the same name says
-        // nothing about the topic its writer has.
         Value::Call(made) if is_library(code, file, scope, &made.callee, "NewWriter") => {
             made.args.first()?
         }
         Value::Call(_) => return None,
         value => value,
     };
-    // A `Topic` written after the literal (`w.Topic = ..`) may be any other.
     if code.field_written("Topic") {
-        return Some(None);
+        return Some((None, None));
     }
     let topic = field(config, "Topic")??;
     let folded = code.value(file, scope, topic);
     let named = name(&folded).unwrap_or(None);
-    // An empty topic leaves the messages to name it.
     named
         .as_deref()
         .is_none_or(|t| !t.is_empty())
-        .then_some(named)
+        .then(|| (named, env_of(&folded)))
 }
 
-/// The topics of the messages a `WriteMessages` is given: a message, or a slice of them. A
-/// parameter makes the call a wrapper; anything else is unresolved.
 fn messages_topics(value: &Value) -> Option<Vec<Option<String>>> {
     match value {
         Value::List(items) => {
@@ -383,7 +412,6 @@ fn messages_topics(value: &Value) -> Option<Vec<Option<String>>> {
     }
 }
 
-/// The topic `TopicPartition.Topic` of a confluent `Message`, the field a pointer to a string.
 fn confluent_topic(message: &Value) -> Option<Vec<Option<String>>> {
     match field(message, "TopicPartition")? {
         Some(partition) => one_field(partition, "Topic", topic),
@@ -391,8 +419,6 @@ fn confluent_topic(message: &Value) -> Option<Vec<Option<String>>> {
     }
 }
 
-/// The one name the field `key` of the struct literal `value` gives, read by `read`: unresolved
-/// when the literal leaves it out. `None` when it depends on a parameter.
 fn one_field(
     value: &Value,
     key: &str,
@@ -404,8 +430,6 @@ fn one_field(
     }])
 }
 
-/// The streams of the `Streams` field of an `XReadGroupArgs`: the stream names are the first
-/// half of the list, the ids the second.
 fn streams(args: &Value) -> Option<Vec<Option<String>>> {
     match field(args, "Streams")? {
         Some(Value::List(items)) if items.len() % 2 == 0 => {
@@ -416,9 +440,6 @@ fn streams(args: &Value) -> Option<Vec<Option<String>>> {
     }
 }
 
-/// The value of the field `key` in the struct literal `value`: `Some(Some(v))`, `Some(None)` when
-/// the literal leaves it out or is not one (the field cannot be evaluated), and `None` when the
-/// value is a parameter.
 fn field<'v>(value: &'v Value, key: &str) -> Option<Option<&'v Value>> {
     let fields = match value {
         Value::Ref(_) => return None,
@@ -432,8 +453,6 @@ fn field<'v>(value: &'v Value, key: &str) -> Option<Option<&'v Value>> {
     property(fields, key).ok()
 }
 
-/// The handler a callback argument is: a function written in place or a definition of the
-/// repository.
 fn callback<'a>(code: &Code<'a>, path: &'a str, call: &'a Call, at: usize) -> Option<Handler> {
     match call.args.get(at)? {
         Value::Function(def) => Some(Handler::Inline {
@@ -450,8 +469,6 @@ fn callback<'a>(code: &Code<'a>, path: &'a str, call: &'a Call, at: usize) -> Op
     }
 }
 
-/// The `ConsumeClaim` method of the handler type a sarama `ConsumerGroup.Consume` is given: the
-/// literal written in place, or the name that holds one.
 fn claim_handler<'a>(code: &Code<'a>, path: &'a str, call: &'a Call) -> Option<Handler> {
     let held = match call.args.get(2)? {
         Value::New(ty, _) | Value::Ref(ty) => ty,
@@ -464,12 +481,10 @@ fn claim_handler<'a>(code: &Code<'a>, path: &'a str, call: &'a Call) -> Option<H
     })
 }
 
-/// The argument at position `at`, `Undefined` when the call leaves it out.
 fn arg(args: &[Value], at: usize) -> &Value {
     args.get(at).unwrap_or(&Value::Undefined)
 }
 
-/// The one channel name the first argument gives.
 fn one(args: &[Value], _: &Keywords) -> Option<Vec<Option<String>>> {
     Some(vec![name(arg(args, 0))?])
 }
@@ -482,14 +497,13 @@ mod tests {
     use crate::resolve::Resolver;
     use std::collections::BTreeMap;
 
-    /// The messages of the Go file `src` as lines.
     fn lines(src: &str) -> Vec<String> {
         let facts = Go.parse("x.go", src.as_bytes()).unwrap();
         let files = BTreeMap::from([("x.go", &facts)]);
         let modules = Go.modules(&[], &BTreeMap::new()).unwrap();
         let resolver = Resolver::new(&files, modules, &Go);
         let code = Code::new(&resolver, &files, &Go);
-        let mut messages = messages(&code);
+        let mut messages = messages(&code, &[]);
         messages.extend(super::super::aws::test_messages(&code, None));
         crate::channel::message::lines(messages)
     }
@@ -511,7 +525,6 @@ func run() {
 	nc.Subscribe("orders.created", func(m *nats.Msg) {})
 }
 "#;
-        // The handler is the function literal, named by its byte offset.
         let at = src.find("func(m *nats.Msg)").unwrap();
         assert_eq!(
             lines(src),
@@ -523,8 +536,6 @@ func run() {
         );
     }
 
-    /// A client declared `*sqs.Client` is the SDK's, injected as a parameter; one a factory found
-    /// by name returns is not.
     #[test]
     fn an_sqs_client_declared_with_the_sdk_type_sends_and_receives() {
         let src = r#"package x

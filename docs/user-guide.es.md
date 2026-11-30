@@ -891,6 +891,8 @@ repositorio, cuando existe, vale entero y los bloques del manifiesto se ignoran.
 
 ## 5. Decisiones y decisores
 
+Cuando la declaración de URL base y el despliegue identifican handlers diferentes, `meada decide` ofrece una elección para la llamada. El vínculo guardado identifica el handler y conserva su autoría. Para revisar un diff antes del commit, ejecute `meada decide --list --changes uncommitted`.
+
 Un **enlace ambiguo** (varios proveedores sirven la ruta) o una **URL dinámica** (la llamada arma
 la URL en tiempo de ejecución) queda como ítem abierto. Meada no adivina: lista los candidatos y
 espera una decisión. Decide usted, o un modelo, si usted lo pide.

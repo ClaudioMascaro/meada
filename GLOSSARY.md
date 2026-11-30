@@ -642,6 +642,20 @@ path (the prefix followed by its code path without the stripped part); a link ma
 inferred and its reason names the rewrite. Within one repository a code path match wins.
 _Avoid_: base path, path rewrite
 
+**Base URL declaration**:
+A `meada.toml` entry (`[[base_url]]`) that says a base URL variable reaches the routes served
+under one directory of the same repository; a link through it is `declared`.
+_Avoid_: alias, mapping, route table
+
+**Chart base URL pairing**:
+A link from a base URL variable to a route through a Helm chart. For each environment, the
+chart value gives a host and path, the host identifies one chart, and its image identifies
+the package that serves the route through the image builder.
+
+**Builder declaration**:
+A `meada.toml` entry (`[[builder]]`) that identifies a CI call and reads its inputs to find
+the published image, build context and Dockerfile.
+
 **Provider document**:
 An OpenAPI or AsyncAPI file of a repository with a `[serve]` table, found by its name or listed
 in `[serve] documents`. Its routes and channel sides are provider contracts of the repository,
@@ -710,6 +724,11 @@ from the environment. Its contract names only the broker kind (`channel::kafka`)
 `(unresolved)` in search, context, trace and the export, and it is never linked nor an open item.
 _Avoid_: hole, dynamic channel
 
+**Client declaration**:
+A `meada.toml` entry (`[[channel_client]]`) that says a call produces or consumes a broker's
+channel, and which argument holds the topic.
+_Avoid_: client wrapper (the code's), adapter
+
 **Binding**:
 A RabbitMQ `bindQueue(queue, exchange, pattern)`: neither side of a channel, but the rule that
 sends a publish to an exchange to a queue whose pattern matches the routing key. Bindings from
@@ -740,6 +759,11 @@ A variable a workload sets, with its name and its target: a literal, an IaC node
 ConfigMap or Secret key, or `envFrom`. An environment read in code resolves against the entries
 of the workloads that run that code, and only those.
 _Avoid_: env var (the read in code), setting
+
+**Chart environment declaration**:
+A `meada.toml` entry (`[[helm_env]]`) that names the values key where a Helm chart keeps its
+container's environment, when the chart's templates are not in the repository.
+_Avoid_: env mapping, values override
 
 **Image contract**:
 The contract `image::<registry>/<repository>` between the repository that builds an image and the

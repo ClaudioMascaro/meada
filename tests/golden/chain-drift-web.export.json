@@ -5039,7 +5039,7 @@
       "consumer": "example.com/chain/web::src/shipments.ts::publicShipment::fetch#0",
       "provider": "example.com/chain/gateway::openapi.yaml::GET /api/shipments/{}",
       "contract": "http::GET::/api/shipments/{}",
-      "level": "exact",
+      "level": "inferred",
       "reason": "host gateway.example.com is served by example.com/chain/gateway"
     },
     {
@@ -5230,7 +5230,32 @@
         "example.com/chain/gateway::http::GET::/api/shelves",
         "example.com/chain/gateway::http::GET::/api/shelves/{}",
         "example.com/chain/gateway::http::GET::/api/shipments/{}"
-      ]
+      ],
+      "candidate_documents": {
+        "example.com/chain/gateway::http::GET::/api/carriers": [
+          "example.com/chain/gateway::docs/api-contract.yaml::GET /api/carriers"
+        ],
+        "example.com/chain/gateway::http::GET::/api/generated": [
+          "example.com/chain/gateway::generated/openapi.yaml::GET /api/generated"
+        ],
+        "example.com/chain/gateway::http::GET::/api/shipments/{}": [
+          "example.com/chain/gateway::openapi.yaml::GET /api/shipments/{}",
+          "example.com/chain/gateway::orders.openapi.json::GET /api/shipments/{}"
+        ]
+      }
+    },
+    {
+      "call": "example.com/chain/web::src/shipments.ts::shipment::fetch#0",
+      "kind": "ambiguous-link",
+      "candidates": [
+        "example.com/chain/gateway::http::GET::/api/shipments/{}"
+      ],
+      "candidate_documents": {
+        "example.com/chain/gateway::http::GET::/api/shipments/{}": [
+          "example.com/chain/gateway::openapi.yaml::GET /api/shipments/{}",
+          "example.com/chain/gateway::orders.openapi.json::GET /api/shipments/{}"
+        ]
+      }
     },
     {
       "call": "example.com/chain/web::src/status.ts::health::fetch#0",

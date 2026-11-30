@@ -3,6 +3,23 @@ kind = "ambiguous-link"
 call = "example.com/chain/web::src/status.ts::health::fetch#0"
 target = "example.com/chain/gateway::http::GET::/api/health"
 by = "human"
+site = "example.com/chain/gateway::src/server.ts::GET /api/health"
+
+[decision.witness]
+kind = "expression"
+scope = "example.com/chain/web::src/status.ts::health"
+callee = "fetch"
+expression = "be720cf08a7ecc44dad7846c1c0d789dc0ca483854e1c403a619c764d3848e34"
+group = "6bc2fc1f44f6e5f63bc849199244479d7f21bcb2170f7158e895589c1783feff"
+matches = 1
+
+[[decision.evidence]]
+site = "example.com/chain/catalog::app/api/health/route.ts::GET"
+source = "22188e5b9f446daf718b04b89531b59ebf82bb3b73e768e2c651122862214742"
+
+[[decision.evidence]]
+site = "example.com/chain/gateway::src/server.ts::GET /api/health"
+source = "d6dd80c0b80a3f5a1dc0c170e38dc16d5e3db039473cea6719b9b2f2db2f4979"
 
 [[decision]]
 kind = "dynamic-url"

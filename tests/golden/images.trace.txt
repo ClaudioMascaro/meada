@@ -1,11 +1,11 @@
 example.com/acme/deploy deployment.yaml:1 Deployment.apps/shop/prod-orders
-  runs code example.com/acme/app . [exact: image::ghcr.io/acme/orders]
+  runs code example.com/acme/app . [exact: image::ghcr.io/acme/orders; Dockerfile Dockerfile]
     example.com/acme/app orders.py:1 orders
   →[exact: image::ghcr.io/acme/orders] example.com/acme/app .github/workflows/build.yml:7 jobs.image.steps[0]
-chain: exact · 2 hops · 2 repos · 88 tokens
+chain: exact · 2 hops · 2 repos · 93 tokens
 
 example.com/acme/app orders.py:1 orders
   runs code [exact: Compose build compose.yaml#services.orders.build; Dockerfile Dockerfile] example.com/acme/app compose.yaml:2 services.orders (root .)
-  runs code [exact: image::ghcr.io/acme/orders] example.com/acme/deploy deployment.yaml:1 Deployment.apps/shop/prod-orders (root overlays/prod)
-  runs code [inferred: image::ghcr.io/acme/orders; image: values.yaml#image.repository (Helm value)] example.com/acme/deploy values.yaml:2 image.repository (root .)
-chain: inferred · 3 hops · 2 repos · 139 tokens
+  runs code [exact: image::ghcr.io/acme/orders; Dockerfile Dockerfile] example.com/acme/deploy deployment.yaml:1 Deployment.apps/shop/prod-orders (root overlays/prod)
+  runs code [inferred: image::ghcr.io/acme/orders; image: values.yaml#image.repository (Helm value); Dockerfile Dockerfile] example.com/acme/deploy values.yaml:2 image.repository (root .)
+chain: inferred · 3 hops · 2 repos · 150 tokens

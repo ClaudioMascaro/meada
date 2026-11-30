@@ -151,7 +151,8 @@ The fields of `shape` (`source`, `fields`, `open`, `scalars`, `declared`, `optio
 - `steps[].mark`: `cycle`, `seen`, `ambiguous`, `unresolved`, `no-provider`, `produces`, `consumes` and `depth-limit`;
 - The values of `stale_decisions[].cause` are `call-gone`, `item-not-open`, `wrong-kind`, `unknown-repository`, `target-gone`, `no-candidates`, `not-candidate`.
 
-The new `meada_core::export::Cause` variants require a major version of the public crate. Rust
+The new `meada_core::export::Cause` variants require a major version of the public crate:
+they came with `meada-core` 2.0.0 (Meada 1.6.0). Rust
 clients with exhaustive matches need arms for the new variants. JSON readers that ignore unknown
 fields accept `open_items` in format 1. Readers that validate the previous set of causes need to
 accept the new values.
@@ -197,3 +198,11 @@ Every change to the frozen surface shows up as a diff in review, through two mec
 - the **grammar check**: the goldens of rendered answers are checked against the reference grammar, so every line kind they contain is documented.
 
 Whoever opens a PR that changes one of those goldens, a configuration schema or the export format says in the PR whether the change is breaking or minor, by the lists above. A breaking change lands only in the next major release.
+
+## Upgrading decision readers
+
+Upgrade the workspace readers on developer machines, agents, CI and services first. Check their versions before the first commit containing `site`, `document`, `witness`, `evidence` or `[[move]]`. An older reader can reject a root or named peer and silently omit a discovered consumer. For rollback, keep a compatible reader while restoring and reviewing a known decision revision. Removing just the site from an ambiguous choice can redirect it.
+
+Export retains `open_items[].candidates` and adds `candidate_sites` when a target names several handlers. The pipeline controls query parameters and test execution.
+
+The `candidate_documents` map identifies offered documents by target. A link selected this way carries the operation identity in `document`.

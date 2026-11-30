@@ -33,8 +33,7 @@ this file, and a change to these modules updates it.
 - `decisions.rs`: `meada.decisions.toml` (ADR 0006). `Decisions { items: Vec<Decision> }`,
   `Decision { kind (ambiguous-link | dynamic-url), call, target, by, p }`, `load(root)` and
   `replay(links, workspace, exports) -> (links, Vec<Evaluation>)`, called by
-  `Engine::links_and_decisions` at the end. Replay is a pure function of links, exports and the
-  files, so nothing is stored and a changed file needs no reindex. `evaluate` is the one place
+  `Engine::links_and_decisions` at the end. Replay reads links, exports and saved records. For a tracked legacy HTTP choice, the engine checks the caller against available local history (ADR 0030). `evaluate` is the one place
   that decides a decision's `Fate`, in this order: call gone (`Cause::CallGone`), target
   repository a missing peer (`Waiting`, neither applied nor stale, whatever else holds), item no
   longer open (`ItemNotOpen`), a different decision kind (`WrongKind`), unknown provider identity
@@ -42,7 +41,7 @@ this file, and a change to these modules updates it.
   outside them (`NotCandidate`). For a dynamic URL, `items::fits` matches a provider, and a
   `OnceCell` loads the kind-owned causes only when a candidate would otherwise fit. The display
   diagnostics that explain why an HTTP URL has no candidates run when rendering items.
-  Else replay applies at the first fitting site. A stale or waiting decision changes no link. `Evaluation {
+  For HTTP replay, a legacy target requires one eligible site. A unique OpenAPI route can satisfy the saved repository and contract. New HTTP choices bind the caller to either a handler (`site`) or a documented operation (`document`). Revalidate the selected evidence under the writer lock and during replay. If an operation loses its binding, the picker offers every surviving operation, including a sole alternative. A stale or waiting decision changes no link. `Evaluation {
   repository, stale: Vec<Stale {call, target, cause}>, waiting: Vec<Waiting {call, target, peer}>
   }` is per repository, in file order; `Engine::decision_report()` returns them for the workspace
   (`Engine::local_decisions()` the one of the repository where Meada runs,
@@ -105,3 +104,5 @@ this file, and a change to these modules updates it.
   `suggestion, not written: ...` (below it, `MIN_P` = 0.5 unless `--min-p`), both with
   `confidence` when the protocol gives one, or the error (`request failed: ...` /
   `invalid answer: ...`, counted in `Outcome::failed`).
+
+- `decisions/continuity.rs` builds caller witnesses and routing associations. On the partial path, load the saved scope's callees before evaluating a pick. `engine/decision_review.rs` compares the changed checkout at the base and head, and revalidates caller reconciliation and provider moves under the writer lock.

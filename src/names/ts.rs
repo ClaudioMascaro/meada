@@ -1,24 +1,31 @@
-//! External constructions followed through TypeScript constant bindings.
+use std::collections::HashMap;
+
+use crate::lang::Value;
 use crate::resolve::{Code, Follow, Form, Of};
 
-/// A client's factory: the package it is imported from, the factory as JavaScript would write it
-/// (`new Kafka().producer()`), and the constant the client is bound to (its file and qualified
-/// name).
+#[derive(Clone)]
 pub(crate) struct Factory<'a> {
     pub package: &'a str,
     pub expr: String,
     pub binding: Option<(&'a str, &'a str)>,
 }
 
-/// The `Factory` of `chain`, from its `Constants` origin: `None` unless it comes from an import
-/// of something outside the repository.
 pub(crate) fn factory<'a>(
     code: &Code<'a>,
     path: &'a str,
     scope: &'a str,
     chain: &'a str,
 ) -> Option<Factory<'a>> {
-    let found = code.origins(path, scope, Of::Name(chain), Follow::Constants);
+    factory_of(code, path, scope, Of::Name(chain))
+}
+
+pub(crate) fn factory_of<'a>(
+    code: &Code<'a>,
+    path: &'a str,
+    scope: &'a str,
+    of: Of<'a>,
+) -> Option<Factory<'a>> {
+    let found = code.origins(path, scope, of, Follow::Constants);
     let origin = found.into_iter().next()?;
     let (package, name) = origin.outside?.imported?;
     let route = origin.routes.into_iter().next()?;
@@ -37,8 +44,66 @@ pub(crate) fn factory<'a>(
     })
 }
 
-/// The outside construction of a method receiver and its first constructed argument.
-/// The raw argument is checked before expansion so its original scope and imports survive.
+pub(crate) fn field_factory<'a>(
+    code: &Code<'a>,
+    path: &'a str,
+    scope: &'a str,
+    chain: &'a str,
+) -> Option<Factory<'a>> {
+    field_factory_in(code, path, scope, chain, &mut HashMap::new())
+}
+
+fn field_factory_in<'a>(
+    code: &Code<'a>,
+    path: &'a str,
+    scope: &'a str,
+    chain: &'a str,
+    known: &mut HashMap<&'a str, Option<Factory<'a>>>,
+) -> Option<Factory<'a>> {
+    let field = chain.strip_prefix("this.").filter(|f| !f.contains('.'))?;
+    let held = code.field_writes(path).iter().find(|w| {
+        let (class, name) = w.name.rsplit_once('.').unwrap_or(("", &w.name));
+        let within = |r: &str| r.is_empty() || r.starts_with('.');
+        name == field && scope.strip_prefix(class).is_some_and(within)
+    })?;
+    if let Some(answer) = known.get(held.name.as_str()) {
+        return answer.clone();
+    }
+    known.insert(&held.name, None);
+    let answer = {
+        let mut made = (held.values.iter()).map(|(at, value)| {
+            factory_of(code, path, at, Of::Value(value))
+                .or_else(|| member_call(code, path, at, value, known))
+        });
+        let first = made.next().flatten();
+        first.filter(|first| {
+            made.all(|m| m.is_some_and(|m| m.package == first.package && m.expr == first.expr))
+        })
+    };
+    let answer = answer.map(|first| Factory {
+        binding: Some((path, held.name.as_str())),
+        ..first
+    });
+    known.insert(&held.name, answer.clone());
+    answer
+}
+
+fn member_call<'a>(
+    code: &Code<'a>,
+    path: &'a str,
+    scope: &'a str,
+    value: &'a Value,
+    known: &mut HashMap<&'a str, Option<Factory<'a>>>,
+) -> Option<Factory<'a>> {
+    let Value::Call(call) = value else {
+        return None;
+    };
+    let (receiver, method) = call.callee.rsplit_once('.')?;
+    let mut made = field_factory_in(code, path, scope, receiver, known)?;
+    made.expr = format!("{}.{method}()", made.expr);
+    Some(made)
+}
+
 pub(crate) fn constructor_argument<'a>(
     code: &Code<'a>,
     path: &'a str,
@@ -54,8 +119,6 @@ pub(crate) fn constructor_argument<'a>(
     Some((client, package, constructor))
 }
 
-/// Expands the object options of the first constructed argument, preserving wrapper sites. A
-/// field assigned after the object is made, before the call, is unknown.
 pub(crate) fn constructor_options<'a, T>(
     code: &Code<'a>,
     path: &'a str,

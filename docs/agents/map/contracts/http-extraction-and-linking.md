@@ -5,6 +5,8 @@ IaC declarations and handler placement: [API Gateway, SAM and Serverless](iac-ht
 Infrastructure routing and its shared inference explanation:
 [Services, Compose and Ingress](http-infrastructure-665.md).
 
+An Express factory call identifies its returned handler when a synchronous local binding has one terminal return of an inline function. Other factory results retain file-level evidence.
+
 `http/ts/clients.rs`: `fetch` consumers (also a call to a parameter defaulting to
   `fetch`; only in a pack whose `globals` has it; each with `Found::shape` from `response_reads`, spec #23: over the frames
   `Code::expand` climbed, the field paths read from the `.json()` of the response in the
@@ -40,15 +42,18 @@ Infrastructure routing and its shared inference explanation:
   document by path listed adds nothing. Each provider of a documented contract, merged or not,
   takes `Provider::shape` from the first document by path that lists it, when that
   document's route has one (else the provider keeps the shape its code gives, if any; none when that
-  document's route has no shape). A document provider is a written contract: it lowers
-  no level (a host match is `exact`). A route also matches by its gateway paths: `declare`
+  document's route has no shape). A document-only route identifies a written contract.
+  A handler-specific choice or an exact handler link requires a source handler. A route also matches by its gateway paths: `declare`
   fills `Provider::gateways` (`Gateway {path, reason}`, not exported; the `[serve]` form, which
   is also the exported `Provider::gateway`, first, then the forms of each document listing the
   route: one per server path of the document, with `[serve] strip`, or the `[serve]` form when
   the document has no server path; a code route always has its `[serve]` form, a route only
   documents list has it only through a document without server paths), `Provider::hosts` (not
-  exported: `[serve] hosts` plus the host of every `servers` URL of the repository's documents,
-  checked by `link` for a `host:` consumer). `shape`, `gateways` and `hosts` are set on HTTP
+  exported). A literal host needs the serving unit that owns the route. A document must also list
+  the route. Compose builds and project ownership delimit units. A dedicated JVM source set,
+  .NET controller project or single Python package or Swift source directory can contain the
+  application's handlers. Distinct application roots inside one project or build boundary cannot identify which
+  application serves a declared host, including two constructors in the same file. `shape`, `gateways` and `hosts` are set on HTTP
   providers only; `http::gateway_contracts(provider)` yields each as
   `(contract, reason)` and `http::serves(provider, contract)`, HTTP's `serves`, is the one check of any path, through `fits` (also
   reached by open items and decision replay through the seam's `serves`, so a gateway candidate carries the provider's own
@@ -165,3 +170,5 @@ Infrastructure routing and its shared inference explanation:
   ...)`, `first` has no path only when it is a router (a call, also one `Code::origins` reaches
   through arguments and return values) or a handler (a function or a definition); anything
   else is an unreadable prefix, so what it mounts is served under no prefix.
+
+`http/documents.rs` matches a documented choice against the operation and the hostname and path of one OpenAPI server entry. Operation servers override the path servers, which override the root servers. A repository prefix, strip or host applies only inside its serving unit. A document can attest a handler at a literal URL only when the same operation serves that host and public path. Resolve the host before preferring a direct route over a gateway route. The picker and replay check documented operations against the effective host and public path when a workload or a chart with a resolved image builder supplies the base URL. Chart host matching identifies the package, and the operation check keeps the port from the client URL. The operation index shares server lists and response shapes. Ordinary HTTP links keep their existing provider grouping.

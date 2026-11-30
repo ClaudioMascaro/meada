@@ -2,7 +2,9 @@
 
 - `IMAGE_STORED_MAX` (`image/config.rs`): 4 times `lang::MAX_BYTES` per configuration file,
   bounding the image facts when a long job key is repeated for many tags. Past it further
-  builder and direct-code facts are left out. Direct-code summaries charge node identity, root,
+  builder and direct-code facts are left out. A truncated chart image list cannot prove its HTTP handler.
+  A truncated host or environment list can hide a competing chart, so it prevents chart-based
+  HTTP pairing in that repository. Direct-code summaries charge node identity, root,
   path and reason before copying them. The reader shares the event/XML/Gradle depth and file ceilings;
   unresolved image patterns share `PATTERN_LITERAL_MIN`, `PATTERN_SEGMENTS` and `PATTERN_TEXT_MAX`.
   The orphan rows of `status` (`scope_status`) and the workspace's pattern pass

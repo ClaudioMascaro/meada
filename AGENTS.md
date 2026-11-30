@@ -14,6 +14,10 @@ through the contracts they share, answers over MCP. Rust, Apache-2.0.
   `superpowers:subagent-driven-development`.
 - Deviation check: after the final delivery, a fresh-context agent compares it with the spec and
   the plan. Each deviation that shows a missing rule becomes a line in `AGENTS.md` in the same PR.
+- Coordinate persisted-format changes with a real writer. For each reader and workspace
+  placement, check a query from the opening checkout and inspect the record in its owner.
+- For overlapping build declarations, reverse their order and check the source paths of each image.
+- For choices backed by a repository-level provider, move its CI call and check the saved choice on reopen.
 - mattpocock skills are off (implement, implement-spec, tdd, handoff, to-spec, to-tickets, triage,
   wayfinder and the rest). Allowed: `/grill-me`, `/pr`, `/retro` (with `writing-for-agents`).
 - Issues, specs, ADRs and `CONTEXT.md`/`GLOSSARY.md` written with the mattpocock skills are
@@ -59,6 +63,15 @@ write tools; one index per repository; determinism) live in
   through `bounded` when it is on PATH, else one at a time under a lock. `scripts/gate` runs
   the push gate detached in its own worktree (`scripts/gate --wait` gives its result): reach
   for it where a command's time limit would cut the gate, as in a cloud session.
+- When extraction changes a caller ID, save a choice with the reference reader and reopen it on the
+  same source with the candidate. Verify the selected handler, original author and survival of pruning.
+- When handler eligibility changes, reopen and prune a legacy choice whose sole provider is an OpenAPI route.
+- Verify a documentary choice against its own operation and server after a same-route handler appears in another service.
+- Exercise a documented host with its full public path, its unprefixed path and a direct handler on a different host.
+- When a saved operation loses its host, check the remaining picker option after inserting an earlier call.
+- Exercise a saved documentary choice across a deployment-only redirect, including a provider that later gains a handler.
+- When multiple deployment sources implement the same provider rule, test each with distinct
+  route aliases for the same handler and with different handlers for the same expression.
 - Whoever changes a file maintains it. A change made for an issue leaves the unit and `tests/it`
   tests of each file it touches under `src/` running every line of that file, the lines it did
   not write included: 100%, or the nearest to it, and each branch and edge case with a test that

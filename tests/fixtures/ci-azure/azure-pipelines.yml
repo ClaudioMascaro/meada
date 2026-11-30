@@ -1,0 +1,9 @@
+steps:
+  - task: Docker@2
+    inputs: {command: buildAndPush, repository: acme/web, Dockerfile: apps/web/Dockerfile, buildContext: apps/web}
+  - task: Docker@2
+    inputs: {command: push, repository: acme/web}
+  - task: Docker@1
+    inputs: {repository: acme/old}
+  - task: Docker@2
+    inputs: {repository: acme/bare}

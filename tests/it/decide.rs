@@ -1,6 +1,3 @@
-//! `meada decide` in human mode (spec #18, ADR 0006): the binary driven through scripted
-//! standard input over the chain fixture's two open items, both in `chain-web`.
-
 use crate::common;
 
 use std::fs;
@@ -13,8 +10,6 @@ use common::{
 };
 use meada::engine::Engine;
 
-/// Runs `meada decide <args>` in `repo` under `lang`, feeding it `stdin`. Returns stdout,
-/// stderr, and whether it succeeded; the repository's path is replaced by `<repo>`.
 fn decide(repo: &Path, lang: &str, args: &[&str], stdin: &str) -> (String, String, bool) {
     let args = [&["decide"], args].concat();
     common::meada(repo, &args, stdin, |c| {
@@ -26,14 +21,12 @@ fn decide(repo: &Path, lang: &str, args: &[&str], stdin: &str) -> (String, Strin
 fn picking_by_number_writes_the_canonical_file_and_the_next_query_replays_it() {
     let (web, _, _) = chain("decide_pick");
 
-    // The health check is the second candidate (gateway), the tracking URL the first (catalog).
     let (stdout, stderr, ok) = decide(&web, "en_US.UTF-8", &[], "2\n1\n");
 
     assert!(ok, "{stderr}");
     assert_golden("chain-web.decide.pick.en.txt", &stdout);
     let written = file(&web).expect("the file is written");
     assert_golden("chain-web.decisions.human.toml", &written);
-    // A cold index of the chain with the file gives the decided export.
     let (cold, _, _) = chain("decide_pick_cold");
     fs::write(cold.join("meada.decisions.toml"), &written).unwrap();
     let export = Engine::open(&cold).unwrap().export().unwrap();
@@ -47,13 +40,11 @@ fn picking_by_number_writes_the_canonical_file_and_the_next_query_replays_it() {
 fn skipping_and_end_of_input_leave_the_rest_undecided() {
     let (web, _, _) = chain("decide_skip");
 
-    // `s` and an empty line skip: nothing is picked, so nothing is written.
     let (stdout, stderr, ok) = decide(&web, "en_US.UTF-8", &[], "s\n\n");
     assert!(ok, "{stderr}");
     assert!(stdout.ends_with("nothing decided\n"), "{stdout}");
     assert_eq!(file(&web), None);
 
-    // Input that ends after the first answer ends the run normally, keeping that answer.
     let (stdout, stderr, ok) = decide(&web, "en_US.UTF-8", &[], "2\n");
     assert!(ok, "{stderr}");
     assert!(
@@ -90,8 +81,6 @@ fn an_answer_out_of_range_asks_again() {
 #[test]
 fn a_new_decision_replaces_the_entry_of_its_call_stale_or_not() {
     let (web, _, _) = chain("decide_replace");
-    // A stale decision for the health check (no `ghost` repository provides it), and a
-    // decision for the tracking URL that stays as it is.
     let stale = "# a comment, not kept\n\
         [[decision]]\nkind = \"dynamic-url\"\n\
         call = \"example.com/chain/web::src/status.ts::track::fetch#0\"\n\
@@ -179,7 +168,11 @@ fn dry_run_prints_the_file_and_writes_nothing() {
         stdout.contains("dry run, meada.decisions.toml would be:\n[[decision]]\n"),
         "{stdout}"
     );
-    assert!(stdout.ends_with("by = \"human\"\n"), "{stdout}");
+    let (_, proposed) = stdout
+        .split_once("dry run, meada.decisions.toml would be:\n")
+        .unwrap();
+    let file_text: toml::Value = toml::from_str(proposed).unwrap();
+    assert!(file_text["decision"].as_array().unwrap().iter().all(|d| d["by"] == toml::Value::String("human".into()) && d["site"].as_str().is_some()));
     assert_eq!(file(&web), None);
 }
 
@@ -215,10 +208,8 @@ fn decided_items_are_not_open_and_a_run_without_open_items_writes_nothing() {
 #[test]
 fn item_redoes_a_decided_call_from_the_core_view_and_the_new_pick_replaces_its_entry() {
     let (web, _, _) = chain("decide_redo");
-    // Health decided for the gateway by a person, tracking for the catalog by a model.
     common::decisions(&web, "chain-web");
 
-    // The decided health check is offered with its candidates as if undecided.
     let (stdout, stderr, ok) = decide(&web, "en_US.UTF-8", &["--item", HEALTH], "1\n");
     assert!(ok, "{stderr}");
     assert!(
@@ -229,20 +220,45 @@ fn item_redoes_a_decided_call_from_the_core_view_and_the_new_pick_replaces_its_e
         )),
         "{stdout}"
     );
-    // The decided tracking URL too; the person's pick replaces the model's entry.
     let (_, stderr, ok) = decide(&web, "en_US.UTF-8", &["--item", TRACK], "2\n");
     assert!(ok, "{stderr}");
-    assert_eq!(
-        file(&web).unwrap(),
-        format!(
-            "[[decision]]\nkind = \"ambiguous-link\"\ncall = \"{HEALTH}\"\n\
-             target = \"example.com/chain/catalog::http::GET::/api/health\"\nby = \"human\"\n\n\
-             [[decision]]\nkind = \"dynamic-url\"\ncall = \"{TRACK}\"\n\
-             target = \"example.com/chain/gateway::http::POST::/api/events\"\nby = \"human\"\n"
-        )
-    );
+    let saved: toml::Value = toml::from_str(&file(&web).unwrap()).unwrap();
+    let rows = saved["decision"].as_array().unwrap();
+    assert_eq!(rows.len(), 2);
+    for (d, call, kind, target, site) in [
+        (
+            &rows[0],
+            HEALTH,
+            "ambiguous-link",
+            "example.com/chain/catalog::http::GET::/api/health",
+            "example.com/chain/catalog::app/api/health/route.ts::GET",
+        ),
+        (
+            &rows[1],
+            TRACK,
+            "dynamic-url",
+            "example.com/chain/gateway::http::POST::/api/events",
+            "example.com/chain/gateway::src/routes.ts::POST /api/events",
+        ),
+    ] {
+        assert_eq!(
+            (
+                d["call"].as_str(),
+                d["kind"].as_str(),
+                d["target"].as_str(),
+                d["site"].as_str(),
+                d["by"].as_str()
+            ),
+            (
+                Some(call),
+                Some(kind),
+                Some(target),
+                Some(site),
+                Some("human")
+            )
+        );
+    }
 
-    // Without `--item`, decided calls stay closed (`search` too, see the test below).
     let (stdout, _, ok) = decide(&web, "en_US.UTF-8", &[], "");
     assert!(ok);
     assert_eq!(stdout, "no open items\n");
@@ -264,7 +280,6 @@ fn messages_follow_lang() {
     assert_golden("chain-web.decide.pick.pt.txt", &stdout);
 }
 
-/// Names `example.com/chain/billing`, which the chain does not have, as a peer of `web`.
 fn add_missing_peer(web: &Path) {
     let toml = web.join("meada.toml");
     let mut src = fs::read_to_string(&toml).unwrap();
@@ -287,7 +302,6 @@ fn list_prints_the_stale_and_waiting_decisions_after_the_open_items() {
 #[test]
 fn list_prints_every_cause_of_a_stale_decision() {
     let (web, _, _) = chain("decide_list_unfit");
-    // Not a candidate, target gone, call gone, item not open: one entry each.
     common::decisions(&web, "chain-web-unfit");
 
     let (stdout, stderr, ok) = decide(&web, "en_US.UTF-8", &["--list"], "");
@@ -320,7 +334,6 @@ fn prune_removes_exactly_the_stale_entries_and_keeps_those_waiting() {
     assert_golden("chain-web.decide.prune.en.txt", &stdout);
     assert_golden("chain-web.decisions.pruned.toml", &file(&web).unwrap());
 
-    // Nothing is stale any more: a second run leaves the file as it is.
     let (stdout, _, ok) = decide(&web, "en_US.UTF-8", &["--prune"], "");
     assert!(ok);
     assert_eq!(stdout, "nothing to prune\n");
@@ -362,13 +375,10 @@ fn prune_does_not_combine_with_the_other_flags() {
     }
 }
 
-/// What a run that can save prints, after `meada: `, for a linked decisions file.
 #[cfg(unix)]
 const LINKED: &str = "<repo>/meada.decisions.toml: a symbolic link; \
     Meada writes this file in the repository root only";
 
-/// Moves `web`'s `meada.decisions.toml` out of the repository, beside it, and makes the name a
-/// symbolic link to it. Returns the link and its target.
 #[cfg(unix)]
 fn link_out(web: &Path) -> (PathBuf, PathBuf) {
     let link = web.join("meada.decisions.toml");
@@ -378,8 +388,6 @@ fn link_out(web: &Path) -> (PathBuf, PathBuf) {
     (link, target)
 }
 
-/// The link is still a link, its target holds `before` (`None`: there is none), and no
-/// temporary file was left beside the name.
 #[cfg(unix)]
 fn untouched(web: &Path, (link, target): &(PathBuf, PathBuf), before: Option<&[u8]>) {
     let meta = fs::symlink_metadata(link).unwrap();
@@ -392,7 +400,6 @@ fn untouched(web: &Path, (link, target): &(PathBuf, PathBuf), before: Option<&[u
 #[test]
 fn every_mode_that_can_save_refuses_a_linked_decisions_file_and_leaves_it_alone() {
     let (web, _, _) = chain("decide_linked");
-    // A stale and a waiting entry: each mode below has something to save.
     common::decisions(&web, "chain-web-stale-and-waiting");
     add_missing_peer(&web);
     let linked = link_out(&web);
@@ -404,7 +411,6 @@ fn every_mode_that_can_save_refuses_a_linked_decisions_file_and_leaves_it_alone(
         (&["--prune"], ""),
     ] {
         let (stdout, stderr, ok) = decide(&web, "en_US.UTF-8", args, stdin);
-        // Refused before the first question.
         assert!(!ok, "{args:?}");
         assert_eq!(
             (stdout.as_str(), stderr),
@@ -427,7 +433,6 @@ fn every_mode_that_can_save_refuses_a_linked_decisions_file_and_leaves_it_alone(
 #[test]
 fn the_refusal_of_a_linked_decisions_file_does_not_depend_on_what_the_run_would_save() {
     let (web, _, _) = chain("decide_linked_nothing");
-    // Every item decided and none stale: neither run would write.
     common::decisions(&web, "chain-web");
     let linked = link_out(&web);
     let before = fs::read(&linked.1).unwrap();
@@ -442,7 +447,6 @@ fn the_refusal_of_a_linked_decisions_file_does_not_depend_on_what_the_run_would_
         untouched(&web, &linked, Some(&before));
     }
 
-    // A dangling link reads as no file, so both items are open again: still refused.
     fs::remove_file(&linked.1).unwrap();
     for args in [&[][..], &["--prune"]] {
         assert_eq!(
@@ -606,4 +610,140 @@ export function Count(url: string) {
     let exactly_five = block(read(&["--list"]).0, call);
     assert_eq!(choices(exactly_five.clone()).len(), 5);
     assert!(!exactly_five.contains(" more."), "{exactly_five}");
+}
+
+#[test]
+fn provider_discovery_leads_to_the_saved_record_after_caller_deletion() {
+    let (web, _, catalog) = chain("decide_provider_diff");
+    let (_, err, ok) = decide(&web, "en", &["--item", HEALTH], "1\n");
+    assert!(ok, "{err}");
+    let saved = file(&web).unwrap();
+    let route = catalog.join("app/api/health/route.ts");
+    fs::write(
+        &route,
+        fs::read_to_string(&route)
+            .unwrap()
+            .replace("\"ok\"", "\"changed\""),
+    )
+    .unwrap();
+    let (out, err, ok) = decide(&catalog, "en", &["--list", "--changes", "uncommitted"], "");
+    assert!(
+        ok && out.contains(HEALTH) && out.contains("chain-web"),
+        "{out}\n{err}"
+    );
+    for deleted in [false, true] {
+        if deleted {
+            fs::remove_file(web.join("src/status.ts")).unwrap();
+        }
+        let (out, err, ok) = decide(&web, "en", &["--list", "--item", HEALTH], "");
+        assert!(
+            ok && out.contains("example.com/chain/catalog::app/api/health/route.ts::GET")
+                && out.contains("human"),
+            "{out}\n{err}"
+        );
+        if deleted {
+            assert!(out.contains("gone"), "{out}");
+        }
+        assert_eq!(file(&web).unwrap(), saved);
+    }
+}
+
+#[test]
+fn review_diff_reopens_a_saved_call_when_a_new_peer_serves_the_route() {
+    let (web, _, catalog) = chain("review_diff_new_peer");
+    let (_, err, ok) = decide(&web, "en", &["--item", HEALTH], "1\n");
+    assert!(ok, "{err}");
+    let saved = file(&web).unwrap();
+    common::commit_all(&web, "record the handler");
+    let extra = catalog.with_file_name("extra");
+    if extra.exists() {
+        fs::remove_dir_all(&extra).unwrap();
+    }
+    common::git(
+        &web,
+        &[
+            "clone",
+            "-q",
+            "--local",
+            catalog.to_str().unwrap(),
+            extra.to_str().unwrap(),
+        ],
+    );
+    common::git(
+        &extra,
+        &[
+            "remote",
+            "set-url",
+            "origin",
+            "https://example.com/chain/extra.git",
+        ],
+    );
+    let manifest = web.join("meada.toml");
+    let mut config = fs::read_to_string(&manifest).unwrap();
+    config.push_str("\n[[peer]]\nrepo = \"example.com/chain/extra\"\n");
+    fs::write(manifest, config).unwrap();
+    for range in ["uncommitted", "HEAD~1..HEAD"] {
+        if range != "uncommitted" {
+            common::commit_all(&web, "declare another provider");
+        }
+        let export: serde_json::Value =
+            serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
+        let links: Vec<_> = export["links"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|l| l["consumer"] == HEALTH)
+            .collect();
+        assert_eq!(links.len(), 3);
+        assert!(links.iter().all(|l| l["level"] == "ambiguous"));
+        let (out, err, ok) = decide(&web, "en", &["--list", "--changes", range], "");
+        assert!(
+            ok && out.matches(HEALTH).count() == 1
+                && out.contains("[human]")
+                && out.contains("evidence")
+                && out.contains("example.com/chain/web (<repo>)"),
+            "{range}: {out} {err}"
+        );
+        assert_eq!(file(&web).unwrap(), saved);
+    }
+    fs::write(web.join("README.txt"), "outside the call\n").unwrap();
+    let (out, err, ok) = decide(&web, "en", &["--list", "--changes", "uncommitted"], "");
+    assert!(ok && !out.contains(HEALTH), "{out} {err}");
+}
+
+#[test]
+fn review_diff_reports_a_discovered_consumer_with_unreadable_decisions() {
+    let (web, _, catalog) = chain("review_diff_unreadable");
+    let (_, err, ok) = decide(&web, "en", &["--item", HEALTH], "1\n");
+    assert!(ok, "{err}");
+    let route = catalog.join("app/api/health/route.ts");
+    fs::write(
+        &route,
+        fs::read_to_string(&route)
+            .unwrap()
+            .replace("\"ok\"", "\"changed\""),
+    )
+    .unwrap();
+    let inspect = || decide(&catalog, "en", &["--list", "--changes", "uncommitted"], "");
+    let (out, err, ok) = inspect();
+    assert!(
+        ok && out.contains(HEALTH) && out.contains("[human]"),
+        "{out} {err}"
+    );
+    let unrelated = fixture_repo(
+        "review_diff_unreadable",
+        "base-url-mono",
+        Some("https://example.com/unrelated.git"),
+    );
+    fs::write(unrelated.join("meada.decisions.toml"), "[bad").unwrap();
+    fs::write(web.join("meada.decisions.toml"), "[bad").unwrap();
+    let (out, err, ok) = inspect();
+    assert!(
+        ok && out.contains("inconclusive")
+            && out.contains(web.to_str().unwrap())
+            && out.contains("meada.decisions.toml"),
+        "{out} {err}"
+    );
+    assert!(!out.contains(unrelated.to_str().unwrap()), "{out}");
+    assert_eq!(file(&web).as_deref(), Some("[bad"));
 }

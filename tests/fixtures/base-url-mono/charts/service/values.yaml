@@ -1,0 +1,3 @@
+app:
+  image: {repository: ghcr.io/acme/service-c}
+  ingress: {enabled: true, hosts: [{host: service.example.com}]}

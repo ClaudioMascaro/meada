@@ -66,6 +66,8 @@ amended for it (2 and 4) and one was added (6).
    them alone. The same tree at another commit gives the same links at the same levels, with
    another `(indexed <commit>)` in the reason and a `ref mismatch` flag that follows it.)
 
+The proposed [local-history rule for legacy HTTP decisions](0030-local-history-for-legacy-decisions.md) describes a further input to invariant 6 when a tracked call ordinal may have been reused.
+
 ## Consequences
 
 - Features that need a model (summaries, naming clusters with prose) live outside indexing, as

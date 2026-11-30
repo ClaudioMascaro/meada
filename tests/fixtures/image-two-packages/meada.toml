@@ -1,0 +1,6 @@
+[[helm_image]]
+key = "image"
+[[helm_host]]
+key = "ingress.hosts"
+[[helm_env]]
+key = "env"   # a name-to-value mapping or a Kubernetes env list

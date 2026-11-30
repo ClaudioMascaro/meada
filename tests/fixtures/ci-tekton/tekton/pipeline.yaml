@@ -1,0 +1,10 @@
+apiVersion: tekton.dev/v1
+kind: Pipeline
+spec:
+  tasks:
+    - name: build
+      taskRef: {name: kaniko}
+      params:
+        - {name: IMAGE, value: registry.example.com/acme/web:latest}
+        - {name: CONTEXT, value: apps/web}
+        - {name: DOCKERFILE, value: apps/web/Dockerfile}

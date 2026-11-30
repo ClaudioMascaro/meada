@@ -37,7 +37,6 @@ pub enum Absent {
 }
 
 impl Absent {
-    /// Every side, so a test reads every orphan line.
     #[cfg(test)]
     const ALL: [Absent; 7] = [
         Absent::Use,
@@ -49,7 +48,6 @@ impl Absent {
         Absent::Matcher,
     ];
 
-    /// The side in English, pt-BR and Spanish.
     fn words(self) -> (&'static str, &'static str, &'static str) {
         match self {
             Absent::Use => ("use", "uso", "uso"),
@@ -73,7 +71,6 @@ pub enum Scope<'a> {
 }
 
 impl<'a> Scope<'a> {
-    /// The scope of the orphan lines of a workspace whose index contents are `exports`.
     pub(crate) fn of(exports: &'a [crate::index::Export]) -> Self {
         match exports {
             [one] => Scope::Repository(&one.repository),
@@ -82,7 +79,6 @@ impl<'a> Scope<'a> {
     }
 }
 
-/// An orphan line in English, pt-BR and Spanish: the one place every orphan line names its scope.
 fn orphan(contract: &str, absent: Absent, scope: Scope, place: &str) -> (String, String, String) {
     let (en, pt, es) = absent.words();
     let (en_in, pt_in, es_in) = match scope {
@@ -258,6 +254,38 @@ pub enum Msg<'a> {
     /// symbols, no calls.
     FileMisparsed {
         path: &'a str,
+    },
+    /// A Client declaration (`[[channel_client]]`) whose `call` no call of the repository
+    BaseUrlUnpaired {
+        variable: &'a str,
+        cause: &'a crate::image::pairing::Unpaired,
+    },
+    BuilderNoImage {
+        at: &'a str,
+        input: &'a str,
+    },
+    BuilderNoDockerfile {
+        at: &'a str,
+        dockerfile: &'a str,
+    },
+    ImagePackages {
+        image: &'a str,
+        packages: &'a str,
+    },
+    DockerfileSourceMissing {
+        dockerfile: &'a str,
+        source: &'a str,
+    },
+    TemplateNames {
+        at: &'a str,
+        names: &'a str,
+    },
+    ChartRunsNoCode {
+        chart: &'a str,
+    },
+    /// resolves to: it makes no side.
+    ChannelClientUnmatched {
+        call: &'a str,
     },
     /// A Backstage plugin whose `pluginId` Meada cannot read (#615): its routers stay at the root.
     BackstageUnmounted {
@@ -1420,6 +1448,22 @@ pub enum Msg<'a> {
     Decide,
     DecideItemHelp,
     DecideDryRunHelp,
+    DecideChangesHelp,
+    DecideMovePrompt,
+    DecideMoveSaved,
+    DecideStored,
+    DecideCurrent,
+    DecideNoBaseline,
+    DecideUnreadableConsumer,
+    DecideBaselinePeer,
+    DecideWaitingPeer,
+    DecideConfirm,
+    DecideReconcile,
+    DecideReviewChanged,
+    DecideIncompleteCaller,
+    DecideChangedCaller,
+    DecideChangedEvidence,
+    DecideChangedHandler,
     DecideListHelp,
     DecidePruneHelp,
     DecidePruned(usize),
@@ -1430,6 +1474,7 @@ pub enum Msg<'a> {
     DecideNothingToPrune,
     DecideNoItems,
     DecideUnknownItem(&'a str),
+    DocumentedHttpContract,
     DecideNoCandidates,
     /// The line of an open item's block that names why value flow stopped at its URL (#801).
     ItemLimit(&'a crate::lang::Limit),
@@ -1631,7 +1676,6 @@ impl Msg<'_> {
     pub fn text(&self) -> String {
         use meada_core::msg::Msg as Core;
         let lang = meada_core::msg::lang();
-        // `Lang` is non_exhaustive: a language this catalog lacks reads English.
         let pick = |en: String, pt_br: String, es: String| match lang {
             Lang::Pt => pt_br,
             Lang::Es => es,
@@ -2117,6 +2161,151 @@ impl Msg<'_> {
                 format!("{path}: left out, the grammar misreads it: no symbols or calls"),
                 format!("{path}: deixado de fora, a gramática o lê errado: sem símbolos nem chamadas"),
                 format!("{path}: dejado fuera, la gramática lo lee mal: sin símbolos ni llamadas"),
+            ),
+            Msg::BaseUrlUnpaired { variable, cause } => {
+                use crate::image::pairing::Unpaired;
+                match cause {
+                    Unpaired::Disagree { env } => pick(
+                        format!(
+                            "Base URL {variable}: charts disagree on the host or path in {env}"
+                        ),
+                        format!(
+                            "URL base {variable}: os charts divergem sobre o host ou caminho em {env}"
+                        ),
+                        format!(
+                            "URL base {variable}: los charts difieren en el host o la ruta en {env}"
+                        ),
+                    ),
+                    Unpaired::Unlisted { env, host } => pick(
+                        format!("Base URL {variable}: no chart lists {host} in {env}"),
+                        format!("URL base {variable}: nenhum chart lista {host} em {env}"),
+                        format!("URL base {variable}: ningún chart enumera {host} en {env}"),
+                    ),
+                    Unpaired::ListedTwice { env, host, charts } => {
+                        let charts = charts.join(", ");
+                        pick(
+                            format!(
+                                "Base URL {variable}: several charts list {host} in {env} ({charts})"
+                            ),
+                            format!(
+                                "URL base {variable}: vários charts listam {host} em {env} ({charts})"
+                            ),
+                            format!(
+                                "URL base {variable}: varios charts enumeran {host} en {env} ({charts})"
+                            ),
+                        )
+                    }
+                    Unpaired::ProviderLacks { env, chart } => pick(
+                        format!("Base URL {variable}: chart {chart} has no values file for {env}"),
+                        format!(
+                            "URL base {variable}: o chart {chart} não tem arquivo de valores para {env}"
+                        ),
+                        format!(
+                            "URL base {variable}: el chart {chart} carece de archivo de valores para {env}"
+                        ),
+                    ),
+                    Unpaired::Apart { dirs } => {
+                        let dirs = dirs.join(", ");
+                        pick(
+                            format!(
+                                "Base URL {variable}: chart environments resolve to different directories or paths ({dirs})"
+                            ),
+                            format!(
+                                "URL base {variable}: os ambientes dos charts resolvem para diretórios ou caminhos diferentes ({dirs})"
+                            ),
+                            format!(
+                                "URL base {variable}: los entornos de los charts resuelven a directorios o rutas diferentes ({dirs})"
+                            ),
+                        )
+                    }
+                    Unpaired::Incomplete { file } => pick(
+                        format!("Base URL {variable}: chart evidence in {file} exceeds the storage limit"),
+                        format!("URL base {variable}: a evidência do chart em {file} excede o limite de armazenamento"),
+                        format!("URL base {variable}: la evidencia del chart en {file} excede el límite de almacenamiento"),
+                    ),
+                    Unpaired::NoHost => pick(
+                        format!("Base URL {variable}: the chart values give no literal host"),
+                        format!(
+                            "URL base {variable}: os valores do chart não fornecem host literal"
+                        ),
+                        format!(
+                            "URL base {variable}: los valores del chart carecen de un host literal"
+                        ),
+                    ),
+                    Unpaired::Infrastructure => pick(
+                        format!(
+                            "Base URL {variable}: a workload supplies an unread or different base URL"
+                        ),
+                        format!(
+                            "URL base {variable}: um workload fornece uma URL base ilegível ou diferente"
+                        ),
+                        format!(
+                            "URL base {variable}: una carga de trabajo proporciona una URL base ilegible o diferente"
+                        ),
+                    ),
+                    Unpaired::Peer => pick(
+                        format!("Base URL {variable}: a peer names this variable as base_url_env"),
+                        format!("URL base {variable}: um peer declara a variável em base_url_env"),
+                        format!("URL base {variable}: un peer declara la variable en base_url_env"),
+                    ),
+                    Unpaired::Uncertain { missing, image } => pick(
+                        format!(
+                            "Base URL {variable}: image {image} lacks declared {missing} evidence"
+                        ),
+                        format!(
+                            "URL base {variable}: a imagem {image} carece de evidência declarada de {missing}"
+                        ),
+                        format!(
+                            "URL base {variable}: la imagen {image} carece de evidencia declarada de {missing}"
+                        ),
+                    ),
+                    Unpaired::NoDirectory { image } => pick(
+                        format!(
+                            "Base URL {variable}: the build for {image} has no single provider directory"
+                        ),
+                        format!(
+                            "URL base {variable}: o build de {image} não identifica um único diretório provedor"
+                        ),
+                        format!(
+                            "URL base {variable}: la compilación de {image} no identifica un único directorio proveedor"
+                        ),
+                    ),
+                }
+            }
+            Msg::BuilderNoImage { at, input } => pick(
+                format!("Builder {at} lacks image input {input}"),
+                format!("O builder {at} não recebeu a entrada de imagem {input}"),
+                format!("Al builder {at} le falta la entrada de imagen {input}"),
+            ),
+            Msg::BuilderNoDockerfile { at, dockerfile } => pick(
+                format!("Builder {at} cannot find Dockerfile {dockerfile}"),
+                format!("O builder {at} não encontrou o Dockerfile {dockerfile}"),
+                format!("El builder {at} no encontró el Dockerfile {dockerfile}"),
+            ),
+            Msg::ImagePackages { image, packages } => pick(
+                format!("Image {image} is built from several packages ({packages})"),
+                format!("A imagem {image} é construída a partir de vários pacotes ({packages})"),
+                format!("La imagen {image} se construye desde varios paquetes ({packages})"),
+            ),
+            Msg::DockerfileSourceMissing { dockerfile, source } => pick(
+                format!("Dockerfile {dockerfile} copies a missing local source ({source})"),
+                format!("O Dockerfile {dockerfile} copia uma origem local ausente ({source})"),
+                format!("El Dockerfile {dockerfile} copia un origen local ausente ({source})"),
+            ),
+            Msg::TemplateNames { at, names } => pick(
+                format!("Builder {at} matches several literal image names ({names})"),
+                format!("O builder {at} corresponde a várias imagens literais ({names})"),
+                format!("El builder {at} coincide con varias imágenes literales ({names})"),
+            ),
+            Msg::ChartRunsNoCode { chart } => pick(
+                format!("The images of chart {chart} reach no code"),
+                format!("As imagens do chart {chart} não alcançam código"),
+                format!("Las imágenes del chart {chart} no llegan a ningún código"),
+            ),
+            Msg::ChannelClientUnmatched { call } => pick(
+                format!("meada.toml channel_client {call}: no call of the repository resolves to it, so it makes no channel side"),
+                format!("meada.toml channel_client {call}: nenhuma chamada do repositório resolve para ele, então ele não faz lado de canal"),
+                format!("meada.toml channel_client {call}: ninguna llamada del repositorio resuelve a él, así que no hace lado de canal"),
             ),
             Msg::BackstageUnmounted { site } => pick(
                 format!("{site}: Backstage plugin whose pluginId is neither a string literal nor a const of its file bound to one: its routes stay at the root, not under /api/<pluginId>"),
@@ -5275,6 +5464,22 @@ impl Msg<'_> {
                 "Imprime las decisiones que la ejecución escribiría y deja el archivo como está."
                     .into(),
             ),
+            Msg::DecideChangesHelp => pick("Inspect saved choices affected by uncommitted changes or BASE..HEAD".into(), "Inspeciona escolhas salvas afetadas por mudanças uncommitted ou BASE..HEAD".into(), "Inspecciona decisiones guardadas afectadas por cambios uncommitted o BASE..HEAD".into()),
+            Msg::DecideStored => pick("stored".into(), "salvo".into(), "guardado".into()),
+            Msg::DecideCurrent => pick("current".into(), "atual".into(), "actual".into()),
+            Msg::DecideNoBaseline => pick("inconclusive: no baseline for".into(), "inconclusivo: sem revisão de base para".into(), "inconcluso: sin revisión base para".into()),
+            Msg::DecideUnreadableConsumer => pick("inconclusive: unreadable consumer decisions".into(), "inconclusivo: decisões ilegíveis no consumidor".into(), "inconcluso: decisiones ilegibles del consumidor".into()),
+            Msg::DecideBaselinePeer => pick("inconclusive: baseline peer".into(),"inconclusivo: repositório par da base".into(),"inconcluso: repositorio par de la base".into()),
+            Msg::DecideWaitingPeer => pick("waiting".into(),"aguardando".into(),"en espera".into()),
+            Msg::DecideMoveSaved => pick("Handler move recorded.".into(), "Mudança de handler registrada.".into(), "Traslado del handler registrado.".into()),
+            Msg::DecideMovePrompt => pick("m NUMBER records a shared handler move".into(), "m NÚMERO registra uma mudança de handler compartilhada".into(), "m NÚMERO registra un traslado de handler compartido".into()),
+            Msg::DecideConfirm => pick("Type yes to confirm:".into(), "Digite yes para confirmar:".into(), "Escriba yes para confirmar:".into()),
+            Msg::DecideReconcile => pick("Reconcile these saved caller IDs together?".into(), "Reconciliar estes IDs de chamadas salvas em conjunto?".into(), "¿Conciliar juntos estos ID de llamadas guardadas?".into()),
+            Msg::DecideIncompleteCaller => pick("inconclusive: historical caller evidence unavailable".into(), "inconclusivo: histórico da chamada indisponível".into(), "inconcluso: historial de la llamada no disponible".into()),
+            Msg::DecideChangedCaller => pick("caller changed".into(), "a chamada mudou".into(), "cambió la llamada".into()),
+            Msg::DecideChangedEvidence => pick("eligible handlers or routing evidence changed".into(), "os handlers elegíveis ou a evidência de roteamento mudaram".into(), "cambiaron los handlers elegibles o la evidencia de enrutamiento".into()),
+            Msg::DecideChangedHandler => pick("selected handler changed".into(), "o handler escolhido mudou".into(), "cambió el handler elegido".into()),
+            Msg::DecideReviewChanged => pick("caller, eligible handlers or provider evidence changed".into(), "a chamada, os handlers elegíveis ou a evidência do provedor mudaram".into(), "cambiaron la llamada, los handlers elegibles o la evidencia del proveedor".into()),
             Msg::DecideListHelp => pick(
                 "Print the open items; neither ask nor write.".into(),
                 "Imprime os itens abertos; não pergunta nem grava.".into(),
@@ -5325,6 +5530,7 @@ impl Msg<'_> {
                 format!("`{id}` não é um item aberto nem decidido deste repositório"),
                 format!("`{id}` no es un elemento abierto ni decidido de este repositorio"),
             ),
+            Msg::DocumentedHttpContract => pick("documented HTTP contract".into(), "contrato HTTP documentado".into(), "contrato HTTP documentado".into()),
             Msg::DecideNoCandidates => pick(
                 "no candidate fits; skipped".into(),
                 "nenhum candidato serve; pulado".into(),
@@ -6057,8 +6263,6 @@ impl Msg<'_> {
     }
 }
 
-/// The `, confidence 0.80` part of a proposal line, in English, pt-BR and Spanish; empty without
-/// one.
 fn confidence_of(confidence: Option<f64>) -> (String, String, String) {
     match confidence {
         Some(c) => (
@@ -6070,7 +6274,6 @@ fn confidence_of(confidence: Option<f64>) -> (String, String, String) {
     }
 }
 
-/// The half of the signing key pair a message names, in English, pt-BR and Spanish.
 #[cfg(feature = "accounts")]
 fn half_of(private: bool) -> (&'static str, &'static str, &'static str) {
     match private {
@@ -6083,8 +6286,6 @@ fn half_of(private: bool) -> (&'static str, &'static str, &'static str) {
 mod tests {
     use super::{Absent, Scope, orphan};
 
-    /// Every orphan line names the scope its absence holds in, in every language: the
-    /// workspace, or the repository of a workspace of one (ADR 0020, "The bound of an answer").
     #[test]
     fn every_orphan_line_names_its_scope_in_every_language() {
         let place = "main.tf:4 aws_s3_bucket.unused (root .)";

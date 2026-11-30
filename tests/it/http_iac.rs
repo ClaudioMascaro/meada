@@ -1,5 +1,3 @@
-//! Service and Ingress HTTP routing uses indexed infrastructure and workload code (#665).
-
 use crate::common::{assert_golden, fixture_repo};
 use meada::engine::{Direction, Engine, Start};
 use std::path::PathBuf;
@@ -26,6 +24,13 @@ fn http_base_urls_follow_services_and_ingress_to_the_running_repository() {
     let exported = engine.export().unwrap();
     let data: serde_json::Value = serde_json::from_str(&exported).unwrap();
     let links = data["links"].as_array().unwrap();
+    assert!(links.iter().any(|l| {
+        l["consumer"]
+            .as_str()
+            .is_some_and(|c| c.contains("::directOrders::"))
+            && l["level"] == "exact"
+            && l["provider"] == "example.com/http-iac/server::app/orders/route.ts::GET"
+    }));
     assert_eq!(links.len(), 4, "{links:#?}");
     for link in links
         .iter()
@@ -94,7 +99,6 @@ fn ingress_rewrites_unknown_backends_and_longer_unread_mounts_do_not_guess() {
         assert_eq!(found.len(), 2, "{name}: {found:#?}");
         assert!(found.iter().all(|l| !l["consumer"].as_str().unwrap().contains("::publicOrders::")), "{name}: {found:#?}");
     }
-    // Without a pathType, each controller decides how a path matches: an unread mount too.
     std::fs::write(
         &path,
         original.replace("            pathType: Prefix\n", ""),
@@ -160,7 +164,6 @@ fn service_selection_keeps_every_label_namespace_and_evaluation_root() {
         .split("---\n")
         .find(|s| s.contains("name: orders, namespace: shop") && s.contains("kind: Deployment"))
         .unwrap();
-    // Same labels in a different namespace never satisfy the selector.
     std::fs::write(
         deploy.join("workloads.yaml"),
         source.replace(
@@ -180,7 +183,6 @@ fn service_selection_keeps_every_label_namespace_and_evaluation_root() {
             .unwrap()
             .contains("::directOrders::")
     );
-    // A matching workload in a separate evaluation root cannot complete this Service either.
     std::fs::create_dir(deploy.join("unrelated")).unwrap();
     std::fs::write(
         deploy.join("unrelated/server.yaml"),
@@ -221,6 +223,124 @@ fn http_infrastructure_queries_match_full_reads_of_the_same_workspace() {
 }
 
 #[test]
+fn changing_an_independent_sidecar_image_does_not_reopen_a_handler_choice() {
+    use crate::common::{git, meada};
+    let (client, deploy, server) = workspace("http_iac_sidecar_choice");
+    let workflow = server.join(".github/workflows/build.yml");
+    let mut builds = std::fs::read_to_string(&workflow).unwrap();
+    for image in ["helper", "utility"] {
+        builds.push_str(&format!("      - uses: docker/build-push-action@v6\n        with:\n          tags: ghcr.io/http-iac/{image}:v1\n"));
+    }
+    std::fs::write(workflow, builds).unwrap();
+    std::fs::write(server.join("meada.toml"), "[serve]\nhosts = ['orders']\n").unwrap();
+    std::fs::write(server.join("second.ts"), "import express from 'express'; const app = express(); app.get('/orders', (req,res)=>res.json({}));\n").unwrap();
+    std::fs::write(
+        client.join("internal.ts"),
+        "export function listOrders() {return fetch('http://orders/orders');}\n",
+    )
+    .unwrap();
+    let path = deploy.join("workloads.yaml");
+    let source = std::fs::read_to_string(&path).unwrap().replace("ghcr.io/http-iac/server:v1", "ghcr.io/http-iac/server:v1\n          ports: [{containerPort: 3000}]\n        - name: telemetry\n          image: ghcr.io/http-iac/helper:v1\n          ports: [{containerPort: 9090}]");
+    std::fs::write(&path, &source).unwrap();
+    for root in [&client, &deploy, &server] {
+        git(root, &["add", "."]);
+        git(
+            root,
+            &["commit", "-qm", "add the independent telemetry image"],
+        );
+    }
+    let id = "example.com/http-iac/client::internal.ts::listOrders::fetch#0";
+    let site = "example.com/http-iac/server::app/orders/route.ts::GET";
+    let (prompt, err, ok) = meada(&client, &["decide", "--item", id], "1\n", |_| {});
+    assert!(ok && prompt.contains(site), "{prompt} {err}");
+    let saved = client.join("meada.decisions.toml");
+    let before = std::fs::read(&saved).unwrap();
+    for image in ["http-iac/utility", "external/telemetry", "http-iac/server"] {
+        std::fs::write(&path, source.replace("http-iac/helper", image)).unwrap();
+        let rows = links(&client);
+        let matching = rows
+            .iter()
+            .filter(|l| l["consumer"] == id)
+            .collect::<Vec<_>>();
+        assert_eq!(matching.len(), 1, "{matching:?}");
+        assert_eq!(matching[0]["level"], "decided");
+        assert_eq!(matching[0]["provider"], site);
+        assert_eq!(matching[0]["by"], "human");
+        let (review, err, ok) = meada(
+            &deploy,
+            &["decide", "--list", "--changes", "uncommitted"],
+            "",
+            |_| {},
+        );
+        assert!(ok && !review.contains(id), "{review} {err}");
+        assert_eq!(std::fs::read(&saved).unwrap(), before);
+    }
+}
+
+#[test]
+fn an_express_factory_exposes_only_its_proven_returned_handler() {
+    use crate::common::meada;
+    let (client, _, server) = workspace("http_factory_handler");
+    std::fs::create_dir(server.join("factories")).unwrap();
+    std::fs::write(
+        server.join("factories/index.ts"),
+        "export { make } from './list';\n",
+    )
+    .unwrap();
+    let implementation = server.join("factories/list.ts");
+    let source = "export function make(opts) { const label = opts.value; return async (req, res) => res.json(label); }\n";
+    std::fs::write(&implementation, source).unwrap();
+    std::fs::write(server.join("routes.ts"), "import express from 'express'; import * as factories from './factories'; const app = express(); app.get('/orders', factories.make({value: 'active'}));\n").unwrap();
+    let id = "example.com/http-iac/client::client.ts::workloadOrders::fetch#0";
+    let site = "example.com/http-iac/server::factories/list.ts::make.GET /orders";
+    let list = || {
+        let (output, error, ok) = meada(&client, &["decide", "--list", "--item", id], "", |_| {});
+        assert!(ok, "{error}");
+        output
+    };
+    let offers = list();
+    assert!(offers.contains(site) && offers.contains("2)"), "{offers}");
+    let (_, error, ok) = meada(&client, &["decide", "--item", id], "2\n", |_| {});
+    assert!(ok, "{error}");
+    let rows = links(&client);
+    let picked = rows
+        .iter()
+        .filter(|l| l["consumer"] == id)
+        .collect::<Vec<_>>();
+    assert_eq!(picked.len(), 1);
+    assert_eq!(picked[0]["provider"], site);
+    assert_eq!(picked[0]["level"], "decided");
+    let saved = client.join("meada.decisions.toml");
+    let original = std::fs::read(&saved).unwrap();
+    for unsupported in [
+        source.replace("export function", "export async function"),
+        source.replace(
+            "const label",
+            "if (opts.redirect) return opts.handler; const label",
+        ),
+        source.replace("return async", "if (label) return async"),
+    ] {
+        std::fs::write(&implementation, unsupported).unwrap();
+        let engine = Engine::open(&client).unwrap();
+        let items = engine.open_items().unwrap();
+        let mut reopened = items.iter().filter(|item| item.id == id);
+        let item = reopened.next().unwrap();
+        assert!(reopened.next().is_none());
+        assert_eq!(item.candidates.len(), 1);
+        assert_eq!(
+            item.candidates[0].site,
+            "example.com/http-iac/server::app/orders/route.ts::GET"
+        );
+        assert!(
+            !links(&client)
+                .iter()
+                .any(|l| l["consumer"] == id && l["level"] == "decided")
+        );
+        assert_eq!(std::fs::read(&saved).unwrap(), original);
+    }
+}
+
+#[test]
 fn a_valid_runner_decision_selects_the_repository_used_by_http() {
     use crate::common::git;
     let (client, deploy, server) = workspace("http_iac_runner_choice");
@@ -250,7 +370,6 @@ fn a_valid_runner_decision_selects_the_repository_used_by_http() {
     );
     git(&other, &["add", "."]);
     git(&other, &["commit", "-qm", "second literal builder"]);
-    // A raw ambiguity cannot invent which repository runs the Service's workload.
     let before = links(&client);
     assert_eq!(before.len(), 1, "{before:#?}");
     assert!(
@@ -324,7 +443,6 @@ fn an_unread_environment_base_blocks_guessing_and_an_explicit_override_wins() {
             .iter()
             .all(|l| !l["consumer"].as_str().unwrap().contains("::secretOrders::"))
     );
-    // An explicit name in that container overrides the unread envFrom prefix.
     std::fs::write(
         deploy.join("workloads.yaml"),
         changed.replace(
@@ -467,8 +585,6 @@ fn a_declared_host_keeps_its_link_when_no_service_or_ingress_reaches_code() {
         "export function internalOrders() {\n  return fetch('http://orders/orders');\n}\n",
     )
     .unwrap();
-    // The Service selects no workload, and the Ingress of the other declared host has a path
-    // type Meada does not read: neither reaches code, so `[serve] hosts` answers as before.
     let source = std::fs::read_to_string(deploy.join("workloads.yaml")).unwrap();
     std::fs::write(
         deploy.join("workloads.yaml"),
@@ -501,8 +617,6 @@ fn a_declared_host_keeps_its_link_when_no_service_or_ingress_reaches_code() {
     }
 }
 
-/// Overlays of one base repeat its Ingress per environment: one provider behind every copy is
-/// no ambiguity, while a route as long that reaches no code still is.
 #[test]
 fn overlays_repeating_one_route_to_one_provider_leave_it_inferred() {
     let (client, deploy, _) = workspace("http_iac_overlays");
@@ -540,4 +654,114 @@ fn overlays_repeating_one_route_to_one_provider_leave_it_inferred() {
     let source = std::fs::read_to_string(&path).unwrap();
     std::fs::write(&path, format!("{source}          - path: /store/(.*)\n            pathType: Prefix\n            backend:\n              service: {{name: orders, port: {{number: 8080}}}}\n")).unwrap();
     assert_eq!(public(&links(&client)), "ambiguous");
+}
+
+#[test]
+fn a_root_host_does_not_claim_another_units_handler_on_ordinary_fallback() {
+    let repo = fixture_repo(
+        "http_iac_ordinary_host_scope",
+        "base-url-mono",
+        Some("https://example.com/acme/mono.git"),
+    );
+    std::fs::write(
+        repo.join("meada.toml"),
+        "[serve]\nhosts = [\"b.example.com\"]\n",
+    )
+    .unwrap();
+    let literal = || {
+        links(&repo)
+            .into_iter()
+            .filter(|l| l["consumer"].as_str().unwrap().contains("::literalHost::"))
+            .collect::<Vec<_>>()
+    };
+    assert!(literal().iter().all(|l| l["level"] != "exact"));
+    std::fs::write(repo.join("openapi.yaml"), "openapi: 3.0.0\nservers:\n  - url: https://b.example.com\npaths:\n  /run:\n    post:\n      responses:\n        '200': {description: ok}\n").unwrap();
+    assert!(literal().iter().all(|l| l["level"] != "exact"));
+}
+
+#[test]
+fn an_unscoped_host_cannot_jump_between_independent_route_roots() {
+    let repo = fixture_repo(
+        "http_iac_unscoped_units",
+        "ts-basic",
+        Some("https://example.com/acme/mono.git"),
+    );
+    std::fs::create_dir(repo.join("services")).unwrap();
+    std::fs::write(
+        repo.join("package.json"),
+        "{\"name\":\"service-workspace\",\"private\":true}",
+    )
+    .unwrap();
+    for dir in ["services/unit-a", "services/unit-b"] {
+        std::fs::create_dir(repo.join(dir)).unwrap();
+    }
+    std::fs::write(repo.join("services/unit-a/server.ts"),"import express from 'express';\nconst app=express();\napp.get('/health',(req,res)=>res.end());\n").unwrap();
+    std::fs::write(repo.join("services/unit-b/server.ts"),"import express from 'express';\nconst app=express();\napp.get('/orders',(req,res)=>res.end());\n").unwrap();
+    std::fs::write(
+        repo.join("services/unit-a/client.ts"),
+        "export function localOrders(){ return fetch('https://unit.example.test/orders'); }\n",
+    )
+    .unwrap();
+    std::fs::write(
+        repo.join("meada.toml"),
+        "[serve]\nhosts=['unit.example.test']\n",
+    )
+    .unwrap();
+    std::fs::write(repo.join("services/unit-a/openapi.yaml"),"openapi: 3.0.0\nservers:\n  - url: https://unit.example.test\npaths:\n  /orders:\n    get:\n      responses:\n        '200': {description: ok}\n").unwrap();
+    let found = links(&repo);
+    assert!(
+        found.iter().all(|l| !l["consumer"]
+            .as_str()
+            .is_some_and(|s| s.contains("::localOrders::"))
+            || l["level"] != "exact"),
+        "{found:?}"
+    );
+}
+
+#[test]
+fn two_express_applications_in_one_serving_unit_do_not_share_the_declared_host() {
+    let repo = fixture_repo(
+        "http_iac_shared_express_file",
+        "ts-basic",
+        Some("https://example.com/acme/mono.git"),
+    );
+    std::fs::write(
+        repo.join("meada.toml"),
+        "[serve]\nhosts=['shop.example.test']\n",
+    )
+    .unwrap();
+    let file = repo.join("server.ts");
+    let source = "import express from 'express';\nconst shop=express();\nshop.get('/orders',(req,res)=>res.end());\n";
+    std::fs::write(&file, source).unwrap();
+    std::fs::write(
+        repo.join("client.ts"),
+        "export function orders(){return fetch('https://shop.example.test/orders');}\n",
+    )
+    .unwrap();
+    let exact = || {
+        links(&repo).iter().any(|l| {
+            l["consumer"]
+                .as_str()
+                .is_some_and(|s| s.contains("::orders::fetch"))
+                && l["level"] == "exact"
+        })
+    };
+    assert!(exact());
+    std::fs::write(
+        &file,
+        format!(
+            "{source}\nconst billing=express();\nbilling.get('/billing',(req,res)=>res.end());\n"
+        ),
+    )
+    .unwrap();
+    assert!(!exact());
+    std::fs::write(
+        repo.join("client.ts"),
+        "export function orders(){return fetch('https://shop.example.test/billing');}\n",
+    )
+    .unwrap();
+    assert!(!exact());
+    std::fs::write(&file, source).unwrap();
+    std::fs::write(repo.join("billing.ts"),"import express from 'express';\nconst billing=express();\nbilling.get('/billing',(req,res)=>res.end());\n").unwrap();
+    assert!(!exact());
 }

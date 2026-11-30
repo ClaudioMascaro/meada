@@ -3,7 +3,7 @@
 - `workspace.rs`, `config.rs`: `Workspace::discover` finds `Repository { root, identity, config }`
   from the `meada.toml` files (peers by `path` hint, then sibling clones; siblings that name a
   repository already in join, transitively; a sibling with an invalid `meada.toml` or
-  `meada.decisions.toml` is skipped). Peers not found go to `Workspace::missing`. `config` parses
+  `meada.decisions.toml` is skipped). Diff review uses each revision's root manifest and reports unreadable decisions of identified consumers. Peers not found go to `Workspace::missing`. `config` parses
   (the `[serve]` and `[[resource]]` shapes and their deserializers are `meada_core::manifest`'s,
   re-exported)
   `[[peer]]`, `[serve] hosts`, `[serve] prefix` and `strip` (each must start with `/`, normalized
