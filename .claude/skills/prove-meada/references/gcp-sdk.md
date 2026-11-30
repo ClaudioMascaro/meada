@@ -1,9 +1,9 @@
 # GCP SDK use sides (#668)
 
 This extends the permanent application proof through `/create-prove-it`; the existing CLI
-and MCP surfaces remain. The answer keys are maintainer #668 and parent #642, base ADR
-0026's origin/direction rules, and the official SDK samples below. The referenced base ADR
-has no concrete SDK operation inventory. The coordinating SDK research supplies this adopted
+and MCP surfaces remain. The answer keys are maintainer #668 and parent #642,
+and the official SDK samples below. The issues
+have no concrete SDK operation inventory. The coordinating SDK research supplies this adopted
 minimum; say so in the receipt. The amendment and user docs from the implementation are
 descriptions, never independent answer keys. No SDK or cloud service is contacted.
 

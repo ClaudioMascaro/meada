@@ -3,7 +3,7 @@
 This extends the permanent app skill through `/create-prove-it`. CLI export/status and MCP
 stdio are primary; MCP HTTP copies stdio; the console query/export API copies MCP/CLI and its
 existing graph tables copy that export. No new UI representation is required. The answer keys
-are maintainer #659/#642 and ADR 0025/0026 at the brief's base for new flows, the exact base
+are maintainer #659/#642 for new flows, the exact base
 binary on identical code-only SQS inputs for existing flows, and parity for copied surfaces.
 Read the issues and comments at run time. Feature fixtures, feature tests, changed goldens and
 the implementation are never the answer key.
@@ -13,7 +13,7 @@ Use these methods without an additional confirmation round:
 
 | Method | Surface | Answer key | Catches | Misses | Setup / run | Reachable |
 | --- | --- | --- | --- | --- | --- | --- |
-| Independently authored operation matrix and exact side/link sets | CLI export/status, MCP context/trace | 4: maintainer spec and base ADRs | Missing/wrong operations, direction, literal identities, provisioners, extra sides and links, unresolved environment names | Other language SDKs | none / seconds | supplied binaries |
+| Independently authored operation matrix and exact side/link sets | CLI export/status, MCP context/trace | 4: maintainer spec | Missing/wrong operations, direction, literal identities, provisioners, extra sides and links, unresolved environment names | Other language SDKs | none / seconds | supplied binaries |
 | Origin and hidden-name refusals | CLI export | 4: #659 | Name-matched factory hops, unknown constructors, TS/JS parameter/catch/destructuring and Python rebinding false positives | Every possible syntax spelling | none / seconds | supplied binary |
 | Existing SQS/code parity | CLI export/status, MCP | 1: exact authorized base binary | Shared-code regressions on existing forms | Other existing flows, covered by Scope's corpus | serial base build / seconds | supplied base |
 | Full query/error transport parity | MCP HTTP and console API | 1: head stdio, plus spec above | Missing server rows, partial answers, changed refusal protocol | Shared mistakes on both copies | loopback / seconds | supplied binaries |

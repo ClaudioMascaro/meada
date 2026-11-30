@@ -237,7 +237,7 @@ def main():
             if edit.get("starts_from") != "baseline":
                 raise RuntimeError("each source edit must start from baseline")
             if edit.get("preserve_original_mtime_ns_for_warm_refresh"):
-                raise RuntimeError("warm edits must change a stat field, as required by ADR 0004")
+                raise RuntimeError("warm edits must change a stat field, as freshness requires")
             target = repo / edit["file"]
             original, stamp = target.read_bytes(), target.stat()
             replacement = edit["replace_exactly_once"]
@@ -260,7 +260,7 @@ def main():
                     "file": edit["file"], "bytes_before": len(original), "bytes_after": actual.st_size,
                     "sha256_before": source_hash(backup), "sha256_after": source_hash(target),
                     "mtime_before_ns": stamp.st_mtime_ns, "mtime_after_ns": actual.st_mtime_ns,
-                    "freshness_contract": "ADR 0004: mtime or size changes before warm refresh",
+                    "freshness_contract": "mtime or size changes before warm refresh",
                     "first_reader": "existing persistent MCP session, before CLI export/status"})
                 if actual.st_mtime_ns == stamp.st_mtime_ns or source_hash(target) != edit["sha256_after"]:
                     raise RuntimeError("source bytes/mtime differ before the warm query")

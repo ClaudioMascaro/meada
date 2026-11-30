@@ -17,17 +17,17 @@ ARCHIVES = {
     947: (44760675646, 14643844620, 'b86ff2b447103335d5161721c23873a28853e13bf831a19de694f467effd67cf'),
 }
 FLOWS = {
-    'iac-http-routes': ('iac-http-routes.py', '#666/#642 and ADR 0005/0025/0026'),
+    'iac-http-routes': ('iac-http-routes.py', '#666/#642'),
     'aws-java-private-fields': ('aws-java-private-fields.py', '#775 and aws-java-private-fields/oracle/java-run.txt'),
     'orphans': ('orphans.py', '#657/#855 and orphans.py source-keyed cases'),
-    'ci': ('ci.py', '#820 F1 and ADR 0028'),
+    'ci': ('ci.py', '#820 F1'),
     'ci-corpus': ('ci.py', '#820/#904, infra.tsv and ci-records.json'),
     'ci-run': ('ci.py', '#820 F2 and ci.py generated cases'),
     'ci-permissions': ('ci.py', '#820 F3 and ci.py generated cases'),
     'a8-peers': ('a8-peers.sh', '#683 and a8-cases.tsv/a8-expected.jq'),
-    'aws-sdk': ('aws-sdk.py', '#659/#642, ADR 0025/0026 and flows/aws-sdk/oracle.json'),
+    'aws-sdk': ('aws-sdk.py', '#659/#642 and flows/aws-sdk/oracle.json'),
     'config-uses': ('config_uses.py', '#661/#642 and flows/config-uses/oracle.json'),
-    'images': ('images.py', '#662/#642, ADR 0025/0026 and the generated fixtures'),
+    'images': ('images.py', '#662/#642 and the generated fixtures'),
 }
 SCRIPTS = '.claude/skills/prove-meada/scripts'
 GITHUB = 'https://github.com/ClaudioMascaro/meada/actions/runs'

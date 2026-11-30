@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Terraform/OpenTofu JSON acceptance, answer key: #642, #649 and ADR 0025.
+"""Terraform/OpenTofu JSON acceptance, answer key: #642, #649.
 
 Neutral inputs follow HCL's JSON specification, including repeated section keys. A script pass
 is evidence for an independent checker; all-corpus/base and console checks remain separate.
@@ -188,7 +188,7 @@ def main():
                 server.terminate()
                 server.wait(timeout=20)
     failed = [row['name'] for row in checks if not row['passed']]
-    write(run, 'receipt.md', '# Terraform JSON checks\n\nAnswer keys: #642, #649, ADR 0025 and HCL JSON syntax.\n\n' + ('Checks passed; independent verdict pending.\n' if not failed else 'BROKEN checks:\n' + '\n'.join('- ' + name for name in failed) + '\n'))
+    write(run, 'receipt.md', '# Terraform JSON checks\n\nAnswer keys: #642, #649 and HCL JSON syntax.\n\n' + ('Checks passed; independent verdict pending.\n' if not failed else 'BROKEN checks:\n' + '\n'.join('- ' + name for name in failed) + '\n'))
     print(json.dumps({'passed': len(checks) - len(failed), 'failed': len(failed)}))
     return bool(failed)
 

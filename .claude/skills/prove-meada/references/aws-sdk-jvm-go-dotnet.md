@@ -2,14 +2,13 @@
 
 This extends the permanent application proof through `/create-prove-it`. It adds flows to
 existing CLI/MCP surfaces. The CLI export and MCP stdio are primary; HTTP copies stdio.
-The answer keys are maintainer #660 and parent #642, the indexed neutral source, and ADR
-0025/0026 at the brief's exact base. Fetch those issues and base ADRs through connected
+The answer keys are maintainer #660 and parent #642, and the indexed neutral source. Fetch those issues through connected
 GitHub reads before checking. Feature code, its fixtures, goldens and newly written docs
 are never answer keys.
 
-The referenced ADR contains no operation inventory. The coordinating brief fixes the
+The issues contain no operation inventory. The coordinating brief fixes the
 operation scope below. Record that distinction in the receipt: this probe cannot claim
-that an absent ADR operation table was checked. Client direction follows AWS request
+that an operation table was checked. Client direction follows AWS request
 semantics and #642's use-side rules.
 
 | Service | Operations and direction |
@@ -44,7 +43,7 @@ do not stand for a data read/write. The AWS SDK service packages use Java 2.x, G
 
 | Method | Surface | Answer key | Catches | Misses | Setup / run |
 | --- | --- | --- | --- | --- | --- |
-| Neutral SDK repositories with independent Terraform provisioners | CLI export; MCP search/context/up trace | 4: #660/#642, base ADRs and source; explicit coordinating operation scope | Missing or extra sides, wrong direction or name, missing exact provisioning, unresolved environment provenance, batch forms reading only the first name | SDK overloads not represented; actual runtime cloud behavior | supplied local binary / minutes |
+| Neutral SDK repositories with independent Terraform provisioners | CLI export; MCP search/context/up trace | 4: #660/#642 and source; explicit coordinating operation scope | Missing or extra sides, wrong direction or name, missing exact provisioning, unresolved environment provenance, batch forms reading only the first name | SDK overloads not represented; actual runtime cloud behavior | supplied local binary / minutes |
 | Type-only, hidden parameter, hidden constructor and name-matched factory controls | CLI export and call levels | 4: #660, coding standards at base | Clients accepted by type/name alone; outer constructor leaking through a hidden binding; inferred hops treated as exact | Unseeded binding forms | none / included |
 | Same-size SDK name edit and restore in a persistent MCP session | MCP and CLI | 4: edited source and original complete export | Stale extraction, stale query state, broken reverse | Other edit shapes | none / seconds |
 | HTTP transport parity | MCP HTTP | 1: all stdio answers from same binary, plus independent checks above | Transport omissions and tool/error differences | A bug both transports share | local loopback socket / included |

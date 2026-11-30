@@ -1,6 +1,6 @@
 # AWS functions and task workloads (#664)
 
-Answer key: #664 and parent #642, ADR 0025/0026. Run:
+Answer key: #664 and parent #642. Run:
 
 ```sh
 python3 "$S/aws-workloads.py" --head-bin "$RUN/bin/meada-head" --run "$RUN/aws-workloads"

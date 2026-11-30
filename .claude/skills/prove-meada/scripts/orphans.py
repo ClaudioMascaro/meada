@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drive #657 on neutral inputs; answer keys are the issue and base ADR 0026, with its
+"""Drive #657 on neutral inputs; answer keys are the issue, with its
 2026-11-16 amendment (#814): a kind no IaC type provisions, such as a resource of kind `sqs`,
 has no orphan group and its sides carry no mark.
 

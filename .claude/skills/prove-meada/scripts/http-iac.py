@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""#665 through CLI and both MCP transports; answer key: #665/#642 and ADR 0026."""
+"""#665 through CLI and both MCP transports; answer key: #665/#642."""
 import argparse
 import hashlib
 import json
@@ -194,7 +194,7 @@ spec:
     finally:
         server_process.terminate()
         server_process.wait(timeout=30)
-    (run / 'checks.json').write_text(json.dumps({'checks': 'passed', 'answer_key': '#665/#642; ADR 0026', 'all_links': len(links), 'http_links': len(http), 'process_hops': len(hops), 'base_parity': bool(args.base_bin), 'surfaces': ['CLI', 'MCP stdio', 'MCP HTTP with source facts deleted']}, indent=2))
+    (run / 'checks.json').write_text(json.dumps({'checks': 'passed', 'answer_key': '#665/#642', 'all_links': len(links), 'http_links': len(http), 'process_hops': len(hops), 'base_parity': bool(args.base_bin), 'surfaces': ['CLI', 'MCP stdio', 'MCP HTTP with source facts deleted']}, indent=2))
     print('capture complete; evidence:', run)
     return comparisons.exit_code()
 

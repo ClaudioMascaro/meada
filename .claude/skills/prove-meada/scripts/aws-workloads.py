@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """#664 acceptance through public CLI and MCP, with independent generated inputs.
 
-Answer keys: #664/#642 and ADR 0025/0026. A script pass supplies evidence, not a verdict.
+Answer keys: #664/#642. A script pass supplies evidence, not a verdict.
 """
 import argparse
 import hashlib
@@ -237,7 +237,7 @@ def main():
     (run / 'restored.json').write_text(json.dumps(restored, indent=2))
     assert provider_set(restored) == expected_infra
     assert {(x['workload'].split('::')[-1], x['path'], x['root'], x['level']) for x in restored['executions']} == expected_exec
-    (run / 'checks.json').write_text(json.dumps({'checks': 'passed', 'answer_key': '#664/#642; ADR 0025/0026', 'surfaces': ['CLI', 'MCP stdio', 'MCP HTTP'], 'independent_verdict': 'pending'}, indent=2))
+    (run / 'checks.json').write_text(json.dumps({'checks': 'passed', 'answer_key': '#664/#642', 'surfaces': ['CLI', 'MCP stdio', 'MCP HTTP'], 'independent_verdict': 'pending'}, indent=2))
 
 
 if __name__ == '__main__':

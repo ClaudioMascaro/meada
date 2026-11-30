@@ -1,6 +1,6 @@
 # HTTP through Services and Ingress (#665)
 
-Answer key: #665 and #642's HTTP stories, ADR 0026 at the ticket's base. The source-generated
+Answer key: #665 and #642's HTTP stories. The source-generated
 workspace uses independent names and routes; fixture goldens are not its oracle.
 
 ```bash
@@ -36,7 +36,7 @@ MCP captures and source-deleted exports.
 
 | Method | Surface | Answer key | Catches | Misses | Setup / run |
 |---|---|---|---|---|---|
-| Exact source-derived link set | CLI export | 4: #665/#642, base ADR 0026 | Wrong Service, provider, level, extra links, namespace and direct-path leaks | Other HTTP libraries' extraction | none / seconds |
+| Exact source-derived link set | CLI export | 4: #665/#642 | Wrong Service, provider, level, extra links, namespace and direct-path leaks | Other HTTP libraries' extraction | none / seconds |
 | Existing-byte parity | CLI export | 1: base binary | Unrequested side/provider/metadata or direct-host changes | Requested new routing | supplied base / seconds |
 | Copied-surface and stored-fact parity | MCP stdio/HTTP, read-only export | 1: same query and graph | Missing prepared routing, query-time IaC reads, transport mismatch | Browser graph layout | none / seconds |
 

@@ -1,7 +1,7 @@
 # Bounded A7/A8 audit: #676 and #684
 
 `/audit-prove-it` and `/maintain-prove-it`, which the maintainer invokes, work on the existing skill. The source/spec keys
-remain #642/#676, the child flow issues, #683/#684, and base ADRs 0025/0026. The executable
+remain #642/#676, the child flow issues and #683/#684. The executable
 plan is [a7-a8-mutations.json](../scripts/a7-a8-mutations.json): eight plausible A7 bugs across
 values, IaC nodes, provisioners, workload environments, Service DNS, alert routing, AWS direct
 code and GCP subscription identities; five separate rounds cover all five original A8 controls,
@@ -79,7 +79,7 @@ source copies are fetched at the unchanged existing pins. The independent keys s
 `a7-source-capture.py` uses the existing transports for the eleven frozen source edits:
 ten same-size edits and one explicit Compose override clear. The persistent MCP reader
 queries before CLI export/status. Edits change mtime even when size stays fixed, following
-ADR 0004's stat-based freshness contract; simultaneous preservation of size and mtime is
+the stat-based freshness contract; simultaneous preservation of size and mtime is
 outside that guarantee. Each phase retains warm/cold and restored warm/cold
 answers, full responses/status/export, same-scope HTTP replies and exact copy/cmp/hash/mtime
 restoration. Only JSON-RPC IDs are excluded from whole response comparisons; raw replies

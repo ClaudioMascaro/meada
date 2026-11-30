@@ -23,7 +23,7 @@ not a write to Meada's own Git repository, and no commits are made.
 
 | Method | Surface | Answer key | Catches | Misses | Setup / run | Reachable |
 |---|---|---|---|---|---|---|
-| Complete source-derived use and provisioning sets, status orphan set | CLI | 4: #661, #642 stories 42, 43, 59, 63 and base ADR 0026 | wrong AWS kind/name, duplicate or missing key, wrong level/site/root, bare-name guesses, self-use of defining IaC attribute | cloud SDK additions outside #661 | existing binaries / seconds | yes |
+| Complete source-derived use and provisioning sets, status orphan set | CLI | 4: #661, #642 stories 42, 43, 59, 63 | wrong AWS kind/name, duplicate or missing key, wrong level/site/root, bare-name guesses, self-use of defining IaC attribute | cloud SDK additions outside #661 | existing binaries / seconds | yes |
 | Every context, contract/value search and both trace directions | MCP stdio | 4: same spec and independent source; 1: base for existing value/code answers | hidden new sides, lost key locations, lost trace edge, directional leaks | grants requiring sign-in | existing binary / seconds | yes |
 | All answers and tool descriptors byte parity; filtered manifest | MCP HTTP | 1: stdio on same scope, plus 4: spec | transport drift, ignored scope filter, peers read outside manifest | named workspace grants | loopback / seconds | yes with sockets |
 | Full API query/export parity and browser contracts/provisions/playground | console | 1: stdio/CLI, plus 4: new source-derived uses | WASM drops new field, missing config-only contract, missing key/provision row | unrelated pages and their budgets | ui build + browser / seconds | `--ui-dir`, ui binary |
@@ -43,7 +43,7 @@ It imports only the existing MCP transport mechanics. `oracle.json` retains ever
 contract, key, line, level, provisioner/root and provisioning link; `input.sha256.json` pins every
 non-Git input byte. Every raw exit, stderr, stdout and MCP wire response is retained as produced.
 
-The source contains all AWS ARN kinds in the base ADR's curated table (SQS, SNS, EventBridge,
+The source contains all AWS ARN kinds in the curated table (SQS, SNS, EventBridge,
 Kinesis, S3, DynamoDB, RDS instance/cluster, ElastiCache cluster/replication group, SSM and
 Secrets Manager), an SQS queue URL and S3 object URIs with ordinary, fragment-like and space-containing
 opaque suffixes. Only the bucket establishes the resource identity. Spring YAML, Helm values and JSON cover
@@ -57,7 +57,7 @@ an unreadable file and an ignored file must add nothing to the complete use set.
 producer/consumer and declared S3 reader/writer sides make direction mistakes visible.
 
 A provisioner's own physical-name attribute is a declaration, not another side using its
-resource. ADR 0026 distinguishes the node that creates from "every other side"; treating
+resource. #642 distinguishes the node that creates from "every other side"; treating
 `aws_s3_bucket.bucket` as a use would erase every unused-bucket orphan and contradict #642/59.
 The neutral infrastructure's bucket declarations are a direct negative control. This excludes
 the defining attribute, not references in the rest of an IaC file.

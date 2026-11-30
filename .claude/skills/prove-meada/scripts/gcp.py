@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drive #667 through CLI and both MCP transports. Answer key: #667/#642 and ADR 0026.
+"""Drive #667 through CLI and both MCP transports. Answer key: #667/#642.
 
 Generated names differ from feature fixtures. No product reader, fixture or golden supplies
 expected answers. A script pass records checks, never an independent proof verdict.
@@ -258,7 +258,7 @@ def main():
     assert [l['level'] for l in plain['links'] if l['contract'].startswith('channel::')] == ['exact']
     source.write_text(original)
     assert json.loads(capture(binary, app, run, 'restored-export', 'export')) == app_data
-    saved(run, 'checks.json', {'checks': 'passed', 'answer_key': '#667/#642; ADR 0026', 'surfaces': ['CLI', 'MCP stdio', 'MCP HTTP'], 'independent': False})
+    saved(run, 'checks.json', {'checks': 'passed', 'answer_key': '#667/#642', 'surfaces': ['CLI', 'MCP stdio', 'MCP HTTP'], 'independent': False})
 
 
 if __name__ == '__main__':

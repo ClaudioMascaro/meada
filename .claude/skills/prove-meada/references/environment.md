@@ -1,6 +1,6 @@
 # Workload environment resolution (#663)
 
-Answer key: #663 and #642 stories 47 to 49, ADR 0005's scoped-environment amendment.
+Answer key: #663 and #642 stories 47 to 49.
 Drive `python3 $S/environment.py --head-bin "$RUN/bin/meada-head" --run "$RUN/environment"`.
 The script generates sibling repositories independently of the integration fixture files and
 checks CLI export, workload context and queue-to-code trace over MCP stdio and HTTP. Its saved

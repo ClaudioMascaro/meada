@@ -1,7 +1,7 @@
 # Alert labels and routes (#672)
 
 Run `python3 $S/alerts.py --head-bin "$RUN/bin/meada-head" --run "$RUN/alerts" --http`.
-The answer keys are #672, parent #642 and ADR 0026, obtained at run time. The script's
+The answer keys are #672 and parent #642, obtained at run time. The script's
 neutral repositories are separate from feature fixtures and preserve every source file, hash,
 raw CLI response and MCP answer under the run directory. It drives full emitter/matcher/link
 sets, equality versus regex levels, conjunctive routing, receiver context, both trace

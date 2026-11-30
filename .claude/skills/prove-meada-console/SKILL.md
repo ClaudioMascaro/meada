@@ -14,7 +14,7 @@ Read `.claude/skills/prove-meada/SKILL.md` first: it owns Scope, Sort, the answe
 |---|---|---|---|---|---|
 | Console query and export API | copies MCP and CLI | the head's stdio answers and `meada export` bytes | 1 | `console.py api` | the MCP server and the CLI |
 | Console pages | existing | the budgets below, and the playground answer equal to stdio | budget + 1 | `console-pages.mjs` | the maintainer, 2026-11-02 |
-| A7 console infrastructure roles, roots, image/alert directions, same-repository links, unpaired sides and keyboard/search controls | new | #675/#642 and ADR 0026; complete same-mode CLI/API and playground/query parity | 4 + 1 | `console-graph.py`, [references/console-graph.md](../prove-meada/references/console-graph.md) | maintainer specs; fresh independent checker |
+| A7 console infrastructure roles, roots, image/alert directions, same-repository links, unpaired sides and keyboard/search controls | new | #675/#642; complete same-mode CLI/API and playground/query parity | 4 + 1 | `console-graph.py`, [references/console-graph.md](../prove-meada/references/console-graph.md) | maintainer specs; fresh independent checker |
 
 ## Console and its API
 

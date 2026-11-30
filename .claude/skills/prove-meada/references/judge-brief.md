@@ -21,7 +21,7 @@ in English.
   `rebless.md`, `logs/<step>.log`, `flows/<flow>/` (each flow's own report and outputs),
   `queries/`, `http/`, `console/`. <What was deleted from it to save disk, or "Nothing was
   removed from it.">
-- Spec: <the issue, and the docs and ADRs as they stand at the base>
+- Spec: <the issue, and the docs as they stand at the base>
 
 ## Protocol
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""#674 runtime flow, keyed to #674/#642 and ADR 0026, never feature goldens.
+"""#674 runtime flow, keyed to #674/#642, never feature goldens.
 
 The implementation agent supplied this driver; final proof requires an independent checker.
 """

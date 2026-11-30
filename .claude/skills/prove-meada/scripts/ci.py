@@ -4,7 +4,7 @@ through an intermediate pipeline, external files, orphans, absent files, `ref mi
 CI reader owns. `--slice f2`: the command table of a `run` script, programs of the workspace, the builder
 sites and the chain of three contracts. `--slice f3`: declared permissions and `permissions mismatch`.
 
-Answer keys: #820 (the table under "Further Notes", the forms of `uses`, ADR 0028) and this
+Answer keys: #820 (the table under "Further Notes", the forms of `uses`) and this
 driver's own reading of the files it generates, never Meada's answer. Each case is marked in its
 generated file by `# case: <id>` and `# control: <id>`: the control is a case with another
 expected answer, so an answer given without reading the case fails one of the two.
@@ -482,7 +482,7 @@ jobs:
   # control: ref_differs
   ref_equal:
     uses: acme/ref-provider/.github/workflows/build.yml@{HEAD_REF}
-  # A branch of this shape reads as a commit id too: the ceiling ADR 0028 lists.
+  # A branch of this shape reads as a commit id too: a listed ceiling.
   # case: ref_differs
   # control: ref_equal
   ref_differs:
@@ -1592,7 +1592,7 @@ def sided(rows, site):
 def fits(got, want):
     """A link to an entry point starts a program. A name the CI step installs links to the manifest of its
     package at `inferred`: each package of the cases has one provider, in another repository, and the name
-    alone matched it (ADR 0029, #850, amending #820's `exact`). A pattern links to each package it fits, never at `exact`. The link of a package
+    alone matched it (#850, amending #820's `exact`). A pattern links to each package it fits, never at `exact`. The link of a package
     the CI step only starts a program of is allowed, to that manifest."""
     (consumers, builders, links), (must, may, images, programs) = got, want
     started = {link for link in links if link[1] in ENTRIES}
@@ -1740,7 +1740,7 @@ def corpus_sets():
 
 
 def uses_form(uses, job):
-    """A `uses` as (its form in ADR 0028's table, the repository a full name names, lower-cased as ADR 0028
+    """A `uses` as (its form in #820's table, the repository a full name names, lower-cased as Meada
     reads it, else None)."""
     if '${{' in uses:
         return 'expression', None

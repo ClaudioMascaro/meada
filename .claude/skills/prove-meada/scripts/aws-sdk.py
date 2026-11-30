@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent #659 public-surface checks, with #642 and base ADR 0026 as oracle.
+"""Independent #659 public-surface checks, with #642 as oracle.
 
 Inputs and expected semantic rows are written before the first application call.
 Only transport helpers are reused; feature fixtures, goldens and implementation are not read.
@@ -206,7 +206,7 @@ def seed(run):
                 inventory.append({'path': str(path.relative_to(run)), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
         git('add', '.', cwd=root)
         git('commit', '-qm', 'neutral public SDK probe', cwd=root)
-    dump(run, 'oracle.json', {'authority': '#659/#642, base ADR 0026, independently selected AWS low-level argument forms',
+    dump(run, 'oracle.json', {'authority': '#659/#642, independently selected AWS low-level argument forms',
                              'expected': expected, 'refused': refused, 'services': SERVICES, 'inputs': inventory})
     return infra, app, peer, control, expected, refused
 
