@@ -615,6 +615,36 @@ fn workload_url<'a>(consumer: &'a Consumer, raw: &str) -> Option<(&'a str, Strin
     Some((method, host.into(), join(base, path)))
 }
 
+// A deployment prefix can reach the same handler through another registration.
+fn use_direct_contracts(
+    links: &mut [Link],
+    direct: usize,
+    exports: &[Export],
+    sources: &mut BTreeMap<LinkKey, BTreeSet<String>>,
+) {
+    if direct == 0 {
+        return;
+    }
+    let (direct, deployment) = links.split_at_mut(direct);
+    let handlers: BTreeMap<_, _> = direct
+        .iter()
+        .filter(|l| super::handler(exports, &l.provider))
+        .map(|l| (l.provider.as_str(), &l.contract))
+        .collect();
+    for link in deployment {
+        let Some(contract) = handlers.get(link.provider.as_str()) else {
+            continue;
+        };
+        if **contract != link.contract {
+            let evidence = sources.remove(&key(link));
+            link.contract.clone_from(contract);
+            if let Some(evidence) = evidence {
+                sources.entry(key(link)).or_default().extend(evidence);
+            }
+        }
+    }
+}
+
 fn collapse(mut links: Vec<Link>) -> Vec<Link> {
     let mut grouped = BTreeMap::<LinkKey, (Link, BTreeSet<String>)>::new();
     for link in links.drain(..) {
@@ -692,7 +722,7 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
                     } else {
                         Vec::new()
                     };
-                    let direct = !links.is_empty();
+                    let direct = links.len();
                     let mut resolved = Vec::new();
                     for value in scoped {
                         let Some((method, host, path)) =
@@ -743,6 +773,12 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
                         links.extend(found);
                         resolved.push(consumer);
                     }
+                    use_direct_contracts(
+                        &mut links,
+                        direct,
+                        exports,
+                        &mut routing.sources.borrow_mut(),
+                    );
                     let mut links = collapse(links);
                     let distinct = links
                         .iter()
@@ -761,12 +797,12 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
                             l.level = Level::Ambiguous;
                             out.conflicts.insert(key(l));
                         }
+                    }
+                    if direct > 0 {
+                        resolved.clear();
+                    } else if competing {
                         // One expression can have a separate effective URL in each deployment.
-                        if direct {
-                            resolved = vec![consumer.clone()];
-                        } else {
-                            resolved.truncate(1);
-                        }
+                        resolved.truncate(1);
                     }
                     out.explained.extend(links.iter().map(key));
                     out.links.extend(links);

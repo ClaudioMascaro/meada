@@ -999,6 +999,113 @@ fn a_move_chain_requires_one_successor_and_an_absent_source_at_every_hop() {
 }
 
 #[test]
+fn a_deployment_prefix_and_a_direct_alias_share_one_handler_and_request() {
+    let repo = deployed("base_url_same_handler_prefix");
+    for (path, old, new) in [
+        ("meada.toml", r#"dir = "svc-b""#, r#"dir = "svc-c""#),
+        ("docker-compose.yml", "svc-c:8080", "svc-c:8080/v2"),
+        (
+            "svc-c/main.go",
+            r#"r.POST("/run", run)"#,
+            "r.POST(\"/run\", run)\n\tr.POST(\"/v2/run\", run)",
+        ),
+    ] {
+        let file = repo.join(path);
+        let src = std::fs::read_to_string(&file).unwrap();
+        assert_eq!(src.matches(old).count(), 1);
+        std::fs::write(file, src.replace(old, new)).unwrap();
+    }
+    let graph: Value =
+        serde_json::from_str(&Engine::open(&repo).unwrap().export().unwrap()).unwrap();
+    let call = format!("{MONO}::web/src/api.ts::runJob::fetch#0");
+    let rows = |name: &str, field: &str| -> Vec<&Value> {
+        graph[name]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|r| r[field] == call)
+            .collect()
+    };
+    let edges = rows("links", "consumer");
+    assert_eq!(edges.len(), 1, "{edges:?}");
+    assert_eq!(edges[0]["provider"], format!("{MONO}::svc-c/main.go::run"));
+    assert_eq!(edges[0]["contract"], "http::POST::/run");
+    assert_eq!(edges[0]["level"], "declared");
+    let why = edges[0]["reason"].as_str().unwrap();
+    assert!(
+        why.contains("Compose service") && why.contains("meada.toml"),
+        "{why}"
+    );
+    assert!(rows("open_items", "call").is_empty());
+    let requests = rows("consumers", "site");
+    assert_eq!(requests.len(), 1, "{requests:?}");
+    assert_eq!(requests[0]["contract"], edges[0]["contract"]);
+}
+
+#[test]
+fn two_deployments_and_a_direct_alias_offer_one_choice_between_the_handlers() {
+    let repo = deployed("base_url_three_sources");
+    let compose = repo.join("docker-compose.yml");
+    let mut file = std::fs::read_to_string(&compose).unwrap();
+    file.push_str("  web-alias:\n    build: ./web\n    environment:\n      B_URL: http://svc-b:8080/v2\n  svc-b:\n    build: ./svc-b\n");
+    std::fs::write(compose, file).unwrap();
+    let router = repo.join("svc-b/routes.go");
+    let route = r#"g.POST("/run", r.run)"#;
+    let code = std::fs::read_to_string(&router).unwrap();
+    assert!(code.contains(route));
+    std::fs::write(
+        router,
+        code.replace(route, &format!("{route}\n\tg.POST(\"/v2/run\", r.run)")),
+    )
+    .unwrap();
+    let export: Value =
+        serde_json::from_str(&Engine::open(&repo).unwrap().export().unwrap()).unwrap();
+    let call = format!("{MONO}::web/src/api.ts::runJob::fetch#0");
+    let links: Vec<_> = export["links"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|l| l["consumer"] == call)
+        .collect();
+    assert_eq!(links.len(), 2, "{links:?}");
+    assert!(
+        links
+            .iter()
+            .all(|l| l["contract"] == "http::POST::/run" && l["level"] == "ambiguous")
+    );
+    let b = format!("{MONO}::svc-b/routes.go::Routes.run");
+    let c = format!("{MONO}::svc-c/main.go::run");
+    let why = links.iter().find(|l| l["provider"] == b).unwrap()["reason"]
+        .as_str()
+        .unwrap();
+    assert!(
+        why.contains("Compose service") && why.contains("meada.toml"),
+        "{why}"
+    );
+    assert_eq!(
+        export["consumers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|r| r["site"] == call)
+            .count(),
+        1
+    );
+    let items: Vec<_> = export["open_items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|i| i["call"] == call)
+        .collect();
+    assert_eq!(items.len(), 1, "{items:?}");
+    let target = format!("{MONO}::http::POST::/run");
+    assert_eq!(
+        items[0]["candidate_sites"][target],
+        serde_json::json!([b, c])
+    );
+}
+
+#[test]
 fn a_deployment_prefix_competes_with_the_direct_directory_for_the_same_call() {
     let repo = deployed("base_url_prefix_conflict");
     let call = format!("{MONO}::web/src/api.ts::runJob::fetch#0");

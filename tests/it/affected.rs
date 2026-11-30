@@ -1625,10 +1625,21 @@ globalThis.fetch = url => { if (url !== '/api/health') throw Error(url); return 
         }
         commit_all(&web, "pin consumer and decision state");
         let base = common::git(&catalog, &["rev-parse", "HEAD"]);
-        let answer = edited(&catalog, PROVIDER, "\"ok\"", "\"maintenance\"");
+        replace(&catalog, PROVIDER, "\"ok\"", "\"maintenance\"");
+        commit_all(&catalog, "edit");
+        let args = ["trace", "--changes", "HEAD~1..HEAD", "--affected"];
+        let command = std::process::Command::new(env!("CARGO_BIN_EXE_meada"))
+            .args(args)
+            .current_dir(&catalog)
+            .output()
+            .unwrap();
+        let success = command.status.success();
+        assert!(success, "{}", String::from_utf8_lossy(&command.stderr));
+        let raw = command.stdout;
+        let answer: Value = serde_json::from_slice(&raw).unwrap();
         let head = common::git(&catalog, &["rev-parse", "HEAD"]);
         patches.insert(common::git(&catalog, &["diff", "HEAD~1", "HEAD", "--"]));
-        let raw = serde_json::to_vec(&answer).unwrap();
+
         let predict = |bytes: &[u8], successful: bool| -> Option<BTreeSet<String>> {
             if !successful {
                 return None;
@@ -1653,21 +1664,21 @@ globalThis.fetch = url => { if (url !== '/api/health') throw Error(url); return 
                 .collect();
             (prediction.is_some(), executed)
         };
-        let selected = predict(&raw, true).unwrap();
+        let selected = predict(&raw, success).unwrap();
         assert_eq!(
             selected.contains(REQUIRED),
             state != "competing",
             "{state}: {answer}"
         );
         assert!(!selected.contains(CONTROL));
-        let (ok, measured) = job(&raw, true, false);
+        let (ok, measured) = job(&raw, success, false);
         assert!(ok);
         assert_eq!(measured, [(REQUIRED, false), (CONTROL, true)]);
         let mut policies =
             json!({"measure":{"select_files":false,"selected":reference,"executed":measured}});
         if state == "verified" {
             assert_eq!(in_repo(&answer, WEB, REQUIRED).unwrap()["tier"], "certain");
-            let (_, executed) = job(&raw, true, true);
+            let (_, executed) = job(&raw, success, true);
             assert_eq!(executed, [(REQUIRED, false)]);
             let selected: Vec<_> = reference
                 .iter()
@@ -1675,7 +1686,6 @@ globalThis.fetch = url => { if (url !== '/api/health') throw Error(url); return 
                 .collect();
             policies["files"] =
                 json!({"select_files":true,"selected":selected,"executed":executed});
-            assert_eq!(raw, serde_json::to_vec(&answer).unwrap());
             let (_, _, ok) =
                 common::meada(&catalog, &["trace", "--unsupported-selection"], "", |_| {});
             for (bytes, success) in [(&raw[..], ok), (&raw, false), (&b"unreadable"[..], true)] {
@@ -1693,7 +1703,7 @@ globalThis.fetch = url => { if (url !== '/api/health') throw Error(url); return 
             .filter(|l| l["consumer"] == CALL)
             .collect();
         trial.push(json!({"state":state,"producer":common::git(Path::new(env!("CARGO_MANIFEST_DIR")), &["rev-parse","HEAD"]).trim(),
-            "version":env!("CARGO_PKG_VERSION"),"base":base.trim(),"head":head.trim(),"args":["trace","--changes","HEAD~1..HEAD","--affected"],
+            "version":env!("CARGO_PKG_VERSION"),"base":base.trim(),"head":head.trim(),"args":args,"exit_code":command.status.code(),"stdout":std::str::from_utf8(&raw).unwrap(),
             "edges":edges,"decision":common::written(&web),"prediction":answer,"policies":policies,"policy":"measure","executed":measured,
             "miss":!selected.contains(REQUIRED),"unnecessary":selected.contains(CONTROL)}));
     }
