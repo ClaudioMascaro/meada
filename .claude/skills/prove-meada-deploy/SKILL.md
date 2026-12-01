@@ -18,7 +18,7 @@ Read `.claude/skills/prove-meada/SKILL.md` first: it owns Scope, Sort, the answe
 
 **CI drive**: `python3 $S/prove.py deploy --base "$BASE" --run "$RUN"`, then `python3 scripts/compose-check` and, with `helm` installed, `python3 scripts/helm-check`. Detail: [references/deploy.md](../prove-meada/references/deploy.md).
 
-**Copies**: nothing. The renders at the base are the answer key; each difference must be one the issue names.
+**Copies**: nothing. The renders at the base are the answer key; each difference must be one the spec names.
 
 **Done looks like**: every render identical or its difference predicted, both check scripts exit 0.
 

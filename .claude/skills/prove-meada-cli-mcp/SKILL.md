@@ -13,8 +13,8 @@ Read `.claude/skills/prove-meada/SKILL.md` first: it owns Scope, Sort, the answe
 | Flow or surface | Flow kind | Answer key | Rung | Where it lives | Written by |
 |---|---|---|---|---|---|
 | Index, export and MCP answers over the corpus | existing | the base commit's binary on the same pinned input | 1 | `build.sh base "$BASE"`, then `prove.py run` | the code before the change |
-| A golden the change re-blessed | existing | the golden at the base, and each changed line predicted by the issue | 2 + 4 | `prove.py rebless` | the base's tests; the maintainer's issue |
-| A new or changed resolution in the export diff | new | the issue, and the call site and target in the indexed source | 4 | "Confirm in the source" in `compare.md` | the maintainer; the corpus authors |
+| A golden the change re-blessed | existing | the golden at the base, and each changed line predicted by the spec | 2 + 4 | `prove.py rebless` | the base's tests; the maintainer's spec |
+| A new or changed resolution in the export diff | new | the spec, and the call site and target in the indexed source | 4 | "Confirm in the source" in `compare.md` | the maintainer; the corpus authors |
 | The MCP tool list | existing | the base binary's `tools/list` (frozen at 1.0 in `tests/golden/mcp.tools.json`) | 1 | `prove.py run` | the 1.0 surface |
 | MCP over HTTP | copies stdio | the same binary's stdio answers, byte for byte | 1 | `prove.py run --http` | the stdio server |
 | Index time, peak RSS, export size | existing | head at most x1.25, x1.25 and x1.5 of the base (time only when the base takes 2 s or more) | budget | `prove.py run` | the maintainer, 2026-11-02 |
@@ -25,9 +25,9 @@ Read `.claude/skills/prove-meada/SKILL.md` first: it owns Scope, Sort, the answe
 
 `prove.py run` is BLOCKED by itself when an index or export fails or an export has no symbol, so an empty index never reads as "no difference".
 
-**Copies**: nothing. Existing flows answer to the base binary; new resolutions to the issue and the source.
+**Copies**: nothing. Existing flows answer to the base binary; new resolutions to the spec and the source.
 
-**Done looks like**: `compare.md` shows, per entry, the `Determinism` line all true, every budget within its limit, every export difference predicted by the issue, every sampled resolution confirmed in the source, the tool list unchanged, and every MCP answer equal or its difference predicted. `rebless.md` has each changed golden line matched to an issue line.
+**Done looks like**: `compare.md` shows, per entry, the `Determinism` line all true, every budget within its limit, every export difference predicted by the spec, every sampled resolution confirmed in the source, the tool list unchanged, and every MCP answer equal or its difference predicted. `rebless.md` has each changed golden line matched to a spec line.
 
 **Could fool you**:
 - A difference in `compare.md` is not a failure and "identical" is not a pass for a new flow: a change that should resolve something and leaves the export identical did nothing. BROKEN.
