@@ -132,7 +132,7 @@ Ladder, best first: 1 an old system that does the same job, 2 a snapshot, 3 an i
 
 | Flow or surface | Flow kind | Answer key | Rung | Where it lives | Written by |
 |---|---|---|---|---|---|
-| A new flow that copies nothing | new | the issue | 4 | Find the spec, at run time | the maintainer |
+| A new flow that copies nothing | new | the spec | 4 | Find the spec, at run time | the maintainer |
 
 Each feature skill holds the rows of its flows. An A7 flow with no row of its own follows the **Copies** paragraph of [prove-meada-a7-config](../prove-meada-a7-config/SKILL.md): the ticket and stories its Flows table names, and the base binary for what the change leaves alone.
 
