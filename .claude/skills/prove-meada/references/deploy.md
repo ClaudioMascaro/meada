@@ -16,7 +16,7 @@ path. Each render and each mounted file is compared line by line and every diffe
 `$RUN/deploy.md`. A render that fails at the head is a difference of its own. Without `docker`
 the Compose renders are Not covered (a note in `deploy.md`), with `helm` missing the chart is.
 
-Every difference must be one the issue names (a new service, a changed limit, a version bump in a
+Every difference must be one the spec names (a new service, a changed limit, a version bump in a
 release PR). An image tag that moves outside a release PR is BROKEN.
 
 ## The repository's own checks
