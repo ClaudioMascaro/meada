@@ -11,8 +11,11 @@ per repository; determinism.
 
 ## Language
 
-- Code, identifiers, comments, commit messages, specs and maintainer-written issues and
-  PRs are in English.
+- Code, identifiers, comments, commit messages, specs, maintainer-written issues and the titles
+  of maintainer-written PRs are in English.
+- The body of a maintainer-written PR is in Brazilian Portuguese, in plain sentences a reader
+  follows in one pass: the `pr` skill holds how. The squash merge takes that body as the commit's
+  body, so on `main` an English title sits over a pt-BR body.
 - Prose for people (README, CONTRIBUTING, community docs) is written in Brazilian Portuguese
   first; `*.en.md` and `*.es.md` are its translations, in that order of priority. A change to a
   pt-BR doc updates both translations in the same PR, or opens an issue labelled `translation`
