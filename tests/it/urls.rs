@@ -482,6 +482,33 @@ fn express_routes_take_mount_prefixes_through_imports_at_two_depths() {
 }
 
 #[test]
+fn one_handler_on_two_routes_marks_each_route_with_the_call_that_registers_it() {
+    let backend = backend("urls_registered");
+    let shared = "import express from \"express\";\nimport { removeUser } from \"./handlers\";\n\n\
+                  const app = express();\napp.get(\"/a\", removeUser);\napp.post(\"/b\", removeUser);\n";
+    std::fs::write(backend.join("src/shared.ts"), shared).unwrap();
+    common::git(&backend, &["add", "-A"]);
+    common::git(&backend, &["commit", "-q", "-m", "shared"]);
+
+    let export = Engine::open(&backend).unwrap().export().unwrap();
+    let export: serde_json::Value = serde_json::from_str(&export).unwrap();
+    let at = |contract: &str| -> Vec<String> {
+        let providers = export["providers"].as_array().unwrap().iter();
+        let provider = providers.filter(|p| p["contract"] == contract);
+        let marks = provider.flat_map(|p| p["marks"].as_array().unwrap().iter());
+        let route = marks.filter(|m| m["origin"] == "route" && m["variant"] == "table");
+        route
+            .map(|m| m["at"].as_str().unwrap().to_string())
+            .collect()
+    };
+    let (a, b) = (at("http::GET::/a"), at("http::POST::/b"));
+
+    assert_eq!((a.len(), b.len()), (1, 1), "{a:?} {b:?}");
+    assert_ne!(a, b, "two routes of one handler name the same statement");
+    assert!(a[0].contains("src/shared.ts"), "{a:?}");
+}
+
+#[test]
 fn inline_handlers_are_definitions_named_by_method_and_full_path() {
     let engine = Engine::open(&backend("urls_inline")).unwrap();
 
