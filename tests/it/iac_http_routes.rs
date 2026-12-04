@@ -18,7 +18,7 @@ fn sam_api_and_http_api_events_are_served_by_the_local_handler() {
     let exported = Engine::open(&sam).unwrap().export().unwrap();
     let data: Value = serde_json::from_str(&exported).unwrap();
     assert_eq!(
-        data["providers"],
+        crate::common::without_marks(&data["providers"]),
         json!([
             {"contract": "http::GET::/orchards/{}", "site": "example.com/route-oracle/sam::runtime/app.ts::orchard"},
             {"contract": "http::POST::/orchards", "site": "example.com/route-oracle/sam::runtime/app.ts::orchard"}
@@ -39,7 +39,8 @@ fn sam_api_and_http_api_events_are_served_by_the_local_handler() {
 }
 
 fn providers(repo: &std::path::Path) -> Value {
-    serde_json::from_str::<Value>(&Engine::open(repo).unwrap().export().unwrap()).unwrap()["providers"].clone()
+    let export = serde_json::from_str::<Value>(&Engine::open(repo).unwrap().export().unwrap());
+    crate::common::without_marks(&export.unwrap()["providers"])
 }
 
 #[test]

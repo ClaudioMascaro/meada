@@ -479,7 +479,7 @@ fn registry_modules_create_the_named_resources_and_workloads_and_honor_disabled_
     let consumers = value["consumers"].as_array().unwrap();
     assert_eq!(consumers.len(), 2, "{value}");
     assert_eq!(
-        value["consumers"],
+        crate::common::without_marks(&value["consumers"]),
         serde_json::json!([
             {"contract": "image::registry.example.com/registry/worker", "site": "example.com/custom-671-registry/infra::main.tf::module.function", "via": null, "root": "."},
             {"contract": "image::registry.example.com/registry/service", "site": "example.com/custom-671-registry/infra::main.tf::module.service", "via": null, "root": "."}
@@ -651,7 +651,7 @@ module "off" {
     let value: Value =
         serde_json::from_str(&Engine::open(&root).unwrap().export().unwrap()).unwrap();
     assert_eq!(
-        value["consumers"],
+        crate::common::without_marks(&value["consumers"]),
         serde_json::json!([
             {"contract":"image::registry.example.com/private/function","site":"example.com/custom-671-private-workloads/infra::main.tf::module.function","via":null,"root":"."},
             {"contract":"image::registry.example.com/private/service","site":"example.com/custom-671-private-workloads/infra::main.tf::module.service","via":null,"root":"."}
