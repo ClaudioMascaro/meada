@@ -37,6 +37,9 @@ During CloudFormation evaluation, an intrinsic beyond 32 levels leaves that part
 unknown.
 [provision.rs:directed_uses](./provision.rs) [../contract.rs:use_level](../contract.rs) [cloudformation.rs:INTRINSIC_DEPTH_MAX](./cloudformation.rs)
 
+A cloud subscription says whether a filter made it `inferred`. An `inferred` subscription with no filter is so because of an overridable value.
+[subscription.rs:Subscription](./subscription.rs)
+
 ## Side effects
 
 Refresh persists nodes and references in the index through a SQLite transaction. For Actions it

@@ -125,8 +125,8 @@ El export de un repositorio es JSON con sangría y terminado en un salto de lín
 | `files` | `path`, `hash`. |
 | `symbols` | `id`, `span` (`path`, `start`, `end`), `hash`. |
 | `calls` | `id`, `caller`, `target`, `level`, `candidates`, `span`, `narrowed`, `decorates`. |
-| `providers` | `contract`, `site`, `gateway`, `shape`. |
-| `consumers` | `contract`, `site`, `via`, `shape`; en el consumidor de un contrato de CI, también `ref`, `with` y `secrets`, cada uno omitido cuando está vacío, y `absent` (`true`, omitido en los demás casos) cuando ningún repositorio del workspace provee el contrato en su commit indexado; en el consumidor en un job de CI, también `permissions`, el bloque declarado que rige el job (el suyo, si no el del pipeline: una palabra o un mapa de niveles), omitido cuando ninguno está declarado o leído. |
+| `providers` | `contract`, `site`, `gateway`, `shape`, `marks`, `level`. |
+| `consumers` | `contract`, `site`, `via`, `shape`, `marks`, `level`; en el consumidor de un contrato de CI, también `ref`, `with` y `secrets`, cada uno omitido cuando está vacío, y `absent` (`true`, omitido en los demás casos) cuando ningún repositorio del workspace provee el contrato en su commit indexado; en el consumidor en un job de CI, también `permissions`, el bloque declarado que rige el job (el suyo, si no el del pipeline: una palabra o un mapa de niveles), omitido cuando ninguno está declarado o leído. |
 | `bindings` | `contract`, `exchange`, `pattern`, `site`. |
 | `documents` | `path`, `format` (`openapi` o `asyncapi`), `version`, `contracts`. |
 | `publishes` | `exchange`, `key`, `site`. |
@@ -155,6 +155,85 @@ Las nuevas variantes de `meada_core::export::Cause` requieren una versión princ
 pública: llegaron con `meada-core` 2.0.0 (Meada 1.6.0). Los clientes Rust con coincidencias exhaustivas necesitan contemplar las nuevas variantes.
 Los lectores JSON que omiten los campos desconocidos aceptan `open_items` en el formato 1. Los
 lectores que validan el conjunto de causas anterior necesitan aceptar los valores nuevos.
+
+#### Marcas
+
+Cada proveedor y cada consumidor llevan `marks`, la lista de cómo se leyeron, siempre escrita. Una marca tiene cuatro textos:
+
+| Campo | Contenido |
+| --- | --- |
+| `origin` | La instrucción de la que vino el hecho. |
+| `variant` | Cómo salió la lectura. |
+| `detail` | Qué exactamente: el framework de una ruta, la función llamada, una clave de configuración. |
+| `at` | Dónde abre una persona para comprobarlo: el sitio del ítem, `path:line` o `path#key.path`. |
+
+Las marcas de un ítem se ordenan por `origin`, `variant`, `at` y `detail`, y una marca igual se escribe una vez. Un proveedor o consumidor con nombre (su contrato está presente y su tipo no lo tiene por no resuelto) lleva también `level`, el nivel que dan sus marcas; en los demás casos el campo desaparece. `format` sigue en 1.
+
+Cada par de origen y variante habla de un hecho. El nivel de una lista de marcas es la marca más fuerte de cada hecho, y luego la más débil de ellas.
+
+| Hecho | En | Qué dice |
+| --- | --- | --- |
+| `statement` | Un proveedor, un consumidor | Se leyó la instrucción que hace existir el ítem. |
+| `handler` | Un proveedor HTTP | El código que sirve la ruta. |
+| `value` | Un proveedor, un consumidor, un vínculo | El valor por el que llegó el nombre o la base. |
+| `target` | Un vínculo | Qué proveedor alcanza el consumidor. |
+| `form` | Un vínculo | Cómo se encuentran los dos nombres. |
+| `hop` | Un vínculo de paquete | El import que alcanza un símbolo del paquete. |
+| `choice` | Un vínculo de imagen | Cuál de varios nombres representa el patrón de un builder. |
+
+Pares en un proveedor:
+
+| Origen | Variante | Hecho | Nivel | Qué se leyó |
+| --- | --- | --- | --- | --- |
+| `route` | `table` | `statement` | `exact` | Un registro de ruta en el código, reconocido por una tabla de nombres; `detail` es el framework. |
+| `openapi-operation` | `literal` | `statement` | `exact` | Una operación de un documento OpenAPI. |
+| `iac-route` | `literal` | `statement` | `exact` | Una ruta de un archivo de despliegue. |
+| `iac-route` | `overridable` | `value` | `inferred` | Su método o su ruta viene de un valor que se puede sobrescribir. |
+| `handler` | `absent` | `handler` | `inferred` | El sitio del proveedor no es un handler (solo HTTP). |
+| `channel-call` | `table` | `statement` | `exact` | Una llamada de producción o de publicación. |
+| `asyncapi-channel` | `literal` | `statement` | `exact` | Un canal de un documento AsyncAPI. |
+| `sdk-call` | `table` | `statement` | `exact` | Una llamada de SDK de nube, para un canal o un recurso. |
+| `resource-declaration` | `literal` | `statement` | `declared` | Un recurso declarado en `meada.toml`. |
+| `app-config` | `literal` | `value` | `exact` | Un nombre leído entero de la configuración de la aplicación, con un valor. |
+| `app-config` | `partial` | `value` | `inferred` | La configuración se leyó en parte. |
+| `app-config` | `several` | `value` | `inferred` | Leído con varios valores, o como los valores de un registro. |
+| `workload-env` | `agreed` | `value` | `declared` | El nombre viene del entorno de una carga, y todo entorno del chart da el mismo literal. |
+| `workload-env` | `value` | `value` | `inferred` | El nombre viene del entorno de una carga de cualquier otro modo. |
+| `workload-env` | `decided-image` | `value` | `decided` | El valor llega al contenedor por un vínculo de imagen que una decisión guardada eligió. |
+| `ci-build` | `literal` | `statement` | `exact` | Un paso de build que nombra su imagen. |
+| `ci-build` | `template-pattern` | `statement` | `declared` | Un comodín escrito en el texto literal de una plantilla. |
+| `ci-build` | `pattern` | `statement` | `inferred` | Cualquier otro comodín en el nombre de la imagen. |
+| `push-command` | `literal` | `statement` | `exact` | Un comando de push de un script. |
+| `push-command` | `pattern` | `statement` | `inferred` | El nombre enviado tiene un comodín. |
+| `compose-build` | `literal` | `statement` | `exact` | Un servicio de Compose con build e imagen. |
+| `compose-build` | `overridable` | `statement` | `inferred` | La imagen tiene un valor por defecto que se puede sobrescribir. |
+| `compose-build` | `pattern` | `statement` | `inferred` | La imagen tiene un comodín, de una variable sin valor por defecto. |
+| `manifest-package` | `literal` | `statement` | `exact` | Un paquete que un manifiesto declara. |
+| `alert-rule` | `literal` | `statement` | `exact` | Una regla de alerta. |
+| `ci-callable` | `literal` | `statement` | `exact` | Una action o un workflow reutilizable. |
+
+Pares en un consumidor. `sdk-call`, `resource-declaration`, `asyncapi-channel`, `app-config` y `workload-env` también se escriben en un consumidor, con las filas de arriba:
+
+| Origen | Variante | Hecho | Nivel | Qué se leyó |
+| --- | --- | --- | --- | --- |
+| `call` | `table` | `statement` | `exact` | Una llamada de cliente, reconocida por una tabla de nombres; `detail` es la función llamada. |
+| `channel-receive` | `table` | `statement` | `exact` | Una instrucción de consumo o de suscripción. |
+| `helm-value` | `declared` | `statement` | `declared` | Un valor de imagen que una entrada `helm_image` nombra. |
+| `helm-value` | `undeclared` | `statement` | `inferred` | Un valor de imagen reconocido sin esa entrada. |
+| `helm-value` | `pattern` | `statement` | `inferred` | El nombre de imagen del valor tiene un comodín. |
+| `workload-image` | `literal` | `statement` | `exact` | La imagen de una carga, escrita como literal. |
+| `workload-image` | `through-value` | `statement` | `inferred` | La imagen viene de un valor. |
+| `workload-image` | `pattern` | `statement` | `inferred` | El nombre de imagen de la carga tiene un comodín. |
+| `manifest-dependency` | `literal` | `statement` | `exact` | Una dependencia que un manifiesto declara. |
+| `script-command` | `table` | `statement` | `exact` | Un comando de script que ejecuta el programa de un paquete. |
+| `script-install` | `literal` | `statement` | `exact` | Un comando de script que instala un paquete por su nombre. |
+| `import-statement` | `literal` | `statement` | `exact` | Un import de un paquete que un manifiesto declara. |
+| `alert-route` | `literal` | `statement` | `exact` | Una ruta de una configuración de alertas. |
+| `ci-uses` | `literal` | `statement` | `exact` | Un `uses` de un workflow. |
+
+Todo par de esta lista cuenta como candidato.
+
+Un lector lee `origin` y `variant` como texto, así que un par que no conoce no rompe la lectura. Lee esa marca como `inferred`, le da un hecho propio (uno por cada origen que no conoce) y la cuenta como candidato. Así un lector nunca cuenta menos candidatos que la versión que escribió el export. Puede dar a un ítem un nivel más fuerte que el de esa versión, cuando la fila del par en esa versión es más débil que `inferred`.
 
 ## Qué es una ruptura
 

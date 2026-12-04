@@ -45,6 +45,9 @@ resumen. En las URL aportadas por el entorno de una carga, la preparación vuelv
 eliminación explícita de barras finales antes de concatenar el sufijo escrito por el cliente.
 [iac.rs:IAC_HTTP_STORED_MAX](./iac.rs) [infrastructure.rs:workload_url](./infrastructure.rs)
 
+Cada lector de rutas registra la marca `route`/`table`, y cada lector de clientes la marca `call`/`table`. Una operación de un documento OpenAPI marca al proveedor que la sirve, y una ruta cuyo sitio no es un handler recibe `handler`/`absent`.
+[../http.rs:provider](../http.rs) [../http.rs:absent_handlers](../http.rs)
+
 ## Efectos secundarios
 
 La preparación construye en memoria los enlaces y sus explicaciones para la consulta.

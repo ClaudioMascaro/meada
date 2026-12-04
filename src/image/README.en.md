@@ -14,6 +14,8 @@ When Dockerfile inputs cannot be determined, the reader can attribute the entire
 
 Only the package that owns the chart receives that environment for channel resolution. When every environment of every chart that sets the variable agrees on a literal, the evidence can reach `declared`. A missing value in one of those environments or differing values cap results at `inferred`. `[environment.rs:entries]` `[environment.rs:values]` `[environment.rs:resolve]`
 
+Each image provider and each runner records the mark of its pair. A side named through a workload's environment gets one `workload-env` mark, the weakest variant that applies, in place of its marks for its value. `[environment.rs:environment_marks]`
+
 ## Side Effects
 
 Indexing checks paths in the checkout and reads the Dockerfile. Preparing image candidates updates exports in memory. `[code.rs:checked]` `[dockerfile.rs:executions]` `[patterns.rs:prepare]`

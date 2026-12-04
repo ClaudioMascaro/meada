@@ -10,6 +10,8 @@ El motor ofrece búsqueda, contexto, trazado y exportación. El servidor expone 
 
 En modo servidor, el motor abre índices existentes para lectura. En modo local, actualiza los pares antes del repositorio principal. `[engine.rs:open_manifest]` `[engine.rs:refresh]`
 
+Cada lector registra las marcas de cómo leyó un proveedor o un consumidor, siempre mediante un par de la lista cerrada. El índice guarda las marcas en la columna `marks` de `contracts`, une las marcas de filas iguales y escribe a partir de ellas el nivel de cada lado con nombre. `[contract.rs:Found]` `[index.rs:side_level]`
+
 ## Efectos secundarios
 
 La indexación escribe en SQLite. El listener HTTP abre un socket y el transporte stdio usa los flujos del proceso. `[index.rs:refresh]` `[mcp.rs:listen]` `[mcp.rs:serve]`

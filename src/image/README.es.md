@@ -14,6 +14,8 @@ Cuando no puede determinar las entradas del Dockerfile, el lector puede atribuir
 
 Solo el paquete propietario del chart recibe ese entorno para resolver canales. Si todos los entornos de los charts que definen la variable coinciden en el literal, la evidencia puede alcanzar `declared`. Un valor ausente en uno de esos entornos o valores distintos limitan los resultados a `inferred`. `[environment.rs:entries]` `[environment.rs:values]` `[environment.rs:resolve]`
 
+Cada proveedor y cada ejecutor de imagen registran la marca de su par. Un lado nombrado por el entorno de una carga recibe una sola marca `workload-env`, la variante más débil que corresponde, en lugar de sus marcas de valor. `[environment.rs:environment_marks]`
+
 ## Efectos secundarios
 
 La indexación comprueba rutas en la copia de trabajo y lee el Dockerfile. La preparación de imágenes candidatas actualiza las exportaciones en memoria. `[code.rs:checked]` `[dockerfile.rs:executions]` `[patterns.rs:prepare]`

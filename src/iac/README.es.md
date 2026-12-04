@@ -37,6 +37,9 @@ del entorno. En CloudFormation, una función intrínseca más allá de 32 nivele
 nombre desconocida.
 [provision.rs:directed_uses](./provision.rs) [../contract.rs:use_level](../contract.rs) [cloudformation.rs:INTRINSIC_DEPTH_MAX](./cloudformation.rs)
 
+Una suscripción de nube dice si fue un filtro lo que la dejó en `inferred`. Una suscripción `inferred` sin filtro lo es por un valor sobrescribible.
+[subscription.rs:Subscription](./subscription.rs)
+
 ## Efectos secundarios
 
 La actualización persiste nodos y referencias en el índice mediante una transacción SQLite. En

@@ -125,8 +125,8 @@ A repository's export is indented JSON ending in a newline, with every list sort
 | `files` | `path`, `hash`. |
 | `symbols` | `id`, `span` (`path`, `start`, `end`), `hash`. |
 | `calls` | `id`, `caller`, `target`, `level`, `candidates`, `span`, `narrowed`, `decorates`. |
-| `providers` | `contract`, `site`, `gateway`, `shape`. |
-| `consumers` | `contract`, `site`, `via`, `shape`; on a consumer of a CI contract, also `ref`, `with` and `secrets`, each left out when empty, and `absent` (`true`, left out otherwise) when no repository of the workspace provides the contract at its indexed commit; on a consumer at a CI job, also `permissions`, the declared block that governs the job (its own, else its pipeline's: a word or a map of levels), left out when none is declared or read. |
+| `providers` | `contract`, `site`, `gateway`, `shape`, `marks`, `level`. |
+| `consumers` | `contract`, `site`, `via`, `shape`, `marks`, `level`; on a consumer of a CI contract, also `ref`, `with` and `secrets`, each left out when empty, and `absent` (`true`, left out otherwise) when no repository of the workspace provides the contract at its indexed commit; on a consumer at a CI job, also `permissions`, the declared block that governs the job (its own, else its pipeline's: a word or a map of levels), left out when none is declared or read. |
 | `bindings` | `contract`, `exchange`, `pattern`, `site`. |
 | `documents` | `path`, `format` (`openapi` or `asyncapi`), `version`, `contracts`. |
 | `publishes` | `exchange`, `key`, `site`. |
@@ -156,6 +156,85 @@ they came with `meada-core` 2.0.0 (Meada 1.6.0). Rust
 clients with exhaustive matches need arms for the new variants. JSON readers that ignore unknown
 fields accept `open_items` in format 1. Readers that validate the previous set of causes need to
 accept the new values.
+
+#### Marks
+
+Each provider and each consumer carries `marks`, the list of how it was read, always written. A mark has four strings:
+
+| Field | Content |
+| --- | --- |
+| `origin` | The statement the fact came from. |
+| `variant` | How the reading came out. |
+| `detail` | What exactly: the framework of a route, the callee of a call, a configuration key. |
+| `at` | Where a person opens to check it: the item's site, `path:line` or `path#key.path`. |
+
+The marks of an item are sorted by `origin`, `variant`, `at` and `detail`, and an equal mark is written once. A provider or a consumer with a name (its contract is present and its kind does not hold it unresolved) also carries `level`, the level its marks give; the field is left out otherwise. `format` stays 1.
+
+Each pair of origin and variant speaks to one fact. The level of a list of marks is the strongest mark of each fact, then the weakest of those.
+
+| Fact | On | What it says |
+| --- | --- | --- |
+| `statement` | A provider, a consumer | The statement that makes the item exist was read. |
+| `handler` | An HTTP provider | The code that serves the route. |
+| `value` | A provider, a consumer, a link | The value the name or the base came through. |
+| `target` | A link | Which provider the consumer reaches. |
+| `form` | A link | How the two names meet. |
+| `hop` | A package link | The import that reaches a symbol of the package. |
+| `choice` | An image link | Which of several names a builder's pattern stands for. |
+
+Pairs on a provider:
+
+| Origin | Variant | Fact | Level | What was read |
+| --- | --- | --- | --- | --- |
+| `route` | `table` | `statement` | `exact` | A route registration in code, recognised by a table of names; `detail` is the framework. |
+| `openapi-operation` | `literal` | `statement` | `exact` | An operation of an OpenAPI document. |
+| `iac-route` | `literal` | `statement` | `exact` | A route of a deployment file. |
+| `iac-route` | `overridable` | `value` | `inferred` | Its method or its path comes through a value that can be overridden. |
+| `handler` | `absent` | `handler` | `inferred` | The provider's site is no handler (HTTP only). |
+| `channel-call` | `table` | `statement` | `exact` | A produce or a publish call. |
+| `asyncapi-channel` | `literal` | `statement` | `exact` | A channel of an AsyncAPI document. |
+| `sdk-call` | `table` | `statement` | `exact` | A cloud SDK call, for a channel or a resource. |
+| `resource-declaration` | `literal` | `statement` | `declared` | A resource declared in `meada.toml`. |
+| `app-config` | `literal` | `value` | `exact` | A name read whole from the application's configuration, with one value. |
+| `app-config` | `partial` | `value` | `inferred` | The configuration was read in part. |
+| `app-config` | `several` | `value` | `inferred` | Read with several values, or as the values of a record. |
+| `workload-env` | `agreed` | `value` | `declared` | The name comes from a workload's environment, and every environment of the chart gives the same literal. |
+| `workload-env` | `value` | `value` | `inferred` | The name comes from a workload's environment in any other way. |
+| `workload-env` | `decided-image` | `value` | `decided` | The value reaches the container through an image link a saved decision chose. |
+| `ci-build` | `literal` | `statement` | `exact` | A build step that names its image. |
+| `ci-build` | `template-pattern` | `statement` | `declared` | A wildcard written in a template's literal text. |
+| `ci-build` | `pattern` | `statement` | `inferred` | Any other wildcard in the image's name. |
+| `push-command` | `literal` | `statement` | `exact` | A push command of a script. |
+| `push-command` | `pattern` | `statement` | `inferred` | The pushed name has a wildcard. |
+| `compose-build` | `literal` | `statement` | `exact` | A Compose service with a build and an image. |
+| `compose-build` | `overridable` | `statement` | `inferred` | Its image has a default that can be overridden. |
+| `compose-build` | `pattern` | `statement` | `inferred` | Its image has a wildcard, from a variable with no default. |
+| `manifest-package` | `literal` | `statement` | `exact` | A package a manifest declares. |
+| `alert-rule` | `literal` | `statement` | `exact` | An alert rule. |
+| `ci-callable` | `literal` | `statement` | `exact` | An action or a reusable workflow. |
+
+Pairs on a consumer. `sdk-call`, `resource-declaration`, `asyncapi-channel`, `app-config` and `workload-env` are also written on a consumer, with the rows above:
+
+| Origin | Variant | Fact | Level | What was read |
+| --- | --- | --- | --- | --- |
+| `call` | `table` | `statement` | `exact` | A client call, recognised by a table of names; `detail` is the callee. |
+| `channel-receive` | `table` | `statement` | `exact` | A consume or a subscribe statement. |
+| `helm-value` | `declared` | `statement` | `declared` | An image value a `helm_image` entry names. |
+| `helm-value` | `undeclared` | `statement` | `inferred` | An image value recognised with no such entry. |
+| `helm-value` | `pattern` | `statement` | `inferred` | The value's image name has a wildcard. |
+| `workload-image` | `literal` | `statement` | `exact` | The image of a workload, written as a literal. |
+| `workload-image` | `through-value` | `statement` | `inferred` | The image comes through a value. |
+| `workload-image` | `pattern` | `statement` | `inferred` | The workload's image name has a wildcard. |
+| `manifest-dependency` | `literal` | `statement` | `exact` | A dependency a manifest declares. |
+| `script-command` | `table` | `statement` | `exact` | A command of a script that runs a package's program. |
+| `script-install` | `literal` | `statement` | `exact` | A command of a script that installs a package by its name. |
+| `import-statement` | `literal` | `statement` | `exact` | An import of a package a manifest declares. |
+| `alert-route` | `literal` | `statement` | `exact` | A route of an alert configuration. |
+| `ci-uses` | `literal` | `statement` | `exact` | A `uses` of a workflow. |
+
+Every pair of this list counts as a candidate.
+
+A reader reads `origin` and `variant` as strings, so a pair it does not know does not fail the parse. It reads such a mark as `inferred`, gives it a fact of its own (one for each origin it does not know) and counts it as a candidate. So a reader never counts fewer candidates than the version that wrote the export. It can give an item a stronger level than that version does, where that version's row for the pair is weaker than `inferred`.
 
 ## What counts as breaking
 
