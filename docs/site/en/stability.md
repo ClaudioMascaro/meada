@@ -166,7 +166,7 @@ Each provider and each consumer carries `marks`, the list of how it was read, al
 | `origin` | The statement the fact came from. |
 | `variant` | How the reading came out. |
 | `detail` | What exactly: the framework of a route, the callee of a call, a configuration key. |
-| `at` | Where a person opens to check it: the item's site, `path:line` or `path#key.path`. |
+| `at` | Where a person opens to check it: the call that registers a route or a consumer's handler, as the export writes a call; else the item's site, `path:line` or `path#key.path`. |
 
 The marks of an item are sorted by `origin`, `variant`, `at` and `detail`, and an equal mark is written once. A provider or a consumer with a name (its contract is present and its kind does not hold it unresolved) also carries `level`, the level its marks give; the field is left out otherwise. `format` stays 1.
 

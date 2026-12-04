@@ -400,6 +400,7 @@ impl Operation {
             cap: None,
             client: None,
             marks: Vec::new(),
+            registered: None,
         };
         crate::contract::sdk::marked(found, "aws")
     }

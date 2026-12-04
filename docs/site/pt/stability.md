@@ -166,7 +166,7 @@ Cada provedor e cada consumidor trazem `marks`, a lista de como foram lidos, sem
 | `origin` | A instrução de onde veio o fato. |
 | `variant` | Como a leitura saiu. |
 | `detail` | O que exatamente: o framework de uma rota, a função chamada, uma chave de configuração. |
-| `at` | Onde uma pessoa abre para conferir: o local do item, `path:line` ou `path#key.path`. |
+| `at` | Onde uma pessoa abre para conferir: a chamada que registra uma rota ou o handler de um consumidor, como o export escreve uma chamada; senão o local do item, `path:line` ou `path#key.path`. |
 
 As marcas de um item são ordenadas por `origin`, `variant`, `at` e `detail`, e uma marca igual é escrita uma vez. Um provedor ou consumidor com nome (o contrato está presente e o seu tipo não o considera não resolvido) traz também `level`, o nível que as suas marcas dão; nos demais casos o campo some. `format` continua 1.
 

@@ -19,7 +19,7 @@ use crate::Result;
 use crate::community::{self, Community};
 use crate::config::Serve;
 use crate::config_values;
-use crate::contract::{self, Found, Level, Link, Names, Role, Site};
+use crate::contract::{self, Found, Level, Link, Names, Pair, Role, Site};
 use crate::decisions::Stale;
 use crate::document::{self, Summary};
 use crate::entry::{self, EntryKind, EntryPoint};
@@ -1420,6 +1420,13 @@ fn refresh_attempt(
                 (path, id.clone())
             }
         };
+        // A reader's mark gives no `at`: the call that registers the side where the mark is
+        // about that statement and the reader holds it, else the side's own site.
+        let registered = f.registered.as_ref().and_then(|(path, index)| {
+            let file = all.get(path.as_str())?;
+            let ids = (calls.entry(path)).or_insert_with(|| call_ids(identity, path, file, &names));
+            ids.get(*index).map(|(_, id)| id.clone())
+        });
         let role = f.role.name();
         if let (Role::Provider, Some(contract)) = (f.role, &f.contract) {
             providers.push(entry::Side {
@@ -1449,13 +1456,17 @@ fn refresh_attempt(
             f.cap.map(crate::contract::Level::name),
             &f.client,
         );
-        // A reader's mark gives no `at`: it is the side's own site, as the export writes it.
-        let marks = (f.marks.iter()).map(|m| match m.at.is_empty() {
-            true => Reading {
-                at: key.1.clone(),
-                ..m.clone()
-            },
-            false => m.clone(),
+        let marks = (f.marks.iter()).map(|m| {
+            let about_registration = matches!(
+                Pair::of(&m.origin, &m.variant),
+                Some(Pair::RouteTable | Pair::ChannelReceiveTable)
+            );
+            let at = match (m.at.is_empty(), &registered) {
+                (false, _) => return m.clone(),
+                (true, Some(call)) if about_registration => call.clone(),
+                (true, _) => key.1.clone(),
+            };
+            Reading { at, ..m.clone() }
         });
         let marks: Vec<_> = marks.collect();
         let (shape, joined) = rows.entry(key).or_default();

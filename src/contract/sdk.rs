@@ -313,6 +313,7 @@ pub(crate) fn extract<'a>(
                                     cap: None,
                                     client: None,
                                     marks: Vec::new(),
+                                    registered: None,
                                 },
                                 "aws",
                             ));

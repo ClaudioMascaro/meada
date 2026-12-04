@@ -47,6 +47,7 @@ fn given(call: &Call) -> Option<(Option<&Value>, Option<&Value>, &str)> {
 
 struct Route<'a> {
     path: &'a str,
+    n: usize,
     call: &'a Call,
     parent: Scope<'a>,
     route: String,
@@ -240,10 +241,10 @@ impl<'c, 'a> Ktor<'c, 'a> {
                     }
                     _ => continue,
                 }
-                ktor_calls.push((path, call, name, route, method, lambda));
+                ktor_calls.push((path, n, call, name, route, method, lambda));
             }
         }
-        for (path, call, name, route, method, lambda) in ktor_calls {
+        for (path, n, call, name, route, method, lambda) in ktor_calls {
             let scope = call.scope.as_str();
             let Some(parent) = self.scope_of(path, scope) else {
                 continue;
@@ -270,6 +271,7 @@ impl<'c, 'a> Ktor<'c, 'a> {
             };
             self.routes.push(Route {
                 path,
+                n,
                 call,
                 parent,
                 route,
@@ -313,7 +315,8 @@ impl<'c, 'a> Ktor<'c, 'a> {
                     method,
                     &full,
                 );
-                found.push(provider(site, contract(method, &full), "ktor"));
+                let registered = Some((route.path, route.n));
+                found.push(provider(site, contract(method, &full), "ktor", registered));
             }
         }
         found

@@ -53,6 +53,7 @@ fn import_found(site: Site, specifier: String, chain: String) -> Found {
         cap: None,
         client: None,
         marks: Vec::new(),
+        registered: None,
     }
 }
 
@@ -1326,6 +1327,7 @@ fn exported_shapes(code: &Code, surface: &HashSet<String>) -> Vec<Found> {
                     cap: None,
                     client: None,
                     marks: Vec::new(),
+                    registered: None,
                 });
             }
         }

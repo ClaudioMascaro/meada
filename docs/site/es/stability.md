@@ -165,7 +165,7 @@ Cada proveedor y cada consumidor llevan `marks`, la lista de cómo se leyeron, s
 | `origin` | La instrucción de la que vino el hecho. |
 | `variant` | Cómo salió la lectura. |
 | `detail` | Qué exactamente: el framework de una ruta, la función llamada, una clave de configuración. |
-| `at` | Dónde abre una persona para comprobarlo: el sitio del ítem, `path:line` o `path#key.path`. |
+| `at` | Dónde abre una persona para comprobarlo: la llamada que registra una ruta o el handler de un consumidor, como el export escribe una llamada; si no, el sitio del ítem, `path:line` o `path#key.path`. |
 
 Las marcas de un ítem se ordenan por `origin`, `variant`, `at` y `detail`, y una marca igual se escribe una vez. Un proveedor o consumidor con nombre (su contrato está presente y su tipo no lo tiene por no resuelto) lleva también `level`, el nivel que dan sus marcas; en los demás casos el campo desaparece. `format` sigue en 1.
 

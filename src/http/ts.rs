@@ -53,7 +53,7 @@ pub(super) fn providers(
             found.push(Found {
                 identity: None,
                 shape,
-                ..provider(site, contract(exported, &route), "next")
+                ..provider(site, contract(exported, &route), "next", None)
             });
         }
     }
@@ -238,6 +238,7 @@ fn express(code: &Code, literals: &mut Literals) -> (Vec<Found>, Vec<(String, St
                     },
                     String::new(),
                     "",
+                    None,
                 )
             });
             continue;
@@ -310,7 +311,7 @@ fn express(code: &Code, literals: &mut Literals) -> (Vec<Found>, Vec<(String, St
                     },
                 ),
                 shape: shape.clone(),
-                ..provider(site, contract(&method, &full), "express")
+                ..provider(site, contract(&method, &full), "express", Some((path, n)))
             });
         }
         if plugins.is_empty() {

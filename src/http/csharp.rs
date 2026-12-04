@@ -218,7 +218,7 @@ pub(super) fn providers<'a>(code: &Code<'a>) -> Vec<Found> {
                 ) else {
                     continue;
                 };
-                for (prefix, (methods, route)) in prefixes
+                for (prefix, (methods, route, n)) in prefixes
                     .iter()
                     .flat_map(|p| routes.iter().map(move |r| (p, r)))
                 {
@@ -239,7 +239,13 @@ pub(super) fn providers<'a>(code: &Code<'a>) -> Vec<Found> {
                             path: path.into(),
                             name: target.into(),
                         };
-                        found.push(provider(site, contract(method, &full), "aspnetcore"));
+                        let registered = Some((path, *n));
+                        found.push(provider(
+                            site,
+                            contract(method, &full),
+                            "aspnetcore",
+                            registered,
+                        ));
                     }
                 }
             }
@@ -254,11 +260,11 @@ fn routes<'a>(
     verbs: &[(usize, String)],
     route: impl Iterator<Item = usize>,
     prefixed: bool,
-) -> Option<Vec<(Vec<String>, String)>> {
+) -> Option<Vec<(Vec<String>, String, usize)>> {
     let mut routes = Vec::new();
     for (n, verb) in verbs {
         if let Some(t) = template(code, file, *n)? {
-            routes.push((vec![verb.clone()], t));
+            routes.push((vec![verb.clone()], t, *n));
         }
     }
     let every: BTreeSet<&String> = verbs.iter().map(|(_, v)| v).collect();
@@ -268,13 +274,13 @@ fn routes<'a>(
     };
     for n in route {
         if let Some(t) = template(code, file, n)? {
-            routes.push((every.clone(), t));
+            routes.push((every.clone(), t, n));
         }
     }
     if routes.is_empty() && prefixed {
         routes = verbs
             .iter()
-            .map(|(_, v)| (vec![v.clone()], String::new()))
+            .map(|(n, v)| (vec![v.clone()], String::new(), *n))
             .collect();
     }
     Some(routes)

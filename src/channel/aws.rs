@@ -120,6 +120,7 @@ impl Operation {
             cap: None,
             client: None,
             marks: vec![crate::contract::Pair::SdkCallTable.read("aws", "")],
+            registered: None,
         }
     }
 }

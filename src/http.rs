@@ -486,8 +486,14 @@ fn methods(list: Value) -> Vec<String> {
 }
 
 /// A route the code registers. `framework` is the one the reader recognised, or the reader's
-/// name where it reads several and keeps no record of which.
-fn provider(site: Site, contract: String, framework: &str) -> Found {
+/// name where it reads several and keeps no record of which. `registered` is the call that
+/// registers the route, where the site is its handler and the reader holds that call.
+fn provider(
+    site: Site,
+    contract: String,
+    framework: &str,
+    registered: Option<(&str, usize)>,
+) -> Found {
     Found {
         identity: None,
         role: Role::Provider,
@@ -501,6 +507,7 @@ fn provider(site: Site, contract: String, framework: &str) -> Found {
         cap: None,
         client: None,
         marks: vec![Pair::RouteTable.read(framework, "")],
+        registered: registered.map(|(path, index)| (path.into(), index)),
     }
 }
 
@@ -535,6 +542,7 @@ fn consumer_at(site: Site, read: Read, shape: Option<Shape>, callee: &str) -> Fo
         cap: None,
         client: None,
         marks: vec![Pair::CallTable.read(callee, "")],
+        registered: None,
     }
 }
 

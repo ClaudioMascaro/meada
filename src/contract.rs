@@ -43,8 +43,13 @@ pub struct Found {
     pub cap: Option<Level>,
     pub client: Option<String>,
     /// How the reader read the side, each mark through `Pair::read`. A mark on a consumer, and a
-    /// mark on a provider read from code, gives no `at`: the index writes the side's own site.
+    /// mark on a provider read from code, gives no `at`: the index writes the call in
+    /// `registered` for the mark of that statement, and the side's own site otherwise.
     pub marks: Vec<Reading>,
+    /// The call that registers a side whose site is its handler (a route's registration, a
+    /// consumer's subscribe), as a path and a call index. The index writes that call's identity
+    /// in the `at` of the side's `route`/`table` or `channel-receive`/`table` mark.
+    pub registered: Option<(String, usize)>,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
@@ -1138,6 +1143,7 @@ mod tests {
             cap: None,
             client: None,
             marks: Vec::new(),
+            registered: None,
         };
         let names = super::Names::new(&[inline("a.ts")]).without(["b.ts".to_string()].into());
         assert_eq!(names.scope("a.ts", "app.@40").as_str(), "app.GET /a");

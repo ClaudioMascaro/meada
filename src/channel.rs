@@ -359,6 +359,8 @@ impl ContractKind for Channel {
                     cap: m.cap,
                     client: m.client.clone(),
                     marks,
+                    // A consumer's site is its handler: the subscribe call registers it.
+                    registered: (role == Role::Consumer).then(|| (m.path.clone(), m.call)),
                 }
             })
             .chain(ts::aws(code))

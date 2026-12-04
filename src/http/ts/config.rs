@@ -411,6 +411,7 @@ pub(in crate::http) fn unfollowed(code: &Code, config: &Config) -> Vec<Found> {
             cap: None,
             client: None,
             marks: Vec::new(),
+            registered: None,
         })
         .collect()
 }

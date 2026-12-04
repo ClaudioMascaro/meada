@@ -642,7 +642,12 @@ impl<'c, 'a> Go<'c, 'a> {
             for (method, full) in served {
                 let method = method.unwrap_or_else(|| ANY.to_string());
                 let site = handler_site(code, path, scope, Some(handler), &method, &full);
-                out.push(provider(site, format!("http::{method}::{full}"), "go"));
+                out.push(provider(
+                    site,
+                    format!("http::{method}::{full}"),
+                    "go",
+                    Some((path, n)),
+                ));
             }
         }
     }

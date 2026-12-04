@@ -207,8 +207,13 @@ fn decorated<'a>(code: &Code<'a>) -> Vec<Found> {
                     name: def.clone(),
                 };
                 let named = framework(at).and_then(|(f, _)| f.apps[0].split('.').next());
-                let mut found_route =
-                    provider(site, contract(method, &full), named.unwrap_or("python"));
+                let framework_name = named.unwrap_or("python");
+                let mut found_route = provider(
+                    site,
+                    contract(method, &full),
+                    framework_name,
+                    Some((path, n)),
+                );
                 if framework(at).is_some_and(|(_, app)| app) {
                     let single = applications.entry(at.0).or_insert_with(|| {
                         (0..code.files()[at.0].calls.len())
@@ -522,12 +527,13 @@ fn urlconf<'a>(
             continue;
         };
         let full = normalize_path(&route);
+        let registered = Some((path, n));
         let serve = |path: &str, name: &str, method: &str| {
             let site = Site::Def {
                 path: path.into(),
                 name: name.into(),
             };
-            provider(site, contract(method, &full), "django")
+            provider(site, contract(method, &full), "django", registered)
         };
         if let Value::Ref(name) = view
             && let Some(def) = code.definition(path, &call.scope, name)

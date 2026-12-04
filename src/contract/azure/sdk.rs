@@ -340,6 +340,7 @@ pub(crate) fn extract(code: &Code, channels: bool) -> Vec<Found> {
                     cap: None,
                     client: None,
                     marks: Vec::new(),
+                    registered: None,
                 },
                 "azure",
             ));

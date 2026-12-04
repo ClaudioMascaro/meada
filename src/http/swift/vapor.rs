@@ -214,6 +214,7 @@ impl<'c, 'a> Vapor<'c, 'a> {
 
 struct Route<'a> {
     path: &'a str,
+    n: usize,
     call: &'a Call,
     pattern: String,
     method: String,
@@ -286,6 +287,7 @@ pub(super) fn providers(code: &Code, dialect: &Dialect) -> Vec<Found> {
             let nodes = nodes.into_iter().filter_map(|n| vapor.intern(n)).collect();
             routes.push(Route {
                 path,
+                n,
                 call,
                 pattern,
                 method,
@@ -322,7 +324,9 @@ pub(super) fn providers(code: &Code, dialect: &Dialect) -> Vec<Found> {
                 }
                 handler => handler_site(code, route.path, scope, handler, &route.method, &full),
             };
-            let mut found_route = provider(site, contract(&route.method, &full), "vapor");
+            let registered = Some((route.path, route.n));
+            let contract = contract(&route.method, &full);
+            let mut found_route = provider(site, contract, "vapor", registered);
             found_route.identity = Some(crate::contract::ReceiverIdentity::HttpApplication {
                 application_file: vapor
                     .roots

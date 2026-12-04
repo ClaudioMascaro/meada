@@ -229,7 +229,7 @@ pub(super) fn providers(code: &Code) -> Vec<Found> {
                         continue;
                     };
                     for at in parents {
-                        routes.push((path, at, axum_path(&route), handlers.clone()));
+                        routes.push((path, n, at, axum_path(&route), handlers.clone()));
                     }
                 }
                 ("nest" | "nest_service" | "merge", args) => {
@@ -273,12 +273,13 @@ pub(super) fn providers(code: &Code) -> Vec<Found> {
     }
     let mut found = Vec::new();
     let root = |_: CallAt| Some(String::new());
-    for (path, at, route, handlers) in routes {
+    for (path, n, at, route, handlers) in routes {
         for prefix in prefixes(at, &mounts, &root, &mut Vec::new()) {
             let full = axum_literal(&normalize_path(&join(&prefix, &route)));
             for (call, method) in &handlers {
                 let site = handler_site(code, path, &call.scope, call.args.first(), method, &full);
-                found.push(provider(site, format!("http::{method}::{full}"), "axum"));
+                let contract = format!("http::{method}::{full}");
+                found.push(provider(site, contract, "axum", Some((path, n))));
             }
         }
     }
