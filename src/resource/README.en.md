@@ -14,7 +14,7 @@ In JS/TS the client and command must come from the same expected SDK package for
 
 When linking a reader to a writer, the link keeps the weaker evidence level of the two sides. A name obtained from the workload environment caps the link at `inferred` when the side carries no other cap. `[../resource.rs:link]` `[../contract.rs:environment_cap]`
 
-Each side records `sdk-call` or `resource-declaration`, by the arm of `Resource::use_level` it takes. A side named through a workload's environment gets `workload-env`/`value`, whatever the chart's environments say. `[../resource.rs:declare]` `[../contract/sdk.rs:marked]`
+A side an SDK reader builds from a call records `sdk-call`, whatever arm of `Resource::use_level` it takes. A resource declared in `meada.toml` records `resource-declaration`. A side named through a workload's environment gets `workload-env`/`value`, whatever the chart's environments say. `[../resource.rs:declare]` `[../contract/sdk.rs:marked]`
 
 ## Side Effects
 

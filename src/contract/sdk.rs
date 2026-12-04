@@ -1,19 +1,12 @@
-use super::{Found, Level, Pair, Role, Site};
+use super::{Found, Pair, Role, Site};
 use crate::lang::{Part, Value, literal};
 use crate::resolve::{Code, Expand, Frame};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-/// `found` with its statement mark: `sdk-call` where its kind uses the side at `exact`, else
-/// `resource-declaration`, the arms of `Resource::use_level`. `sdk` names the SDK.
+/// `found` with its statement mark, `sdk-call`: an SDK reader builds a side from a call, whatever
+/// arm of `Resource::use_level` it takes. `sdk` names the SDK.
 pub(crate) fn marked(mut found: Found, sdk: &str) -> Found {
-    let contract = found.contract.as_deref().unwrap_or_default();
-    let level = super::kind_of(contract)
-        .map(|k| k.use_level(found.via.as_deref(), found.method.as_deref()));
-    let pair = match level {
-        Some(Level::Exact) => Pair::SdkCallTable,
-        _ => Pair::ResourceDeclarationLiteral,
-    };
-    found.marks.push(pair.read(sdk, ""));
+    found.marks.push(Pair::SdkCallTable.read(sdk, ""));
     found
 }
 
