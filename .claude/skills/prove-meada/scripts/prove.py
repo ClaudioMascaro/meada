@@ -752,17 +752,19 @@ def cmd_rebless(a):
     if a.added_only:
         out, failed = [f"# Export goldens changed since {a.base}, by the added fields alone\n"], []
         for row in status:
-            kind, path = row.split("\t")[0], row.split("\t")[-1]
-            if not path.endswith(".export.json"):
+            parts = row.split("\t")
+            kind, path = parts[0], parts[-1]
+            if not path.endswith(".json"):
                 continue
-            if kind.startswith("A"):
+            # An export golden is one that holds an export, whatever its suffix (`*.computed.json`).
+            base = None if kind.startswith("A") else json.loads(git("show", f"{a.base}:{parts[1]}", cwd=ROOT))
+            head = None if kind.startswith("D") else json.loads((ROOT / path).read_text())
+            if not any(isinstance(d, dict) and "format" in d for d in (base, head)):
+                continue
+            if base is None:
                 out.append(f"## new {path}: passes\n")
                 continue
-            if kind.startswith("D"):
-                lines, failures = [], ["  golden removed"]
-            else:
-                base = json.loads(git("show", f"{a.base}:{row.split(chr(9))[1]}", cwd=ROOT))
-                lines, failures = added_only(base, json.loads((ROOT / path).read_text()))
+            lines, failures = ([], ["  golden removed"]) if head is None else added_only(base, head)
             failed += [path] if failures else []
             out.append(f"## {'FAILED' if failures else 'passes'} {path}\n")
             out += failures + lines + [""]
