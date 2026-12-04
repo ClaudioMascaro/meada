@@ -9,7 +9,16 @@
   "providers": [
     {
       "contract": "ci::github.com/acme/wrapper/.github/workflows/release.yml",
-      "site": "github.com/acme/wrapper::.github/workflows/release.yml::."
+      "site": "github.com/acme/wrapper::.github/workflows/release.yml::.",
+      "marks": [
+        {
+          "origin": "ci-callable",
+          "variant": "literal",
+          "detail": ".github/workflows/release.yml",
+          "at": ".github/workflows/release.yml:1"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
@@ -25,7 +34,16 @@
       "permissions": {
         "contents": "read",
         "id-token": "write"
-      }
+      },
+      "marks": [
+        {
+          "origin": "ci-uses",
+          "variant": "literal",
+          "detail": "acme/workflows/.github/workflows/publish.yml@main",
+          "at": ".github/workflows/release.yml:5"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "iac_nodes": [

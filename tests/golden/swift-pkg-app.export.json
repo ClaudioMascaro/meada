@@ -522,199 +522,550 @@
   "providers": [
     {
       "contract": "package::swiftpm::Shop",
-      "site": "example.com/apps/shop::Package.swift"
+      "site": "example.com/apps/shop::Package.swift",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "Shop",
+          "at": "example.com/apps/shop::Package.swift"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "package::swiftpm::*",
       "site": "example.com/apps/shop::Package.swift::dependencies::*",
-      "via": "computed git example.com/swift/dyn"
+      "via": "computed git example.com/swift/dyn",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "*",
+          "at": "example.com/apps/shop::Package.swift::dependencies::*"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Kit",
       "site": "example.com/apps/shop::Package.swift::dependencies::Kit",
-      "via": "git example.com/swift/kit"
+      "via": "git example.com/swift/kit",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "Kit",
+          "at": "example.com/apps/shop::Package.swift::dependencies::Kit"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Shared",
       "site": "example.com/apps/shop::Package.swift::dependencies::Shared",
-      "via": "path ../swift-pkg-lib/Package.swift"
+      "via": "path ../swift-pkg-lib/Package.swift",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "Shared",
+          "at": "example.com/apps/shop::Package.swift::dependencies::Shared"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/*",
       "site": "example.com/apps/shop::Package.swift::dependencies::example.com/swift/*",
-      "via": "computed git example.com/swift/*"
+      "via": "computed git example.com/swift/*",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "example.com/swift/*",
+          "at": "example.com/apps/shop::Package.swift::dependencies::example.com/swift/*"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/lib*",
       "site": "example.com/apps/shop::Package.swift::dependencies::example.com/swift/lib*",
-      "via": "computed git example.com/swift/lib"
+      "via": "computed git example.com/swift/lib",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "example.com/swift/lib*",
+          "at": "example.com/apps/shop::Package.swift::dependencies::example.com/swift/lib*"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Kit",
       "site": "example.com/apps/shop::Sources/App/main.swift::both(m:)::m.plus#0",
-      "via": "git example.com/swift/kit"
+      "via": "git example.com/swift/kit",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::both(m:)::m.plus#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/*",
       "site": "example.com/apps/shop::Sources/App/main.swift::both(m:)::m.plus#0",
-      "via": "computed git example.com/swift/*"
+      "via": "computed git example.com/swift/*",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::both(m:)::m.plus#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Kit",
       "site": "example.com/apps/shop::Sources/App/main.swift::formal(who:)::Kit.greet#0",
-      "via": "git example.com/swift/kit"
+      "via": "git example.com/swift/kit",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::formal(who:)::Kit.greet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/*",
       "site": "example.com/apps/shop::Sources/App/main.swift::formal(who:)::Kit.greet#0",
-      "via": "computed git example.com/swift/*"
+      "via": "computed git example.com/swift/*",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::formal(who:)::Kit.greet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Kit",
       "site": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::Greeter#0",
-      "via": "git example.com/swift/kit"
+      "via": "git example.com/swift/kit",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::Greeter#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/*",
       "site": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::Greeter#0",
-      "via": "computed git example.com/swift/*"
+      "via": "computed git example.com/swift/*",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::Greeter#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Kit",
       "site": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::greeter.hello#0",
-      "via": "git example.com/swift/kit"
+      "via": "git example.com/swift/kit",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::greeter.hello#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/*",
       "site": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::greeter.hello#0",
-      "via": "computed git example.com/swift/*"
+      "via": "computed git example.com/swift/*",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::greeter.hello#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Shared",
       "site": "example.com/apps/shop::Sources/App/main.swift::loud(text:)::shout#0",
-      "via": "path ../swift-pkg-lib/Package.swift"
+      "via": "path ../swift-pkg-lib/Package.swift",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Shared",
+          "at": "example.com/apps/shop::Sources/App/main.swift::loud(text:)::shout#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/*",
       "site": "example.com/apps/shop::Sources/App/main.swift::loud(text:)::shout#0",
-      "via": "computed git example.com/swift/*"
+      "via": "computed git example.com/swift/*",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::loud(text:)::shout#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/lib*",
       "site": "example.com/apps/shop::Sources/App/main.swift::loud(text:)::shout#0",
-      "via": "computed git example.com/swift/lib"
+      "via": "computed git example.com/swift/lib",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/swift/lib*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::loud(text:)::shout#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Kit",
       "site": "example.com/apps/shop::Sources/App/main.swift::onAResult()::Greeter#0",
-      "via": "git example.com/swift/kit"
+      "via": "git example.com/swift/kit",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::onAResult()::Greeter#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/*",
       "site": "example.com/apps/shop::Sources/App/main.swift::onAResult()::Greeter#0",
-      "via": "computed git example.com/swift/*"
+      "via": "computed git example.com/swift/*",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::onAResult()::Greeter#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Kit",
       "site": "example.com/apps/shop::Sources/App/main.swift::plain(who:)::greet#0",
-      "via": "git example.com/swift/kit"
+      "via": "git example.com/swift/kit",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::plain(who:)::greet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/*",
       "site": "example.com/apps/shop::Sources/App/main.swift::plain(who:)::greet#0",
-      "via": "computed git example.com/swift/*"
+      "via": "computed git example.com/swift/*",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::plain(who:)::greet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Kit",
       "site": "example.com/apps/shop::Sources/App/main.swift::total()::Money#0",
-      "via": "git example.com/swift/kit"
+      "via": "git example.com/swift/kit",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::total()::Money#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Shared",
       "site": "example.com/apps/shop::Sources/App/main.swift::total()::Money#0",
-      "via": "path ../swift-pkg-lib/Package.swift"
+      "via": "path ../swift-pkg-lib/Package.swift",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Shared",
+          "at": "example.com/apps/shop::Sources/App/main.swift::total()::Money#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/*",
       "site": "example.com/apps/shop::Sources/App/main.swift::total()::Money#0",
-      "via": "computed git example.com/swift/*"
+      "via": "computed git example.com/swift/*",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::total()::Money#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/lib*",
       "site": "example.com/apps/shop::Sources/App/main.swift::total()::Money#0",
-      "via": "computed git example.com/swift/lib"
+      "via": "computed git example.com/swift/lib",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/swift/lib*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::total()::Money#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Kit",
       "site": "example.com/apps/shop::Sources/App/main.swift::total()::Money.of#0",
-      "via": "git example.com/swift/kit"
+      "via": "git example.com/swift/kit",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::total()::Money.of#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Shared",
       "site": "example.com/apps/shop::Sources/App/main.swift::total()::Money.of#0",
-      "via": "path ../swift-pkg-lib/Package.swift"
+      "via": "path ../swift-pkg-lib/Package.swift",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Shared",
+          "at": "example.com/apps/shop::Sources/App/main.swift::total()::Money.of#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/*",
       "site": "example.com/apps/shop::Sources/App/main.swift::total()::Money.of#0",
-      "via": "computed git example.com/swift/*"
+      "via": "computed git example.com/swift/*",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::total()::Money.of#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/lib*",
       "site": "example.com/apps/shop::Sources/App/main.swift::total()::Money.of#0",
-      "via": "computed git example.com/swift/lib"
+      "via": "computed git example.com/swift/lib",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/swift/lib*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::total()::Money.of#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Kit",
       "site": "example.com/apps/shop::Sources/App/main.swift::twoOrigins(flag:)::Greeter#0",
-      "via": "git example.com/swift/kit"
+      "via": "git example.com/swift/kit",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::twoOrigins(flag:)::Greeter#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/*",
       "site": "example.com/apps/shop::Sources/App/main.swift::twoOrigins(flag:)::Greeter#0",
-      "via": "computed git example.com/swift/*"
+      "via": "computed git example.com/swift/*",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::twoOrigins(flag:)::Greeter#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Kit",
       "site": "example.com/apps/shop::Sources/App/main.swift::typed(greeter:)::greeter.hello#0",
-      "via": "git example.com/swift/kit"
+      "via": "git example.com/swift/kit",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::typed(greeter:)::greeter.hello#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/*",
       "site": "example.com/apps/shop::Sources/App/main.swift::typed(greeter:)::greeter.hello#0",
-      "via": "computed git example.com/swift/*"
+      "via": "computed git example.com/swift/*",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::typed(greeter:)::greeter.hello#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Kit",
       "site": "example.com/apps/shop::Sources/App/main.swift::variadic()::record#0",
-      "via": "git example.com/swift/kit"
+      "via": "git example.com/swift/kit",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::variadic()::record#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/*",
       "site": "example.com/apps/shop::Sources/App/main.swift::variadic()::record#0",
-      "via": "computed git example.com/swift/*"
+      "via": "computed git example.com/swift/*",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::variadic()::record#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::*",
       "site": "example.com/apps/shop::Sources/App/main.swift::viaDyn()::dynamic#0",
-      "via": "computed git example.com/swift/dyn"
+      "via": "computed git example.com/swift/dyn",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::viaDyn()::dynamic#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/*",
       "site": "example.com/apps/shop::Sources/App/main.swift::viaDyn()::dynamic#0",
-      "via": "computed git example.com/swift/*"
+      "via": "computed git example.com/swift/*",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::viaDyn()::dynamic#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Kit",
       "site": "example.com/apps/shop::Sources/App/main.swift::welcome(who:)::greet#0",
-      "via": "git example.com/swift/kit"
+      "via": "git example.com/swift/kit",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::welcome(who:)::greet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::example.com/swift/*",
       "site": "example.com/apps/shop::Sources/App/main.swift::welcome(who:)::greet#0",
-      "via": "computed git example.com/swift/*"
+      "via": "computed git example.com/swift/*",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::welcome(who:)::greet#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

@@ -534,94 +534,256 @@
   "providers": [
     {
       "contract": "package::maven::example:web",
-      "site": "example.com/jvm/client::pom.xml"
+      "site": "example.com/jvm/client::pom.xml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example:web",
+          "at": "example.com/jvm/client::pom.xml"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "package::maven::example:kit",
       "site": "example.com/jvm/client::pom.xml::dependencies::example:kit",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "example:kit",
+          "at": "example.com/jvm/client::pom.xml::dependencies::example:kit"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:models",
       "site": "example.com/jvm/client::pom.xml::dependencies::example:models",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "example:models",
+          "at": "example.com/jvm/client::pom.xml::dependencies::example:models"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:models",
       "site": "example.com/jvm/client::src/main/java/example/web/Bulk.java::example.web.Bulk.prepared()::of#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Bulk.java::example.web.Bulk.prepared()::of#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:models",
       "site": "example.com/jvm/client::src/main/java/example/web/Bulk.java::example.web.Bulk.total(int)::Order.of#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Bulk.java::example.web.Bulk.total(int)::Order.of#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:models",
       "site": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.create()::Order#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.create()::Order#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:models",
       "site": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.later()::Stamp.later#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.later()::Stamp.later#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:models",
       "site": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::Order.of#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::Order.of#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:models",
       "site": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::order.place#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::order.place#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:models",
       "site": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::order.place#1",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::order.place#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:models",
       "site": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::order.total#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::order.total#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:kit",
       "site": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.stamp()::Stamp.now#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:kit",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.stamp()::Stamp.now#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:models",
       "site": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.stamp()::Stamp.now#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.stamp()::Stamp.now#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:models",
       "site": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.coded(Event)::event.code#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.coded(Event)::event.code#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:models",
       "site": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.find(Repo)::repo.find#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.find(Repo)::repo.find#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:models",
       "site": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.made()::Repo.of#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.made()::Repo.of#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:models",
       "site": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.named(Repo)::repo.name#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.named(Repo)::repo.name#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:models",
       "site": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.sized(Repo)::repo.size#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.sized(Repo)::repo.size#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

@@ -196,12 +196,30 @@
     {
       "contract": "channel::kafka::orders.created",
       "site": "example.com/chain/worker::src/consumer.ts::onOrderCreated",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/chain/worker::src/consumer.ts::start::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::postgres::orders",
       "site": "example.com/chain/worker::src/jobs.ts::settleOrders",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "orders",
+          "at": "example.com/chain/worker::src/jobs.ts::settleOrders"
+        }
+      ],
+      "level": "declared"
     }
   ],
   "communities": [
