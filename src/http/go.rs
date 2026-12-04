@@ -645,7 +645,7 @@ impl<'c, 'a> Go<'c, 'a> {
                 out.push(provider(
                     site,
                     format!("http::{method}::{full}"),
-                    "go",
+                    router.package,
                     Some((path, n)),
                 ));
             }

@@ -486,7 +486,7 @@ fn methods(list: Value) -> Vec<String> {
 }
 
 /// A route the code registers. `framework` is the one the reader recognised, or the reader's
-/// name where it reads several and keeps no record of which. `registered` is the call that
+/// language where it recognised none. `registered` is the call that
 /// registers the route, where the site is its handler and the reader holds that call.
 fn provider(
     site: Site,

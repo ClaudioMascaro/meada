@@ -35,6 +35,16 @@ enum Framework {
     Rocket,
 }
 
+impl Framework {
+    /// The crate, as an attribute's path names it.
+    fn name(self) -> &'static str {
+        match self {
+            Framework::Actix => "actix_web",
+            Framework::Rocket => "rocket",
+        }
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Place<'a> {
     Made(CallAt<'a>),
@@ -632,10 +642,11 @@ impl<'c, 'a> Web<'c, 'a> {
                     &route.method,
                     &full,
                 );
+                // A route built by a chain is Actix's: Rocket mounts attributed handlers alone.
                 found.push(provider(
                     site,
                     format!("http::{}::{full}", route.method),
-                    "rust",
+                    Framework::Actix.name(),
                     Some((route.path, route.n)),
                 ));
             }
@@ -649,7 +660,8 @@ impl<'c, 'a> Web<'c, 'a> {
                         name: name.into(),
                     };
                     let contract = format!("http::{method}::{full}");
-                    found.push(provider(site, contract, "rust", Some((path, *n))));
+                    let framework = handler.framework.name();
+                    found.push(provider(site, contract, framework, Some((path, *n))));
                 }
             }
         }
