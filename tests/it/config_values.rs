@@ -206,7 +206,7 @@ fn values_stay_out_of_the_export_and_a_secret_out_of_the_index() {
         ])
     );
     assert_eq!(
-        written["consumers"],
+        crate::common::without_marks(&written["consumers"]),
         serde_json::json!([
             {"contract": "image::ghcr.io/acme/app", "site": "example.com/acme/app::chart/values-prd.yaml::image.repository", "via": "image: chart/values-prd.yaml#image.repository (Helm value)", "root": "chart"},
             {"contract": "image::ghcr.io/acme/app", "site": "example.com/acme/app::deploy/app.yaml::Deployment.apps/shop/app", "via": null, "root": "deploy"}

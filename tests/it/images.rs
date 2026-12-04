@@ -1002,7 +1002,7 @@ fn overlays_of_one_workload_keep_both_runners_of_the_same_image() {
         "{raw}"
     );
     assert_eq!(
-        export["consumers"],
+        crate::common::without_marks(&export["consumers"]),
         serde_json::json!([
             {
                 "contract": "image::ghcr.io/independent/root-review",
