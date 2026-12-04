@@ -72,6 +72,11 @@ has its trigger, artifacts and how it is read. The release evidence is written b
 the brief in [references/release-diff-judge.md](references/release-diff-judge.md); calls and cost
 hold nothing.
 
+On a pull request labelled `base-diff`, workflow `Base diff` runs the same comparison against the
+merge base, and `prove.py rebless --added-only`, which fails when an export golden moves by more
+than `marks`, a side's `level`, `unread`, `test` and the list `excluded`. The job also fails on a
+link raised, dropped, new or vanished, on a changed calls row and on a blocked section.
+
 ## Scope
 
 Prepare the PR's diff against its actual base branch. CI selects immutable SHAs and their
