@@ -1423,9 +1423,18 @@ fn refresh_attempt(
         // A reader's mark gives no `at`: the call that registers the side where the mark is
         // about that statement and the reader holds it, else the side's own site.
         let registered = f.registered.as_ref().and_then(|(path, index)| {
-            let file = all.get(path.as_str())?;
-            let ids = (calls.entry(path)).or_insert_with(|| call_ids(identity, path, file, &names));
-            ids.get(*index).map(|(_, id)| id.clone())
+            let id = match all.get(path.as_str()) {
+                Some(file) => (calls.entry(path))
+                    .or_insert_with(|| call_ids(identity, path, file, &names))
+                    .get(*index)
+                    .map(|(_, id)| id.clone()),
+                None => None,
+            };
+            debug_assert!(
+                id.is_some(),
+                "the side {site} is registered by call {index} of {path}, and no such call is indexed"
+            );
+            id
         });
         let role = f.role.name();
         if let (Role::Provider, Some(contract)) = (f.role, &f.contract) {
