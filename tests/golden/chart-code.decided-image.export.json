@@ -1,1 +1,1007 @@
-{}
+{
+  "format": 1,
+  "repository": "local/helm-env-root",
+  "commit": "fbf30338444323e71f69a720781a48cbb1b3ec3d",
+  "dirty": true,
+  "files": [
+    {
+      "path": "svc/config/config.go",
+      "hash": "3457168e82c7504258421b69c6caf251ed860cdfed86bfc0604109e181cde9d7"
+    },
+    {
+      "path": "svc/consumer.go",
+      "hash": "32d91ed319503fc2683ddf6884c29adc83377bef74229df3816d67b530aea3ab"
+    },
+    {
+      "path": "svc/nested/reader.go",
+      "hash": "db6cb58dece979ae768d94ec72db9b6abe7b6d87ea759f1e9d2e358bca53e8f5"
+    },
+    {
+      "path": "svc/server.go",
+      "hash": "6093bfb4ea9174ef1f4d533170de4e4584bb09b3081e4523b6c12f78c65df18d"
+    },
+    {
+      "path": "tools/writers.go",
+      "hash": "824b8ad55845d3eff41bfddf277dbbafb02543bf83070a1b792069bae508a467"
+    }
+  ],
+  "symbols": [
+    {
+      "id": "local/helm-env-root::svc/config/config.go::Api",
+      "span": {
+        "path": "svc/config/config.go",
+        "start": 192,
+        "end": 236
+      },
+      "hash": "a475778581cca0700b6577e6582988b2932662d93155eee77da21e390c6c8434"
+    },
+    {
+      "id": "local/helm-env-root::svc/config/config.go::Config",
+      "span": {
+        "path": "svc/config/config.go",
+        "start": 80,
+        "end": 185
+      },
+      "hash": "36e46741a1a263e8754d39e787b6cb6d43f40ae81d1cd5f2d7122f6c7a8db4ef"
+    },
+    {
+      "id": "local/helm-env-root::svc/config/config.go::Load",
+      "span": {
+        "path": "svc/config/config.go",
+        "start": 238,
+        "end": 292
+      },
+      "hash": "a7085aaca75425dfb8f69e446ce5cc7e326d5d72b5bc213f562132ef12a410ce"
+    },
+    {
+      "id": "local/helm-env-root::svc/consumer.go::Consume",
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 293,
+        "end": 480
+      },
+      "hash": "c6e604f0af3d2b27cdd4582d2077383bfe78999b3ade71d9d2b68567a69158e9"
+    },
+    {
+      "id": "local/helm-env-root::svc/consumer.go::Fetch",
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 520,
+        "end": 631
+      },
+      "hash": "99939c54332ef57e807261fb986ec48cb18cc8c8ba39f3cd7ca135d1f846cf11"
+    },
+    {
+      "id": "local/helm-env-root::svc/consumer.go::Read",
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 672,
+        "end": 856
+      },
+      "hash": "711f3d64fbb5c89d39c27fd4b4688f2d8692499e818d6c0fd99197c2c8dfd8f3"
+    },
+    {
+      "id": "local/helm-env-root::svc/nested/reader.go::Nested",
+      "span": {
+        "path": "svc/nested/reader.go",
+        "start": 170,
+        "end": 302
+      },
+      "hash": "4d851254ced2502093a39ab12490cba3e06f96b08ea058fe02d0264afdc081b1"
+    },
+    {
+      "id": "local/helm-env-root::svc/server.go::main",
+      "span": {
+        "path": "svc/server.go",
+        "start": 33,
+        "end": 160
+      },
+      "hash": "1a23f86b5ce272419f90f4e32e51beb3110110452d62612ab1eea6a2b1b624a3"
+    },
+    {
+      "id": "local/helm-env-root::svc/server.go::main.ANY /orders",
+      "span": {
+        "path": "svc/server.go",
+        "start": 75,
+        "end": 122
+      },
+      "hash": "97ff92c3807ba47ca12ef32bdd73ab7161dd2f786ac097078fd6f93fa25bb8f5"
+    },
+    {
+      "id": "local/helm-env-root::tools/writers.go::Audit",
+      "span": {
+        "path": "tools/writers.go",
+        "start": 450,
+        "end": 630
+      },
+      "hash": "218ce62363ffad11d49aae156167a04647290d960cd1078f469dd84df19cf6d7"
+    },
+    {
+      "id": "local/helm-env-root::tools/writers.go::Created",
+      "span": {
+        "path": "tools/writers.go",
+        "start": 214,
+        "end": 335
+      },
+      "hash": "bbf96c48a1607b52d14e7259317fb677a9c01d334905c14ee8c6dfd25f098f32"
+    },
+    {
+      "id": "local/helm-env-root::tools/writers.go::V2",
+      "span": {
+        "path": "tools/writers.go",
+        "start": 337,
+        "end": 448
+      },
+      "hash": "b1ee8695e2c796d13dd5a850b8f3725cf571ace4ff3441ba612a5ca47e782ed9"
+    }
+  ],
+  "calls": [
+    {
+      "id": "local/helm-env-root::svc/config/config.go::(type)Api#0",
+      "caller": "local/helm-env-root::svc/config/config.go",
+      "target": "local/helm-env-root::svc/config/config.go::Api",
+      "level": "exact",
+      "span": {
+        "path": "svc/config/config.go",
+        "start": 180,
+        "end": 183
+      },
+      "kind": "type",
+      "holder": "local/helm-env-root::svc/config/config.go::Config"
+    },
+    {
+      "id": "local/helm-env-root::svc/config/config.go::Load::(type)Config#0",
+      "caller": "local/helm-env-root::svc/config/config.go::Load",
+      "target": "local/helm-env-root::svc/config/config.go::Config",
+      "level": "exact",
+      "span": {
+        "path": "svc/config/config.go",
+        "start": 252,
+        "end": 258
+      },
+      "kind": "type"
+    },
+    {
+      "id": "local/helm-env-root::svc/consumer.go::Consume::config.Load#0",
+      "caller": "local/helm-env-root::svc/consumer.go::Consume",
+      "target": "local/helm-env-root::svc/config/config.go::Load",
+      "level": "exact",
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 342,
+        "end": 355
+      }
+    },
+    {
+      "id": "local/helm-env-root::svc/consumer.go::Consume::kafka.NewReader#0",
+      "caller": "local/helm-env-root::svc/consumer.go::Consume",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 391,
+        "end": 458
+      }
+    },
+    {
+      "id": "local/helm-env-root::svc/consumer.go::Consume::r.ReadMessage#0",
+      "caller": "local/helm-env-root::svc/consumer.go::Consume",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 460,
+        "end": 478
+      }
+    },
+    {
+      "id": "local/helm-env-root::svc/consumer.go::Fetch::config.Load#0",
+      "caller": "local/helm-env-root::svc/consumer.go::Fetch",
+      "target": "local/helm-env-root::svc/config/config.go::Load",
+      "level": "exact",
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 548,
+        "end": 561
+      }
+    },
+    {
+      "id": "local/helm-env-root::svc/consumer.go::Fetch::http.Get#0",
+      "caller": "local/helm-env-root::svc/consumer.go::Fetch",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 592,
+        "end": 629
+      }
+    },
+    {
+      "id": "local/helm-env-root::svc/consumer.go::Read::aws.String#0",
+      "caller": "local/helm-env-root::svc/consumer.go::Read",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 797,
+        "end": 828
+      }
+    },
+    {
+      "id": "local/helm-env-root::svc/consumer.go::Read::aws.String#1",
+      "caller": "local/helm-env-root::svc/consumer.go::Read",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 835,
+        "end": 852
+      }
+    },
+    {
+      "id": "local/helm-env-root::svc/consumer.go::Read::client.GetObject#0",
+      "caller": "local/helm-env-root::svc/consumer.go::Read",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 748,
+        "end": 854
+      }
+    },
+    {
+      "id": "local/helm-env-root::svc/consumer.go::Read::os.Getenv#0",
+      "caller": "local/helm-env-root::svc/consumer.go::Read",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 808,
+        "end": 827
+      }
+    },
+    {
+      "id": "local/helm-env-root::svc/consumer.go::Read::s3.NewFromConfig#0",
+      "caller": "local/helm-env-root::svc/consumer.go::Read",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 716,
+        "end": 746
+      }
+    },
+    {
+      "id": "local/helm-env-root::svc/nested/reader.go::Nested::kafka.NewReader#0",
+      "caller": "local/helm-env-root::svc/nested/reader.go::Nested",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/nested/reader.go",
+        "start": 211,
+        "end": 280
+      }
+    },
+    {
+      "id": "local/helm-env-root::svc/nested/reader.go::Nested::os.Getenv#0",
+      "caller": "local/helm-env-root::svc/nested/reader.go::Nested",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/nested/reader.go",
+        "start": 253,
+        "end": 278
+      }
+    },
+    {
+      "id": "local/helm-env-root::svc/nested/reader.go::Nested::r.ReadMessage#0",
+      "caller": "local/helm-env-root::svc/nested/reader.go::Nested",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/nested/reader.go",
+        "start": 282,
+        "end": 300
+      }
+    },
+    {
+      "id": "local/helm-env-root::svc/server.go::main::http.HandleFunc#0",
+      "caller": "local/helm-env-root::svc/server.go::main",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/server.go",
+        "start": 48,
+        "end": 123
+      }
+    },
+    {
+      "id": "local/helm-env-root::svc/server.go::main::http.ListenAndServe#0",
+      "caller": "local/helm-env-root::svc/server.go::main",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/server.go",
+        "start": 125,
+        "end": 158
+      }
+    },
+    {
+      "id": "local/helm-env-root::tools/writers.go::Audit::aws.String#0",
+      "caller": "local/helm-env-root::tools/writers.go::Audit",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "tools/writers.go",
+        "start": 576,
+        "end": 602
+      }
+    },
+    {
+      "id": "local/helm-env-root::tools/writers.go::Audit::aws.String#1",
+      "caller": "local/helm-env-root::tools/writers.go::Audit",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "tools/writers.go",
+        "start": 609,
+        "end": 626
+      }
+    },
+    {
+      "id": "local/helm-env-root::tools/writers.go::Audit::client.PutObject#0",
+      "caller": "local/helm-env-root::tools/writers.go::Audit",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "tools/writers.go",
+        "start": 527,
+        "end": 628
+      }
+    },
+    {
+      "id": "local/helm-env-root::tools/writers.go::Audit::s3.NewFromConfig#0",
+      "caller": "local/helm-env-root::tools/writers.go::Audit",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "tools/writers.go",
+        "start": 495,
+        "end": 525
+      }
+    },
+    {
+      "id": "local/helm-env-root::tools/writers.go::Created::w.WriteMessages#0",
+      "caller": "local/helm-env-root::tools/writers.go::Created",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "tools/writers.go",
+        "start": 296,
+        "end": 333
+      }
+    },
+    {
+      "id": "local/helm-env-root::tools/writers.go::V2::w.WriteMessages#0",
+      "caller": "local/helm-env-root::tools/writers.go::V2",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "tools/writers.go",
+        "start": 409,
+        "end": 446
+      }
+    }
+  ],
+  "providers": [
+    {
+      "contract": "channel::kafka::orders.created",
+      "site": "local/helm-env-root::tools/writers.go::Created::w.WriteMessages#0"
+    },
+    {
+      "contract": "channel::kafka::orders.v2",
+      "site": "local/helm-env-root::tools/writers.go::V2::w.WriteMessages#0"
+    },
+    {
+      "contract": "http::ANY::/orders",
+      "site": "local/helm-env-root::svc/server.go::main.ANY /orders"
+    },
+    {
+      "contract": "image::ghcr.io/acme/svc-*",
+      "site": "local/helm-env-root::.github/workflows/build.yml::jobs.image.steps[0]",
+      "at": ".github/workflows/build.yml#jobs.image.steps[0].with.tags"
+    },
+    {
+      "contract": "package::go::example.com/acme/svc",
+      "site": "local/helm-env-root::svc/go.mod"
+    },
+    {
+      "contract": "package::go::example.com/acme/svc/nested",
+      "site": "local/helm-env-root::svc/nested/go.mod"
+    },
+    {
+      "contract": "package::go::example.com/acme/tools",
+      "site": "local/helm-env-root::tools/go.mod"
+    },
+    {
+      "contract": "resource::s3::audit-bucket",
+      "site": "local/helm-env-root::tools/writers.go::Audit::client.PutObject#0"
+    }
+  ],
+  "consumers": [
+    {
+      "contract": "image::ghcr.io/acme/svc-west",
+      "site": "local/helm-env-root::chart/api/values-prd.yaml::[\"lib-chart\"].image.repository",
+      "via": "image: chart/api/values-prd.yaml#[\"lib-chart\"].image.repository (helm_image image)",
+      "root": "chart/api"
+    },
+    {
+      "contract": "image::ghcr.io/acme/svc-west",
+      "site": "local/helm-env-root::chart/api/values-stg.yaml::[\"lib-chart\"].image.repository",
+      "via": "image: chart/api/values-stg.yaml#[\"lib-chart\"].image.repository (helm_image image)",
+      "root": "chart/api"
+    },
+    {
+      "contract": "image::ghcr.io/acme/svc-west",
+      "site": "local/helm-env-root::chart/api/values.yaml::[\"lib-chart\"].image.repository",
+      "via": "image: chart/api/values.yaml#[\"lib-chart\"].image.repository (helm_image image)",
+      "root": "chart/api"
+    },
+    {
+      "contract": "image::ghcr.io/acme/svc-east",
+      "site": "local/helm-env-root::compose.yaml::services.east",
+      "via": null,
+      "root": "."
+    },
+    {
+      "contract": "channel::kafka::orders.created",
+      "site": "local/helm-env-root::svc/consumer.go::Consume",
+      "via": "workload:local/helm-env-root::chart/api/values-prd.yaml::lib-chart.envs (root chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs; workload:local/helm-env-root::chart/api/values-stg.yaml::lib-chart.envs (root chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs"
+    },
+    {
+      "contract": "http::GET::/orders",
+      "site": "local/helm-env-root::svc/consumer.go::Fetch::http.Get#0",
+      "via": "env:B_URL"
+    },
+    {
+      "contract": "resource::s3",
+      "site": "local/helm-env-root::svc/consumer.go::Read",
+      "via": "env:BUCKET"
+    },
+    {
+      "contract": "channel::kafka",
+      "site": "local/helm-env-root::svc/nested/reader.go::Nested",
+      "via": null
+    }
+  ],
+  "packages": [
+    {
+      "name": "example.com/acme/svc",
+      "repository": "local/helm-env-root",
+      "directory": "svc",
+      "ecosystem": "go"
+    },
+    {
+      "name": "example.com/acme/svc/nested",
+      "repository": "local/helm-env-root",
+      "directory": "svc/nested",
+      "ecosystem": "go"
+    },
+    {
+      "name": "example.com/acme/tools",
+      "repository": "local/helm-env-root",
+      "directory": "tools",
+      "ecosystem": "go"
+    }
+  ],
+  "communities": [
+    {
+      "name": "svc",
+      "members": [
+        "local/helm-env-root::svc/config/config.go::Load",
+        "local/helm-env-root::svc/consumer.go::Consume",
+        "local/helm-env-root::svc/consumer.go::Fetch"
+      ]
+    },
+    {
+      "name": "svc/config",
+      "members": [
+        "local/helm-env-root::svc/config/config.go::Api",
+        "local/helm-env-root::svc/config/config.go::Config"
+      ]
+    }
+  ],
+  "iac_nodes": [
+    {
+      "identity": "local/helm-env-root::.github/workflows/build.yml::jobs.image.steps[0]",
+      "address": "jobs.image.steps[0]",
+      "type": "step",
+      "root": ".github/workflows/build.yml",
+      "path": ".github/workflows/build.yml",
+      "line": 6,
+      "end_line": 10
+    },
+    {
+      "identity": "local/helm-env-root::chart/api/values-prd.yaml::[\"lib-chart\"].image.repository",
+      "address": "[\"lib-chart\"].image.repository",
+      "type": "HelmValues",
+      "root": "chart/api",
+      "path": "chart/api/values-prd.yaml",
+      "line": 1,
+      "end_line": 1
+    },
+    {
+      "identity": "local/helm-env-root::chart/api/values-prd.yaml::lib-chart.envs",
+      "address": "lib-chart.envs",
+      "type": "HelmValues",
+      "root": "chart/api",
+      "path": "chart/api/values-prd.yaml",
+      "line": 3,
+      "end_line": 3
+    },
+    {
+      "identity": "local/helm-env-root::chart/api/values-stg.yaml::[\"lib-chart\"].image.repository",
+      "address": "[\"lib-chart\"].image.repository",
+      "type": "HelmValues",
+      "root": "chart/api",
+      "path": "chart/api/values-stg.yaml",
+      "line": 1,
+      "end_line": 1
+    },
+    {
+      "identity": "local/helm-env-root::chart/api/values-stg.yaml::lib-chart.envs",
+      "address": "lib-chart.envs",
+      "type": "HelmValues",
+      "root": "chart/api",
+      "path": "chart/api/values-stg.yaml",
+      "line": 3,
+      "end_line": 3
+    },
+    {
+      "identity": "local/helm-env-root::chart/api/values.yaml::[\"lib-chart\"].image.repository",
+      "address": "[\"lib-chart\"].image.repository",
+      "type": "HelmValues",
+      "root": "chart/api",
+      "path": "chart/api/values.yaml",
+      "line": 6,
+      "end_line": 6
+    },
+    {
+      "identity": "local/helm-env-root::compose.yaml::services.east",
+      "address": "services.east",
+      "type": "service",
+      "root": ".",
+      "path": "compose.yaml",
+      "line": 2,
+      "end_line": 3
+    }
+  ],
+  "executions": [
+    {
+      "workload": "local/helm-env-root::chart/api/values-prd.yaml::lib-chart.envs",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/Dockerfile",
+      "level": "decided",
+      "reason": "chart image lib-chart.envs via local/helm-env-root::chart/api/values-prd.yaml::[\"lib-chart\"].image.repository: decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-prd.yaml::lib-chart.envs",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/config",
+      "level": "decided",
+      "reason": "chart image lib-chart.envs via local/helm-env-root::chart/api/values-prd.yaml::[\"lib-chart\"].image.repository: decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-prd.yaml::lib-chart.envs",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/consumer.go",
+      "level": "decided",
+      "reason": "chart image lib-chart.envs via local/helm-env-root::chart/api/values-prd.yaml::[\"lib-chart\"].image.repository: decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-prd.yaml::lib-chart.envs",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/go.mod",
+      "level": "decided",
+      "reason": "chart image lib-chart.envs via local/helm-env-root::chart/api/values-prd.yaml::[\"lib-chart\"].image.repository: decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-prd.yaml::lib-chart.envs",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/server.go",
+      "level": "decided",
+      "reason": "chart image lib-chart.envs via local/helm-env-root::chart/api/values-prd.yaml::[\"lib-chart\"].image.repository: decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-stg.yaml::lib-chart.envs",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/Dockerfile",
+      "level": "decided",
+      "reason": "chart image lib-chart.envs via local/helm-env-root::chart/api/values-stg.yaml::[\"lib-chart\"].image.repository: decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-stg.yaml::lib-chart.envs",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/config",
+      "level": "decided",
+      "reason": "chart image lib-chart.envs via local/helm-env-root::chart/api/values-stg.yaml::[\"lib-chart\"].image.repository: decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-stg.yaml::lib-chart.envs",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/consumer.go",
+      "level": "decided",
+      "reason": "chart image lib-chart.envs via local/helm-env-root::chart/api/values-stg.yaml::[\"lib-chart\"].image.repository: decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-stg.yaml::lib-chart.envs",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/go.mod",
+      "level": "decided",
+      "reason": "chart image lib-chart.envs via local/helm-env-root::chart/api/values-stg.yaml::[\"lib-chart\"].image.repository: decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-stg.yaml::lib-chart.envs",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/server.go",
+      "level": "decided",
+      "reason": "chart image lib-chart.envs via local/helm-env-root::chart/api/values-stg.yaml::[\"lib-chart\"].image.repository: decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-prd.yaml::[\"lib-chart\"].image.repository",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/Dockerfile",
+      "level": "decided",
+      "reason": "decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-prd.yaml::[\"lib-chart\"].image.repository",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/config",
+      "level": "decided",
+      "reason": "decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-prd.yaml::[\"lib-chart\"].image.repository",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/consumer.go",
+      "level": "decided",
+      "reason": "decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-prd.yaml::[\"lib-chart\"].image.repository",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/go.mod",
+      "level": "decided",
+      "reason": "decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-prd.yaml::[\"lib-chart\"].image.repository",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/server.go",
+      "level": "decided",
+      "reason": "decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-stg.yaml::[\"lib-chart\"].image.repository",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/Dockerfile",
+      "level": "decided",
+      "reason": "decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-stg.yaml::[\"lib-chart\"].image.repository",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/config",
+      "level": "decided",
+      "reason": "decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-stg.yaml::[\"lib-chart\"].image.repository",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/consumer.go",
+      "level": "decided",
+      "reason": "decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-stg.yaml::[\"lib-chart\"].image.repository",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/go.mod",
+      "level": "decided",
+      "reason": "decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values-stg.yaml::[\"lib-chart\"].image.repository",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/server.go",
+      "level": "decided",
+      "reason": "decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values.yaml::[\"lib-chart\"].image.repository",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/Dockerfile",
+      "level": "decided",
+      "reason": "decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values.yaml::[\"lib-chart\"].image.repository",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/config",
+      "level": "decided",
+      "reason": "decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values.yaml::[\"lib-chart\"].image.repository",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/consumer.go",
+      "level": "decided",
+      "reason": "decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values.yaml::[\"lib-chart\"].image.repository",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/go.mod",
+      "level": "decided",
+      "reason": "decided by human; Dockerfile svc/Dockerfile"
+    },
+    {
+      "workload": "local/helm-env-root::chart/api/values.yaml::[\"lib-chart\"].image.repository",
+      "root": "chart/api",
+      "repository": "local/helm-env-root",
+      "path": "svc/server.go",
+      "level": "decided",
+      "reason": "decided by human; Dockerfile svc/Dockerfile"
+    }
+  ],
+  "links": [
+    {
+      "consumer": "local/helm-env-root::chart/api/values-prd.yaml::[\"lib-chart\"].image.repository",
+      "provider": "local/helm-env-root::.github/workflows/build.yml::jobs.image.steps[0]",
+      "contract": "image::ghcr.io/acme/svc-west",
+      "level": "decided",
+      "reason": "decided by human",
+      "by": "human",
+      "root": "chart/api"
+    },
+    {
+      "consumer": "local/helm-env-root::chart/api/values-stg.yaml::[\"lib-chart\"].image.repository",
+      "provider": "local/helm-env-root::.github/workflows/build.yml::jobs.image.steps[0]",
+      "contract": "image::ghcr.io/acme/svc-west",
+      "level": "decided",
+      "reason": "decided by human",
+      "by": "human",
+      "root": "chart/api"
+    },
+    {
+      "consumer": "local/helm-env-root::chart/api/values.yaml::[\"lib-chart\"].image.repository",
+      "provider": "local/helm-env-root::.github/workflows/build.yml::jobs.image.steps[0]",
+      "contract": "image::ghcr.io/acme/svc-west",
+      "level": "decided",
+      "reason": "decided by human",
+      "by": "human",
+      "root": "chart/api"
+    },
+    {
+      "consumer": "local/helm-env-root::svc/consumer.go::Consume",
+      "provider": "local/helm-env-root::tools/writers.go::Created::w.WriteMessages#0",
+      "contract": "channel::kafka::orders.created",
+      "level": "decided",
+      "reason": "channel::kafka::orders.created; workload:local/helm-env-root::chart/api/values-prd.yaml::lib-chart.envs (root chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs; workload:local/helm-env-root::chart/api/values-stg.yaml::lib-chart.envs (root chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs"
+    },
+    {
+      "consumer": "local/helm-env-root::svc/consumer.go::Fetch::http.Get#0",
+      "provider": "local/helm-env-root::svc/server.go::main.ANY /orders",
+      "contract": "http::GET::/orders",
+      "level": "inferred",
+      "reason": "base URL from B_URL, no peer's base_url_env; the only repository serving it is local/helm-env-root; any method"
+    }
+  ],
+  "processes": [
+    {
+      "entry_point": "local/helm-env-root::svc/consumer.go::Consume::channel::kafka",
+      "kind": "channel",
+      "label": "channel::kafka (unresolved)",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "local/helm-env-root",
+          "level": null,
+          "via": "entry",
+          "node": "local/helm-env-root::svc/consumer.go::Consume"
+        },
+        {
+          "depth": 1,
+          "repository": "local/helm-env-root",
+          "level": "exact",
+          "via": "call",
+          "node": "local/helm-env-root::svc/config/config.go::Load"
+        }
+      ]
+    },
+    {
+      "entry_point": "local/helm-env-root::svc/consumer.go::Fetch",
+      "kind": "export",
+      "label": "Fetch",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "local/helm-env-root",
+          "level": null,
+          "via": "entry",
+          "node": "local/helm-env-root::svc/consumer.go::Fetch"
+        },
+        {
+          "depth": 1,
+          "repository": "local/helm-env-root",
+          "level": "exact",
+          "via": "call",
+          "node": "local/helm-env-root::svc/config/config.go::Load"
+        },
+        {
+          "depth": 1,
+          "repository": "local/helm-env-root",
+          "level": "inferred",
+          "via": "link",
+          "node": "local/helm-env-root::svc/server.go::main.ANY /orders",
+          "reason": "base URL from B_URL, no peer's base_url_env; the only repository serving it is local/helm-env-root; any method"
+        }
+      ]
+    },
+    {
+      "entry_point": "local/helm-env-root::svc/consumer.go::Read",
+      "kind": "export",
+      "label": "Read",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "local/helm-env-root",
+          "level": null,
+          "via": "entry",
+          "node": "local/helm-env-root::svc/consumer.go::Read"
+        },
+        {
+          "depth": 1,
+          "repository": "local/helm-env-root",
+          "level": null,
+          "via": "call",
+          "node": "local/helm-env-root::svc/consumer.go::Read",
+          "mark": "consumes",
+          "contract": "resource::s3"
+        }
+      ]
+    },
+    {
+      "entry_point": "local/helm-env-root::svc/nested/reader.go::Nested::channel::kafka",
+      "kind": "channel",
+      "label": "channel::kafka (unresolved)",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "local/helm-env-root",
+          "level": null,
+          "via": "entry",
+          "node": "local/helm-env-root::svc/nested/reader.go::Nested"
+        },
+        {
+          "depth": 1,
+          "repository": "local/helm-env-root",
+          "level": null,
+          "via": "call",
+          "node": "local/helm-env-root::svc/nested/reader.go::Nested",
+          "mark": "consumes",
+          "contract": "channel::kafka"
+        }
+      ]
+    },
+    {
+      "entry_point": "local/helm-env-root::svc/server.go::main",
+      "kind": "program",
+      "label": "main",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "local/helm-env-root",
+          "level": null,
+          "via": "entry",
+          "node": "local/helm-env-root::svc/server.go::main"
+        }
+      ]
+    },
+    {
+      "entry_point": "local/helm-env-root::svc/server.go::main.ANY /orders::http::ANY::/orders",
+      "kind": "route",
+      "label": "ANY /orders",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "local/helm-env-root",
+          "level": null,
+          "via": "entry",
+          "node": "local/helm-env-root::svc/server.go::main.ANY /orders"
+        }
+      ]
+    },
+    {
+      "entry_point": "local/helm-env-root::tools/writers.go::Audit",
+      "kind": "export",
+      "label": "Audit",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "local/helm-env-root",
+          "level": null,
+          "via": "entry",
+          "node": "local/helm-env-root::tools/writers.go::Audit"
+        }
+      ]
+    },
+    {
+      "entry_point": "local/helm-env-root::tools/writers.go::Created",
+      "kind": "export",
+      "label": "Created",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "local/helm-env-root",
+          "level": null,
+          "via": "entry",
+          "node": "local/helm-env-root::tools/writers.go::Created"
+        },
+        {
+          "depth": 1,
+          "repository": "local/helm-env-root",
+          "level": "decided",
+          "via": "link",
+          "node": "local/helm-env-root::svc/consumer.go::Consume",
+          "reason": "channel::kafka::orders.created; workload:local/helm-env-root::chart/api/values-prd.yaml::lib-chart.envs (root chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs; workload:local/helm-env-root::chart/api/values-stg.yaml::lib-chart.envs (root chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs"
+        },
+        {
+          "depth": 2,
+          "repository": "local/helm-env-root",
+          "level": "exact",
+          "via": "call",
+          "node": "local/helm-env-root::svc/config/config.go::Load"
+        }
+      ]
+    },
+    {
+      "entry_point": "local/helm-env-root::tools/writers.go::V2",
+      "kind": "export",
+      "label": "V2",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "local/helm-env-root",
+          "level": null,
+          "via": "entry",
+          "node": "local/helm-env-root::tools/writers.go::V2"
+        }
+      ]
+    }
+  ]
+}

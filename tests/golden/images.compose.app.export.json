@@ -1,1 +1,123 @@
-{}
+{
+  "format": 1,
+  "repository": "example.com/acme/app",
+  "commit": "e9272762e6194dd96ca92b18b9aea9e307763ad9",
+  "dirty": false,
+  "files": [
+    {
+      "path": "orders.py",
+      "hash": "ddd0871081cd0d82932847eebdbbc828bf12959bda30f1ca622d434871c1fa8f"
+    }
+  ],
+  "symbols": [
+    {
+      "id": "example.com/acme/app::orders.py::orders",
+      "span": {
+        "path": "orders.py",
+        "start": 0,
+        "end": 33
+      },
+      "hash": "72ad7419c3ebee979d4bdf27bbc05684ecd6921ce9350f5909a26980df6b941e"
+    }
+  ],
+  "calls": [],
+  "providers": [
+    {
+      "contract": "image::ghcr.io/acme/orders",
+      "site": "example.com/acme/app",
+      "at": "compose.yaml#services.orders.image"
+    },
+    {
+      "contract": "image::ghcr.io/acme/orders",
+      "site": "example.com/acme/app::.github/workflows/build.yml::jobs.image.steps[0]",
+      "at": ".github/workflows/build.yml#jobs.image.steps[0].with.tags"
+    }
+  ],
+  "consumers": [
+    {
+      "contract": "image::docker.io/library/redis",
+      "site": "example.com/acme/app::compose.yaml::services.external",
+      "via": null,
+      "root": "."
+    },
+    {
+      "contract": "image::ghcr.io/acme/orders",
+      "site": "example.com/acme/app::compose.yaml::services.orders",
+      "via": "image: compose.yaml#services.orders.image (Compose default)",
+      "root": "."
+    }
+  ],
+  "iac_nodes": [
+    {
+      "identity": "example.com/acme/app::.github/workflows/build.yml::jobs.image.steps[0]",
+      "address": "jobs.image.steps[0]",
+      "type": "step",
+      "root": ".github/workflows/build.yml",
+      "path": ".github/workflows/build.yml",
+      "line": 7,
+      "end_line": 10
+    },
+    {
+      "identity": "example.com/acme/app::compose.yaml::services.external",
+      "address": "services.external",
+      "type": "service",
+      "root": ".",
+      "path": "compose.yaml",
+      "line": 5,
+      "end_line": 6
+    },
+    {
+      "identity": "example.com/acme/app::compose.yaml::services.orders",
+      "address": "services.orders",
+      "type": "service",
+      "root": ".",
+      "path": "compose.yaml",
+      "line": 2,
+      "end_line": 4
+    }
+  ],
+  "executions": [
+    {
+      "workload": "example.com/acme/app::compose.yaml::services.orders",
+      "root": ".",
+      "repository": "example.com/acme/app",
+      "path": ".",
+      "level": "exact",
+      "reason": "Compose build compose.yaml#services.orders.build; Dockerfile Dockerfile"
+    }
+  ],
+  "links": [
+    {
+      "consumer": "example.com/acme/deploy::deployment.yaml::Deployment.apps/shop/prod-orders",
+      "provider": "example.com/acme/app::.github/workflows/build.yml::jobs.image.steps[0]",
+      "contract": "image::ghcr.io/acme/orders",
+      "level": "exact",
+      "reason": "image::ghcr.io/acme/orders",
+      "root": "overlays/prod"
+    },
+    {
+      "consumer": "example.com/acme/deploy::values.yaml::image.repository",
+      "provider": "example.com/acme/app::.github/workflows/build.yml::jobs.image.steps[0]",
+      "contract": "image::ghcr.io/acme/orders",
+      "level": "inferred",
+      "reason": "image::ghcr.io/acme/orders; image: values.yaml#image.repository (Helm value)",
+      "root": "."
+    }
+  ],
+  "processes": [
+    {
+      "entry_point": "example.com/acme/app::orders.py::orders",
+      "kind": "export",
+      "label": "orders",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/app",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/app::orders.py::orders"
+        }
+      ]
+    }
+  ]
+}
