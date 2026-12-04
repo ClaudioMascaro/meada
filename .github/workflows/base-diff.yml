@@ -8,7 +8,10 @@ on:
     types: [labeled, synchronize]
 
 concurrency:
-  group: base-diff-${{ github.event.pull_request.number }}
+  # Another label's event gets a group of its own, so it never cancels a check that runs.
+  group: >-
+    base-diff-${{ github.event.pull_request.number }}${{ github.event.action == 'labeled' &&
+    github.event.label.name != 'base-diff' && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 permissions:
@@ -34,6 +37,13 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$HEAD_SHA"
           echo "MERGE_BASE=$(git merge-base "$BASE_REF_SHA" "$HEAD_SHA")" >> "$GITHUB_ENV"
+      - name: Self-check the scripts
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check PyYAML==6.0.3
+          S=.claude/skills/prove-meada/scripts
+          "$RUNNER_TEMP/venv/bin/python" "$S/prove.py" selftest
+          "$RUNNER_TEMP/venv/bin/python" "$S/release-diff.py" --selftest
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Build the head
         run: |
@@ -46,34 +56,28 @@ jobs:
           (cd "$RUNNER_TEMP/base-source" && cargo build --locked --profile dist --target-dir "$RUNNER_TEMP/base-target")
       - name: Compare the goldens and the two binaries
         run: |
-          python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check PyYAML==6.0.3
           PY="$RUNNER_TEMP/venv/bin/python"
           S=.claude/skills/prove-meada/scripts
           RUN=$RUNNER_TEMP/base-diff
           failed=0
+          own=$(git diff --name-only "$MERGE_BASE" HEAD -- "$S/prove.py" "$S/release-diff.py" "$S/corpus.tsv" \
+            "$S/infra.tsv" .github/workflows/base-diff.yml tests/it/common/ | paste -sd ' ' -)
+          if [ -n "$own" ]; then
+            echo "> **The check's own files differ from the merge base:** $own" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The check's own files are as at the merge base." >> "$GITHUB_STEP_SUMMARY"
+          fi
           "$PY" "$S/prove.py" rebless --base "$MERGE_BASE" --added-only --run "$RUN/goldens" || failed=1
           "$PY" "$S/release-diff.py" run --base-bin "$RUNNER_TEMP/base-target/dist/meada" \
             --head-bin "$RUNNER_TEMP/head/meada" --run "$RUN/binaries" \
             --base-label "merge base $MERGE_BASE" --head-label "head $HEAD_SHA" || failed=1
           {
-            echo "## Goldens"
             echo
-            cat "$RUN/goldens/rebless.md"
+            cat "$RUN/goldens/summary.md" 2>/dev/null || echo "prove.py wrote no summary of the goldens: read its log."
             echo
             cat "$RUN/binaries/summary.md" 2>/dev/null || echo "release-diff wrote no summary"
           } >> "$GITHUB_STEP_SUMMARY"
-          "$PY" - "$RUN/binaries" <<'PYTHON' || failed=1
-          import json, pathlib, sys
-          run = pathlib.Path(sys.argv[1])
-          links = [c for c in json.loads((run / "diff.json").read_text()) if c["statement"] == "links"]
-          calls = json.loads((run / "calls.json").read_text())
-          blocked = "BLOCKED" in (run / "summary.md").read_text()
-          for c in links:
-              print(f"link {c['type']}: {c['workspace']} {c['key']} {c['level']}")
-          print(f"{len(links)} link(s) changed, {len(calls)} call row(s) changed, blocked: {blocked}")
-          sys.exit(1 if links or calls or blocked else 0)
-          PYTHON
+          "$PY" "$S/release-diff.py" verdict --run "$RUN/binaries" || failed=1
           exit "$failed"
       - name: Retain the reports
         if: always()
@@ -82,8 +86,10 @@ jobs:
           name: base-diff-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
           path: |
             ${{ runner.temp }}/base-diff/goldens/rebless.md
+            ${{ runner.temp }}/base-diff/goldens/summary.md
             ${{ runner.temp }}/base-diff/binaries/diff.json
             ${{ runner.temp }}/base-diff/binaries/calls.json
             ${{ runner.temp }}/base-diff/binaries/summary.md
           if-no-files-found: warn
+          overwrite: true
           retention-days: 30
