@@ -2,7 +2,7 @@
 """Scripted checks of prove-meada: drive two meada binaries over the same inputs and compare.
 
   prove.py run --base-bin B --head-bin H --repos meada,click --run DIR [--queries F] [--http] [--overlay D]
-  prove.py rebless --base SHA --run DIR
+  prove.py rebless --base SHA --run DIR [--added-only]
   prove.py deploy --base SHA --run DIR
   prove.py values --base-bin B --head-bin H --repos a7-probe,meada --run DIR [--http]
   prove.py iac --base-bin B --head-bin H --repos a7-iac,a7-names,a7-cfn,terraform-sqs,sam-rust --run DIR [--http]   (python-hcl2, PyYAML)
@@ -701,12 +701,74 @@ def cmd_run(a):
     sys.exit(2 if blocked else 3 if hard else 1 if differences else 0)
 
 
+# The fields the marks and the records add, by section; `--added-only` lets only these move.
+ADDED = {"providers": ("marks", "level", "unread", "test"), "consumers": ("marks", "level", "unread", "test"),
+         "links": ("marks",)}
+ADDED_TOP = ("excluded",)
+
+
+def added_only(base, head):
+    """`head` against `base` with the added fields out of both: (lines, failures). A row pairs with
+    the row it equals once they are out, so two rows sharing a key never cross; a remaining
+    difference is a failure, and each added field the head adds, changes or drops is listed."""
+    lines, failures = [], []
+    strip = lambda section, row: {k: v for k, v in row.items() if k not in ADDED.get(section, ())} \
+        if isinstance(row, dict) else row
+    for top in sorted(base.keys() | head.keys()):
+        if top in ADDED_TOP:
+            if json_value(base.get(top)) != json_value(head.get(top)):
+                lines.append(f"  {top}: {len(base.get(top) or [])} -> {len(head.get(top) or [])} rows")
+            continue
+        old, new = base.get(top), head.get(top)
+        if not (isinstance(old, list) and isinstance(new, list)):
+            if json_value(old) != json_value(new):
+                failures.append(f"  {top}: {short(top, old)} -> {short(top, new)}")
+            continue
+        left = {}
+        for row in old:
+            left.setdefault(json_value(strip(top, row)), []).append(row)
+        for row in new:
+            key = json_value(strip(top, row))
+            if not left.get(key):
+                failures.append(f"  {top}: row added or changed: {key[:300]}")
+                continue
+            was = left[key].pop(0)
+            for field in ADDED.get(top, ()):
+                if json_value(was.get(field)) != json_value(row.get(field)):
+                    label = keyed(top, row) if top in KEYED else key[:120]
+                    verb = "added" if field not in was else "removed" if field not in row else "changed"
+                    lines.append(f"  {top} {label}: {field} {verb}: {short(field, row.get(field, was.get(field)))}")
+        failures += [f"  {top}: row removed or changed: {k[:300]}" for k, rest in left.items() for _ in rest]
+    return lines, failures
+
+
 def cmd_rebless(a):
-    """Every golden the change touched, against the golden at the base: the base is the answer key."""
+    """Every golden the change touched, against the golden at the base: the base is the answer key.
+    `--added-only` fails (exit 1) when an export golden moves by more than the added fields."""
     run = Path(a.run).resolve()
     run.mkdir(parents=True, exist_ok=True)
     status = git("diff", "--name-status", a.base, "--", "tests/golden", cwd=ROOT).splitlines()
     status += [f"A\t{p}" for p in git("ls-files", "--others", "--exclude-standard", "tests/golden", cwd=ROOT).splitlines()]
+    if a.added_only:
+        out, failed = [f"# Export goldens changed since {a.base}, by the added fields alone\n"], []
+        for row in status:
+            kind, path = row.split("\t")[0], row.split("\t")[-1]
+            if not path.endswith(".export.json"):
+                continue
+            if kind.startswith("A"):
+                out.append(f"## new {path}: passes\n")
+                continue
+            if kind.startswith("D"):
+                lines, failures = [], ["  golden removed"]
+            else:
+                base = json.loads(git("show", f"{a.base}:{row.split(chr(9))[1]}", cwd=ROOT))
+                lines, failures = added_only(base, json.loads((ROOT / path).read_text()))
+            failed += [path] if failures else []
+            out.append(f"## {'FAILED' if failures else 'passes'} {path}\n")
+            out += failures + lines + [""]
+        (run / "rebless.md").write_text("\n".join(out))
+        print("\n".join(out))
+        sys.exit(1 if failed else 0)
     out = [f"# Goldens changed since {a.base}\n"]
     for row in status:
         kind, path = row.split("\t")[0], row.split("\t")[-1]
@@ -908,6 +970,21 @@ def cmd_selftest(_):
             done = subprocess.run([sys.executable, __file__, *args, "--run", temp],
                                   capture_output=True, text=True, cwd=ROOT)
             assert done.returncode == 2, (args, done.returncode, done.stderr[-400:])
+    side = {"contract": "http::GET /a", "site": "r::a.ts::f", "root": ""}
+    link = {"consumer": "r::a.ts::f#0", "provider": "s", "contract": "http::GET /a", "root": "", "level": "inferred"}
+    old = {"format": 1, "consumers": [side, dict(side, root="x")], "links": [link]}
+    mark = [{"origin": "call", "variant": "table", "detail": "fetch", "at": "r::a.ts::f#0"}]
+    new = {"format": 1, "consumers": [dict(side, root="x", marks=mark, level="inferred", test=True), dict(side, marks=[])],
+           "links": [dict(link, marks=mark)], "excluded": [{"path": "a.test.ts"}]}
+    lines, failures = added_only(old, new)
+    text = "\n".join(lines)
+    assert failures == [] and "consumers http::GET /a | r::a.ts::f | x: level added: inferred" in text, (failures, lines)
+    assert "links r::a.ts::f#0 | s | http::GET /a | : marks added: [1 items]" in text and "excluded: 0 -> 1" in text, text
+    for broken in ({"links": [dict(link, marks=mark, level="exact")]}, {"links": []},
+                   {"links": [link, link]}, {"format": 2}, {"consumers": [side, side]}):
+        lines, failures = added_only(old, dict(new, **broken))
+        assert failures, broken
+    assert added_only(new, old)[1] == [] and "marks removed" in "\n".join(added_only(new, old)[0])
     vias = [{"contract": "c", "site": "s", "via": v} for v in ("a", "b")]
     lines, _ = export_diff({"consumers": vias[:1]}, {"consumers": vias})
     assert "consumers: +1 -0 ~0" in "\n".join(lines), lines
@@ -1887,6 +1964,8 @@ def main():
     b = sub.add_parser("rebless")
     b.add_argument("--base", required=True)
     b.add_argument("--run", required=True)
+    b.add_argument("--added-only", action="store_true",
+                   help="fail when an export golden changes by more than marks, level, unread, test and excluded")
     d = sub.add_parser("deploy")
     d.add_argument("--base", required=True)
     d.add_argument("--run", required=True)
