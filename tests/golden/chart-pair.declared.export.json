@@ -1,0 +1,177 @@
+{
+  "format": 1,
+  "repository": "example.com/acme/mono",
+  "commit": "c2ff99928fe02e5b255fd0ef2b72359449f34987",
+  "dirty": false,
+  "files": [
+    {
+      "path": "api/routes.go",
+      "hash": "2454f81ba1169866bfa92efd3a73da51d88a2781f4562b0de07789dacb1993b8"
+    },
+    {
+      "path": "web/client.ts",
+      "hash": "5ab20c5bf991b2dd44ac09e1d0eab66892b3daadf7e2ef63bd5d7268e55d28fa"
+    }
+  ],
+  "symbols": [
+    {
+      "id": "example.com/acme/mono::api/routes.go::main",
+      "span": {
+        "path": "api/routes.go",
+        "start": 89,
+        "end": 147
+      },
+      "hash": "94d56df12fa4e91e71647e6405ea66c9a0d77d501d54db272d02a7c81a3463dd"
+    },
+    {
+      "id": "example.com/acme/mono::api/routes.go::orders",
+      "span": {
+        "path": "api/routes.go",
+        "start": 33,
+        "end": 87
+      },
+      "hash": "5e2b41c63f913d5930035b6cb60eda8b9e4c0ff1374e79ab9fbe99dd42510106"
+    },
+    {
+      "id": "example.com/acme/mono::web/client.ts::items",
+      "span": {
+        "path": "web/client.ts",
+        "start": 7,
+        "end": 81
+      },
+      "hash": "bbfbec6d9404b514928d6962b744c6c98e4ff404659255d71a94858bb84158df"
+    }
+  ],
+  "calls": [
+    {
+      "id": "example.com/acme/mono::api/routes.go::main::http.HandleFunc#0",
+      "caller": "example.com/acme/mono::api/routes.go::main",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "api/routes.go",
+        "start": 104,
+        "end": 145
+      }
+    },
+    {
+      "id": "example.com/acme/mono::web/client.ts::items::fetch#0",
+      "caller": "example.com/acme/mono::web/client.ts::items",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "web/client.ts",
+        "start": 41,
+        "end": 78
+      }
+    }
+  ],
+  "providers": [
+    {
+      "contract": "http::GET::/api/items",
+      "site": "example.com/acme/mono::api/routes.go::orders"
+    },
+    {
+      "contract": "image::ghcr.io/acme/api",
+      "site": "example.com/acme/mono::.github/workflows/build.yml::jobs.images.steps[0]",
+      "at": ".github/workflows/build.yml#jobs.images.steps[0].with.tags"
+    },
+    {
+      "contract": "package::go::example.com/acme/api",
+      "site": "example.com/acme/mono::api/go.mod"
+    },
+    {
+      "contract": "package::npm::web",
+      "site": "example.com/acme/mono::web/package.json"
+    }
+  ],
+  "consumers": [
+    {
+      "contract": "image::ghcr.io/acme/api",
+      "site": "example.com/acme/mono::charts/api/values.yaml::image.repository",
+      "via": "image: charts/api/values.yaml#image.repository (helm_image image)",
+      "root": "charts/api"
+    },
+    {
+      "contract": "http::GET::/api/items",
+      "site": "example.com/acme/mono::web/client.ts::items::fetch#0",
+      "via": "env:API_URL"
+    }
+  ],
+  "packages": [
+    {
+      "name": "example.com/acme/api",
+      "repository": "example.com/acme/mono",
+      "directory": "api",
+      "ecosystem": "go"
+    },
+    {
+      "name": "web",
+      "repository": "example.com/acme/mono",
+      "directory": "web"
+    }
+  ],
+  "iac_nodes": [
+    {
+      "identity": "example.com/acme/mono::.github/workflows/build.yml::jobs.images.steps[0]",
+      "address": "jobs.images.steps[0]",
+      "type": "step",
+      "root": ".github/workflows/build.yml",
+      "path": ".github/workflows/build.yml",
+      "line": 7,
+      "end_line": 11
+    },
+    {
+      "identity": "example.com/acme/mono::charts/api/values.yaml::image.repository",
+      "address": "image.repository",
+      "type": "HelmValues",
+      "root": "charts/api",
+      "path": "charts/api/values.yaml",
+      "line": 1,
+      "end_line": 1
+    }
+  ],
+  "executions": [
+    {
+      "workload": "example.com/acme/mono::charts/api/values.yaml::image.repository",
+      "root": "charts/api",
+      "repository": "example.com/acme/mono",
+      "path": "api/Dockerfile",
+      "level": "declared",
+      "reason": "image::ghcr.io/acme/api; image: charts/api/values.yaml#image.repository (helm_image image); Dockerfile api/Dockerfile"
+    },
+    {
+      "workload": "example.com/acme/mono::charts/api/values.yaml::image.repository",
+      "root": "charts/api",
+      "repository": "example.com/acme/mono",
+      "path": "api/go.mod",
+      "level": "declared",
+      "reason": "image::ghcr.io/acme/api; image: charts/api/values.yaml#image.repository (helm_image image); Dockerfile api/Dockerfile"
+    },
+    {
+      "workload": "example.com/acme/mono::charts/api/values.yaml::image.repository",
+      "root": "charts/api",
+      "repository": "example.com/acme/mono",
+      "path": "api/routes.go",
+      "level": "declared",
+      "reason": "image::ghcr.io/acme/api; image: charts/api/values.yaml#image.repository (helm_image image); Dockerfile api/Dockerfile"
+    }
+  ],
+  "links": [
+    {
+      "consumer": "example.com/acme/mono::charts/api/values.yaml::image.repository",
+      "provider": "example.com/acme/mono::.github/workflows/build.yml::jobs.images.steps[0]",
+      "contract": "image::ghcr.io/acme/api",
+      "level": "declared",
+      "reason": "image::ghcr.io/acme/api; image: charts/api/values.yaml#image.repository (helm_image image)",
+      "root": "charts/api"
+    },
+    {
+      "consumer": "example.com/acme/mono::web/client.ts::items::fetch#0",
+      "provider": "example.com/acme/mono::api/routes.go::orders",
+      "contract": "http::GET::/api/items",
+      "level": "declared",
+      "reason": "base URL from API_URL in values.yaml, chart charts/api lists h/api, image ghcr.io/acme/api built from api; served by example.com/acme/mono"
+    }
+  ]
+}

@@ -108,6 +108,9 @@ fn a_declared_image_links_declared_to_a_literal_builder() {
             .collect();
         assert_eq!(links.len(), 1, "{links:?}");
         assert_eq!(links[0]["level"], expect);
+        let golden = format!("helm-images.{expect}.export.json");
+        let text = Engine::open(&repo).unwrap().export().unwrap();
+        crate::common::assert_golden(&golden, &text);
     }
 }
 

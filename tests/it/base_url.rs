@@ -50,6 +50,12 @@ fn links(repo: &Path) -> Vec<Value> {
         .collect()
 }
 
+/// The whole export, kept as a golden: the rule the test names is in it.
+fn golden(name: &str, repo: &Path) {
+    let export = Engine::open(repo).unwrap().export().unwrap();
+    crate::common::assert_golden(name, &crate::common::without_processes(&export));
+}
+
 fn of<'a>(links: &'a [Value], site: &str) -> Vec<&'a Value> {
     let site = format!("::{site}::");
     let consumer = |l: &&Value| l["consumer"].as_str().unwrap().contains(&site);
@@ -72,12 +78,14 @@ fn declared(reason: &str) -> (String, String, String) {
 
 #[test]
 fn a_declared_variable_links_only_inside_its_directory() {
-    let found = links(&mono("base_url_dir"));
+    let repo = mono("base_url_dir");
+    let found = links(&repo);
     assert_eq!(
         shown(&of(&found, "web/src/api.ts::runJob")),
         [declared("base URL from B_URL")],
         "{found:#?}"
     );
+    golden("base-url.declared.export.json", &repo);
 }
 
 #[test]
@@ -91,6 +99,7 @@ fn without_the_declaration_the_link_is_what_it_was() {
     assert_eq!(run[0].1, format!("{MONO}::svc-c/main.go::run"));
     assert!(run[0].2.starts_with("Compose service"), "{run:?}");
     assert!(found.iter().all(|l| l["level"] != "declared"), "{found:#?}");
+    golden("base-url.compose-service.export.json", &repo);
 }
 
 #[test]
@@ -1372,6 +1381,9 @@ mod chart_pair {
                 !reason.contains("Compose") && !reason.contains("Kubernetes"),
                 "{reason}"
             );
+            if !unrelated {
+                golden("chart-pair.declared.export.json", &repo);
+            }
         }
     }
 

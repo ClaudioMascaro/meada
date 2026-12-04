@@ -72,6 +72,8 @@ has its trigger, artifacts and how it is read. The release evidence is written b
 the brief in [references/release-diff-judge.md](references/release-diff-judge.md); calls and cost
 hold nothing.
 
+A pull request labelled `base-diff` runs workflow `Base diff`: `prove.py rebless --added-only` and the same comparison against the merge base.
+
 ## Scope
 
 Prepare the PR's diff against its actual base branch. CI selects immutable SHAs and their

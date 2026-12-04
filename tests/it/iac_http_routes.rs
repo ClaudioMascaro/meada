@@ -468,6 +468,15 @@ fn an_overridable_instance_never_upgrades_a_route_to_exact() {
         let data: Value = serde_json::from_str(&text).unwrap();
         assert_eq!(data["links"].as_array().unwrap().len(), 4, "{text}");
         assert_eq!(data["links"][2]["level"], "inferred", "{name}: {text}");
+        if !target {
+            let routes = Engine::open(&repos[2]).unwrap().export().unwrap();
+            assert!(
+                routes.contains("IaC route through an overridable value"),
+                "{routes}"
+            );
+            assert_golden("iac-http-overridable.terraform.export.json", &routes);
+            assert_golden("iac-http-overridable.consumer.export.json", &text);
+        }
     }
 }
 

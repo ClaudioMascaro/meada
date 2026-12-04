@@ -1,0 +1,72 @@
+{
+  "format": 1,
+  "repository": "example.com/acme/deploy",
+  "commit": "a5857e0beef90fbe460dfc79082e84dd0bb3f2dd",
+  "dirty": false,
+  "files": [],
+  "symbols": [],
+  "calls": [],
+  "providers": [],
+  "consumers": [
+    {
+      "contract": "image::ghcr.io/acme/orders",
+      "site": "example.com/acme/deploy::deployment.yaml::Deployment.apps/shop/prod-orders",
+      "via": null,
+      "root": "overlays/prod"
+    },
+    {
+      "contract": "image::ghcr.io/acme/orders",
+      "site": "example.com/acme/deploy::values.yaml::image.repository",
+      "via": "image: values.yaml#image.repository (Helm value)",
+      "root": "."
+    }
+  ],
+  "iac_nodes": [
+    {
+      "identity": "example.com/acme/deploy::deployment.yaml::Deployment.apps/shop/prod-orders",
+      "address": "Deployment.apps/shop/prod-orders",
+      "type": "Deployment",
+      "root": "overlays/prod",
+      "path": "deployment.yaml",
+      "line": 1,
+      "end_line": 14
+    },
+    {
+      "identity": "example.com/acme/deploy::values.yaml::image.repository",
+      "address": "image.repository",
+      "type": "HelmValues",
+      "root": ".",
+      "path": "values.yaml",
+      "line": 2,
+      "end_line": 2
+    }
+  ],
+  "executions": [
+    {
+      "workload": "example.com/acme/deploy::values.yaml::image.repository",
+      "root": ".",
+      "repository": "example.com/acme/app",
+      "path": ".",
+      "level": "inferred",
+      "reason": "image::ghcr.io/acme/orders; image: values.yaml#image.repository (Helm value); Dockerfile Dockerfile"
+    }
+  ],
+  "links": [
+    {
+      "consumer": "example.com/acme/deploy::deployment.yaml::Deployment.apps/shop/prod-orders",
+      "provider": "example.com/acme/app::.github/workflows/build.yml::jobs.image.steps[0]",
+      "contract": "image::ghcr.io/acme/orders",
+      "level": "exact",
+      "reason": "image::ghcr.io/acme/orders",
+      "root": "overlays/prod"
+    },
+    {
+      "consumer": "example.com/acme/deploy::values.yaml::image.repository",
+      "provider": "example.com/acme/app::.github/workflows/build.yml::jobs.image.steps[0]",
+      "contract": "image::ghcr.io/acme/orders",
+      "level": "inferred",
+      "reason": "image::ghcr.io/acme/orders; image: values.yaml#image.repository (Helm value)",
+      "root": "."
+    }
+  ]
+}

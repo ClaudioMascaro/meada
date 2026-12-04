@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "repository": "example.com/acme/app",
+  "commit": "e9272762e6194dd96ca92b18b9aea9e307763ad9",
+  "dirty": true,
+  "files": [],
+  "symbols": [],
+  "calls": [],
+  "providers": [
+    {
+      "contract": "image::ghcr.io/acme/orders-*",
+      "site": "example.com/acme/app",
+      "at": "compose.yaml#services.orders.image"
+    }
+  ],
+  "consumers": [
+    {
+      "contract": "image::ghcr.io/acme/orders-*",
+      "site": "example.com/acme/app::compose.yaml::services.orders",
+      "via": null,
+      "root": "."
+    }
+  ],
+  "iac_nodes": [
+    {
+      "identity": "example.com/acme/app::compose.yaml::services.orders",
+      "address": "services.orders",
+      "type": "service",
+      "root": ".",
+      "path": "compose.yaml",
+      "line": 2,
+      "end_line": 4
+    }
+  ],
+  "executions": [
+    {
+      "workload": "example.com/acme/app::compose.yaml::services.orders",
+      "root": ".",
+      "repository": "example.com/acme/app",
+      "path": ".",
+      "level": "inferred",
+      "reason": "Compose build compose.yaml#services.orders.build; Dockerfile Dockerfile: no local source"
+    }
+  ],
+  "links": [
+    {
+      "consumer": "example.com/acme/deploy::deployment.yaml::Pod/orders",
+      "provider": "example.com/acme/app",
+      "contract": "image::ghcr.io/acme/orders-east",
+      "level": "inferred",
+      "reason": "image::ghcr.io/acme/orders-east; pattern image::ghcr.io/acme/orders-* on image::ghcr.io/acme/orders-east",
+      "root": "."
+    }
+  ]
+}
