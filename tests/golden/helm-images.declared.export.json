@@ -1,1 +1,123 @@
-{}
+{
+  "format": 1,
+  "repository": "local/helm-scaffold",
+  "commit": "74f7db91687d5a5dc699b33318325eaf62138a31",
+  "dirty": true,
+  "files": [
+    {
+      "path": "apps/web/src/server.js",
+      "hash": "93ea41a1bde99719540300af730928972a435e29fa85234ac8b3ed8c826480ac"
+    }
+  ],
+  "symbols": [
+    {
+      "id": "local/helm-scaffold::apps/web/src/server.js::health",
+      "span": {
+        "path": "apps/web/src/server.js",
+        "start": 7,
+        "end": 41
+      },
+      "hash": "66f1976f35958c0d1166de614098ee8187c853840e5ae8d21c82128749e80c9a"
+    }
+  ],
+  "calls": [],
+  "providers": [
+    {
+      "contract": "image::ghcr.io/acme/web",
+      "site": "local/helm-scaffold::.github/workflows/build.yml::jobs.web.steps[0]",
+      "at": ".github/workflows/build.yml#jobs.web.steps[0].with.tags"
+    },
+    {
+      "contract": "package::npm::web",
+      "site": "local/helm-scaffold::apps/web/package.json"
+    }
+  ],
+  "consumers": [
+    {
+      "contract": "image::ghcr.io/acme/web",
+      "site": "local/helm-scaffold::deploy/web/values.yaml::image.repository",
+      "via": "image: deploy/web/values.yaml#image.repository (helm_image image)",
+      "root": "deploy/web"
+    }
+  ],
+  "packages": [
+    {
+      "name": "web",
+      "version": "0.1.0",
+      "repository": "local/helm-scaffold",
+      "directory": "apps/web"
+    }
+  ],
+  "iac_nodes": [
+    {
+      "identity": "local/helm-scaffold::.github/workflows/build.yml::jobs.web.steps[0]",
+      "address": "jobs.web.steps[0]",
+      "type": "step",
+      "root": ".github/workflows/build.yml",
+      "path": ".github/workflows/build.yml",
+      "line": 7,
+      "end_line": 12
+    },
+    {
+      "identity": "local/helm-scaffold::deploy/web/values.yaml::image.repository",
+      "address": "image.repository",
+      "type": "HelmValues",
+      "root": "deploy/web",
+      "path": "deploy/web/values.yaml",
+      "line": 10,
+      "end_line": 10
+    }
+  ],
+  "executions": [
+    {
+      "workload": "local/helm-scaffold::deploy/web/values.yaml::image.repository",
+      "root": "deploy/web",
+      "repository": "local/helm-scaffold",
+      "path": "apps/web/Dockerfile",
+      "level": "declared",
+      "reason": "image::ghcr.io/acme/web; image: deploy/web/values.yaml#image.repository (helm_image image); Dockerfile apps/web/Dockerfile"
+    },
+    {
+      "workload": "local/helm-scaffold::deploy/web/values.yaml::image.repository",
+      "root": "deploy/web",
+      "repository": "local/helm-scaffold",
+      "path": "apps/web/package.json",
+      "level": "declared",
+      "reason": "image::ghcr.io/acme/web; image: deploy/web/values.yaml#image.repository (helm_image image); Dockerfile apps/web/Dockerfile"
+    },
+    {
+      "workload": "local/helm-scaffold::deploy/web/values.yaml::image.repository",
+      "root": "deploy/web",
+      "repository": "local/helm-scaffold",
+      "path": "apps/web/src",
+      "level": "declared",
+      "reason": "image::ghcr.io/acme/web; image: deploy/web/values.yaml#image.repository (helm_image image); Dockerfile apps/web/Dockerfile"
+    }
+  ],
+  "links": [
+    {
+      "consumer": "local/helm-scaffold::deploy/web/values.yaml::image.repository",
+      "provider": "local/helm-scaffold::.github/workflows/build.yml::jobs.web.steps[0]",
+      "contract": "image::ghcr.io/acme/web",
+      "level": "declared",
+      "reason": "image::ghcr.io/acme/web; image: deploy/web/values.yaml#image.repository (helm_image image)",
+      "root": "deploy/web"
+    }
+  ],
+  "processes": [
+    {
+      "entry_point": "local/helm-scaffold::apps/web/src/server.js::health",
+      "kind": "export",
+      "label": "health",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "local/helm-scaffold",
+          "level": null,
+          "via": "entry",
+          "node": "local/helm-scaffold::apps/web/src/server.js::health"
+        }
+      ]
+    }
+  ]
+}
