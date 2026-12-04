@@ -391,15 +391,42 @@
   "providers": [
     {
       "contract": "package::maven::example:billing",
-      "site": "example.com/jvm/maven::billing/pom.xml"
+      "site": "example.com/jvm/maven::billing/pom.xml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example:billing",
+          "at": "example.com/jvm/maven::billing/pom.xml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:bundle",
-      "site": "example.com/jvm/maven::pom.xml"
+      "site": "example.com/jvm/maven::pom.xml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example:bundle",
+          "at": "example.com/jvm/maven::pom.xml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:models",
-      "site": "example.com/jvm/maven::models/pom.xml"
+      "site": "example.com/jvm/maven::models/pom.xml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example:models",
+          "at": "example.com/jvm/maven::models/pom.xml"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

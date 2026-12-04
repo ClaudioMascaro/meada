@@ -158,37 +158,100 @@
     {
       "contract": "http::POST::/orchards",
       "site": "example.com/route-oracle/consumer::client.ts::createOrchard::fetch#0",
-      "via": "host:orchards.example.test"
+      "via": "host:orchards.example.test",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/route-oracle/consumer::client.ts::createOrchard::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orbits/{}",
       "site": "example.com/route-oracle/consumer::client.ts::missingHost::fetch#0",
-      "via": "host:unrelated.example.test"
+      "via": "host:unrelated.example.test",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/route-oracle/consumer::client.ts::missingHost::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/inventory/{}",
       "site": "example.com/route-oracle/consumer::client.ts::patchInventory::fetch#0",
-      "via": "host:inventory.example.test"
+      "via": "host:inventory.example.test",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/route-oracle/consumer::client.ts::patchInventory::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orbits/{}",
       "site": "example.com/route-oracle/consumer::client.ts::readOrbit::fetch#0",
-      "via": "host:orbits.example.test"
+      "via": "host:orbits.example.test",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/route-oracle/consumer::client.ts::readOrbit::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orchards/{}",
       "site": "example.com/route-oracle/consumer::client.ts::readOrchard::fetch#0",
-      "via": "host:orchards.example.test"
+      "via": "host:orchards.example.test",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/route-oracle/consumer::client.ts::readOrchard::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/orbits/{}",
       "site": "example.com/route-oracle/consumer::client.ts::wrongMethod::fetch#0",
-      "via": "host:orbits.example.test"
+      "via": "host:orbits.example.test",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/route-oracle/consumer::client.ts::wrongMethod::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orbits",
       "site": "example.com/route-oracle/consumer::client.ts::wrongPath::fetch#0",
-      "via": "host:orbits.example.test"
+      "via": "host:orbits.example.test",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/route-oracle/consumer::client.ts::wrongPath::fetch#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "links": [
