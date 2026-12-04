@@ -90,6 +90,50 @@ fn compose_and_helm_keep_evaluation_evidence_and_kustomize_runs_its_override() {
         "{context}"
     );
     assert_golden("images.compose.context.txt", &context);
+    assert_golden(
+        "images.compose.app.export.json",
+        &app_engine.export().unwrap(),
+    );
+    assert_golden(
+        "images.compose.deploy.export.json",
+        &engine.export().unwrap(),
+    );
+}
+
+#[test]
+fn a_compose_image_named_by_a_variable_with_no_default_builds_a_pattern() {
+    let case = "images_compose_bare_variable";
+    let compose = "services:\n  orders:\n    build: .\n    image: ghcr.io/acme/orders-${REGION}\n";
+    let app = repo(
+        case,
+        &[("Dockerfile", "FROM scratch\n"), ("compose.yaml", compose)],
+    );
+    let deploy = fixture_repo(
+        case,
+        "image-deploy",
+        Some("https://example.com/acme/deploy.git"),
+    );
+    std::fs::remove_file(deploy.join("values.yaml")).unwrap();
+    std::fs::remove_file(deploy.join("overlays/prod/kustomization.yaml")).unwrap();
+    write(
+        &deploy,
+        "deployment.yaml",
+        "apiVersion: v1\nkind: Pod\nmetadata:\n  name: orders\nspec:\n  containers:\n    - name: orders\n      image: ghcr.io/acme/orders-east:v1\n",
+    );
+    let built = Engine::open(&app).unwrap().export().unwrap();
+    let providers = export(&app)["providers"].clone();
+    assert_eq!(providers.as_array().unwrap().len(), 1, "{built}");
+    assert_eq!(
+        providers[0]["contract"], "image::ghcr.io/acme/orders-*",
+        "{built}"
+    );
+    let text = Engine::open(&deploy).unwrap().export().unwrap();
+    let data: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let links = data["links"].as_array().unwrap();
+    assert_eq!(links.len(), 1, "{text}");
+    assert_eq!(links[0]["level"], "inferred", "{text}");
+    assert_golden("images.compose-pattern.app.export.json", &built);
+    assert_golden("images.compose-pattern.deploy.export.json", &text);
 }
 
 #[test]
@@ -1195,6 +1239,14 @@ fn a_repository_that_builds_an_image_in_two_ci_steps_is_one_candidate() {
         .collect();
     assert_eq!(steps.len(), 3, "{export}");
     assert!(links.iter().all(|l| l["level"] == "ambiguous"), "{export}");
+    assert!(
+        (links.iter()).all(|l| l["reason"]
+            .as_str()
+            .unwrap()
+            .contains("; multiple builder repositories")),
+        "{export}"
+    );
+    assert_golden("images.two-builders.export.json", &engine.export().unwrap());
 }
 
 #[test]

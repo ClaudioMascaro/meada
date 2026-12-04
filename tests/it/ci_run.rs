@@ -437,6 +437,8 @@ fn a_name_is_a_literal_a_pattern_or_left_open() {
         )]
     );
     assert!(of(2).is_empty() && of(8).is_empty(), "{found:#?}");
+    let text = Engine::open(&web).unwrap().export().unwrap();
+    crate::common::assert_golden("ci-run.pattern.export.json", &text);
 }
 
 #[test]

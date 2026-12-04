@@ -191,3 +191,56 @@ jobs:
         );
     }
 }
+
+#[test]
+fn a_chart_environment_through_a_decided_image_link_names_its_side_at_that_level() {
+    let repo = fixture_repo("chart_decided_image", "helm-env-root", None);
+    let edit = |file: &str, old: &str, new: &str| {
+        let text = fs::read_to_string(repo.join(file)).unwrap();
+        assert!(text.contains(old), "{file}: {old}");
+        fs::write(repo.join(file), text.replace(old, new)).unwrap();
+    };
+    edit(
+        ".github/workflows/build.yml",
+        "ghcr.io/acme/svc:${{ github.sha }}",
+        "ghcr.io/acme/svc-${{ matrix.region }}:1",
+    );
+    edit(
+        "chart/api/values.yaml",
+        "ghcr.io/acme/svc",
+        "ghcr.io/acme/svc-west",
+    );
+    fs::write(
+        repo.join("compose.yaml"),
+        "services:\n  east:\n    image: ghcr.io/acme/svc-east:1\n",
+    )
+    .unwrap();
+    let (out, err, ok) = crate::common::meada(&repo, &["decide"], "2\n", |c| {
+        c.env("LANG", "en_US.UTF-8");
+    });
+    assert!(ok && out.contains("wrote 1 decision"), "{out}\n{err}");
+    let text = Engine::open(&repo).unwrap().export().unwrap();
+    let e: Value = serde_json::from_str(&text).unwrap();
+    let links = e["links"].as_array().unwrap();
+    assert!(
+        links
+            .iter()
+            .any(|l| l["contract"] == "image::ghcr.io/acme/svc-west"
+                && l["level"] == "decided"
+                && l["by"] == "human"),
+        "{text}"
+    );
+    assert!(
+        links
+            .iter()
+            .any(|l| l["contract"] == "channel::kafka::orders.created"
+                && l["consumer"]
+                    .as_str()
+                    .unwrap()
+                    .contains("::svc/consumer.go::")
+                && l["level"] == "decided"
+                && l.get("by").is_none()),
+        "{text}"
+    );
+    crate::common::assert_golden("chart-code.decided-image.export.json", &text);
+}
