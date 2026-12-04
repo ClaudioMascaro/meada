@@ -269,15 +269,15 @@
       "site": "example.com/acme/api::app/api/health/route.js",
       "marks": [
         {
-          "origin": "route",
-          "variant": "table",
-          "detail": "next",
-          "at": "example.com/acme/api::app/api/health/route.js"
-        },
-        {
           "origin": "handler",
           "variant": "absent",
           "detail": "",
+          "at": "example.com/acme/api::app/api/health/route.js"
+        },
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
           "at": "example.com/acme/api::app/api/health/route.js"
         }
       ],

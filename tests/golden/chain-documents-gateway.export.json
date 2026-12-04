@@ -611,15 +611,15 @@
       "site": "example.com/chain/gateway::docs/api-contract.yaml::GET /api/carriers",
       "marks": [
         {
-          "origin": "openapi-operation",
-          "variant": "literal",
-          "detail": "GET /api/carriers",
-          "at": "example.com/chain/gateway::docs/api-contract.yaml::GET /api/carriers"
-        },
-        {
           "origin": "handler",
           "variant": "absent",
           "detail": "",
+          "at": "example.com/chain/gateway::docs/api-contract.yaml::GET /api/carriers"
+        },
+        {
+          "origin": "openapi-operation",
+          "variant": "literal",
+          "detail": "GET /api/carriers",
           "at": "example.com/chain/gateway::docs/api-contract.yaml::GET /api/carriers"
         }
       ],
@@ -630,15 +630,15 @@
       "site": "example.com/chain/gateway::generated/openapi.yaml::GET /api/generated",
       "marks": [
         {
-          "origin": "openapi-operation",
-          "variant": "literal",
-          "detail": "GET /api/generated",
-          "at": "example.com/chain/gateway::generated/openapi.yaml::GET /api/generated"
-        },
-        {
           "origin": "handler",
           "variant": "absent",
           "detail": "",
+          "at": "example.com/chain/gateway::generated/openapi.yaml::GET /api/generated"
+        },
+        {
+          "origin": "openapi-operation",
+          "variant": "literal",
+          "detail": "GET /api/generated",
           "at": "example.com/chain/gateway::generated/openapi.yaml::GET /api/generated"
         }
       ],
@@ -687,16 +687,16 @@
       },
       "marks": [
         {
-          "origin": "route",
-          "variant": "table",
-          "detail": "express",
-          "at": "example.com/chain/gateway::src/routes.ts::api.get#0"
-        },
-        {
           "origin": "openapi-operation",
           "variant": "literal",
           "detail": "GET /api/orders",
           "at": "example.com/chain/gateway::openapi.yaml::GET /api/orders"
+        },
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/chain/gateway::src/routes.ts::api.get#0"
         }
       ],
       "level": "exact"
@@ -705,6 +705,12 @@
       "contract": "http::GET::/api/shipments/{}",
       "site": "example.com/chain/gateway::openapi.yaml::GET /api/shipments/{}",
       "marks": [
+        {
+          "origin": "handler",
+          "variant": "absent",
+          "detail": "",
+          "at": "example.com/chain/gateway::openapi.yaml::GET /api/shipments/{}"
+        },
         {
           "origin": "openapi-operation",
           "variant": "literal",
@@ -716,12 +722,6 @@
           "variant": "literal",
           "detail": "GET /api/shipments/{}",
           "at": "example.com/chain/gateway::orders.openapi.json::GET /api/shipments/{}"
-        },
-        {
-          "origin": "handler",
-          "variant": "absent",
-          "detail": "",
-          "at": "example.com/chain/gateway::openapi.yaml::GET /api/shipments/{}"
         }
       ],
       "level": "inferred"

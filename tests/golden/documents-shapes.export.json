@@ -27,15 +27,15 @@
       },
       "marks": [
         {
-          "origin": "openapi-operation",
-          "variant": "literal",
-          "detail": "GET /categories/{}",
-          "at": "example.com/documents/shapes::openapi.json::GET /categories/{}"
-        },
-        {
           "origin": "handler",
           "variant": "absent",
           "detail": "",
+          "at": "example.com/documents/shapes::openapi.json::GET /categories/{}"
+        },
+        {
+          "origin": "openapi-operation",
+          "variant": "literal",
+          "detail": "GET /categories/{}",
           "at": "example.com/documents/shapes::openapi.json::GET /categories/{}"
         }
       ],
@@ -74,15 +74,15 @@
       },
       "marks": [
         {
-          "origin": "openapi-operation",
-          "variant": "literal",
-          "detail": "GET /orders",
-          "at": "example.com/documents/shapes::openapi.json::GET /orders"
-        },
-        {
           "origin": "handler",
           "variant": "absent",
           "detail": "",
+          "at": "example.com/documents/shapes::openapi.json::GET /orders"
+        },
+        {
+          "origin": "openapi-operation",
+          "variant": "literal",
+          "detail": "GET /orders",
           "at": "example.com/documents/shapes::openapi.json::GET /orders"
         }
       ],
@@ -120,6 +120,12 @@
       },
       "marks": [
         {
+          "origin": "handler",
+          "variant": "absent",
+          "detail": "",
+          "at": "example.com/documents/shapes::openapi.json::GET /orders/{}"
+        },
+        {
           "origin": "openapi-operation",
           "variant": "literal",
           "detail": "GET /orders/{}",
@@ -130,12 +136,6 @@
           "variant": "literal",
           "detail": "GET /orders/{}",
           "at": "example.com/documents/shapes::v2.openapi.json::GET /orders/{}"
-        },
-        {
-          "origin": "handler",
-          "variant": "absent",
-          "detail": "",
-          "at": "example.com/documents/shapes::openapi.json::GET /orders/{}"
         }
       ],
       "level": "inferred"
@@ -160,15 +160,15 @@
       },
       "marks": [
         {
-          "origin": "openapi-operation",
-          "variant": "literal",
-          "detail": "GET /payments/{}",
-          "at": "example.com/documents/shapes::openapi.json::GET /payments/{}"
-        },
-        {
           "origin": "handler",
           "variant": "absent",
           "detail": "",
+          "at": "example.com/documents/shapes::openapi.json::GET /payments/{}"
+        },
+        {
+          "origin": "openapi-operation",
+          "variant": "literal",
+          "detail": "GET /payments/{}",
           "at": "example.com/documents/shapes::openapi.json::GET /payments/{}"
         }
       ],
@@ -179,15 +179,15 @@
       "site": "example.com/documents/shapes::openapi.json::GET /reports",
       "marks": [
         {
-          "origin": "openapi-operation",
-          "variant": "literal",
-          "detail": "GET /reports",
-          "at": "example.com/documents/shapes::openapi.json::GET /reports"
-        },
-        {
           "origin": "handler",
           "variant": "absent",
           "detail": "",
+          "at": "example.com/documents/shapes::openapi.json::GET /reports"
+        },
+        {
+          "origin": "openapi-operation",
+          "variant": "literal",
+          "detail": "GET /reports",
           "at": "example.com/documents/shapes::openapi.json::GET /reports"
         }
       ],

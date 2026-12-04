@@ -12954,16 +12954,16 @@
       "site": "example.com/acme/conformance::web/echo.go",
       "marks": [
         {
-          "origin": "route",
-          "variant": "table",
-          "detail": "go",
-          "at": "example.com/acme/conformance::web/echo.go::EchoWrapped::e.Any#0"
-        },
-        {
           "origin": "handler",
           "variant": "absent",
           "detail": "",
           "at": "example.com/acme/conformance::web/echo.go"
+        },
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/echo.go::EchoWrapped::e.Any#0"
         }
       ],
       "level": "inferred"
@@ -12973,16 +12973,16 @@
       "site": "example.com/acme/conformance::web/gin.go",
       "marks": [
         {
-          "origin": "route",
-          "variant": "table",
-          "detail": "go",
-          "at": "example.com/acme/conformance::web/gin.go::GinWrapped::r.Any#0"
-        },
-        {
           "origin": "handler",
           "variant": "absent",
           "detail": "",
           "at": "example.com/acme/conformance::web/gin.go"
+        },
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gin.go::GinWrapped::r.Any#0"
         }
       ],
       "level": "inferred"
