@@ -12,6 +12,10 @@ All notable changes to Meada are recorded here. The format follows
 - HTTP decisions distinguish handlers on the same route, retain caller and routing evidence, and support consumer-scoped handler moves. Existing choices inside returned Express handlers keep their handler and original author after upgrading. Inspect affected choices before committing with `meada decide --list --changes uncommitted` (#975).
 - Upgrade all workspace readers before committing extended decisions. An older reader can reject a required member or omit a discovered consumer. Exports add `candidate_sites` to an open item when multiple sites share a target (#975).
 
+### Fixed
+
+- Builds with the `oidc` or `github-app` feature take `jsonwebtoken` 12.0.0 and, through it, `rsa` 0.10.0. That closes the timing side channel of CVE-2023-49092 (GHSA-c38w-74pg-36hr) in RSA private-key operations, which `github-app` runs when it signs as the GitHub App. The default build holds neither crate (#987).
+
 ## [1.6.0] - 2026-11-27
 
 A minor release on the [1.x stability promise](https://github.com/ClaudioMascaro/meada/blob/main/docs/site/en/stability.md)

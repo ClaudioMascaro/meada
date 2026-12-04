@@ -1383,7 +1383,7 @@ mod tests {
         let none = format!("eyJhbGciOiJub25lIiwidHlwIjoiSldUIiwia2lkIjoiazEifQ.{payload}.");
         let secret = serde_json::to_vec(&jwk).unwrap();
         let hmac = sign(
-            &EncodingKey::from_secret(&secret),
+            &EncodingKey::from_secret(&secret).unwrap(),
             "k1",
             Algorithm::HS256,
             &claims(|_| {}),

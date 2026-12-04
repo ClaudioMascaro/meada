@@ -106,7 +106,7 @@ fn refused_tokens(signing: &EncodingKey) -> Vec<(&'static str, String)> {
             jsonwebtoken::encode(
                 &Header::new(Algorithm::HS256),
                 &good,
-                &EncodingKey::from_secret(b"public"),
+                &EncodingKey::from_secret(b"public").unwrap(),
             )
             .unwrap(),
         ),

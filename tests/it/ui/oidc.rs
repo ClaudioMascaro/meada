@@ -99,7 +99,7 @@ fn admits_a_bearer_token_for_the_console_s_audience() {
     let hs256 = jsonwebtoken::encode(
         &Header::new(Algorithm::HS256),
         &claims(&base, &[WEB]),
-        &EncodingKey::from_secret(b"a shared secret"),
+        &EncodingKey::from_secret(b"a shared secret").unwrap(),
     )
     .unwrap();
     let refused = [

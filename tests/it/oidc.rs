@@ -333,7 +333,7 @@ fn refused_tokens(issuer: &str, signing: &EncodingKey, path: &str) -> Vec<(&'sta
     let (stranger, _) = key("k1");
     let valid = edit(&|_| {});
     let payload = valid.split('.').nth(1).unwrap().to_string();
-    let secret = EncodingKey::from_secret(b"k1");
+    let secret = EncodingKey::from_secret(b"k1").unwrap();
     vec![
         ("malformed", "not-a-jwt".to_string()),
         (
