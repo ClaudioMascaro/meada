@@ -1052,7 +1052,7 @@ fn overlays_of_one_workload_keep_both_runners_of_the_same_image() {
     let control: serde_json::Value = serde_json::from_str(&raw).unwrap();
     assert_eq!(control["providers"], export["providers"], "{raw}");
     assert_eq!(
-        control["consumers"],
+        crate::common::without_marks(&control["consumers"]),
         serde_json::json!([{
             "contract": "image::ghcr.io/independent/root-review",
             "site": "independent.invalid/azure/roots::base/pod.yaml::Pod/common",
