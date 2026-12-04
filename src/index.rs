@@ -3003,8 +3003,18 @@ fn side_level(
         !named || level.is_some(),
         "the side {site} has a name and no mark"
     );
+    // `helm-value`/`pattern` takes the place of `helm-value`/`declared`: a wildcard under a
+    // declared key reads `inferred` under its `declared` cap.
+    let declared_pattern = cap == Some(Level::Declared)
+        && level == Some(Level::Inferred)
+        && (marks.iter()).any(|m| {
+            matches!(
+                Pair::of(&m.origin, &m.variant),
+                Some(Pair::HelmValuePattern)
+            )
+        });
     debug_assert!(
-        cap.is_none() || level == cap,
+        cap.is_none() || level == cap || declared_pattern,
         "the side {site} has the cap {cap:?} and its marks give {level:?}"
     );
     level.filter(|_| named)
