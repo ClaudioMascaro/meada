@@ -3102,7 +3102,9 @@ fn stored_level(name: Option<String>) -> Option<crate::contract::Level> {
 }
 
 fn stored_marks(json: Option<String>) -> Vec<Reading> {
-    // ponytail: written by `refresh` only, so a bad value is an index to rebuild.
+    // ponytail: written by `refresh` only, and nothing rebuilds the index on a bad value: it reads
+    // as no marks, which a debug build refuses on a named side and a release build writes as a
+    // side with no `level`.
     json.and_then(|m| serde_json::from_str(&m).ok())
         .unwrap_or_default()
 }

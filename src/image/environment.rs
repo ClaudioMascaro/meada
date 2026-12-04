@@ -497,9 +497,9 @@ pub(super) fn resolve(
 }
 
 /// A side's marks once a workload's environment names it: its marks for `value` are replaced, as
-/// its cap is, by one `workload-env` mark, the weakest variant that applies (`cap` is already the
-/// weaker of what the chart's environments say and the image link the value came through). A
-/// resource side gets `value` whatever they say.
+/// its cap is, by one `workload-env` mark whose variant follows `cap`. `cap` is the strongest of
+/// the sources that give the name (`resolve`), each the weaker of what the chart's environments
+/// say and the image link the value came through. A resource side gets `value` whatever they say.
 fn environment_marks(
     marks: &[Reading],
     cap: Option<Level>,

@@ -164,8 +164,8 @@ Cada proveedor y cada consumidor llevan `marks`, la lista de cómo se leyeron, s
 | --- | --- |
 | `origin` | La instrucción de la que vino el hecho. |
 | `variant` | Cómo salió la lectura. |
-| `detail` | Qué exactamente: el framework de una ruta, la función llamada, una clave de configuración. |
-| `at` | Dónde abre una persona para comprobarlo: la llamada que registra una ruta o el handler de un consumidor, como el export escribe una llamada; si no, el sitio del ítem, `path:line` o `path#key.path`. |
+| `detail` | Qué exactamente: el framework de una ruta, cuando el lector lo conoce, si no el lenguaje del lector; la función llamada, o la forma de un cliente declarativo (`feign`, `retrofit`, `refit`); una clave de configuración. |
+| `at` | Dónde abre una persona para comprobarlo: la llamada que registra una ruta, o la llamada de suscripción de un consumidor de canal, como el export escribe una llamada; si no, el sitio del ítem, `path:line` o `path#key.path`. |
 
 Las marcas de un ítem se ordenan por `origin`, `variant`, `at` y `detail`, y una marca igual se escribe una vez. Un proveedor o consumidor con nombre (su contrato está presente y su tipo no lo tiene por no resuelto) lleva también `level`, el nivel que dan sus marcas; en los demás casos el campo desaparece. `format` sigue en 1.
 
@@ -185,7 +185,7 @@ Pares en un proveedor:
 
 | Origen | Variante | Hecho | Nivel | Qué se leyó |
 | --- | --- | --- | --- | --- |
-| `route` | `table` | `statement` | `exact` | Un registro de ruta en el código, reconocido por una tabla de nombres; `detail` es el framework. |
+| `route` | `table` | `statement` | `exact` | Un registro de ruta en el código, reconocido por una tabla de nombres; `detail` es el framework cuando el lector lo conoce, si no el lenguaje del lector. |
 | `openapi-operation` | `literal` | `statement` | `exact` | Una operación de un documento OpenAPI. |
 | `iac-route` | `literal` | `statement` | `exact` | Una ruta de un archivo de despliegue. |
 | `iac-route` | `overridable` | `value` | `inferred` | Su método o su ruta viene de un valor que se puede sobrescribir. |
@@ -216,7 +216,7 @@ Pares en un consumidor. `sdk-call`, `resource-declaration`, `asyncapi-channel`, 
 
 | Origen | Variante | Hecho | Nivel | Qué se leyó |
 | --- | --- | --- | --- | --- |
-| `call` | `table` | `statement` | `exact` | Una llamada de cliente, reconocida por una tabla de nombres; `detail` es la función llamada. |
+| `call` | `table` | `statement` | `exact` | Una llamada de cliente, reconocida por una tabla de nombres; `detail` es la función llamada, o la forma de un cliente declarativo. |
 | `channel-receive` | `table` | `statement` | `exact` | Una instrucción de consumo o de suscripción. |
 | `helm-value` | `declared` | `statement` | `declared` | Un valor de imagen que una entrada `helm_image` nombra. |
 | `helm-value` | `undeclared` | `statement` | `inferred` | Un valor de imagen reconocido sin esa entrada. |
