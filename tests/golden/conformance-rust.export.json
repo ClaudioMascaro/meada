@@ -15347,7 +15347,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog::(call_expression).route#1"
         }
       ],
@@ -15373,7 +15373,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/accounts.rs::actix_web.delete#0"
         }
       ],
@@ -15412,7 +15412,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/orders.rs::item::(call_expression).route#0"
         }
       ],
@@ -15425,7 +15425,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "rocket",
           "at": "example.com/acme/conformance::crates/rocket/src/pages.rs::get#0"
         }
       ],
@@ -15438,7 +15438,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "rocket",
           "at": "example.com/acme/conformance::crates/rocket/src/pages.rs::get#1"
         }
       ],
@@ -15451,7 +15451,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/accounts.rs::get#0"
         }
       ],
@@ -15464,7 +15464,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/admin.rs::get#0"
         }
       ],
@@ -15503,7 +15503,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/accounts.rs::get#2"
         }
       ],
@@ -15594,7 +15594,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/stray.rs::get#3"
         }
       ],
@@ -15620,7 +15620,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "rocket",
           "at": "example.com/acme/conformance::crates/flat/pages.rs::get#0"
         }
       ],
@@ -15646,7 +15646,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "rocket",
           "at": "example.com/acme/conformance::crates/greeter/src/main.rs::get#0"
         }
       ],
@@ -15659,7 +15659,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "rocket",
           "at": "example.com/acme/conformance::crates/greeter/src/names.rs::get#0"
         }
       ],
@@ -15685,7 +15685,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "rocket",
           "at": "example.com/acme/conformance::crates/rocket/src/posts.rs::get#4"
         }
       ],
@@ -15698,7 +15698,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/admin.rs::extras::cfg.route#0"
         }
       ],
@@ -15711,7 +15711,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/orders.rs::collection::(call_expression).route#1"
         }
       ],
@@ -15724,7 +15724,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog::(call_expression).route#2"
         }
       ],
@@ -15737,7 +15737,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "rocket",
           "at": "example.com/acme/conformance::crates/rocket/src/posts.rs::get#0"
         }
       ],
@@ -15750,7 +15750,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "rocket",
           "at": "example.com/acme/conformance::crates/rocket/src/posts.rs::get#3"
         }
       ],
@@ -15763,7 +15763,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "rocket",
           "at": "example.com/acme/conformance::crates/rocket/src/posts.rs::get#2"
         }
       ],
@@ -15776,7 +15776,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "rocket",
           "at": "example.com/acme/conformance::crates/rocket/src/posts.rs::get#1"
         }
       ],
@@ -15789,7 +15789,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/stray.rs::get#2"
         }
       ],
@@ -15802,7 +15802,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/admin.rs::routes::(call_expression).route#0"
         }
       ],
@@ -15815,7 +15815,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "rocket",
           "at": "example.com/acme/conformance::crates/rocket/src/stray.rs::get#0"
         }
       ],
@@ -15828,7 +15828,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/stray.rs::get#0"
         }
       ],
@@ -15841,7 +15841,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/admin.rs::get#1"
         }
       ],
@@ -15854,7 +15854,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/accounts.rs::get#1"
         }
       ],
@@ -15906,7 +15906,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/orders.rs::item::(call_expression).route#1"
         }
       ],
@@ -15945,7 +15945,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/accounts.rs::route#0"
         }
       ],
@@ -15984,7 +15984,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/orders.rs::item::(call_expression).route#2"
         }
       ],
@@ -15997,7 +15997,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/accounts.rs::post#0"
         }
       ],
@@ -16075,7 +16075,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/orders.rs::collection::(call_expression).route#0"
         }
       ],
@@ -16088,7 +16088,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "rocket",
           "at": "example.com/acme/conformance::crates/rocket/src/posts.rs::post#0"
         }
       ],
@@ -16101,7 +16101,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/accounts.rs::route#0"
         }
       ],
@@ -16140,7 +16140,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "rust",
+          "detail": "actix_web",
           "at": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog::(call_expression).route#0"
         }
       ],

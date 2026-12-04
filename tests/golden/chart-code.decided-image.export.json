@@ -427,7 +427,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "local/helm-env-root::svc/server.go::main::http.HandleFunc#0"
         }
       ],

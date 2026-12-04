@@ -74,7 +74,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/acme/mono::api/routes.go::main::http.HandleFunc#0"
         }
       ],

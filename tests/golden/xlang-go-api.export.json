@@ -579,7 +579,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/xlang-go/api::orders.go::router::mux.HandleFunc#0"
         }
       ],
@@ -592,7 +592,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/xlang-go/api::orders.go::router::mux.HandleFunc#1"
         }
       ],

@@ -12826,7 +12826,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gorilla/mux",
           "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::r.HandleFunc#0"
         }
       ],
@@ -12839,7 +12839,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.HandleFunc#0"
         }
       ],
@@ -12852,7 +12852,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/labstack/echo",
           "at": "example.com/acme/conformance::web/echo.go::EchoRoutes::items.Any#0"
         }
       ],
@@ -12865,7 +12865,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/acme/conformance::web/stdlib.go::Default::http.Handle#0"
         }
       ],
@@ -12878,7 +12878,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/acme/conformance::web/stdlib.go::Mounted::exact.HandleFunc#0"
         }
       ],
@@ -12891,7 +12891,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/acme/conformance::web/stdlib.go::Mux::mux.HandleFunc#2"
         }
       ],
@@ -12904,7 +12904,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Handle#0"
         }
       ],
@@ -12917,7 +12917,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gorilla/mux",
           "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::r.Handle#0"
         }
       ],
@@ -12930,7 +12930,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/acme/conformance::web/stdlib.go::Default::http.HandleFunc#0"
         }
       ],
@@ -12943,7 +12943,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/acme/conformance::web/stdlib.go::Mux::mux.HandleFunc#3"
         }
       ],
@@ -12962,7 +12962,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/labstack/echo",
           "at": "example.com/acme/conformance::web/echo.go::EchoWrapped::e.Any#0"
         }
       ],
@@ -12981,7 +12981,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gin-gonic/gin",
           "at": "example.com/acme/conformance::web/gin.go::GinWrapped::r.Any#0"
         }
       ],
@@ -12994,7 +12994,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/acme/conformance::web/stdlib.go::Literals::http.HandleFunc#1"
         }
       ],
@@ -13007,7 +13007,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/acme/conformance::web/stdlib.go::Mounted::sub.HandleFunc#2"
         }
       ],
@@ -13020,7 +13020,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gin-gonic/gin",
           "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.Any#0"
         }
       ],
@@ -13033,7 +13033,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Connect#0"
         }
       ],
@@ -13046,7 +13046,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/labstack/echo",
           "at": "example.com/acme/conformance::web/echo.go::EchoRoutes::items.DELETE#0"
         }
       ],
@@ -13059,7 +13059,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gorilla/mux",
           "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::r.HandleFunc#6"
         }
       ],
@@ -13072,7 +13072,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Delete#0"
         }
       ],
@@ -13085,7 +13085,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/acme/conformance::web/stdlib.go::Mux::mux.HandleFunc#5"
         }
       ],
@@ -13098,7 +13098,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gin-gonic/gin",
           "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.DELETE#0"
         }
       ],
@@ -13111,7 +13111,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/acme/conformance::web/stdlib.go::Mux::mux.HandleFunc#4"
         }
       ],
@@ -13124,7 +13124,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiTwice::shared.Get#0"
         }
       ],
@@ -13137,7 +13137,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gin-gonic/gin",
           "at": "example.com/acme/conformance::web/gin.go::RegisterAudit::audit.GET#0"
         }
       ],
@@ -13150,7 +13150,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::deepRoutes::r.Get#0"
         }
       ],
@@ -13163,7 +13163,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::adminRoutes::r.Get#0"
         }
       ],
@@ -13176,7 +13176,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/labstack/echo",
           "at": "example.com/acme/conformance::web/echo.go::RegisterBilling::g.GET#0"
         }
       ],
@@ -13189,7 +13189,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/labstack/echo",
           "at": "example.com/acme/conformance::web/echo.go::EchoRoutes::items.GET#0"
         }
       ],
@@ -13202,7 +13202,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gorilla/mux",
           "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::api.HandleFunc#0"
         }
       ],
@@ -13215,7 +13215,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gorilla/mux",
           "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::v2.HandleFunc#0"
         }
       ],
@@ -13228,7 +13228,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiAudit::r.Get#0"
         }
       ],
@@ -13241,7 +13241,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiTwice::shared.Get#0"
         }
       ],
@@ -13254,7 +13254,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gin-gonic/gin",
           "at": "example.com/acme/conformance::web/gin.go::GinCaptured::r.GET#0"
         }
       ],
@@ -13267,7 +13267,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gorilla/mux",
           "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::(call_expression).HandleFunc#0"
         }
       ],
@@ -13280,7 +13280,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Get#1"
         }
       ],
@@ -13293,7 +13293,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gin-gonic/gin",
           "at": "example.com/acme/conformance::web/gin.go::GinRoutes::r.GET#0"
         }
       ],
@@ -13306,7 +13306,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Get#4"
         }
       ],
@@ -13319,7 +13319,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/labstack/echo",
           "at": "example.com/acme/conformance::web/echo.go::RegisterBilling::g.GET#0"
         }
       ],
@@ -13332,7 +13332,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gorilla/mux",
           "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::r.HandleFunc#1"
         }
       ],
@@ -13345,7 +13345,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gorilla/mux",
           "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::r.HandleFunc#2"
         }
       ],
@@ -13358,7 +13358,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Method#2"
         }
       ],
@@ -13371,7 +13371,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Method#0"
         }
       ],
@@ -13384,7 +13384,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gin-gonic/gin",
           "at": "example.com/acme/conformance::web/gin.go::GinRoutes::(call_expression).GET#0"
         }
       ],
@@ -13397,7 +13397,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiAudit::r.Get#0"
         }
       ],
@@ -13410,7 +13410,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gin-gonic/gin",
           "at": "example.com/acme/conformance::web/gin.go::GinRoutes::ops.GET#0"
         }
       ],
@@ -13423,7 +13423,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::passedLoop::r.Get#0"
         }
       ],
@@ -13436,7 +13436,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::passedStats::r.Get#0"
         }
       ],
@@ -13449,7 +13449,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::passedUsers::r.Get#0"
         }
       ],
@@ -13462,7 +13462,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Get#0"
         }
       ],
@@ -13475,7 +13475,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/acme/conformance::web/stdlib.go::Register::mux.HandleFunc#0"
         }
       ],
@@ -13488,7 +13488,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/acme/conformance::web/stdlib.go::Mounted::plain.HandleFunc#0"
         }
       ],
@@ -13501,7 +13501,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/acme/conformance::web/stdlib.go::newAPI::api.HandleFunc#0"
         }
       ],
@@ -13514,7 +13514,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Get#2"
         }
       ],
@@ -13527,7 +13527,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Get#3"
         }
       ],
@@ -13540,7 +13540,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::teamRoutes::r.Get#0"
         }
       ],
@@ -13553,7 +13553,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::teamRoutes::r.Get#1"
         }
       ],
@@ -13566,7 +13566,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/acme/conformance::web/stdlib.go::Mounted::only.HandleFunc#0"
         }
       ],
@@ -13579,7 +13579,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/labstack/echo",
           "at": "example.com/acme/conformance::web/echo.go::EchoRoutes::e.GET#0"
         }
       ],
@@ -13592,7 +13592,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/acme/conformance::web/stdlib.go::Mounted::sub.HandleFunc#0"
         }
       ],
@@ -13605,7 +13605,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::passedUsers::r.Get#0"
         }
       ],
@@ -13618,7 +13618,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/acme/conformance::web/stdlib.go::Mux::mux.HandleFunc#0"
         }
       ],
@@ -13631,7 +13631,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gin-gonic/gin",
           "at": "example.com/acme/conformance::web/gin.go::RegisterAudit::audit.GET#0"
         }
       ],
@@ -13644,7 +13644,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gin-gonic/gin",
           "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.GET#0"
         }
       ],
@@ -13657,7 +13657,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gin-gonic/gin",
           "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.Handle#0"
         }
       ],
@@ -13670,7 +13670,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/labstack/echo",
           "at": "example.com/acme/conformance::web/echo.go::EchoRoutes::items.HEAD#0"
         }
       ],
@@ -13683,7 +13683,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gorilla/mux",
           "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::r.HandleFunc#2"
         }
       ],
@@ -13696,7 +13696,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Head#0"
         }
       ],
@@ -13709,7 +13709,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gin-gonic/gin",
           "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.HEAD#0"
         }
       ],
@@ -13722,7 +13722,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/labstack/echo",
           "at": "example.com/acme/conformance::web/echo.go::EchoRoutes::items.OPTIONS#0"
         }
       ],
@@ -13735,7 +13735,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Options#0"
         }
       ],
@@ -13748,7 +13748,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gin-gonic/gin",
           "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.OPTIONS#0"
         }
       ],
@@ -13761,7 +13761,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/labstack/echo",
           "at": "example.com/acme/conformance::web/echo.go::EchoRoutes::items.PATCH#0"
         }
       ],
@@ -13774,7 +13774,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Patch#0"
         }
       ],
@@ -13787,7 +13787,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gin-gonic/gin",
           "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.PATCH#0"
         }
       ],
@@ -13800,7 +13800,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/labstack/echo",
           "at": "example.com/acme/conformance::web/echo.go::EchoRoutes::items.POST#0"
         }
       ],
@@ -13813,7 +13813,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gorilla/mux",
           "at": "example.com/acme/conformance::web/gorilla.go::RegisterOrders::orders.HandleFunc#0"
         }
       ],
@@ -13826,7 +13826,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gorilla/mux",
           "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::r.HandleFunc#3"
         }
       ],
@@ -13839,7 +13839,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gorilla/mux",
           "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::r.HandleFunc#5"
         }
       ],
@@ -13852,7 +13852,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Method#1"
         }
       ],
@@ -13865,7 +13865,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gorilla/mux",
           "at": "example.com/acme/conformance::web/gorilla.go::RegisterOrders::orders.HandleFunc#0"
         }
       ],
@@ -13878,7 +13878,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Post#0"
         }
       ],
@@ -13891,7 +13891,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "net/http",
           "at": "example.com/acme/conformance::web/stdlib.go::Mux::mux.HandleFunc#1"
         }
       ],
@@ -13904,7 +13904,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gin-gonic/gin",
           "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.POST#0"
         }
       ],
@@ -13917,7 +13917,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gin-gonic/gin",
           "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.Handle#1"
         }
       ],
@@ -13930,7 +13930,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/labstack/echo",
           "at": "example.com/acme/conformance::web/echo.go::EchoRoutes::items.PUT#0"
         }
       ],
@@ -13943,7 +13943,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gorilla/mux",
           "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::r.HandleFunc#4"
         }
       ],
@@ -13956,7 +13956,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Put#1"
         }
       ],
@@ -13969,7 +13969,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Put#0"
         }
       ],
@@ -13982,7 +13982,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/gin-gonic/gin",
           "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.PUT#0"
         }
       ],
@@ -13995,7 +13995,7 @@
         {
           "origin": "route",
           "variant": "table",
-          "detail": "go",
+          "detail": "github.com/go-chi/chi",
           "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Trace#0"
         }
       ],
