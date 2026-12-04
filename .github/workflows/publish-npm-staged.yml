@@ -11,7 +11,7 @@ on:
 jobs:
   stage-npm:
     runs-on: ubuntu-24.04
-    # The npm token is read from this environment, whose rule holds the job until a person approves.
+    # The npm token belongs in this environment, behind a rule that holds the job for an approval.
     environment: npm
     steps:
       - name: Fetch npm packages
