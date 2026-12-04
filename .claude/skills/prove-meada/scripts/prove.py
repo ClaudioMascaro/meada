@@ -705,19 +705,24 @@ def cmd_run(a):
 ADDED = {"providers": ("marks", "level", "unread", "test"), "consumers": ("marks", "level", "unread", "test"),
          "links": ("marks",)}
 ADDED_TOP = ("excluded",)
+# The step summary shows this many failures or moved fields of one golden; rebless.md holds them all.
+SHOWN = 20
 
 
 def added_only(base, head):
     """`head` against `base` with the added fields out of both: (lines, failures). A row pairs with
     the row it equals once they are out, so two rows sharing a key never cross; a remaining
-    difference is a failure, and each added field the head adds, changes or drops is listed."""
+    difference is a failure, and each added field the head adds, changes or drops is listed as a
+    pair (verb, line), the verb being `added`, `changed` or `removed`."""
     lines, failures = [], []
+    verb = lambda was, now: "added" if was is None else "removed" if now is None else "changed"
     strip = lambda section, row: {k: v for k, v in row.items() if k not in ADDED.get(section, ())} \
         if isinstance(row, dict) else row
     for top in sorted(base.keys() | head.keys()):
         if top in ADDED_TOP:
             if json_value(base.get(top)) != json_value(head.get(top)):
-                lines.append(f"  {top}: {len(base.get(top) or [])} -> {len(head.get(top) or [])} rows")
+                lines.append((verb(base.get(top), head.get(top)),
+                              f"  {top}: {len(base.get(top) or [])} -> {len(head.get(top) or [])} rows"))
             continue
         old, new = base.get(top), head.get(top)
         if not (isinstance(old, list) and isinstance(new, list)):
@@ -736,54 +741,79 @@ def added_only(base, head):
             for field in ADDED.get(top, ()):
                 if json_value(was.get(field)) != json_value(row.get(field)):
                     label = keyed(top, row) if top in KEYED else key[:120]
-                    verb = "added" if field not in was else "removed" if field not in row else "changed"
-                    lines.append(f"  {top} {label}: {field} {verb}: {short(field, row.get(field, was.get(field)))}")
+                    moved = verb(was.get(field), row.get(field))
+                    lines.append((moved, f"  {top} {label}: {field} {moved}: {short(field, row.get(field, was.get(field)))}"))
         failures += [f"  {top}: row removed or changed: {k[:300]}" for k, rest in left.items() for _ in rest]
     return lines, failures
 
 
-def cmd_rebless(a):
+def capped(lines, n=SHOWN):
+    return lines[:n] + ([f"  ... {len(lines) - n} more in rebless.md"] if len(lines) > n else [])
+
+
+def cmd_rebless(a, root=ROOT):
     """Every golden the change touched, against the golden at the base: the base is the answer key.
-    `--added-only` fails (exit 1) when an export golden moves by more than the added fields."""
+    `--added-only` fails (exit 1) when an export golden moves by more than the added fields. It writes
+    every line to rebless.md and a short summary.md: a count for each golden, and by name only what a
+    reader must look at (a failure, an added field changed or removed, a new golden, a file not compared)."""
     run = Path(a.run).resolve()
     run.mkdir(parents=True, exist_ok=True)
-    status = git("diff", "--name-status", a.base, "--", "tests/golden", cwd=ROOT).splitlines()
-    status += [f"A\t{p}" for p in git("ls-files", "--others", "--exclude-standard", "tests/golden", cwd=ROOT).splitlines()]
+    status = git("diff", "--name-status", a.base, "--", "tests/golden", cwd=root).splitlines()
+    status += [f"A\t{p}" for p in git("ls-files", "--others", "--exclude-standard", "tests/golden", cwd=root).splitlines()]
     if a.added_only:
-        out, failed = [f"# Export goldens changed since {a.base}, by the added fields alone\n"], []
+        title = f"# Export goldens changed since {a.base}, by the added fields alone\n"
+        out, counts, named, new, other = [title], [], [], [], []
         for row in status:
             parts = row.split("\t")
             kind, path = parts[0], parts[-1]
             if not path.endswith(".json"):
+                other.append(f"- {kind} {path}")
                 continue
             # An export golden is one that holds an export, whatever its suffix (`*.computed.json`).
-            base = None if kind.startswith("A") else json.loads(git("show", f"{a.base}:{parts[1]}", cwd=ROOT))
-            head = None if kind.startswith("D") else json.loads((ROOT / path).read_text())
+            base = None if kind.startswith("A") else json.loads(git("show", f"{a.base}:{parts[1]}", cwd=root))
+            head = None if kind.startswith("D") else json.loads((root / path).read_text())
             if not any(isinstance(d, dict) and "format" in d for d in (base, head)):
+                other.append(f"- {kind} {path}")
                 continue
             if base is None:
                 out.append(f"## new {path}: passes\n")
+                new.append(f"- {path}")
                 continue
             lines, failures = ([], ["  golden removed"]) if head is None else added_only(base, head)
-            failed += [path] if failures else []
-            out.append(f"## {'FAILED' if failures else 'passes'} {path}\n")
-            out += failures + lines + [""]
+            verdict = "FAILED" if failures else "passes"
+            out.append(f"## {verdict} {path}\n")
+            out += failures + [text for _, text in lines] + [""]
+            moved = [text for v, text in lines if v != "added"]
+            counts.append(f"| {path} | {verdict} | {len(lines) - len(moved)} | {len(moved)} | {len(failures)} |")
+            if failures:
+                named += [f"## FAILED {path}\n", *capped(failures), ""]
+            if moved:
+                named += [f"## Added fields changed or removed in {path}\n", *capped(moved), ""]
         (run / "rebless.md").write_text("\n".join(out))
-        print("\n".join(out))
+        failed = sum(" | FAILED | " in c for c in counts)
+        summary = [title, f"{len(counts)} compared, {failed} FAILED; {len(new)} new; {len(other)} changed file(s) "
+                   "not compared. Every line is in rebless.md of the artifact.\n", *named]
+        summary += ["## New goldens\n", *new, ""] if new else []
+        summary += ["## Changed under tests/golden/ and not compared\n", *other, ""] if other else []
+        summary += ["## Each golden compared\n", "| Golden | Verdict | Fields added | Changed or removed | Failures |",
+                    "| --- | --- | ---: | ---: | ---: |", *counts, ""] if counts else []
+        (run / "summary.md").write_text("\n".join(summary))
+        print("\n".join(summary))
+        print(f"full report: {run}/rebless.md")
         sys.exit(1 if failed else 0)
     out = [f"# Goldens changed since {a.base}\n"]
     for row in status:
         kind, path = row.split("\t")[0], row.split("\t")[-1]
         out.append(f"## {kind} {path}\n")
         if kind.startswith("M") and path.endswith(".export.json"):
-            base = json.loads(git("show", f"{a.base}:{path}", cwd=ROOT))
-            lines, _ = export_diff(base, json.loads((ROOT / path).read_text()))
+            base = json.loads(git("show", f"{a.base}:{path}", cwd=root))
+            lines, _ = export_diff(base, json.loads((root / path).read_text()))
             out.append("\n".join(lines) or "  only formatting changed")
         elif kind.startswith("A"):
-            text = (ROOT / path).read_text(errors="replace").splitlines()
+            text = (root / path).read_text(errors="replace").splitlines()
             out.append("New golden, first lines:\n```\n" + "\n".join(text[:40]) + "\n```")
         else:
-            diff = git("diff", a.base, "--", path, cwd=ROOT).splitlines()
+            diff = git("diff", a.base, "--", path, cwd=root).splitlines()
             out.append("```diff\n" + "\n".join(diff[:150]) + ("\n... truncated" if len(diff) > 150 else "") + "\n```")
         out.append("")
     (run / "rebless.md").write_text("\n".join(out))
@@ -973,20 +1003,84 @@ def cmd_selftest(_):
                                   capture_output=True, text=True, cwd=ROOT)
             assert done.returncode == 2, (args, done.returncode, done.stderr[-400:])
     side = {"contract": "http::GET /a", "site": "r::a.ts::f", "root": ""}
+    serve = {"contract": "http::GET /a", "site": "s", "at": "s::a.py::get"}
     link = {"consumer": "r::a.ts::f#0", "provider": "s", "contract": "http::GET /a", "root": "", "level": "inferred"}
-    old = {"format": 1, "consumers": [side, dict(side, root="x")], "links": [link]}
+    old = {"format": 1, "providers": [serve], "consumers": [side, dict(side, root="x")], "links": [link]}
     mark = [{"origin": "call", "variant": "table", "detail": "fetch", "at": "r::a.ts::f#0"}]
-    new = {"format": 1, "consumers": [dict(side, root="x", marks=mark, level="inferred", test=True), dict(side, marks=[])],
+    new = {"format": 1, "providers": [dict(serve, marks=mark, level="exact")],
+           "consumers": [dict(side, root="x", marks=mark, level="inferred", test=True),
+                         dict(side, marks=[], unread={"cause": "dynamic"})],
            "links": [dict(link, marks=mark)], "excluded": [{"path": "a.test.ts"}]}
     lines, failures = added_only(old, new)
-    text = "\n".join(lines)
+    text = "\n".join(t for _, t in lines)
     assert failures == [] and "consumers http::GET /a | r::a.ts::f | x: level added: inferred" in text, (failures, lines)
+    assert "providers http::GET /a | s | s::a.py::get: level added: exact" in text and "unread added" in text, text
     assert "links r::a.ts::f#0 | s | http::GET /a | : marks added: [1 items]" in text and "excluded: 0 -> 1" in text, text
+    assert {v for v, _ in lines} == {"added"}, lines
     for broken in ({"links": [dict(link, marks=mark, level="exact")]}, {"links": []},
                    {"links": [link, link]}, {"format": 2}, {"consumers": [side, side]}):
         lines, failures = added_only(old, dict(new, **broken))
         assert failures, broken
-    assert added_only(new, old)[1] == [] and "marks removed" in "\n".join(added_only(new, old)[0])
+    lines, failures = added_only(new, old)
+    assert failures == [] and {v for v, _ in lines} == {"removed"} and "marks removed" in str(lines), lines
+    # The command over a repository: what it compares, its exit code, and what its summary names.
+    import contextlib
+    import io
+    with tempfile.TemporaryDirectory() as temp:
+        root, run = Path(temp) / "repo", Path(temp) / "run"
+        golden = root / "tests" / "golden"
+        golden.mkdir(parents=True)
+        put = lambda name, data: (golden / name).write_text(json.dumps(data))
+        many = [dict(link, consumer=f"r::a.ts::f#{i}") for i in range(SHOWN + 5)]
+        for name in ("pass", "fail", "gone"):
+            put(f"{name}.export.json", old)
+        put("moved.export.json", {"format": 1, "links": []})
+        put("level.export.json", new)
+        put("many.export.json", dict(old, links=many))
+        put("plain.json", {"x": 1})
+        (golden / "text.txt").write_text("a\n")
+        git("init", "-q", cwd=root)
+        git("add", ".", cwd=root)
+        git("commit", "-qm", "base", cwd=root)
+        start = git("rev-parse", "HEAD", cwd=root).strip()
+        put("pass.export.json", new)
+        put("fail.export.json", dict(new, links=[dict(link, level="exact")]))
+        put("level.export.json", dict(new, consumers=[dict(new["consumers"][0], level="exact"), new["consumers"][1]]))
+        put("many.export.json", dict(old, links=[dict(row, level="exact") for row in many]))
+        put("plain.json", {"x": 2})
+        put("new.export.json", new)
+        (golden / "text.txt").write_text("b\n")
+        (golden / "gone.export.json").unlink()
+        (golden / "moved.export.json").rename(golden / "moved.txt")
+        git("add", "-A", cwd=root)
+
+        def rebless():
+            with contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    cmd_rebless(argparse.Namespace(base=start, run=str(run), added_only=True), root=root)
+                except SystemExit as stop:
+                    return stop.code, (run / "summary.md").read_text(), (run / "rebless.md").read_text()
+            raise AssertionError("rebless --added-only ended without an exit code")
+
+        code, summary, full = rebless()
+        part = lambda title: summary.split(f"## {title}\n\n")[1].split("\n\n")[0].splitlines()
+        assert code == 1 and "5 compared, 3 FAILED; 1 new; 3 changed file(s) not compared." in summary, (code, summary)
+        assert part("FAILED tests/golden/gone.export.json") == ["  golden removed"], summary
+        assert "## FAILED tests/golden/fail.export.json" in summary, summary
+        assert "| tests/golden/pass.export.json | passes | 9 | 0 | 0 |" in summary, summary
+        assert part("New goldens") == ["- tests/golden/new.export.json"], summary
+        assert part("Added fields changed or removed in tests/golden/level.export.json") == [
+            "  consumers http::GET /a | r::a.ts::f | x: level changed: exact"], summary
+        assert "level added" not in summary and "level added" in full, summary
+        assert part("FAILED tests/golden/many.export.json")[-1] == f"  ... {SHOWN + 10} more in rebless.md", summary
+        assert {row.split()[-1] for row in part("Changed under tests/golden/ and not compared")} == {
+            "tests/golden/plain.json", "tests/golden/text.txt", "tests/golden/moved.txt"}, summary
+        put("fail.export.json", new)
+        put("gone.export.json", old)
+        put("many.export.json", dict(old, links=many))
+        git("add", "-A", cwd=root)
+        code, summary, _ = rebless()
+        assert code == 0 and "3 compared, 0 FAILED; 1 new;" in summary, (code, summary)
     vias = [{"contract": "c", "site": "s", "via": v} for v in ("a", "b")]
     lines, _ = export_diff({"consumers": vias[:1]}, {"consumers": vias})
     assert "consumers: +1 -0 ~0" in "\n".join(lines), lines

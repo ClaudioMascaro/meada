@@ -4,6 +4,7 @@
   release-diff.py run --base-bin B --head-bin H --run DIR [--repos a,b] [--base-label T] [--head-label T]
                       [--sample N]
   release-diff.py diff --run DIR [--base-label T] [--head-label T] [--sample N]   (again, over what `run` captured)
+  release-diff.py verdict --run DIR                                  (base-diff.yml's rule over what `run` wrote)
   release-diff.py --selftest                                         (no Meada)
 
 `run` indexes each group of pinned public corpus entries as one workspace with each binary: the entries of
@@ -19,6 +20,9 @@ The summary then holds the `calls` rows of every entry, a row being the same whe
 and per use kind and level, a seeded sample of at most N rows per group with their source lines, and every
 changed row in `calls.json`; and the cost of each side (index seconds, peak RSS, index and export bytes). Both
 are reported and hold nothing: an error in one is a `BLOCKED` line in its section, never the exit code.
+
+`verdict` is the rule of a change that must move no link: exit 1 when `diff.json` holds a link raised, dropped,
+new or vanished, when `calls.json` holds a changed row, or when `summary.md` holds a `BLOCKED` section.
 """
 
 import argparse
@@ -465,6 +469,22 @@ def cmd_run(a):
     return 0
 
 
+def verdict(run):
+    """(lines, failed) over what `run` wrote; an orphan line is reported in the summary and never fails."""
+    links = [c for c in json.loads((run / "diff.json").read_text()) if c["statement"] == "links"]
+    calls = json.loads((run / "calls.json").read_text())
+    blocked = "BLOCKED" in (run / "summary.md").read_text()
+    lines = [f"link {c['type']}: {c['workspace']} {c['key']} {c['level']}" for c in links]
+    lines.append(f"{len(links)} link(s) changed, {len(calls)} call row(s) changed, blocked: {blocked}")
+    return lines, bool(links or calls or blocked)
+
+
+def cmd_verdict(a):
+    lines, failed = verdict(Path(a.run).resolve())
+    print("\n".join(lines))
+    return 1 if failed else 0
+
+
 def cmd_diff(a):
     run = Path(a.run).resolve()
     write(run, compare(load(run / "base"), load(run / "head")), a.base_label, a.head_label, a.sample)
@@ -602,6 +622,24 @@ def selftest_cost(tmp):
     assert cost_section({"head": h}) == ["## Cost", "", "No capture.json on both sides."]
 
 
+def selftest_verdict(tmp):
+    tmp.mkdir(parents=True)
+    orphan = {"statement": "orphan lines", "type": "appeared", "workspace": "w", "key": "k", "level": "-"}
+    link = {"statement": "links", "type": "dropped", "workspace": "w", "key": "a | b", "level": "exact -> inferred"}
+
+    def judged(diff=(orphan,), calls=(), text="## Calls\n\nNo change.\n"):
+        (tmp / "diff.json").write_text(json.dumps(list(diff)))
+        (tmp / "calls.json").write_text(json.dumps(list(calls)))
+        (tmp / "summary.md").write_text(text)
+        return verdict(tmp)
+
+    assert judged() == (["0 link(s) changed, 0 call row(s) changed, blocked: False"], False), judged()
+    lines, failed = judged(diff=(orphan, link))
+    assert failed and lines[0] == "link dropped: w a | b exact -> inferred", lines
+    assert judged(calls=({"id": "c1"},))[1], "a changed calls row passed"
+    assert judged(text="## Cost\n\nBLOCKED: OSError: x\n")[1], "a blocked section passed"
+
+
 def selftest():
     def link(consumer, contract, level):
         return {"consumer": consumer, "provider": "github.com/acme/b::serve", "contract": contract, "level": level,
@@ -659,6 +697,7 @@ def selftest():
         selftest_samples(Path(tmp) / "samples", base_export, head_export)
         selftest_write(Path(tmp) / "write", base_export, head_export)
         selftest_cost(Path(tmp) / "cost")
+        selftest_verdict(Path(tmp) / "verdict")
     print("release-diff selftest: equal sides give no diff; one planted change of each type is counted right")
 
 
@@ -673,13 +712,15 @@ def main():
     r.add_argument("--head-bin", required=True)
     r.add_argument("--repos", help="comma-separated corpus.tsv or infra.tsv names (default: every public entry)")
     d = sub.add_parser("diff")
+    v = sub.add_parser("verdict")
+    v.add_argument("--run", required=True)
     for p in (r, d):
         p.add_argument("--run", required=True)
         p.add_argument("--base-label", default="base")
         p.add_argument("--head-label", default="candidate")
         p.add_argument("--sample", type=int, default=SAMPLE, metavar="N", help="calls rows sampled per group")
     a = parser.parse_args()
-    return cmd_run(a) if a.command == "run" else cmd_diff(a)
+    return {"run": cmd_run, "diff": cmd_diff, "verdict": cmd_verdict}[a.command](a)
 
 
 if __name__ == "__main__":
