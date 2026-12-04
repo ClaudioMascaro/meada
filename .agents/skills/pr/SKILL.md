@@ -40,11 +40,11 @@ Skip all preambles and keep prose brief. Use the user's domain language.
 
 Write the body in Brazilian Portuguese, in short plain sentences that a reader follows in one
 pass. Keep in English what is code or a fixed marker: the template's headings and field labels
-(`scripts/check` and the proof skills name them), identifiers, commands, paths, test names and
-run names. The title stays in English (Conventional Commits). Before sending, read the body as
-someone who did not write the change, and rewrite what reads as machine prose: stock phrases,
-chains of abstract nouns, a hedge on every claim. Run the `humanize` skill over it when the
-session has one.
+(`scripts/check` and `docs/agents/growth.md` name them), the value `unchanged` of Stored format,
+identifiers, commands, paths, test names and run names. The title stays in English
+(Conventional Commits). Before sending, read the body as someone who did not write the change,
+and rewrite what reads as machine prose: stock phrases, chains of abstract nouns, a hedge on
+every claim. Run the `humanize` skill over it when the session has one.
 
 Keep the body in a file: send it from there and check what GitHub holds against it, never by
 reading the whole PR back.
