@@ -757,62 +757,169 @@
   "providers": [
     {
       "contract": "http::GET::/orders/{}",
-      "site": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Server.kt::com.example.api.Application.module(PriceClient,StockClient,AuditClient,PromotionClient,ReportClient,InventoryClient,LedgerApi).GET /orders/{}"
+      "site": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Server.kt::com.example.api.Application.module(PriceClient,StockClient,AuditClient,PromotionClient,ReportClient,InventoryClient,LedgerApi).GET /orders/{}",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "ktor",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Server.kt::com.example.api.Application.module(PriceClient,StockClient,AuditClient,PromotionClient,ReportClient,InventoryClient,LedgerApi)::(anonymous).get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/orders/reserve",
-      "site": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Server.kt::com.example.api.Application.module(PriceClient,StockClient,AuditClient,PromotionClient,ReportClient,InventoryClient,LedgerApi).POST /orders/reserve"
+      "site": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Server.kt::com.example.api.Application.module(PriceClient,StockClient,AuditClient,PromotionClient,ReportClient,InventoryClient,LedgerApi).POST /orders/reserve",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "ktor",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Server.kt::com.example.api.Application.module(PriceClient,StockClient,AuditClient,PromotionClient,ReportClient,InventoryClient,LedgerApi)::(anonymous).post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::com.example:api",
-      "site": "example.com/xlang-kotlin/api::build.gradle.kts"
+      "site": "example.com/xlang-kotlin/api::build.gradle.kts",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "com.example:api",
+          "at": "example.com/xlang-kotlin/api::build.gradle.kts"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "http::POST::/api/audit",
       "site": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/AuditClient.kt::com.example.api.AuditClient.record()::client.post#0",
-      "via": "host:web.example.com"
+      "via": "host:web.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.post",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/AuditClient.kt::com.example.api.AuditClient.record()::client.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/ledger/{}",
       "site": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Ledger.kt::com.example.api.LedgerApi.entry(String)",
-      "via": "host:web.example.com"
+      "via": "host:web.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retrofit",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Ledger.kt::com.example.api.LedgerApi.entry(String)"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/MirrorClient.kt::com.example.api.MirrorClient.mirror()::client.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.get",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/MirrorClient.kt::com.example.api.MirrorClient.mirror()::client.get#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/api/promotions",
       "site": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/PromotionClient.kt::com.example.api.PromotionClient.current()::client.get#0",
-      "via": "env:PROMO_URL"
+      "via": "env:PROMO_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.get",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/PromotionClient.kt::com.example.api.PromotionClient.current()::client.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/reports",
       "site": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/ReportClient.kt::com.example.api.ReportClient.send()::client.get#0",
-      "via": "env:WEB_URL"
+      "via": "env:WEB_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.get",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/ReportClient.kt::com.example.api.ReportClient.send()::client.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/prices/{}",
       "site": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Server.kt::com.example.api.Application.module(PriceClient,StockClient,AuditClient,PromotionClient,ReportClient,InventoryClient,LedgerApi).GET /orders/{}::prices.priceOf#0",
-      "via": "env:WEB_URL"
+      "via": "env:WEB_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "prices.priceOf",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Server.kt::com.example.api.Application.module(PriceClient,StockClient,AuditClient,PromotionClient,ReportClient,InventoryClient,LedgerApi).GET /orders/{}::prices.priceOf#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/inventory/{}",
       "site": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Server.kt::com.example.api.Application.module(PriceClient,StockClient,AuditClient,PromotionClient,ReportClient,InventoryClient,LedgerApi).POST /orders/reserve::inventory.left#0",
-      "via": "env:WEB_URL"
+      "via": "env:WEB_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "inventory.left",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Server.kt::com.example.api.Application.module(PriceClient,StockClient,AuditClient,PromotionClient,ReportClient,InventoryClient,LedgerApi).POST /orders/reserve::inventory.left#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.shipped",
       "site": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/ShipmentListener.kt::com.example.api.ShipmentListener.onShipment(String)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "KafkaListener",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/ShipmentListener.kt::com.example.api.ShipmentListener::KafkaListener#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/stock",
       "site": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/StockClient.kt::com.example.api.StockClient.level()::client.get#0",
-      "via": "host:web.example.com"
+      "via": "host:web.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.get",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/StockClient.kt::com.example.api.StockClient.level()::client.get#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

@@ -11,12 +11,30 @@
     {
       "contract": "resource::s3::backup-*",
       "site": "example.com/pattern/app",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "backup-*",
+          "at": "example.com/pattern/app"
+        }
+      ],
+      "level": "declared"
     },
     {
       "contract": "resource::s3::receipts-*",
       "site": "example.com/pattern/app",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "receipts-*",
+          "at": "example.com/pattern/app"
+        }
+      ],
+      "level": "declared"
     }
   ],
   "links": [],

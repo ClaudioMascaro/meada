@@ -159,7 +159,16 @@
   "providers": [
     {
       "contract": "http::GET::/api/health",
-      "site": "example.com/chain/catalog::app/api/health/route.ts::GET"
+      "site": "example.com/chain/catalog::app/api/health/route.ts::GET",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/health/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/products/{}",
@@ -172,18 +181,45 @@
         "open": [
           ""
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/products/[id]/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/events",
-      "site": "example.com/chain/catalog::app/api/events/route.ts::POST"
+      "site": "example.com/chain/catalog::app/api/events/route.ts::POST",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/events/route.ts::POST"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "resource::postgres::orders",
       "site": "example.com/chain/catalog",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "orders",
+          "at": "example.com/chain/catalog"
+        }
+      ],
+      "level": "declared"
     }
   ],
   "communities": [

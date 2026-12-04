@@ -12,13 +12,31 @@
       "contract": "image::ghcr.io/acme/orders",
       "site": "example.com/acme/deploy::deployment.yaml::Deployment.apps/shop/prod-orders",
       "via": null,
-      "root": "overlays/prod"
+      "root": "overlays/prod",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/orders",
+          "at": "example.com/acme/deploy::deployment.yaml::Deployment.apps/shop/prod-orders"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "image::ghcr.io/acme/orders",
       "site": "example.com/acme/deploy::values.yaml::image.repository",
       "via": "image: values.yaml#image.repository (Helm value)",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "helm-value",
+          "variant": "undeclared",
+          "detail": "ghcr.io/acme/orders",
+          "at": "values.yaml#image.repository"
+        }
+      ],
+      "level": "inferred"
     }
   ],
   "iac_nodes": [

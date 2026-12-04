@@ -12,7 +12,16 @@
       "contract": "image::ghcr.io/acme/orders-east",
       "site": "example.com/acme/deploy::deployment.yaml::Pod/orders",
       "via": null,
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/orders-east",
+          "at": "example.com/acme/deploy::deployment.yaml::Pod/orders"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "iac_nodes": [

@@ -667,57 +667,156 @@
   "providers": [
     {
       "contract": "http::GET::/orders/{}",
-      "site": "example.com/xlang-java/api::src/main/java/com/example/api/OrderController.java::com.example.api.OrderController.status(String)"
+      "site": "example.com/xlang-java/api::src/main/java/com/example/api/OrderController.java::com.example.api.OrderController.status(String)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/OrderController.java::com.example.api.OrderController::GetMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/orders/reserve",
-      "site": "example.com/xlang-java/api::src/main/java/com/example/api/OrderController.java::com.example.api.OrderController.reserve()"
+      "site": "example.com/xlang-java/api::src/main/java/com/example/api/OrderController.java::com.example.api.OrderController.reserve()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/OrderController.java::com.example.api.OrderController::PostMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::com.example:api",
-      "site": "example.com/xlang-java/api::pom.xml"
+      "site": "example.com/xlang-java/api::pom.xml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "com.example:api",
+          "at": "example.com/xlang-java/api::pom.xml"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "http::POST::/api/audit",
       "site": "example.com/xlang-java/api::src/main/java/com/example/api/AuditClient.java::com.example.api.AuditClient.record()::rest.postForObject#0",
-      "via": "host:web.example.com"
+      "via": "host:web.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.postForObject",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/AuditClient.java::com.example.api.AuditClient.record()::rest.postForObject#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/catalog",
       "site": "example.com/xlang-java/api::src/main/java/com/example/api/CatalogClient.java::com.example.api.CatalogClient.all()",
-      "via": "client:Feign client catalog"
+      "via": "client:Feign client catalog",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "feign",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/CatalogClient.java::com.example.api.CatalogClient.all()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/inventory/{}",
       "site": "example.com/xlang-java/api::src/main/java/com/example/api/InventoryClient.java::com.example.api.InventoryClient.left(String)",
-      "via": "host:web.example.com"
+      "via": "host:web.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "feign",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/InventoryClient.java::com.example.api.InventoryClient.left(String)"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/prices/{}",
       "site": "example.com/xlang-java/api::src/main/java/com/example/api/OrderController.java::com.example.api.OrderController.status(String)::prices.priceOf#0",
-      "via": "env:WEB_URL"
+      "via": "env:WEB_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "prices.priceOf",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/OrderController.java::com.example.api.OrderController.status(String)::prices.priceOf#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/promotions",
       "site": "example.com/xlang-java/api::src/main/java/com/example/api/PromotionClient.java::com.example.api.PromotionClient.current()::rest.getForObject#0",
-      "via": "env:PROMO_URL"
+      "via": "env:PROMO_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.getForObject",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/PromotionClient.java::com.example.api.PromotionClient.current()::rest.getForObject#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/reports",
       "site": "example.com/xlang-java/api::src/main/java/com/example/api/ReportClient.java::com.example.api.ReportClient.send()::(method_invocation).build#0",
-      "via": "env:WEB_URL"
+      "via": "env:WEB_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(method_invocation).build",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/ReportClient.java::com.example.api.ReportClient.send()::(method_invocation).build#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.shipped",
       "site": "example.com/xlang-java/api::src/main/java/com/example/api/ShipmentListener.java::com.example.api.ShipmentListener.onShipment(String)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "KafkaListener",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/ShipmentListener.java::com.example.api.ShipmentListener::KafkaListener#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/stock",
       "site": "example.com/xlang-java/api::src/main/java/com/example/api/StockClient.java::com.example.api.StockClient.level()::(method_invocation).uri#0",
-      "via": "host:web.example.com"
+      "via": "host:web.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(method_invocation).uri",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/StockClient.java::com.example.api.StockClient.level()::(method_invocation).uri#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

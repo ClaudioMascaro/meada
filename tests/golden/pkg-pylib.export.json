@@ -156,15 +156,42 @@
   "providers": [
     {
       "contract": "package::npm::shared-lib",
-      "site": "example.com/pkg/pylib::js/package.json"
+      "site": "example.com/pkg/pylib::js/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "shared-lib",
+          "at": "example.com/pkg/pylib::js/package.json"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::shared-lib",
-      "site": "example.com/pkg/pylib::pyproject.toml"
+      "site": "example.com/pkg/pylib::pyproject.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "shared-lib",
+          "at": "example.com/pkg/pylib::pyproject.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::shared-tools",
-      "site": "example.com/pkg/pylib::tools/pyproject.toml"
+      "site": "example.com/pkg/pylib::tools/pyproject.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "shared-tools",
+          "at": "example.com/pkg/pylib::tools/pyproject.toml"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

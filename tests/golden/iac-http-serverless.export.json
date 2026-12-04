@@ -37,7 +37,16 @@
   "providers": [
     {
       "contract": "http::PATCH::/inventory/{}",
-      "site": "example.com/route-oracle/serverless::runtime.ts::inventory"
+      "site": "example.com/route-oracle/serverless::runtime.ts::inventory",
+      "marks": [
+        {
+          "origin": "iac-route",
+          "variant": "literal",
+          "detail": "",
+          "at": "serverless.yml"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

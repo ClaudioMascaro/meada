@@ -490,37 +490,100 @@
   "providers": [
     {
       "contract": "http::GET::/orders/{}",
-      "site": "example.com/xlang-rust/api::src/orders.rs::status"
+      "site": "example.com/xlang-rust/api::src/orders.rs::status",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/xlang-rust/api::src/orders.rs::router::(call_expression).route#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/orders/reserve",
-      "site": "example.com/xlang-rust/api::src/orders.rs::reserve"
+      "site": "example.com/xlang-rust/api::src/orders.rs::reserve",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/xlang-rust/api::src/orders.rs::router::(call_expression).route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::cargo::api",
-      "site": "example.com/xlang-rust/api::Cargo.toml"
+      "site": "example.com/xlang-rust/api::Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "api",
+          "at": "example.com/xlang-rust/api::Cargo.toml"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "http::POST::/api/audit",
       "site": "example.com/xlang-rust/api::src/audit.rs::audit::(call_expression).post#0",
-      "via": "env:WEB_URL"
+      "via": "env:WEB_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).post",
+          "at": "example.com/xlang-rust/api::src/audit.rs::audit::(call_expression).post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.shipped",
       "site": "example.com/xlang-rust/api::src/events.rs::consume_shipments",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/xlang-rust/api::src/events.rs::consume_shipments::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/prices/{}",
       "site": "example.com/xlang-rust/api::src/orders.rs::status::pricing.price_of#0",
-      "via": "env:WEB_URL"
+      "via": "env:WEB_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "pricing.price_of",
+          "at": "example.com/xlang-rust/api::src/orders.rs::status::pricing.price_of#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/promotions",
       "site": "example.com/xlang-rust/api::src/pricing.rs::promotions::reqwest.get#0",
-      "via": "host:web.example.com"
+      "via": "host:web.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/xlang-rust/api::src/pricing.rs::promotions::reqwest.get#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

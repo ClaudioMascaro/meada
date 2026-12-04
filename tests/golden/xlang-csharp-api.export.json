@@ -622,57 +622,156 @@
   "providers": [
     {
       "contract": "http::GET::/orders/{}",
-      "site": "example.com/xlang-csharp/api::Controllers/OrdersController.cs::Api.Controllers.OrdersController.Status(string)"
+      "site": "example.com/xlang-csharp/api::Controllers/OrdersController.cs::Api.Controllers.OrdersController.Status(string)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/xlang-csharp/api::Controllers/OrdersController.cs::Api.Controllers.OrdersController::HttpGet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/orders/reserve",
-      "site": "example.com/xlang-csharp/api::Controllers/OrdersController.cs::Api.Controllers.OrdersController.Reserve()"
+      "site": "example.com/xlang-csharp/api::Controllers/OrdersController.cs::Api.Controllers.OrdersController.Reserve()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/xlang-csharp/api::Controllers/OrdersController.cs::Api.Controllers.OrdersController::HttpPost#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::nuget::Api",
-      "site": "example.com/xlang-csharp/api::Api.csproj"
+      "site": "example.com/xlang-csharp/api::Api.csproj",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "Api",
+          "at": "example.com/xlang-csharp/api::Api.csproj"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "http::POST::/api/audit",
       "site": "example.com/xlang-csharp/api::Clients/AuditClient.cs::Api.Clients.AuditClient.Record()::_http.PostAsync#0",
-      "via": "host:web.example.com"
+      "via": "host:web.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "_http.PostAsync",
+          "at": "example.com/xlang-csharp/api::Clients/AuditClient.cs::Api.Clients.AuditClient.Record()::_http.PostAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/catalog",
       "site": "example.com/xlang-csharp/api::Clients/CatalogClient.cs::Api.Clients.CatalogClient.Products()::_http.GetStringAsync#0",
-      "via": "host:web.example.com"
+      "via": "host:web.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "_http.GetStringAsync",
+          "at": "example.com/xlang-csharp/api::Clients/CatalogClient.cs::Api.Clients.CatalogClient.Products()::_http.GetStringAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/prices/{}",
       "site": "example.com/xlang-csharp/api::Clients/SiteClient.cs::Api.Clients.SiteClient.Pages(string)::Http.GetStringAsync#0",
-      "via": "env:WEB_URL"
+      "via": "env:WEB_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "Http.GetStringAsync",
+          "at": "example.com/xlang-csharp/api::Clients/SiteClient.cs::Api.Clients.SiteClient.Pages(string)::Http.GetStringAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/promotions",
       "site": "example.com/xlang-csharp/api::Clients/SiteClient.cs::Api.Clients.SiteClient.Pages(string)::Http.GetStringAsync#1",
-      "via": "env:WEB_URL"
+      "via": "env:WEB_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "Http.GetStringAsync",
+          "at": "example.com/xlang-csharp/api::Clients/SiteClient.cs::Api.Clients.SiteClient.Pages(string)::Http.GetStringAsync#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/stock",
       "site": "example.com/xlang-csharp/api::Clients/StockClient.cs::Api.Clients.StockClient.Level()::Http.GetStringAsync#0",
-      "via": "env:WEB_URL"
+      "via": "env:WEB_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "Http.GetStringAsync",
+          "at": "example.com/xlang-csharp/api::Clients/StockClient.cs::Api.Clients.StockClient.Level()::Http.GetStringAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/prices/{}",
       "site": "example.com/xlang-csharp/api::Controllers/OrdersController.cs::Api.Controllers.OrdersController.Status(string)::_prices.PriceOf#0",
-      "via": "env:Prices__BaseUrl"
+      "via": "env:Prices__BaseUrl",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "_prices.PriceOf",
+          "at": "example.com/xlang-csharp/api::Controllers/OrdersController.cs::Api.Controllers.OrdersController.Status(string)::_prices.PriceOf#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.shipped",
       "site": "example.com/xlang-csharp/api::Messaging/ShipmentListener.cs::Api.Messaging.ShipmentListener.OnShipment()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "_consumer.Subscribe",
+          "at": "example.com/xlang-csharp/api::Messaging/ShipmentListener.cs::Api.Messaging.ShipmentListener.OnShipment()::_consumer.Subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/promotions",
       "site": "example.com/xlang-csharp/api::Program.cs::Main::promotions.GetStringAsync#0",
-      "via": "env:Promo__Url"
+      "via": "env:Promo__Url",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "promotions.GetStringAsync",
+          "at": "example.com/xlang-csharp/api::Program.cs::Main::promotions.GetStringAsync#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

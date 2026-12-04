@@ -85,54 +85,144 @@
   "providers": [
     {
       "contract": "package::maven::example:worker",
-      "site": "example.com/jvm/gradle-client::build.gradle"
+      "site": "example.com/jvm/gradle-client::build.gradle",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example:worker",
+          "at": "example.com/jvm/gradle-client::build.gradle"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "package::maven::example:models",
       "site": "example.com/jvm/gradle-client::build.gradle::api::example:models",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "example:models",
+          "at": "example.com/jvm/gradle-client::build.gradle::api::example:models"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::*:tools",
       "site": "example.com/jvm/gradle-client::build.gradle::compileOnly::*:tools",
-      "via": "computed"
+      "via": "computed",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "*:tools",
+          "at": "example.com/jvm/gradle-client::build.gradle::compileOnly::*:tools"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:model*",
       "site": "example.com/jvm/gradle-client::build.gradle::implementation::example:model*",
-      "via": "computed"
+      "via": "computed",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "example:model*",
+          "at": "example.com/jvm/gradle-client::build.gradle::implementation::example:model*"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:*",
       "site": "example.com/jvm/gradle-client::build.gradle::runtimeOnly::example:*",
-      "via": "computed"
+      "via": "computed",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "example:*",
+          "at": "example.com/jvm/gradle-client::build.gradle::runtimeOnly::example:*"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:*",
       "site": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.count(Order)::order.total#0",
-      "via": "computed"
+      "via": "computed",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:*",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.count(Order)::order.total#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:model*",
       "site": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.count(Order)::order.total#0",
-      "via": "computed"
+      "via": "computed",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:model*",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.count(Order)::order.total#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:models",
       "site": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.count(Order)::order.total#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:models",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.count(Order)::order.total#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::*:tools",
       "site": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.run(String)::Slug.of#0",
-      "via": "computed"
+      "via": "computed",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "*:tools",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.run(String)::Slug.of#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:*",
       "site": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.run(String)::Slug.of#0",
-      "via": "computed"
+      "via": "computed",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example:*",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.run(String)::Slug.of#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

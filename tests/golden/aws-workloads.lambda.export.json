@@ -12,7 +12,16 @@
       "contract": "image::ghcr.io/acme/aws-worker",
       "site": "example.com/acme/deploy::main.tf::aws_lambda_function.worker",
       "via": null,
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/aws-worker",
+          "at": "example.com/acme/deploy::main.tf::aws_lambda_function.worker"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "iac_nodes": [

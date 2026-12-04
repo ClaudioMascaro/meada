@@ -162,52 +162,142 @@
   "providers": [
     {
       "contract": "package::nuget::Jobs",
-      "site": "example.com/dotnet/app::src/Jobs/Jobs.csproj"
+      "site": "example.com/dotnet/app::src/Jobs/Jobs.csproj",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "Jobs",
+          "at": "example.com/dotnet/app::src/Jobs/Jobs.csproj"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::nuget::Shared",
-      "site": "example.com/dotnet/app::src/Shared/Shared.csproj"
+      "site": "example.com/dotnet/app::src/Shared/Shared.csproj",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "Shared",
+          "at": "example.com/dotnet/app::src/Shared/Shared.csproj"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::nuget::Web",
-      "site": "example.com/dotnet/app::src/Web/Web.csproj"
+      "site": "example.com/dotnet/app::src/Web/Web.csproj",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "Web",
+          "at": "example.com/dotnet/app::src/Web/Web.csproj"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "package::nuget::Example.Money",
       "site": "example.com/dotnet/app::src/Jobs/Jobs.csproj::ProjectReference::Example.Money",
-      "via": "path ../dotnet-lib/src/Money/Money.csproj"
+      "via": "path ../dotnet-lib/src/Money/Money.csproj",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "Example.Money",
+          "at": "example.com/dotnet/app::src/Jobs/Jobs.csproj::ProjectReference::Example.Money"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::nuget::Example.Money",
       "site": "example.com/dotnet/app::src/Jobs/Report.cs::Example.App.Jobs.Report.Line(int)::Currency.Cents#0",
-      "via": "path ../dotnet-lib/src/Money/Money.csproj"
+      "via": "path ../dotnet-lib/src/Money/Money.csproj",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Example.Money",
+          "at": "example.com/dotnet/app::src/Jobs/Report.cs::Example.App.Jobs.Report.Line(int)::Currency.Cents#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::nuget::Example.Money",
       "site": "example.com/dotnet/app::src/Jobs/Report.cs::Example.App.Jobs.Report.Short(int)::Cents#0",
-      "via": "path ../dotnet-lib/src/Money/Money.csproj"
+      "via": "path ../dotnet-lib/src/Money/Money.csproj",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Example.Money",
+          "at": "example.com/dotnet/app::src/Jobs/Report.cs::Example.App.Jobs.Report.Short(int)::Cents#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::nuget::Example.Kit",
       "site": "example.com/dotnet/app::src/Web/Checkout.cs::Example.App.Web.Checkout.Create()::Order#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Example.Kit",
+          "at": "example.com/dotnet/app::src/Web/Checkout.cs::Example.App.Web.Checkout.Create()::Order#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::nuget::Example.Kit",
       "site": "example.com/dotnet/app::src/Web/Checkout.cs::Example.App.Web.Checkout.Pay(int)::Order.Of#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Example.Kit",
+          "at": "example.com/dotnet/app::src/Web/Checkout.cs::Example.App.Web.Checkout.Pay(int)::Order.Of#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::nuget::Example.Kit",
       "site": "example.com/dotnet/app::src/Web/Checkout.cs::Example.App.Web.Checkout.Pay(int)::order.Total#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "Example.Kit",
+          "at": "example.com/dotnet/app::src/Web/Checkout.cs::Example.App.Web.Checkout.Pay(int)::order.Total#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::nuget::Example.Kit",
       "site": "example.com/dotnet/app::src/Web/Web.csproj::PackageReference::Example.Kit",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "Example.Kit",
+          "at": "example.com/dotnet/app::src/Web/Web.csproj::PackageReference::Example.Kit"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

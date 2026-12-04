@@ -346,53 +346,142 @@
   "providers": [
     {
       "contract": "http::GET::/stock/{}",
-      "site": "example.com/xlang/inventory::inventory/main.py::stock_level"
+      "site": "example.com/xlang/inventory::inventory/main.py::stock_level",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "fastapi",
+          "at": "example.com/xlang/inventory::inventory/main.py::app.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/stock/reserve",
-      "site": "example.com/xlang/inventory::inventory/main.py::reserve"
+      "site": "example.com/xlang/inventory::inventory/main.py::reserve",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "fastapi",
+          "at": "example.com/xlang/inventory::inventory/main.py::app.post#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "channel::kafka::stock.restocked",
       "site": "example.com/xlang/inventory::inventory/events.py::consume_restocks",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/xlang/inventory::inventory/events.py::consume_restocks::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/prices/{}",
       "site": "example.com/xlang/inventory::inventory/jobs.py::refresh_prices::requests.get#0",
-      "via": "env:STOREFRONT_URL"
+      "via": "env:STOREFRONT_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/xlang/inventory::inventory/jobs.py::refresh_prices::requests.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/xlang/inventory::inventory/jobs.py::restock::requests.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/xlang/inventory::inventory/jobs.py::restock::requests.get#0"
+        }
+      ]
     },
     {
       "contract": "http::POST::/api/audit",
       "site": "example.com/xlang/inventory::inventory/jobs.py::restock::requests.post#0",
-      "via": "host:storefront.example.com"
+      "via": "host:storefront.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.post",
+          "at": "example.com/xlang/inventory::inventory/jobs.py::restock::requests.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/health",
       "site": "example.com/xlang/inventory::inventory/jobs.py::warm::requests.get#0",
-      "via": "host:storefront.example.com"
+      "via": "host:storefront.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/xlang/inventory::inventory/jobs.py::warm::requests.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/audit",
       "site": "example.com/xlang/inventory::inventory/main.py::audit::requests.post#0",
-      "via": "env:STOREFRONT_URL"
+      "via": "env:STOREFRONT_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.post",
+          "at": "example.com/xlang/inventory::inventory/main.py::audit::requests.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/promotions",
       "site": "example.com/xlang/inventory::inventory/main.py::reserve::client.get#0",
-      "via": "env:STOREFRONT_URL"
+      "via": "env:STOREFRONT_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.get",
+          "at": "example.com/xlang/inventory::inventory/main.py::reserve::client.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/prices/{}",
       "site": "example.com/xlang/inventory::inventory/main.py::stock_level::requests.get#0",
-      "via": "env:STOREFRONT_URL"
+      "via": "env:STOREFRONT_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/xlang/inventory::inventory/main.py::stock_level::requests.get#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "communities": [

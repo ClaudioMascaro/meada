@@ -782,199 +782,550 @@
   "providers": [
     {
       "contract": "package::maven::dev.shop:app",
-      "site": "example.com/kotlin/app::build.gradle.kts"
+      "site": "example.com/kotlin/app::build.gradle.kts",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "dev.shop:app",
+          "at": "example.com/kotlin/app::build.gradle.kts"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::build.gradle.kts::api::dev.kt.core:core",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::build.gradle.kts::api::dev.kt.core:core"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt:toolbox",
       "site": "example.com/kotlin/app::build.gradle.kts::api::dev.kt:toolbox",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "dev.kt:toolbox",
+          "at": "example.com/kotlin/app::build.gradle.kts::api::dev.kt:toolbox"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.http:client",
       "site": "example.com/kotlin/app::build.gradle.kts::compileOnly::dev.kt.http:client",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "dev.kt.http:client",
+          "at": "example.com/kotlin/app::build.gradle.kts::compileOnly::dev.kt.http:client"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kit:kit",
       "site": "example.com/kotlin/app::build.gradle.kts::implementation::dev.kit:kit",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "dev.kit:kit",
+          "at": "example.com/kotlin/app::build.gradle.kts::implementation::dev.kit:kit"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt:toolbox",
       "site": "example.com/kotlin/app::build.gradle.kts::implementation::dev.kt:toolbox",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "dev.kt:toolbox",
+          "at": "example.com/kotlin/app::build.gradle.kts::implementation::dev.kt:toolbox"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt:util",
       "site": "example.com/kotlin/app::build.gradle.kts::implementation::dev.kt:util",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "dev.kt:util",
+          "at": "example.com/kotlin/app::build.gradle.kts::implementation::dev.kt:util"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt:util",
       "site": "example.com/kotlin/app::build.gradle.kts::runtimeOnly::dev.kt:util",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "dev.kt:util",
+          "at": "example.com/kotlin/app::build.gradle.kts::runtimeOnly::dev.kt:util"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::build.gradle.kts::testCompileOnly::dev.kt.core:core",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::build.gradle.kts::testCompileOnly::dev.kt.core:core"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt:toolbox",
       "site": "example.com/kotlin/app::build.gradle.kts::testImplementation::dev.kt:toolbox",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "dev.kt:toolbox",
+          "at": "example.com/kotlin/app::build.gradle.kts::testImplementation::dev.kt:toolbox"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.http:client",
       "site": "example.com/kotlin/app::build.gradle.kts::testRuntimeOnly::dev.kt.http:client",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "dev.kt.http:client",
+          "at": "example.com/kotlin/app::build.gradle.kts::testRuntimeOnly::dev.kt.http:client"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Bulk.kt::dev.shop.bulk()::Money.of#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Bulk.kt::dev.shop.bulk()::Money.of#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Bulk.kt::dev.shop.bulk()::greet#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Bulk.kt::dev.shop.bulk()::greet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Bulk.kt::dev.shop.loudly(String)::name.shout#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Bulk.kt::dev.shop.loudly(String)::name.shout#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.counted(Money)::money.total#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.counted(Money)::money.total#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.defaults()::pick#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.defaults()::pick#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.drawn(Thing)::thing.render#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.drawn(Thing)::thing.render#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.every()::pick#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.every()::pick#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.labelled(Money)::money.label#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.labelled(Money)::money.label#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.shouted(String)::text.shout#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.shouted(String)::text.shout#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.varargs()::many#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.varargs()::many#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.viaClass()::Box.of#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.viaClass()::Box.of#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.viaInstance(Box)::box.of#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.viaInstance(Box)::box.of#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.aliased()::Cash.of#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.aliased()::Cash.of#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.hello()::greet#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.hello()::greet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.hello()::greet#1",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.hello()::greet#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.loosely()::loose#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.loosely()::loose#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.loud(String)::name.shout#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.loud(String)::name.shout#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::Money#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::Money#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::Money.of#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::Money.of#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::doubled.format#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::doubled.format#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::order.plus#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::order.plus#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::order.total#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::order.total#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.reached()::extras#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.reached()::extras#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kit:kit",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.stamp()::Stamp.now#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kit:kit",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.stamp()::Stamp.now#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt:util",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.stamp()::Stamp.now#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt:util",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.stamp()::Stamp.now#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kit:kit",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.stamp()::stamped#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kit:kit",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.stamp()::stamped#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt:util",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.stamp()::stamped#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt:util",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.stamp()::stamped#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.core:core",
       "site": "example.com/kotlin/app::src/main/kotlin/dev/shop/probes/Hidden.kt::dev.shop.probes.real()::greet#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/probes/Hidden.kt::dev.shop.probes.real()::greet#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

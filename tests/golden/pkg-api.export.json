@@ -62,32 +62,86 @@
     {
       "contract": "package::npm::@example/kit",
       "site": "example.com/pkg/api::package.json::dependencies::@example/kit",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/kit",
+          "at": "example.com/pkg/api::package.json::dependencies::@example/kit"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/shared",
       "site": "example.com/pkg/api::package.json::dependencies::@example/shared",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/shared",
+          "at": "example.com/pkg/api::package.json::dependencies::@example/shared"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/shared",
       "site": "example.com/pkg/api::package.json::optionalDependencies::@example/shared",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/shared",
+          "at": "example.com/pkg/api::package.json::optionalDependencies::@example/shared"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/shared",
       "site": "example.com/pkg/api::package.json::peerDependencies::@example/shared",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/shared",
+          "at": "example.com/pkg/api::package.json::peerDependencies::@example/shared"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/shared",
       "site": "example.com/pkg/api::src/label.js::label::normalize#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/shared",
+          "at": "example.com/pkg/api::src/label.js::label::normalize#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/kit",
       "site": "example.com/pkg/api::src/report.js::report::greet#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/kit",
+          "at": "example.com/pkg/api::src/report.js::report::greet#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "dependencies": [
