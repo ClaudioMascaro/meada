@@ -2843,8 +2843,11 @@ impl Export {
         out.files = self.files;
         out.symbols = self.symbols;
         out.calls = self.calls;
+        // A pass after the fold (a route's absent handler, an IaC route, an OpenAPI operation)
+        // adds marks, so the written order is settled here.
         out.providers = (self.providers.into_iter())
-            .map(|p| {
+            .map(|mut p| {
+                meada_core::marks::settle(&mut p.marks);
                 let mut provider = written::Provider::default();
                 provider.contract = p.contract;
                 provider.site = p.site;
@@ -2859,7 +2862,8 @@ impl Export {
             })
             .collect();
         out.consumers = (self.consumers.into_iter())
-            .map(|c| {
+            .map(|mut c| {
+                meada_core::marks::settle(&mut c.marks);
                 let mut consumer = written::Consumer::default();
                 consumer.contract = c.contract;
                 consumer.site = c.site;
