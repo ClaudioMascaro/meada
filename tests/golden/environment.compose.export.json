@@ -351,8 +351,8 @@
       "via": "workload:example.com/acme/app::compose.yaml::services.worker (root .), env:PARAMETER",
       "marks": [
         {
-          "origin": "resource-declaration",
-          "variant": "literal",
+          "origin": "sdk-call",
+          "variant": "table",
           "detail": "aws",
           "at": "example.com/acme/app::code/parameter.ts::parameter::client.send#0"
         },
