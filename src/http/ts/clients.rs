@@ -2,7 +2,7 @@ use super::super::join::{depends, opaque_lead, resolve, text_parts};
 use super::super::{consumer, fetch};
 use super::backstage;
 use super::config::Config;
-use crate::contract::{Found, Level, ReceiverIdentity};
+use crate::contract::{Found, Level, Pair, ReceiverIdentity};
 use crate::declared::{self, Declared, Types};
 use crate::lang::ts::GLOBAL_URL;
 use crate::lang::{Part, Step, Ty, Value};
@@ -32,7 +32,7 @@ pub(in crate::http) fn consumers(
                 &|args, _| {
                     let mut args = joined(args);
                     let plugin = backstage::based(&mut args);
-                    config.decided(args, |args, uncertain| {
+                    config.decided(args, |args, mark| {
                         let identity = slash_base(args);
                         let proxied = config.proxied(args);
                         let target = proxied.as_ref().and_then(|p| p.args.as_deref());
@@ -43,7 +43,7 @@ pub(in crate::http) fn consumers(
                         if let Some(p) = proxied {
                             read.via = backstage::proxied(read.via, &p.endpoint, p.args.is_some());
                         }
-                        Some((read, identity, uncertain))
+                        Some((read, identity, mark))
                     })
                 },
             );
@@ -54,9 +54,13 @@ pub(in crate::http) fn consumers(
             } in expanded
             {
                 let shape = response_reads(code, literals.types(), (path, n), &frames);
-                for (read, identity, uncertain) in read {
-                    let mut side = consumer(site, at, read, shape.clone());
-                    side.cap = uncertain.then_some(Level::Inferred);
+                for (read, identity, mark) in read {
+                    let mut side = consumer(code, site, at, read, shape.clone());
+                    if let Some(mark) = mark {
+                        let level = Pair::of(&mark.origin, &mark.variant).map(Pair::level);
+                        side.cap = level.filter(|&l| l != Level::Exact);
+                        side.marks.push(mark);
+                    }
                     side.identity = identity.or(side.identity);
                     found.push(side);
                 }

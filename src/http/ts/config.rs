@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) use includes::{DEPTH, INCLUDES, Reason, Unfollowed};
 
-use crate::contract::{Found, Role, Site};
+use crate::contract::{Found, Pair, Reading, Role, Site};
 use crate::index::Indexed;
 use crate::jvm::spring::{Properties, flatten};
 use crate::lang::{ConfigInput, Part, Value};
@@ -67,10 +67,13 @@ impl<'i> Config<'i> {
         }
     }
 
+    /// `read` gets the `app-config` mark of a base read from the configuration: `literal` for one
+    /// value read whole, `several` for several values or the values of a record, `partial` for
+    /// a configuration read in part. `None` where no value of the configuration chose the base.
     pub(super) fn decided<R>(
         &self,
         args: Vec<Value>,
-        mut read: impl FnMut(&mut [Value], bool) -> Option<R>,
+        mut read: impl FnMut(&mut [Value], Option<Reading>) -> Option<R>,
     ) -> Option<Vec<R>> {
         if let Some(Value::Str(parts)) = args.first()
             && let Some(index) = parts.iter().position(|part| {
@@ -85,7 +88,10 @@ impl<'i> Config<'i> {
                 if let Value::Str(parts) = &mut args[0] {
                     parts.splice(index..=index, value.iter().cloned());
                 }
-                readings.extend(self.configured(args, |args, _| read(args, true))?);
+                readings.extend(self.configured(args, |args, mark| {
+                    let key = mark.map(|m| m.detail).unwrap_or_default();
+                    read(args, Some(Pair::AppConfigSeveral.read(key, "")))
+                })?);
             }
             return Some(readings);
         }
@@ -95,10 +101,10 @@ impl<'i> Config<'i> {
     fn configured<R>(
         &self,
         mut args: Vec<Value>,
-        mut read: impl FnMut(&mut [Value], bool) -> Option<R>,
+        mut read: impl FnMut(&mut [Value], Option<Reading>) -> Option<R>,
     ) -> Option<Vec<R>> {
         let Some(Value::Str(parts)) = args.first_mut() else {
-            return Some(vec![read(&mut args, false)?]);
+            return Some(vec![read(&mut args, None)?]);
         };
         let base = parts.iter().position(|p| {
             !matches!(p, Part::StripStart) && !matches!(p, Part::Text(text) if text.is_empty())
@@ -111,7 +117,7 @@ impl<'i> Config<'i> {
             {
                 if then.is_empty() && !callee.ends_with(".getBaseUrl") {
                     if Some(i) == base && !self.literals(key).is_empty() {
-                        choices = Some((i, self.literals(key)));
+                        choices = Some((i, key.clone(), self.literals(key)));
                     }
                     *part = self
                         .keys()
@@ -123,10 +129,14 @@ impl<'i> Config<'i> {
                 }
             }
         }
-        let Some((i, values)) = choices else {
-            return Some(vec![read(&mut args, false)?]);
+        let Some((i, key, values)) = choices else {
+            return Some(vec![read(&mut args, None)?]);
         };
-        let uncertain = values.len() > 1 || !self.whole();
+        let pair = match (values.len() > 1, self.whole()) {
+            (true, _) => Pair::AppConfigSeveral,
+            (false, false) => Pair::AppConfigPartial,
+            (false, true) => Pair::AppConfigLiteral,
+        };
         values
             .iter()
             .map(|value| {
@@ -140,7 +150,7 @@ impl<'i> Config<'i> {
                         Part::Text(value.clone())
                     };
                 }
-                read(&mut args, uncertain)
+                read(&mut args, Some(pair.read(&key, "")))
             })
             .collect()
     }
@@ -400,6 +410,7 @@ pub(in crate::http) fn unfollowed(code: &Code, config: &Config) -> Vec<Found> {
             lead: None,
             cap: None,
             client: None,
+            marks: Vec::new(),
         })
         .collect()
 }

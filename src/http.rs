@@ -1,7 +1,9 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use crate::config::gateway_path;
-use crate::contract::{ContractKind, Found, Lead, Level, Link, Role, Search, Site, View, shown};
+use crate::contract::{
+    ContractKind, Found, Lead, Level, Link, Pair, Reading, Role, Search, Site, View, shown,
+};
 use crate::entry::EntryKind;
 use crate::index::{self, Consumer, Export as IndexExport, Gateway, Indexed, Provider};
 use crate::lang::{Depends, Limit, Part, Value, literal, property};
@@ -117,6 +119,24 @@ const PROXY_VIA: &str = " through proxy endpoint ";
 
 const DEFAULT: &str = "|default";
 
+/// `handler`/`absent` on every route whose site is no handler: it needs every document of the
+/// workspace, which a reader does not have.
+fn absent_handlers(exports: &mut [IndexExport]) {
+    let absent: Vec<(usize, usize)> = (exports.iter().enumerate())
+        .flat_map(|(e, export)| {
+            let routes = export.providers.iter().enumerate();
+            let routes = routes.filter(|(_, p)| route(&p.contract).is_some());
+            let absent = routes.filter(|(_, p)| !handler(exports, &p.site));
+            absent.map(move |(p, _)| (e, p))
+        })
+        .collect();
+    for (e, p) in absent {
+        let provider = &mut exports[e].providers[p];
+        let mark = Pair::HandlerAbsent.read("", &provider.site);
+        provider.marks.push(mark);
+    }
+}
+
 fn keep_applicable(exports: &mut [IndexExport]) {
     let served: HashSet<String> = (exports.iter().flat_map(|e| &e.providers))
         .flat_map(|p| &p.hosts)
@@ -126,7 +146,16 @@ fn keep_applicable(exports: &mut [IndexExport]) {
         host.strip_prefix("host:")
             .is_some_and(|h| served.contains(h))
     };
+    let twin = |via: &str| via.ends_with(DEFAULT) || via.contains('|');
     for export in exports {
+        // The twin that stays carries the marks of the one that leaves.
+        let mut marks: HashMap<String, Vec<Reading>> = HashMap::new();
+        for c in &export.consumers {
+            if c.via.as_deref().is_some_and(twin) {
+                let joined = marks.entry(c.site.clone()).or_default();
+                joined.extend(c.marks.iter().cloned());
+            }
+        }
         export.consumers.retain_mut(|c| {
             let Some(via) = c.via.as_deref() else {
                 return true;
@@ -137,6 +166,10 @@ fn keep_applicable(exports: &mut [IndexExport]) {
                 (None, None) => return true,
             };
             c.via = Some(via);
+            if keep && let Some(joined) = marks.get(&c.site) {
+                c.marks.extend(joined.iter().cloned());
+                meada_core::marks::settle(&mut c.marks);
+            }
             keep
         });
         (export.consumers)
@@ -452,7 +485,9 @@ fn methods(list: Value) -> Vec<String> {
         .collect()
 }
 
-fn provider(site: Site, contract: String) -> Found {
+/// A route the code registers. `framework` is the one the reader recognised, or the reader's
+/// name where it reads several and keeps no record of which.
+fn provider(site: Site, contract: String, framework: &str) -> Found {
     Found {
         identity: None,
         role: Role::Provider,
@@ -465,18 +500,23 @@ fn provider(site: Site, contract: String) -> Found {
         lead: None,
         cap: None,
         client: None,
+        marks: vec![Pair::RouteTable.read(framework, "")],
     }
 }
 
-fn consumer(path: &str, index: usize, read: Read, shape: Option<Shape>) -> Found {
+/// A client call at `path`'s call `index`, its callee the mark's detail.
+fn consumer(code: &Code, path: &str, index: usize, read: Read, shape: Option<Shape>) -> Found {
+    let callee = code.files()[path].calls[index].callee.clone();
     let site = Site::Call {
         path: path.into(),
         index,
     };
-    consumer_at(site, read, shape)
+    consumer_at(site, read, shape, &callee)
 }
 
-fn consumer_at(site: Site, read: Read, shape: Option<Shape>) -> Found {
+/// A client side; `callee` says what recognised it: the call as written, or the declarative
+/// client's form.
+fn consumer_at(site: Site, read: Read, shape: Option<Shape>, callee: &str) -> Found {
     Found {
         identity: read
             .bare_env
@@ -494,6 +534,7 @@ fn consumer_at(site: Site, read: Read, shape: Option<Shape>) -> Found {
         shape,
         cap: None,
         client: None,
+        marks: vec![Pair::CallTable.read(callee, "")],
     }
 }
 
@@ -890,6 +931,7 @@ impl ContractKind for Http {
 
     fn workspace_step(&self, exports: &mut [IndexExport], _: &[Repository]) {
         keep_applicable(exports);
+        absent_handlers(exports);
     }
 
     fn workspace_ready(&self, exports: &mut [IndexExport], repositories: &[Repository]) {
@@ -923,6 +965,7 @@ impl ContractKind for Http {
         let mut documented = Vec::new();
         let mut forms: HashMap<String, Vec<Gateway>> = HashMap::new();
         let mut shapes = HashMap::new();
+        let mut operations: HashMap<String, Vec<Reading>> = HashMap::new();
         for doc in &export.documents {
             for route in &doc.summary.routes {
                 let prefixes: Vec<_> = route
@@ -946,8 +989,13 @@ impl ContractKind for Http {
                         own.push(form);
                     }
                 }
+                let site = format!("{}::{}::{}", repo.identity, doc.path, route.label());
+                let operation = Pair::OpenapiOperationLiteral.read(route.label(), &site);
+                operations
+                    .entry(contract.clone())
+                    .or_default()
+                    .push(operation);
                 if listed.insert(contract.clone()) {
-                    let site = format!("{}::{}::{}", repo.identity, doc.path, route.label());
                     documented.push(Provider {
                         contract,
                         site,
@@ -1040,6 +1088,9 @@ impl ContractKind for Http {
             if let Some(Some(shape)) = shapes.get(&p.contract) {
                 p.shape = Some(shape.clone());
             }
+            // A document's operation is a mark of the provider that serves it, from code or not.
+            p.marks
+                .extend(operations.get(&p.contract).into_iter().flatten().cloned());
             let served = serve
                 .gateway_path(path)
                 .map(|(path, reason)| Gateway { path, reason });
@@ -1458,6 +1509,7 @@ mod tests {
             lead: None,
             cap: None,
             client: None,
+            marks: Vec::new(),
         };
         let direct = provider("http::GET::/shop/users");
         let gateway = Provider {

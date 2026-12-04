@@ -256,6 +256,7 @@ pub(super) fn messages(code: &Code) -> Vec<Message> {
                                 role: Side::Producer,
                                 client: None,
                                 cap: None,
+                                marks: Vec::new(),
                             });
                         }
                     }

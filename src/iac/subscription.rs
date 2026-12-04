@@ -7,6 +7,10 @@ pub(crate) struct Subscription {
     pub root: String,
     pub target: String,
     pub inferred: bool,
+    /// Whether a filter made it `inferred`. A subscription that is `inferred` and not filtered
+    /// is so because a value it names can be overridden.
+    #[serde(default)]
+    pub filtered: bool,
     pub reason: String,
 }
 
@@ -317,6 +321,7 @@ impl<'m> Eval<'m> {
             root: self.root.clone(),
             target: target_contract,
             inferred: filtered || !through.is_empty(),
+            filtered,
             reason,
         })
     }

@@ -121,7 +121,7 @@ fn feign_clients<'a>(
                             path: path.into(),
                             name: target.into(),
                         };
-                        found.push(consumer_at(site, read, None));
+                        found.push(consumer_at(site, read, None, "feign"));
                     }
                 }
             }
@@ -330,7 +330,7 @@ fn retrofit_clients<'a>(
                         path: path.into(),
                         name: endpoint.target.into(),
                     };
-                    found.push(consumer_at(site, read, None));
+                    found.push(consumer_at(site, read, None, "retrofit"));
                 }
             }
         }

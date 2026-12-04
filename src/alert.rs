@@ -1,4 +1,4 @@
-use crate::contract::{ContractKind, Found, Level, Link, Related, Role};
+use crate::contract::{ContractKind, Found, Level, Link, Pair, Related, Role};
 use crate::index::{Consumer, Export, Indexed, Provider};
 use crate::resolve::Code;
 use crate::workspace::Repository;
@@ -140,10 +140,12 @@ impl ContractKind for Alert {
                     rule.line,
                     rule.end_line,
                 );
+                let at = format!("{path}:{}", rule.line);
                 for (key, value) in rule.emissions() {
                     export.providers.push(Provider {
                         contract: contract(key, value),
                         site: node.identity(&repo.identity),
+                        marks: vec![Pair::AlertRuleLiteral.read(&rule.name, &at)],
                         ..Provider::default()
                     });
                 }
@@ -171,7 +173,9 @@ impl ContractKind for Alert {
                     .into_iter()
                     .filter(|m| !m.op.negative())
                 {
+                    let at = format!("{path}:{}", route.line);
                     export.consumers.push(Consumer {
+                        marks: vec![Pair::AlertRouteLiteral.read(&route.receiver, at)],
                         identity: None,
                         contract: Some(matcher.contract()),
                         site: node.identity(&repo.identity),

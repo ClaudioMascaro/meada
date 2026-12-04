@@ -629,7 +629,11 @@ impl<'c, 'a> Web<'c, 'a> {
                     &route.method,
                     &full,
                 );
-                found.push(provider(site, format!("http::{}::{full}", route.method)));
+                found.push(provider(
+                    site,
+                    format!("http::{}::{full}", route.method),
+                    "rust",
+                ));
             }
         }
         for (&(path, name), handler) in &self.handlers {
@@ -640,7 +644,7 @@ impl<'c, 'a> Web<'c, 'a> {
                         path: path.into(),
                         name: name.into(),
                     };
-                    found.push(provider(site, format!("http::{method}::{full}")));
+                    found.push(provider(site, format!("http::{method}::{full}"), "rust"));
                 }
             }
         }

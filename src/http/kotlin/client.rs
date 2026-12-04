@@ -226,7 +226,8 @@ pub(in crate::http) fn consumers<'a>(code: &Code<'a>, indexed: &Indexed) -> Vec<
                 ..
             } in code.expand_with(Expand::Chain(path, n), Some(&inject), &read)
             {
-                (read.into_iter()).for_each(|read| found.push(consumer(site, at, read, None)));
+                (read.into_iter())
+                    .for_each(|read| found.push(consumer(code, site, at, read, None)));
             }
         }
     }

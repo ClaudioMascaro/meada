@@ -1,4 +1,4 @@
-use crate::contract::ConfigFacts;
+use crate::contract::{ConfigFacts, Pair};
 use crate::index::{Export, Provider};
 use crate::workspace::Repository;
 use serde::{Deserialize, Serialize};
@@ -151,6 +151,7 @@ pub(super) fn declare(repo: &Repository, export: &mut Export) {
         .enumerate()
         .map(|(index, p)| ((p.contract.clone(), p.site.clone()), index))
         .collect();
+    let mut built = Vec::new();
     for (origin, route) in routes {
         let site = route
             .handler
@@ -158,14 +159,17 @@ pub(super) fn declare(repo: &Repository, export: &mut Export) {
             .filter(|id| symbols.contains(id.as_str()))
             .unwrap_or_else(|| repo.identity.clone());
         let key = (route.contract.clone(), site.clone());
+        let read = Pair::IacRouteLiteral.read("", &origin);
         if let Some(&index) = provided.get(&key) {
             export.providers[index].registrations.push(origin);
+            export.providers[index].marks.push(read);
             if !route.inferred {
                 export.providers[index].evidence = None;
             }
             continue;
         }
         provided.insert(key, export.providers.len());
+        built.push(export.providers.len());
         export.providers.push(Provider {
             contract: route.contract,
             registrations: vec![origin],
@@ -173,8 +177,17 @@ pub(super) fn declare(repo: &Repository, export: &mut Export) {
             evidence: route
                 .inferred
                 .then(|| "IaC route through an overridable value".into()),
+            marks: vec![read],
             ..Provider::default()
         });
+    }
+    // Once every route is read: a provider built here whose every route was overridable.
+    for index in built {
+        let provider = &mut export.providers[index];
+        if provider.evidence.is_some() {
+            let at = provider.registrations[0].clone();
+            provider.marks.push(Pair::IacRouteOverridable.read("", at));
+        }
     }
 }
 

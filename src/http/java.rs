@@ -94,7 +94,7 @@ pub(super) fn providers<'a>(code: &Code<'a>) -> Vec<Found> {
                             path: path.into(),
                             name: target.into(),
                         };
-                        found.push(provider(site, contract(method, &full)));
+                        found.push(provider(site, contract(method, &full), "spring"));
                     }
                 }
             }
@@ -162,7 +162,7 @@ fn jax_rs<'a>(code: &Code<'a>, found: &mut Vec<Found>) {
                         path: path.into(),
                         name: target.into(),
                     };
-                    found.push(provider(site, contract(verb, &full)));
+                    found.push(provider(site, contract(verb, &full), "jax-rs"));
                 }
             }
         }

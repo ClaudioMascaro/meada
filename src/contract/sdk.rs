@@ -1,7 +1,21 @@
-use super::{Found, Role, Site};
+use super::{Found, Level, Pair, Role, Site};
 use crate::lang::{Part, Value, literal};
 use crate::resolve::{Code, Expand, Frame};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+
+/// `found` with its statement mark: `sdk-call` where its kind uses the side at `exact`, else
+/// `resource-declaration`, the arms of `Resource::use_level`. `sdk` names the SDK.
+pub(crate) fn marked(mut found: Found, sdk: &str) -> Found {
+    let contract = found.contract.as_deref().unwrap_or_default();
+    let level = super::kind_of(contract)
+        .map(|k| k.use_level(found.via.as_deref(), found.method.as_deref()));
+    let pair = match level {
+        Some(Level::Exact) => Pair::SdkCallTable,
+        _ => Pair::ResourceDeclarationLiteral,
+    };
+    found.marks.push(pair.read(sdk, ""));
+    found
+}
 
 mod csharp;
 mod go;
@@ -275,29 +289,33 @@ pub(crate) fn extract<'a>(
                                 Some(name) => format!("{prefix}::{}::{name}", service.kind),
                                 None => format!("{prefix}::{}", service.kind),
                             };
-                            found.push(Found {
-                                identity: None,
-                                role: operation.role,
-                                site: if operation.role == Role::Consumer {
-                                    Site::Def {
-                                        path: at.into(),
-                                        name: code.files()[at].calls[index].scope.clone(),
-                                    }
-                                } else {
-                                    Site::Call {
-                                        path: at.into(),
-                                        index,
-                                    }
+                            found.push(marked(
+                                Found {
+                                    identity: None,
+                                    role: operation.role,
+                                    site: if operation.role == Role::Consumer {
+                                        Site::Def {
+                                            path: at.into(),
+                                            name: code.files()[at].calls[index].scope.clone(),
+                                        }
+                                    } else {
+                                        Site::Call {
+                                            path: at.into(),
+                                            index,
+                                        }
+                                    },
+                                    contract: Some(contract),
+                                    via: name.env.map(|v| format!("env:{v}")),
+                                    method: Some(operation.method.into()),
+                                    fragments: Vec::new(),
+                                    shape: None,
+                                    lead: None,
+                                    cap: None,
+                                    client: None,
+                                    marks: Vec::new(),
                                 },
-                                contract: Some(contract),
-                                via: name.env.map(|v| format!("env:{v}")),
-                                method: Some(operation.method.into()),
-                                fragments: Vec::new(),
-                                shape: None,
-                                lead: None,
-                                cap: None,
-                                client: None,
-                            });
+                                "aws",
+                            ));
                         }
                     }
                 };

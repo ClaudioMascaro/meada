@@ -322,7 +322,7 @@ pub(super) fn providers(code: &Code, dialect: &Dialect) -> Vec<Found> {
                 }
                 handler => handler_site(code, route.path, scope, handler, &route.method, &full),
             };
-            let mut found_route = provider(site, contract(&route.method, &full));
+            let mut found_route = provider(site, contract(&route.method, &full), "vapor");
             found_route.identity = Some(crate::contract::ReceiverIdentity::HttpApplication {
                 application_file: vapor
                     .roots

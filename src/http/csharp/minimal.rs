@@ -302,7 +302,7 @@ pub(in crate::http) fn providers(code: &Code) -> Vec<Found> {
                     method,
                     &full,
                 );
-                found.push(provider(site, contract(method, &full)));
+                found.push(provider(site, contract(method, &full), "aspnetcore"));
             }
         }
     }

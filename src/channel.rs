@@ -1,12 +1,13 @@
 use std::collections::{BTreeMap, HashMap};
 
-use crate::contract::{ContractKind, Found, Level, Link, Related, Role, Site};
+use crate::contract::{ContractKind, Found, Level, Link, Pair, Reading, Related, Role, Site};
 use crate::document;
 use crate::entry::EntryKind;
 use crate::index::{self, Binding, Consumer, Export, Indexed, Provider, Publish};
 use crate::resolve::Code;
 use crate::shape::Shape;
 use crate::workspace::Repository;
+use meada_core::marks::Fact;
 
 mod aws;
 mod csharp;
@@ -329,6 +330,22 @@ impl ContractKind for Channel {
                         (Role::Consumer, Site::Inline { path, def, name })
                     }
                 };
+                // A side an SDK reader found carries its `sdk-call` statement already.
+                let read = |r: &Reading| Pair::of(&r.origin, &r.variant).map(Pair::fact);
+                let statement = match role {
+                    _ if m.marks.iter().any(|r| read(r) == Some(Fact::Statement)) => None,
+                    Role::Provider => Some(Pair::ChannelCallTable),
+                    Role::Consumer => Some(Pair::ChannelReceiveTable),
+                    _ => None,
+                };
+                let call = code
+                    .files()
+                    .get(m.path.as_str())
+                    .and_then(|f| f.calls.get(m.call));
+                let callee = call.map_or("", |c| c.callee.as_str());
+                let marks = (statement.map(|p| p.read(callee, "")).into_iter())
+                    .chain(m.marks.iter().cloned())
+                    .collect();
                 Found {
                     identity: None,
                     role,
@@ -341,6 +358,7 @@ impl ContractKind for Channel {
                     lead: None,
                     cap: m.cap,
                     client: m.client.clone(),
+                    marks,
                 }
             })
             .chain(ts::aws(code))
@@ -375,11 +393,13 @@ impl ContractKind for Channel {
                 }
                 let site = format!("{}::{}::{}", export.repository, doc.path, side.label());
                 let shape = side.shape.clone();
+                let marks = vec![Pair::AsyncapiChannelLiteral.read(side.label(), &site)];
                 match side.role {
                     document::Role::Producer => export.providers.push(Provider {
                         contract,
                         site,
                         shape,
+                        marks,
                         ..Provider::default()
                     }),
                     document::Role::Consumer => export.consumers.push(Consumer {
@@ -395,6 +415,7 @@ impl ContractKind for Channel {
                         lead: None,
                         cap: None,
                         client: None,
+                        marks,
                     }),
                 }
             }
@@ -669,6 +690,7 @@ mod tests {
             lead: None,
             cap: None,
             client: None,
+            marks: Vec::new(),
         }
     }
 

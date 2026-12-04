@@ -313,7 +313,7 @@ impl<'c, 'a> Ktor<'c, 'a> {
                     method,
                     &full,
                 );
-                found.push(provider(site, contract(method, &full)));
+                found.push(provider(site, contract(method, &full), "ktor"));
             }
         }
         found

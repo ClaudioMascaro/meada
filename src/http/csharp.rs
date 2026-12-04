@@ -239,7 +239,7 @@ pub(super) fn providers<'a>(code: &Code<'a>) -> Vec<Found> {
                             path: path.into(),
                             name: target.into(),
                         };
-                        found.push(provider(site, contract(method, &full)));
+                        found.push(provider(site, contract(method, &full), "aspnetcore"));
                     }
                 }
             }

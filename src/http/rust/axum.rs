@@ -278,7 +278,7 @@ pub(super) fn providers(code: &Code) -> Vec<Found> {
             let full = axum_literal(&normalize_path(&join(&prefix, &route)));
             for (call, method) in &handlers {
                 let site = handler_site(code, path, &call.scope, call.args.first(), method, &full);
-                found.push(provider(site, format!("http::{method}::{full}")));
+                found.push(provider(site, format!("http::{method}::{full}"), "axum"));
             }
         }
     }

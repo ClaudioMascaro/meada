@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use meada_core::export as written;
 use meada_core::export::{Access, AllPermissions, Permissions};
 
-use crate::contract::{ContractKind, Found, Hit, Level, Link, Role, Search};
+use crate::contract::{ContractKind, Found, Hit, Level, Link, Pair, Role, Search};
 use crate::iac::{Node, actions};
 use crate::index::{Consumer, Export, Indexed, Provider};
 use crate::msg;
@@ -429,9 +429,11 @@ impl ContractKind for Ci {
                         .then_some(node.path.as_str()),
                 };
                 if let Some(path) = path {
+                    let at = format!("{}:{}", node.path, node.line);
                     export.providers.push(Provider {
                         contract: contract(own, path),
                         site: node.identity(own),
+                        marks: vec![Pair::CiCallableLiteral.read(path, at)],
                         ..Provider::default()
                     });
                 }
@@ -463,7 +465,9 @@ impl ContractKind for Ci {
                 if resolved && unread.contains(&contract) {
                     continue;
                 }
+                let at = format!("{}:{}", node.path, node.line);
                 export.consumers.push(Consumer {
+                    marks: vec![Pair::CiUsesLiteral.read(uses, at)],
                     contract: resolved.then_some(contract),
                     site,
                     via: Some(uses.to_string()),

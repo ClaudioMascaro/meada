@@ -14,7 +14,8 @@ use crate::resource::Resource;
 use crate::shape::Shape;
 use crate::workspace::Repository;
 
-pub use meada_core::export::{Level, Link};
+pub use meada_core::export::{Level, Link, Reading};
+pub use meada_core::marks::Pair;
 
 pub(crate) mod azure;
 pub(crate) mod gcp;
@@ -41,6 +42,9 @@ pub struct Found {
     pub lead: Option<Lead>,
     pub cap: Option<Level>,
     pub client: Option<String>,
+    /// How the reader read the side, each mark through `Pair::read`. A mark on a consumer, and a
+    /// mark on a provider read from code, gives no `at`: the index writes the side's own site.
+    pub marks: Vec<Reading>,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
@@ -1133,6 +1137,7 @@ mod tests {
             lead: None,
             cap: None,
             client: None,
+            marks: Vec::new(),
         };
         let names = super::Names::new(&[inline("a.ts")]).without(["b.ts".to_string()].into());
         assert_eq!(names.scope("a.ts", "app.@40").as_str(), "app.GET /a");

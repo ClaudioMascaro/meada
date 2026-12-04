@@ -1,5 +1,5 @@
 use crate::contract::Level;
-use crate::contract::{ContractKind, Found, Link, Role};
+use crate::contract::{ContractKind, Found, Link, Pair, Role};
 use crate::iac::actions::run::{Part, Word, literal};
 use crate::index::{Consumer, Export, Indexed, Provider};
 use crate::resolve::Code;
@@ -115,12 +115,18 @@ impl ContractKind for Image {
                 } else {
                     step(&steps, &export.repository, &side.at)
                 };
+                let template = side.template && !side.inferred && side.image.contains('*');
+                let pair = match (template, side.inferred || side.image.contains('*')) {
+                    (true, _) => Pair::CiBuildTemplatePattern,
+                    (false, true) => Pair::CiBuildPattern,
+                    (false, false) => Pair::CiBuildLiteral,
+                };
                 export.providers.push(Provider {
-                    cap: (side.template && !side.inferred && side.image.contains('*'))
-                        .then_some(Level::Declared),
+                    cap: template.then_some(Level::Declared),
                     contract: format!("image::{}", side.image),
                     site: site.unwrap_or_else(|| repo.identity.clone()),
                     at: Some(side.at.clone()),
+                    marks: vec![pair.read(&side.image, &side.at)],
                     evidence: side.inferred.then_some(side.at),
                     ..Provider::default()
                 });
@@ -129,7 +135,13 @@ impl ContractKind for Image {
         for (path, summary) in read {
             chart_envs(repo, export, &path, summary.envs);
             for side in summary.runners {
+                let pair = match (side.image.contains('*'), &side.declared) {
+                    (true, _) => Pair::HelmValuePattern,
+                    (false, Some(_)) => Pair::HelmValueDeclared,
+                    (false, None) => Pair::HelmValueUndeclared,
+                };
                 let mut consumer = runner(
+                    (pair, Some(format!("{path}#{}", side.key))),
                     &repo.identity,
                     &path,
                     &side.key,
@@ -175,7 +187,12 @@ impl ContractKind for Image {
             let images: std::collections::BTreeSet<String> =
                 script.commands.iter().flat_map(|c| pushed(c)).collect();
             for image in images {
+                let pair = match image.contains('*') {
+                    true => Pair::PushCommandPattern,
+                    false => Pair::PushCommandLiteral,
+                };
                 export.providers.push(Provider {
+                    marks: vec![pair.read(&image, &at)],
                     evidence: image.contains('*').then(|| at.clone()),
                     contract: format!("image::{image}"),
                     site: script.site.clone(),
@@ -188,7 +205,13 @@ impl ContractKind for Image {
             .into_iter()
             .filter_map(|(node, image, via)| {
                 let name = evaluated(image)?;
+                let pair = match (name.contains('*'), via.is_some()) {
+                    (true, _) => Pair::WorkloadImagePattern,
+                    (false, true) => Pair::WorkloadImageThroughValue,
+                    (false, false) => Pair::WorkloadImageLiteral,
+                };
                 Some(runner(
+                    (pair, None),
                     &repo.identity,
                     &node.path,
                     &node.address,
@@ -214,10 +237,16 @@ impl ContractKind for Image {
                 .overridable
                 .then(|| format!("image: {at} (Compose default)"));
             if node.build_image {
+                let pair = match (name.contains('*'), image.overridable) {
+                    (true, _) => Pair::ComposeBuildPattern,
+                    (false, true) => Pair::ComposeBuildOverridable,
+                    (false, false) => Pair::ComposeBuildLiteral,
+                };
                 export.providers.push(Provider {
                     contract: format!("image::{name}"),
                     site: repo.identity.clone(),
                     at: Some(at.clone()),
+                    marks: vec![pair.read(&name, &at)],
                     evidence: evidence.map(|_| at),
                     ..Provider::default()
                 });
@@ -930,7 +959,10 @@ fn summaries(export: &Export) -> Vec<(String, config::Summary)> {
         .collect()
 }
 
+/// The runner of an image, its mark of `pair`: `at` where the statement has a key path, else the
+/// runner's own site.
 fn runner(
+    (pair, at): (Pair, Option<String>),
     repository: &str,
     path: &str,
     address: &str,
@@ -938,10 +970,12 @@ fn runner(
     root: &str,
     via: Option<String>,
 ) -> Consumer {
+    let site = format!("{repository}::{path}::{address}");
+    let marks = vec![pair.read(name, at.as_deref().unwrap_or(&site))];
     Consumer {
         identity: None,
         contract: Some(format!("image::{name}")),
-        site: format!("{repository}::{path}::{address}"),
+        site,
         via,
         shape: None,
         method: None,
@@ -951,6 +985,7 @@ fn runner(
         lead: None,
         cap: None,
         client: None,
+        marks,
     }
 }
 
