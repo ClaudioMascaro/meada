@@ -1870,262 +1870,700 @@
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.go::AliasSelected::client.AccessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.go::AliasSelected::client.AccessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.go::AliasWrite::client.AccessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.go::AliasWrite::client.AccessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager::before-write",
       "site": "local/gcp-sdk-mutations::scene.go::BeforeWrite::client.AccessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.go::BeforeWrite::client.AccessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.go::DirectWrite::client.AccessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.go::DirectWrite::client.AccessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.go::HelperWrite::client.AccessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.go::HelperWrite::client.AccessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager::late-helper",
       "site": "local/gcp-sdk-mutations::scene.go::LateHelperWrite::client.AccessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.go::LateHelperWrite::client.AccessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.go::OpaqueAlias::client.AccessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.go::OpaqueAlias::client.AccessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager::other-field",
       "site": "local/gcp-sdk-mutations::scene.go::OtherField::client.AccessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.go::OtherField::client.AccessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager::other-object",
       "site": "local/gcp-sdk-mutations::scene.go::OtherObject::client.AccessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.go::OtherObject::client.AccessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager::steady-token",
       "site": "local/gcp-sdk-mutations::scene.go::Unchanged::client.AccessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.go::Unchanged::client.AccessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.js::AliasSelected::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.js::AliasSelected::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.js::AliasWrite::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.js::AliasWrite::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager::before-write",
       "site": "local/gcp-sdk-mutations::scene.js::BeforeWrite::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.js::BeforeWrite::client.accessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.js::DeleteWrite::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.js::DeleteWrite::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.js::DirectWrite::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.js::DirectWrite::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.js::HelperOpaque::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.js::HelperOpaque::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.js::HelperWrite::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.js::HelperWrite::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager::late-helper-opaque",
       "site": "local/gcp-sdk-mutations::scene.js::LateHelperOpaque::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.js::LateHelperOpaque::client.accessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager::late-helper",
       "site": "local/gcp-sdk-mutations::scene.js::LateHelperWrite::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.js::LateHelperWrite::client.accessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.js::MappingWrite::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.js::MappingWrite::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.js::OpaqueAlias::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.js::OpaqueAlias::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager::other-field",
       "site": "local/gcp-sdk-mutations::scene.js::OtherField::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.js::OtherField::client.accessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager::other-object",
       "site": "local/gcp-sdk-mutations::scene.js::OtherObject::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.js::OtherObject::client.accessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.js::PatternWrite::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.js::PatternWrite::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager::steady-token",
       "site": "local/gcp-sdk-mutations::scene.js::Unchanged::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.js::Unchanged::client.accessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.py::AliasSelected::client.access_secret_version#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.py::AliasSelected::client.access_secret_version#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.py::AliasWrite::client.access_secret_version#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.py::AliasWrite::client.access_secret_version#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager::before-write",
       "site": "local/gcp-sdk-mutations::scene.py::BeforeWrite::client.access_secret_version#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.py::BeforeWrite::client.access_secret_version#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.py::DeleteWrite::client.access_secret_version#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.py::DeleteWrite::client.access_secret_version#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.py::DirectWrite::client.access_secret_version#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.py::DirectWrite::client.access_secret_version#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.py::HelperWrite::client.access_secret_version#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.py::HelperWrite::client.access_secret_version#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager::late-helper",
       "site": "local/gcp-sdk-mutations::scene.py::LateHelperWrite::client.access_secret_version#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.py::LateHelperWrite::client.access_secret_version#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.py::MappingWrite::client.access_secret_version#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.py::MappingWrite::client.access_secret_version#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.py::OpaqueAlias::client.access_secret_version#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.py::OpaqueAlias::client.access_secret_version#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager::other-field",
       "site": "local/gcp-sdk-mutations::scene.py::OtherField::client.access_secret_version#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.py::OtherField::client.access_secret_version#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager::other-object",
       "site": "local/gcp-sdk-mutations::scene.py::OtherObject::client.access_secret_version#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.py::OtherObject::client.access_secret_version#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager::steady-token",
       "site": "local/gcp-sdk-mutations::scene.py::Unchanged::client.access_secret_version#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.py::Unchanged::client.access_secret_version#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.ts::AliasSelected::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.ts::AliasSelected::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.ts::AliasWrite::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.ts::AliasWrite::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager::before-write",
       "site": "local/gcp-sdk-mutations::scene.ts::BeforeWrite::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.ts::BeforeWrite::client.accessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.ts::DeleteWrite::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.ts::DeleteWrite::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.ts::DirectWrite::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.ts::DirectWrite::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.ts::HelperOpaque::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.ts::HelperOpaque::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.ts::HelperWrite::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.ts::HelperWrite::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager::late-helper-opaque",
       "site": "local/gcp-sdk-mutations::scene.ts::LateHelperOpaque::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.ts::LateHelperOpaque::client.accessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager::late-helper",
       "site": "local/gcp-sdk-mutations::scene.ts::LateHelperWrite::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.ts::LateHelperWrite::client.accessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.ts::MappingWrite::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.ts::MappingWrite::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.ts::OpaqueAlias::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.ts::OpaqueAlias::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager::other-field",
       "site": "local/gcp-sdk-mutations::scene.ts::OtherField::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.ts::OtherField::client.accessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager::other-object",
       "site": "local/gcp-sdk-mutations::scene.ts::OtherObject::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.ts::OtherObject::client.accessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-mutations::scene.ts::PatternWrite::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.ts::PatternWrite::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager::steady-token",
       "site": "local/gcp-sdk-mutations::scene.ts::Unchanged::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-mutations::scene.ts::Unchanged::client.accessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "communities": [

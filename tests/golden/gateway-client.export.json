@@ -229,52 +229,141 @@
     {
       "contract": "http::GET::/billing/audit",
       "site": "example.com/acme/client::src/client.ts::audit::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/client::src/client.ts::audit::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/client::src/client.ts::direct::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/client::src/client.ts::direct::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/billing/invoices",
       "site": "example.com/acme/client::src/client.ts::hosted::fetch#0",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/client::src/client.ts::hosted::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/billing/invoices",
       "site": "example.com/acme/client::src/client.ts::invoices::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/client::src/client.ts::invoices::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/ledger",
       "site": "example.com/acme/client::src/client.ts::ledger::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/client::src/client.ts::ledger::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/client::src/client.ts::order::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/client::src/client.ts::order::fetch#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/billing/v1/invoices",
       "site": "example.com/acme/client::src/client.ts::staleVersion::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/client::src/client.ts::staleVersion::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/billing/status",
       "site": "example.com/acme/client::src/client.ts::status::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/client::src/client.ts::status::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/shop/orders",
       "site": "example.com/acme/client::src/client.ts::throughGateway::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/client::src/client.ts::throughGateway::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v1/invoices",
       "site": "example.com/acme/client::src/client.ts::versioned::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/client::src/client.ts::versioned::fetch#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "links": [

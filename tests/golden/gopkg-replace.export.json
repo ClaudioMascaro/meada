@@ -36,19 +36,46 @@
   "providers": [
     {
       "contract": "package::go::example.com/gopkg/app",
-      "site": "example.com/gopkg/app::go.mod"
+      "site": "example.com/gopkg/app::go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/gopkg/app",
+          "at": "example.com/gopkg/app::go.mod"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "package::go::example.com/orig/lib",
       "site": "example.com/gopkg/app::go.mod::require::example.com/orig/lib",
-      "via": "module example.com/fork/lib"
+      "via": "module example.com/fork/lib",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "example.com/orig/lib",
+          "at": "example.com/gopkg/app::go.mod::require::example.com/orig/lib"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/orig/lib",
       "site": "example.com/gopkg/app::main.go::main::text.Greet#0",
-      "via": "module example.com/fork/lib"
+      "via": "module example.com/fork/lib",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/orig/lib",
+          "at": "example.com/gopkg/app::main.go::main::text.Greet#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

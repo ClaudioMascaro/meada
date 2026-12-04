@@ -285,23 +285,68 @@
   "providers": [
     {
       "contract": "channel::nats::billing.invoice.paid",
-      "site": "example.com/queues/api::src/nats.ts::invoicePaid::nc.publish#0"
+      "site": "example.com/queues/api::src/nats.ts::invoicePaid::nc.publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "nc.publish",
+          "at": "example.com/queues/api::src/nats.ts::invoicePaid::nc.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::orders.created",
-      "site": "example.com/queues/api::src/nats.ts::orderCreated::nc.publish#0"
+      "site": "example.com/queues/api::src/nats.ts::orderCreated::nc.publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "nc.publish",
+          "at": "example.com/queues/api::src/nats.ts::orderCreated::nc.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::orders.eu.created",
-      "site": "example.com/queues/api::src/nats.ts::orderCreated::nc.publish#1"
+      "site": "example.com/queues/api::src/nats.ts::orderCreated::nc.publish#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "nc.publish",
+          "at": "example.com/queues/api::src/nats.ts::orderCreated::nc.publish#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::orders",
-      "site": "example.com/queues/api::src/sqs.ts::enqueueOrder::SendMessageCommand#0"
+      "site": "example.com/queues/api::src/sqs.ts::enqueueOrder::SendMessageCommand#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "SendMessageCommand",
+          "at": "example.com/queues/api::src/sqs.ts::enqueueOrder::SendMessageCommand#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::refunds",
-      "site": "example.com/queues/api::src/sqs.ts::enqueueRefund::enqueue#0"
+      "site": "example.com/queues/api::src/sqs.ts::enqueueRefund::enqueue#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "enqueue",
+          "at": "example.com/queues/api::src/sqs.ts::enqueueRefund::enqueue#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

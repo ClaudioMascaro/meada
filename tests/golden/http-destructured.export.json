@@ -345,27 +345,71 @@
     {
       "contract": "http::POST::/reports",
       "site": "example.com/acme/portal::src/call.ts::createReport::post#0",
-      "via": "env:SERVICE_URL"
+      "via": "env:SERVICE_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "post",
+          "at": "example.com/acme/portal::src/call.ts::createReport::post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/portal::src/call.ts::forward::call#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "call",
+          "at": "example.com/acme/portal::src/call.ts::forward::call#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/all",
       "site": "example.com/acme/portal::src/call.ts::listAll::fetchAll#0",
-      "via": "env:SERVICE_URL"
+      "via": "env:SERVICE_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetchAll",
+          "at": "example.com/acme/portal::src/call.ts::listAll::fetchAll#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/reports",
       "site": "example.com/acme/portal::src/call.ts::listReports::call#0",
-      "via": "env:SERVICE_URL"
+      "via": "env:SERVICE_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "call",
+          "at": "example.com/acme/portal::src/call.ts::listReports::call#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/reports",
       "site": "example.com/acme/portal::src/call.ts::putReport::send#0",
-      "via": "env:SERVICE_URL"
+      "via": "env:SERVICE_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "send",
+          "at": "example.com/acme/portal::src/call.ts::putReport::send#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "communities": [

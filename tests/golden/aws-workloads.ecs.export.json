@@ -12,19 +12,46 @@
       "contract": "image::docker.io/library/redis",
       "site": "example.com/acme/tasks::main.tf::aws_ecs_task_definition.worker",
       "via": null,
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "literal",
+          "detail": "docker.io/library/redis",
+          "at": "example.com/acme/tasks::main.tf::aws_ecs_task_definition.worker"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "image::ghcr.io/acme/aws-sidecar",
       "site": "example.com/acme/tasks::main.tf::aws_ecs_task_definition.worker",
       "via": null,
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/aws-sidecar",
+          "at": "example.com/acme/tasks::main.tf::aws_ecs_task_definition.worker"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "image::ghcr.io/acme/aws-worker",
       "site": "example.com/acme/tasks::main.tf::aws_ecs_task_definition.worker",
       "via": null,
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/aws-worker",
+          "at": "example.com/acme/tasks::main.tf::aws_ecs_task_definition.worker"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "iac_nodes": [

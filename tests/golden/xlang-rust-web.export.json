@@ -275,7 +275,16 @@
   "providers": [
     {
       "contract": "channel::kafka::orders.shipped",
-      "site": "example.com/xlang-rust/web::src/events.ts::announceShipment::producer.send#0"
+      "site": "example.com/xlang-rust/web::src/events.ts::announceShipment::producer.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.send",
+          "at": "example.com/xlang-rust/web::src/events.ts::announceShipment::producer.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/prices/{}",
@@ -294,7 +303,16 @@
         "scalars": [
           "price"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/xlang-rust/web::app/api/prices/[sku]/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/promotions",
@@ -309,23 +327,59 @@
         "open": [
           "[]"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/xlang-rust/web::app/api/promotions/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/audit",
-      "site": "example.com/xlang-rust/web::app/api/audit/route.ts::POST"
+      "site": "example.com/xlang-rust/web::app/api/audit/route.ts::POST",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/xlang-rust/web::app/api/audit/route.ts::POST"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "http::POST::/orders/reserve",
       "site": "example.com/xlang-rust/web::src/orders.ts::reserveOrder::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/xlang-rust/web::src/orders.ts::reserveOrder::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders/{}",
       "site": "example.com/xlang-rust/web::src/sync.ts::syncOrders::orderStatus#0",
-      "via": "env:API_URL"
+      "via": "env:API_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orderStatus",
+          "at": "example.com/xlang-rust/web::src/sync.ts::syncOrders::orderStatus#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "communities": [

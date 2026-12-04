@@ -69,20 +69,56 @@
   "providers": [
     {
       "contract": "http::GET::/api/items",
-      "site": "example.com/acme/mono::api/routes.go::orders"
+      "site": "example.com/acme/mono::api/routes.go::orders",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/mono::api/routes.go::main::http.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "image::ghcr.io/acme/api",
       "site": "example.com/acme/mono::.github/workflows/build.yml::jobs.images.steps[0]",
-      "at": ".github/workflows/build.yml#jobs.images.steps[0].with.tags"
+      "at": ".github/workflows/build.yml#jobs.images.steps[0].with.tags",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/api",
+          "at": ".github/workflows/build.yml#jobs.images.steps[0].with.tags"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/acme/api",
-      "site": "example.com/acme/mono::api/go.mod"
+      "site": "example.com/acme/mono::api/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/acme/api",
+          "at": "example.com/acme/mono::api/go.mod"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::web",
-      "site": "example.com/acme/mono::web/package.json"
+      "site": "example.com/acme/mono::web/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "web",
+          "at": "example.com/acme/mono::web/package.json"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
@@ -90,12 +126,30 @@
       "contract": "image::ghcr.io/acme/api",
       "site": "example.com/acme/mono::charts/api/values.yaml::image.repository",
       "via": "image: charts/api/values.yaml#image.repository (helm_image image)",
-      "root": "charts/api"
+      "root": "charts/api",
+      "marks": [
+        {
+          "origin": "helm-value",
+          "variant": "declared",
+          "detail": "ghcr.io/acme/api",
+          "at": "charts/api/values.yaml#image.repository"
+        }
+      ],
+      "level": "declared"
     },
     {
       "contract": "http::GET::/api/items",
       "site": "example.com/acme/mono::web/client.ts::items::fetch#0",
-      "via": "env:API_URL"
+      "via": "env:API_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/mono::web/client.ts::items::fetch#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

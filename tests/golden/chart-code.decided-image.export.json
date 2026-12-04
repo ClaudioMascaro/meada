@@ -396,36 +396,108 @@
   "providers": [
     {
       "contract": "channel::kafka::orders.created",
-      "site": "local/helm-env-root::tools/writers.go::Created::w.WriteMessages#0"
+      "site": "local/helm-env-root::tools/writers.go::Created::w.WriteMessages#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "w.WriteMessages",
+          "at": "local/helm-env-root::tools/writers.go::Created::w.WriteMessages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.v2",
-      "site": "local/helm-env-root::tools/writers.go::V2::w.WriteMessages#0"
+      "site": "local/helm-env-root::tools/writers.go::V2::w.WriteMessages#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "w.WriteMessages",
+          "at": "local/helm-env-root::tools/writers.go::V2::w.WriteMessages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/orders",
-      "site": "local/helm-env-root::svc/server.go::main.ANY /orders"
+      "site": "local/helm-env-root::svc/server.go::main.ANY /orders",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "local/helm-env-root::svc/server.go::main::http.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "image::ghcr.io/acme/svc-*",
       "site": "local/helm-env-root::.github/workflows/build.yml::jobs.image.steps[0]",
-      "at": ".github/workflows/build.yml#jobs.image.steps[0].with.tags"
+      "at": ".github/workflows/build.yml#jobs.image.steps[0].with.tags",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "pattern",
+          "detail": "ghcr.io/acme/svc-*",
+          "at": ".github/workflows/build.yml#jobs.image.steps[0].with.tags"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "package::go::example.com/acme/svc",
-      "site": "local/helm-env-root::svc/go.mod"
+      "site": "local/helm-env-root::svc/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/acme/svc",
+          "at": "local/helm-env-root::svc/go.mod"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/acme/svc/nested",
-      "site": "local/helm-env-root::svc/nested/go.mod"
+      "site": "local/helm-env-root::svc/nested/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/acme/svc/nested",
+          "at": "local/helm-env-root::svc/nested/go.mod"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/acme/tools",
-      "site": "local/helm-env-root::tools/go.mod"
+      "site": "local/helm-env-root::tools/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/acme/tools",
+          "at": "local/helm-env-root::tools/go.mod"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::s3::audit-bucket",
-      "site": "local/helm-env-root::tools/writers.go::Audit::client.PutObject#0"
+      "site": "local/helm-env-root::tools/writers.go::Audit::client.PutObject#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/helm-env-root::tools/writers.go::Audit::client.PutObject#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
@@ -433,45 +505,121 @@
       "contract": "image::ghcr.io/acme/svc-west",
       "site": "local/helm-env-root::chart/api/values-prd.yaml::[\"lib-chart\"].image.repository",
       "via": "image: chart/api/values-prd.yaml#[\"lib-chart\"].image.repository (helm_image image)",
-      "root": "chart/api"
+      "root": "chart/api",
+      "marks": [
+        {
+          "origin": "helm-value",
+          "variant": "declared",
+          "detail": "ghcr.io/acme/svc-west",
+          "at": "chart/api/values-prd.yaml#[\"lib-chart\"].image.repository"
+        }
+      ],
+      "level": "declared"
     },
     {
       "contract": "image::ghcr.io/acme/svc-west",
       "site": "local/helm-env-root::chart/api/values-stg.yaml::[\"lib-chart\"].image.repository",
       "via": "image: chart/api/values-stg.yaml#[\"lib-chart\"].image.repository (helm_image image)",
-      "root": "chart/api"
+      "root": "chart/api",
+      "marks": [
+        {
+          "origin": "helm-value",
+          "variant": "declared",
+          "detail": "ghcr.io/acme/svc-west",
+          "at": "chart/api/values-stg.yaml#[\"lib-chart\"].image.repository"
+        }
+      ],
+      "level": "declared"
     },
     {
       "contract": "image::ghcr.io/acme/svc-west",
       "site": "local/helm-env-root::chart/api/values.yaml::[\"lib-chart\"].image.repository",
       "via": "image: chart/api/values.yaml#[\"lib-chart\"].image.repository (helm_image image)",
-      "root": "chart/api"
+      "root": "chart/api",
+      "marks": [
+        {
+          "origin": "helm-value",
+          "variant": "declared",
+          "detail": "ghcr.io/acme/svc-west",
+          "at": "chart/api/values.yaml#[\"lib-chart\"].image.repository"
+        }
+      ],
+      "level": "declared"
     },
     {
       "contract": "image::ghcr.io/acme/svc-east",
       "site": "local/helm-env-root::compose.yaml::services.east",
       "via": null,
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/svc-east",
+          "at": "local/helm-env-root::compose.yaml::services.east"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.created",
       "site": "local/helm-env-root::svc/consumer.go::Consume",
-      "via": "workload:local/helm-env-root::chart/api/values-prd.yaml::lib-chart.envs (root chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs; workload:local/helm-env-root::chart/api/values-stg.yaml::lib-chart.envs (root chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs"
+      "via": "workload:local/helm-env-root::chart/api/values-prd.yaml::lib-chart.envs (root chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs; workload:local/helm-env-root::chart/api/values-stg.yaml::lib-chart.envs (root chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs",
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "kafka.NewReader",
+          "at": "local/helm-env-root::svc/consumer.go::Consume::kafka.NewReader#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "decided-image",
+          "detail": "workload:local/helm-env-root::chart/api/values-prd.yaml::lib-chart.envs (root chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs; workload:local/helm-env-root::chart/api/values-stg.yaml::lib-chart.envs (root chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs",
+          "at": "local/helm-env-root::svc/consumer.go::Consume"
+        }
+      ],
+      "level": "decided"
     },
     {
       "contract": "http::GET::/orders",
       "site": "local/helm-env-root::svc/consumer.go::Fetch::http.Get#0",
-      "via": "env:B_URL"
+      "via": "env:B_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "local/helm-env-root::svc/consumer.go::Fetch::http.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::s3",
       "site": "local/helm-env-root::svc/consumer.go::Read",
-      "via": "env:BUCKET"
+      "via": "env:BUCKET",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/helm-env-root::svc/consumer.go::Read"
+        }
+      ]
     },
     {
       "contract": "channel::kafka",
       "site": "local/helm-env-root::svc/nested/reader.go::Nested",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "kafka.NewReader",
+          "at": "local/helm-env-root::svc/nested/reader.go::Nested::kafka.NewReader#0"
+        }
+      ]
     }
   ],
   "packages": [

@@ -936,39 +936,120 @@
         "scalars": [
           "ok"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/acme/mono::svc-b-ui/src/server.ts::router.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/run",
-      "site": "example.com/acme/mono::svc-b/routes.go::Routes.run"
+      "site": "example.com/acme/mono::svc-b/routes.go::Routes.run",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/mono::svc-b/routes.go::Routes.Register::g.POST#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/run",
-      "site": "example.com/acme/mono::svc-c/main.go::run"
+      "site": "example.com/acme/mono::svc-c/main.go::run",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/mono::svc-c/main.go::main::r.POST#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/w/{}/cancel",
-      "site": "example.com/acme/mono::svc-b/routes.go::Routes.cancel"
+      "site": "example.com/acme/mono::svc-b/routes.go::Routes.cancel",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/mono::svc-b/routes.go::Routes.Register::g.POST#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/mono/svc-a",
-      "site": "example.com/acme/mono::svc-a/go.mod"
+      "site": "example.com/acme/mono::svc-a/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/mono/svc-a",
+          "at": "example.com/acme/mono::svc-a/go.mod"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/mono/svc-b",
-      "site": "example.com/acme/mono::svc-b/go.mod"
+      "site": "example.com/acme/mono::svc-b/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/mono/svc-b",
+          "at": "example.com/acme/mono::svc-b/go.mod"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/mono/svc-c",
-      "site": "example.com/acme/mono::svc-c/go.mod"
+      "site": "example.com/acme/mono::svc-c/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/mono/svc-c",
+          "at": "example.com/acme/mono::svc-c/go.mod"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::svc-b-ui",
-      "site": "example.com/acme/mono::svc-b-ui/package.json"
+      "site": "example.com/acme/mono::svc-b-ui/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "svc-b-ui",
+          "at": "example.com/acme/mono::svc-b-ui/package.json"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::web",
-      "site": "example.com/acme/mono::web/package.json"
+      "site": "example.com/acme/mono::web/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "web",
+          "at": "example.com/acme/mono::web/package.json"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
@@ -976,58 +1057,157 @@
       "contract": "image::ghcr.io/acme/service-c",
       "site": "example.com/acme/mono::charts/service/values.yaml::app.image.repository",
       "via": "image: charts/service/values.yaml#app.image.repository (helm_image image)",
-      "root": "charts/service"
+      "root": "charts/service",
+      "marks": [
+        {
+          "origin": "helm-value",
+          "variant": "declared",
+          "detail": "ghcr.io/acme/service-c",
+          "at": "charts/service/values.yaml#app.image.repository"
+        }
+      ],
+      "level": "declared"
     },
     {
       "contract": "image::ghcr.io/acme/web",
       "site": "example.com/acme/mono::charts/web/values.yaml::app.image.repository",
       "via": "image: charts/web/values.yaml#app.image.repository (helm_image image)",
-      "root": "charts/web"
+      "root": "charts/web",
+      "marks": [
+        {
+          "origin": "helm-value",
+          "variant": "declared",
+          "detail": "ghcr.io/acme/web",
+          "at": "charts/web/values.yaml#app.image.repository"
+        }
+      ],
+      "level": "declared"
     },
     {
       "contract": "http::POST::/w/{}/cancel",
       "site": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel::c.send#0",
-      "via": "env:B_BASE_URL"
+      "via": "env:B_BASE_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "c.send",
+          "at": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel::c.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/run",
       "site": "example.com/acme/mono::svc-a/client/client.go::Client.Run::c.send#0",
-      "via": "env:B_BASE_URL"
+      "via": "env:B_BASE_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "c.send",
+          "at": "example.com/acme/mono::svc-a/client/client.go::Client.Run::c.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/run",
       "site": "example.com/acme/mono::svc-b/router_test.go::TestRun::http.NewRequest#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.NewRequest",
+          "at": "example.com/acme/mono::svc-b/router_test.go::TestRun::http.NewRequest#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/run",
       "site": "example.com/acme/mono::web/src/api.ts::gatewayRun::fetch#0",
-      "via": "env:B_URL"
+      "via": "env:B_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/mono::web/src/api.ts::gatewayRun::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/run",
       "site": "example.com/acme/mono::web/src/api.ts::literalHost::fetch#0",
-      "via": "host:b.example.com"
+      "via": "host:b.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/mono::web/src/api.ts::literalHost::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/run",
       "site": "example.com/acme/mono::web/src/api.ts::runJob::fetch#0",
-      "via": "env:B_URL"
+      "via": "env:B_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/mono::web/src/api.ts::runJob::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/status",
       "site": "example.com/acme/mono::web/src/api.ts::status::fetch#0",
-      "via": "env:B_URL"
+      "via": "env:B_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/mono::web/src/api.ts::status::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/run",
       "site": "example.com/acme/mono::web/src/client.ts::relativeRun::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/mono::web/src/client.ts::relativeRun::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/run",
       "site": "example.com/acme/mono::web/src/front.ts::viaProxy::fetch#0",
-      "via": "env:B_URL through proxy endpoint /b"
+      "via": "env:B_URL through proxy endpoint /b",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/mono::web/src/front.ts::viaProxy::fetch#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

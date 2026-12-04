@@ -840,43 +840,127 @@
   "providers": [
     {
       "contract": "channel::pubsub",
-      "site": "local/gcp-sdk-memo-mutations::scene.js::after::second.publishMessage#0"
+      "site": "local/gcp-sdk-memo-mutations::scene.js::after::second.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-memo-mutations::scene.js::after::second.publishMessage#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
-      "site": "local/gcp-sdk-memo-mutations::scene.js::defaultChanged::omitted.publishMessage#0"
+      "site": "local/gcp-sdk-memo-mutations::scene.js::defaultChanged::omitted.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-memo-mutations::scene.js::defaultChanged::omitted.publishMessage#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
-      "site": "local/gcp-sdk-memo-mutations::scene.js::inlineChanged::inline.publishMessage#0"
+      "site": "local/gcp-sdk-memo-mutations::scene.js::inlineChanged::inline.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-memo-mutations::scene.js::inlineChanged::inline.publishMessage#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
-      "site": "local/gcp-sdk-memo-mutations::scene.ts::after::second.publishMessage#0"
+      "site": "local/gcp-sdk-memo-mutations::scene.ts::after::second.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-memo-mutations::scene.ts::after::second.publishMessage#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
-      "site": "local/gcp-sdk-memo-mutations::scene.ts::defaultChanged::omitted.publishMessage#0"
+      "site": "local/gcp-sdk-memo-mutations::scene.ts::defaultChanged::omitted.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-memo-mutations::scene.ts::defaultChanged::omitted.publishMessage#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
-      "site": "local/gcp-sdk-memo-mutations::scene.ts::inlineChanged::inline.publishMessage#0"
+      "site": "local/gcp-sdk-memo-mutations::scene.ts::inlineChanged::inline.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-memo-mutations::scene.ts::inlineChanged::inline.publishMessage#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub::inline-before-js",
-      "site": "local/gcp-sdk-memo-mutations::scene.js::inlineBefore::earlier.publishMessage#0"
+      "site": "local/gcp-sdk-memo-mutations::scene.js::inlineBefore::earlier.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-memo-mutations::scene.js::inlineBefore::earlier.publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::inline-before-ts",
-      "site": "local/gcp-sdk-memo-mutations::scene.ts::inlineBefore::earlier.publishMessage#0"
+      "site": "local/gcp-sdk-memo-mutations::scene.ts::inlineBefore::earlier.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-memo-mutations::scene.ts::inlineBefore::earlier.publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::snapshot-js",
-      "site": "local/gcp-sdk-memo-mutations::scene.js::before::first.publishMessage#0"
+      "site": "local/gcp-sdk-memo-mutations::scene.js::before::first.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-memo-mutations::scene.js::before::first.publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::snapshot-ts",
-      "site": "local/gcp-sdk-memo-mutations::scene.ts::before::first.publishMessage#0"
+      "site": "local/gcp-sdk-memo-mutations::scene.ts::before::first.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-memo-mutations::scene.ts::before::first.publishMessage#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

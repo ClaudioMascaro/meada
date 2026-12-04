@@ -10,7 +10,16 @@
     {
       "contract": "image::ghcr.io/acme/orders-*",
       "site": "example.com/acme/app",
-      "at": "compose.yaml#services.orders.image"
+      "at": "compose.yaml#services.orders.image",
+      "marks": [
+        {
+          "origin": "compose-build",
+          "variant": "pattern",
+          "detail": "ghcr.io/acme/orders-*",
+          "at": "compose.yaml#services.orders.image"
+        }
+      ],
+      "level": "inferred"
     }
   ],
   "consumers": [
@@ -18,7 +27,16 @@
       "contract": "image::ghcr.io/acme/orders-*",
       "site": "example.com/acme/app::compose.yaml::services.orders",
       "via": null,
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "pattern",
+          "detail": "ghcr.io/acme/orders-*",
+          "at": "example.com/acme/app::compose.yaml::services.orders"
+        }
+      ],
+      "level": "inferred"
     }
   ],
   "iac_nodes": [

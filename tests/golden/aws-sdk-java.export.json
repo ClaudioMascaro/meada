@@ -109,7 +109,16 @@
   "providers": [
     {
       "contract": "channel::sns::alerts",
-      "site": "local/aws-sdk-java::Sends.java::Sends.send()::sns.publish#0"
+      "site": "local/aws-sdk-java::Sends.java::Sends.send()::sns.publish#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-java::Sends.java::Sends.send()::sns.publish#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

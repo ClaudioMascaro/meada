@@ -265,15 +265,42 @@
   "providers": [
     {
       "contract": "package::swiftpm::one",
-      "site": "example.com/acme/conformance::one/Package.swift"
+      "site": "example.com/acme/conformance::one/Package.swift",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "one",
+          "at": "example.com/acme/conformance::one/Package.swift"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::plain",
-      "site": "example.com/acme/conformance::plain/Package.swift"
+      "site": "example.com/acme/conformance::plain/Package.swift",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "plain",
+          "at": "example.com/acme/conformance::plain/Package.swift"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::two",
-      "site": "example.com/acme/conformance::two/Package.swift"
+      "site": "example.com/acme/conformance::two/Package.swift",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "two",
+          "at": "example.com/acme/conformance::two/Package.swift"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

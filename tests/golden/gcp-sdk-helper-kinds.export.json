@@ -816,78 +816,209 @@
   "providers": [
     {
       "contract": "channel::pubsub",
-      "site": "local/gcp-sdk-helper-kinds::Scene.cs::Scene.Wrong()::client.PublishAsync#0"
+      "site": "local/gcp-sdk-helper-kinds::Scene.cs::Scene.Wrong()::client.PublishAsync#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-helper-kinds::Scene.cs::Scene.Wrong()::client.PublishAsync#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
-      "site": "local/gcp-sdk-helper-kinds::Scene.java::Scene.Wrong()::client.publish#0"
+      "site": "local/gcp-sdk-helper-kinds::Scene.java::Scene.Wrong()::client.publish#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-helper-kinds::Scene.java::Scene.Wrong()::client.publish#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
-      "site": "local/gcp-sdk-helper-kinds::scene.py::TopicWrongHelper::(call).publish#0"
+      "site": "local/gcp-sdk-helper-kinds::scene.py::TopicWrongHelper::(call).publish#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-helper-kinds::scene.py::TopicWrongHelper::(call).publish#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
-      "site": "local/gcp-sdk-helper-kinds::scene.py::TopicWrongLiteral::(call).publish#0"
+      "site": "local/gcp-sdk-helper-kinds::scene.py::TopicWrongLiteral::(call).publish#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-helper-kinds::scene.py::TopicWrongLiteral::(call).publish#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub::kind-control",
-      "site": "local/gcp-sdk-helper-kinds::scene.py::TopicCorrect::bus.publish#0"
+      "site": "local/gcp-sdk-helper-kinds::scene.py::TopicCorrect::bus.publish#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-helper-kinds::scene.py::TopicCorrect::bus.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::kind-csharp",
-      "site": "local/gcp-sdk-helper-kinds::Scene.cs::Scene.Correct()::client.PublishAsync#0"
+      "site": "local/gcp-sdk-helper-kinds::Scene.cs::Scene.Correct()::client.PublishAsync#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-helper-kinds::Scene.cs::Scene.Correct()::client.PublishAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::kind-java",
-      "site": "local/gcp-sdk-helper-kinds::Scene.java::Scene.Correct()::client.publish#0"
+      "site": "local/gcp-sdk-helper-kinds::Scene.java::Scene.Correct()::client.publish#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-helper-kinds::Scene.java::Scene.Correct()::client.publish#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "resource::gcs",
       "site": "local/gcp-sdk-helper-kinds::Scene.cs::Scene.WrongBucket()::client.DownloadObject#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-helper-kinds::Scene.cs::Scene.WrongBucket()::client.DownloadObject#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
       "site": "local/gcp-sdk-helper-kinds::Scene.cs::Scene.WrongReceive()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-helper-kinds::Scene.cs::Scene.WrongReceive()"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-helper-kinds::Scene.cs::Scene.WrongSecret()::client.AccessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-helper-kinds::Scene.cs::Scene.WrongSecret()::client.AccessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcs",
       "site": "local/gcp-sdk-helper-kinds::Scene.java::Scene.WrongBucket()::client.readAllBytes#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-helper-kinds::Scene.java::Scene.WrongBucket()::client.readAllBytes#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
       "site": "local/gcp-sdk-helper-kinds::Scene.java::Scene.WrongReceive()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-helper-kinds::Scene.java::Scene.WrongReceive()"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-helper-kinds::Scene.java::Scene.WrongSecret()::client.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-helper-kinds::Scene.java::Scene.WrongSecret()::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcs",
       "site": "local/gcp-sdk-helper-kinds::scene.py::BucketWrongHelper::(call).download_as_bytes#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-helper-kinds::scene.py::BucketWrongHelper::(call).download_as_bytes#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-helper-kinds::scene.py::SecretWrongHelper::(call).access_secret_version#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-helper-kinds::scene.py::SecretWrongHelper::(call).access_secret_version#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
       "site": "local/gcp-sdk-helper-kinds::scene.py::SubscriptionWrongHelper",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-helper-kinds::scene.py::SubscriptionWrongHelper"
+        }
+      ]
     }
   ],
   "communities": [

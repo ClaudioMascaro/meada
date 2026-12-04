@@ -564,35 +564,107 @@
   "providers": [
     {
       "contract": "channel::pubsub::await-js",
-      "site": "local/gcp-sdk-await::scene.js::Awaited::bus.publishMessage#0"
+      "site": "local/gcp-sdk-await::scene.js::Awaited::bus.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-await::scene.js::Awaited::bus.publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::await-python",
-      "site": "local/gcp-sdk-await::scene.py::Awaited::client.publish#0"
+      "site": "local/gcp-sdk-await::scene.py::Awaited::client.publish#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-await::scene.py::Awaited::client.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::await-ts",
-      "site": "local/gcp-sdk-await::scene.ts::Awaited::bus.publishMessage#0"
+      "site": "local/gcp-sdk-await::scene.ts::Awaited::bus.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-await::scene.ts::Awaited::bus.publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::await-valid",
-      "site": "local/gcp-sdk-await::Scene.cs::Scene.Awaited()::bus.PublishAsync#0"
+      "site": "local/gcp-sdk-await::Scene.cs::Scene.Awaited()::bus.PublishAsync#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-await::Scene.cs::Scene.Awaited()::bus.PublishAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::late-js",
-      "site": "local/gcp-sdk-await::scene.js::LateAwait::bus.publishMessage#0"
+      "site": "local/gcp-sdk-await::scene.js::LateAwait::bus.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-await::scene.js::LateAwait::bus.publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::late-python",
-      "site": "local/gcp-sdk-await::scene.py::LateAwait::client.publish#0"
+      "site": "local/gcp-sdk-await::scene.py::LateAwait::client.publish#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-await::scene.py::LateAwait::client.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::late-ts",
-      "site": "local/gcp-sdk-await::scene.ts::LateAwait::bus.publishMessage#0"
+      "site": "local/gcp-sdk-await::scene.ts::LateAwait::bus.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-await::scene.ts::LateAwait::bus.publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::late-valid",
-      "site": "local/gcp-sdk-await::Scene.cs::Scene.LateAwait()::bus.PublishAsync#0"
+      "site": "local/gcp-sdk-await::Scene.cs::Scene.LateAwait()::bus.PublishAsync#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-await::Scene.cs::Scene.LateAwait()::bus.PublishAsync#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

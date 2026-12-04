@@ -760,46 +760,134 @@
   "providers": [
     {
       "contract": "channel::amqp::jobs",
-      "site": "example.com/channels/api::src/amqp.ts::dispatch::channel.publish#0"
+      "site": "example.com/channels/api::src/amqp.ts::dispatch::channel.publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "channel.publish",
+          "at": "example.com/channels/api::src/amqp.ts::dispatch::channel.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::orders",
-      "site": "example.com/channels/api::src/amqp.ts::queueOrder::channel.sendToQueue#0"
+      "site": "example.com/channels/api::src/amqp.ts::queueOrder::channel.sendToQueue#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "channel.sendToQueue",
+          "at": "example.com/channels/api::src/amqp.ts::queueOrder::channel.sendToQueue#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka",
-      "site": "example.com/channels/api::src/dynamic.ts::announce::producer.send#0"
+      "site": "example.com/channels/api::src/dynamic.ts::announce::producer.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.send",
+          "at": "example.com/channels/api::src/dynamic.ts::announce::producer.send#0"
+        }
+      ]
     },
     {
       "contract": "channel::kafka",
-      "site": "example.com/channels/api::src/dynamic.ts::replay::producer.send#0"
+      "site": "example.com/channels/api::src/dynamic.ts::replay::producer.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.send",
+          "at": "example.com/channels/api::src/dynamic.ts::replay::producer.send#0"
+        }
+      ]
     },
     {
       "contract": "channel::kafka::audit.log",
-      "site": "example.com/channels/api::src/orders.ts::audit::producer.send#0"
+      "site": "example.com/channels/api::src/orders.ts::audit::producer.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.send",
+          "at": "example.com/channels/api::src/orders.ts::audit::producer.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::billing.invoices",
-      "site": "example.com/channels/api::src/orders.ts::invoice::producer.send#0"
+      "site": "example.com/channels/api::src/orders.ts::invoice::producer.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.send",
+          "at": "example.com/channels/api::src/orders.ts::invoice::producer.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders",
-      "site": "example.com/channels/api::src/amqp.ts::kafkaOrder::producer.send#0"
+      "site": "example.com/channels/api::src/amqp.ts::kafkaOrder::producer.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.send",
+          "at": "example.com/channels/api::src/amqp.ts::kafkaOrder::producer.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.created",
-      "site": "example.com/channels/api::src/orders.ts::createOrder::producer.send#0"
+      "site": "example.com/channels/api::src/orders.ts::createOrder::producer.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.send",
+          "at": "example.com/channels/api::src/orders.ts::createOrder::producer.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.shipped",
-      "site": "example.com/channels/api::src/orders.ts::ship::producer.send#0"
+      "site": "example.com/channels/api::src/orders.ts::ship::producer.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.send",
+          "at": "example.com/channels/api::src/orders.ts::ship::producer.send#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "channel::kafka::audit.log",
       "site": "example.com/channels/api::src/audit.ts::auditLog.kafka audit.log",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/channels/api::src/audit.ts::auditLog::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "publishes": [

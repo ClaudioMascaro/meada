@@ -246,22 +246,58 @@
     {
       "contract": "http::DELETE::/api/users/{}",
       "site": "example.com/acme/admin::src/users.ts::deleteUser::remove#0",
-      "via": "env:BACKEND_URL"
+      "via": "env:BACKEND_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "remove",
+          "at": "example.com/acme/admin::src/users.ts::deleteUser::remove#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/users",
       "site": "example.com/acme/admin::src/users.ts::listUsers::get#0",
-      "via": "env:BACKEND_URL"
+      "via": "env:BACKEND_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "get",
+          "at": "example.com/acme/admin::src/users.ts::listUsers::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/users",
       "site": "example.com/acme/admin::src/users.ts::listUsersPatiently::retry#0",
-      "via": "env:BACKEND_URL"
+      "via": "env:BACKEND_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retry",
+          "at": "example.com/acme/admin::src/users.ts::listUsersPatiently::retry#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/users",
       "site": "example.com/acme/admin::src/users.ts::listUsersTyped::get#0",
-      "via": "env:BACKEND_URL"
+      "via": "env:BACKEND_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "get",
+          "at": "example.com/acme/admin::src/users.ts::listUsersTyped::get#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "communities": [

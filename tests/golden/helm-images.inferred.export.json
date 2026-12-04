@@ -25,11 +25,29 @@
     {
       "contract": "image::ghcr.io/acme/web",
       "site": "local/helm-scaffold::.github/workflows/build.yml::jobs.web.steps[0]",
-      "at": ".github/workflows/build.yml#jobs.web.steps[0].with.tags"
+      "at": ".github/workflows/build.yml#jobs.web.steps[0].with.tags",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/web",
+          "at": ".github/workflows/build.yml#jobs.web.steps[0].with.tags"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::web",
-      "site": "local/helm-scaffold::apps/web/package.json"
+      "site": "local/helm-scaffold::apps/web/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "web",
+          "at": "local/helm-scaffold::apps/web/package.json"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
@@ -37,7 +55,16 @@
       "contract": "image::ghcr.io/acme/web",
       "site": "local/helm-scaffold::deploy/web/values.yaml::image.repository",
       "via": "image: deploy/web/values.yaml#image.repository (Helm value)",
-      "root": "deploy/web"
+      "root": "deploy/web",
+      "marks": [
+        {
+          "origin": "helm-value",
+          "variant": "undeclared",
+          "detail": "ghcr.io/acme/web",
+          "at": "deploy/web/values.yaml#image.repository"
+        }
+      ],
+      "level": "inferred"
     }
   ],
   "packages": [

@@ -2091,355 +2091,1308 @@
     {
       "contract": "image::ghcr.io/probe/azure-sdk-worker",
       "site": "local/azure-sdk-env::.github/workflows/build.yml::jobs.publish.steps[0]",
-      "at": ".github/workflows/build.yml#jobs.publish.steps[0].with.tags"
+      "at": ".github/workflows/build.yml#jobs.publish.steps[0].with.tags",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "literal",
+          "detail": "ghcr.io/probe/azure-sdk-worker",
+          "at": ".github/workflows/build.yml#jobs.publish.steps[0].with.tags"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "channel::servicebus::unaffected-csharp",
       "site": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralQueue()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralQueue()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:blocked/fixed",
       "site": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralSub()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralSub()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralSub()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:orders/fixed",
       "site": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralSub()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralSub()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralSub()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:shipping/fixed",
       "site": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralSub()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralSub()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralSub()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:literal/audit",
       "site": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralTopic()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralTopic()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralTopic()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:literal/ops",
       "site": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralTopic()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralTopic()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralTopic()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::blocked/subscriptions/secret",
       "site": "local/azure-sdk-env::Worker.cs::EnvWorker.Queue()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.Queue()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.Queue()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::orders/subscriptions/audit",
       "site": "local/azure-sdk-env::Worker.cs::EnvWorker.Queue()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.Queue()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.Queue()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::shipping/subscriptions/ops",
       "site": "local/azure-sdk-env::Worker.cs::EnvWorker.Queue()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.Queue()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.Queue()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:orders/audit",
       "site": "local/azure-sdk-env::Worker.cs::EnvWorker.Receive()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.Receive()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.Receive()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:shipping/ops",
       "site": "local/azure-sdk-env::Worker.cs::EnvWorker.Receive()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.Receive()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.Receive()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::Worker.cs::EnvWorker.Unread()",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.Unread()"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::unaffected-java",
       "site": "local/azure-sdk-env::Worker.java::EnvWorker.literalQueue()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.literalQueue()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:blocked/fixed",
       "site": "local/azure-sdk-env::Worker.java::EnvWorker.literalSub()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.literalSub()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.literalSub()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:orders/fixed",
       "site": "local/azure-sdk-env::Worker.java::EnvWorker.literalSub()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.literalSub()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.literalSub()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:shipping/fixed",
       "site": "local/azure-sdk-env::Worker.java::EnvWorker.literalSub()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.literalSub()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.literalSub()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:literal/audit",
       "site": "local/azure-sdk-env::Worker.java::EnvWorker.literalTopic()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.literalTopic()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.literalTopic()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:literal/ops",
       "site": "local/azure-sdk-env::Worker.java::EnvWorker.literalTopic()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.literalTopic()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.literalTopic()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::blocked/subscriptions/secret",
       "site": "local/azure-sdk-env::Worker.java::EnvWorker.queue()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.queue()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.queue()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::orders/subscriptions/audit",
       "site": "local/azure-sdk-env::Worker.java::EnvWorker.queue()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.queue()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.queue()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::shipping/subscriptions/ops",
       "site": "local/azure-sdk-env::Worker.java::EnvWorker.queue()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.queue()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.queue()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:orders/audit",
       "site": "local/azure-sdk-env::Worker.java::EnvWorker.receive()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.receive()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.receive()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:shipping/ops",
       "site": "local/azure-sdk-env::Worker.java::EnvWorker.receive()",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.receive()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.receive()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::Worker.java::EnvWorker.unread()",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.unread()"
+        }
+      ]
     },
     {
       "contract": "image::ghcr.io/probe/azure-sdk-worker",
       "site": "local/azure-sdk-env::pods.yaml::Pod/sdk-workers",
       "via": null,
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "literal",
+          "detail": "ghcr.io/probe/azure-sdk-worker",
+          "at": "local/azure-sdk-env::pods.yaml::Pod/sdk-workers"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::unaffected-go",
       "site": "local/azure-sdk-env::worker.go::literalQueue",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.go::literalQueue"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:blocked/fixed",
       "site": "local/azure-sdk-env::worker.go::literalSub",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.go::literalSub"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::worker.go::literalSub"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:orders/fixed",
       "site": "local/azure-sdk-env::worker.go::literalSub",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.go::literalSub"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::worker.go::literalSub"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:shipping/fixed",
       "site": "local/azure-sdk-env::worker.go::literalSub",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.go::literalSub"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::worker.go::literalSub"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:literal/audit",
       "site": "local/azure-sdk-env::worker.go::literalTopic",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.go::literalTopic"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+          "at": "local/azure-sdk-env::worker.go::literalTopic"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:literal/ops",
       "site": "local/azure-sdk-env::worker.go::literalTopic",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.go::literalTopic"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+          "at": "local/azure-sdk-env::worker.go::literalTopic"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::blocked/subscriptions/secret",
       "site": "local/azure-sdk-env::worker.go::queue",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.go::queue"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+          "at": "local/azure-sdk-env::worker.go::queue"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::orders/subscriptions/audit",
       "site": "local/azure-sdk-env::worker.go::queue",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.go::queue"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+          "at": "local/azure-sdk-env::worker.go::queue"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::shipping/subscriptions/ops",
       "site": "local/azure-sdk-env::worker.go::queue",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.go::queue"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+          "at": "local/azure-sdk-env::worker.go::queue"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:orders/audit",
       "site": "local/azure-sdk-env::worker.go::receive",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.go::receive"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::worker.go::receive"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:shipping/ops",
       "site": "local/azure-sdk-env::worker.go::receive",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.go::receive"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::worker.go::receive"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.go::unread",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.go::unread"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::unaffected-javascript",
       "site": "local/azure-sdk-env::worker.js::literalQueue",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::literalQueue"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:blocked/fixed",
       "site": "local/azure-sdk-env::worker.js::literalSub",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::literalSub"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::worker.js::literalSub"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:orders/fixed",
       "site": "local/azure-sdk-env::worker.js::literalSub",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::literalSub"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::worker.js::literalSub"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:shipping/fixed",
       "site": "local/azure-sdk-env::worker.js::literalSub",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::literalSub"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::worker.js::literalSub"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:literal/audit",
       "site": "local/azure-sdk-env::worker.js::literalTopic",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::literalTopic"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+          "at": "local/azure-sdk-env::worker.js::literalTopic"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:literal/ops",
       "site": "local/azure-sdk-env::worker.js::literalTopic",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::literalTopic"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+          "at": "local/azure-sdk-env::worker.js::literalTopic"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.js::mutablePair",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::mutablePair"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::blocked/subscriptions/secret",
       "site": "local/azure-sdk-env::worker.js::queue",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::queue"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+          "at": "local/azure-sdk-env::worker.js::queue"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::orders/subscriptions/audit",
       "site": "local/azure-sdk-env::worker.js::queue",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::queue"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+          "at": "local/azure-sdk-env::worker.js::queue"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::shipping/subscriptions/ops",
       "site": "local/azure-sdk-env::worker.js::queue",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::queue"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+          "at": "local/azure-sdk-env::worker.js::queue"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:orders/audit",
       "site": "local/azure-sdk-env::worker.js::receive",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::receive"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::worker.js::receive"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:shipping/ops",
       "site": "local/azure-sdk-env::worker.js::receive",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::receive"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::worker.js::receive"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.js::unread",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::unread"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::unaffected-python",
       "site": "local/azure-sdk-env::worker.py::literal_queue",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.py::literal_queue"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:blocked/fixed",
       "site": "local/azure-sdk-env::worker.py::literal_sub",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.py::literal_sub"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::worker.py::literal_sub"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:orders/fixed",
       "site": "local/azure-sdk-env::worker.py::literal_sub",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.py::literal_sub"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::worker.py::literal_sub"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:shipping/fixed",
       "site": "local/azure-sdk-env::worker.py::literal_sub",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.py::literal_sub"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::worker.py::literal_sub"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:literal/audit",
       "site": "local/azure-sdk-env::worker.py::literal_topic",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.py::literal_topic"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+          "at": "local/azure-sdk-env::worker.py::literal_topic"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:literal/ops",
       "site": "local/azure-sdk-env::worker.py::literal_topic",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.py::literal_topic"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB",
+          "at": "local/azure-sdk-env::worker.py::literal_topic"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::blocked/subscriptions/secret",
       "site": "local/azure-sdk-env::worker.py::queue",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.py::queue"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+          "at": "local/azure-sdk-env::worker.py::queue"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::orders/subscriptions/audit",
       "site": "local/azure-sdk-env::worker.py::queue",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.py::queue"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+          "at": "local/azure-sdk-env::worker.py::queue"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::shipping/subscriptions/ops",
       "site": "local/azure-sdk-env::worker.py::queue",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.py::queue"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+          "at": "local/azure-sdk-env::worker.py::queue"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:orders/audit",
       "site": "local/azure-sdk-env::worker.py::receive",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.py::receive"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::worker.py::receive"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:shipping/ops",
       "site": "local/azure-sdk-env::worker.py::receive",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.py::receive"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::worker.py::receive"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.py::unread",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.py::unread"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.ts::invalidName",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.ts::invalidName"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::unaffected-typescript",
       "site": "local/azure-sdk-env::worker.ts::literalQueue",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.ts::literalQueue"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::blocked/subscriptions/secret",
       "site": "local/azure-sdk-env::worker.ts::queue",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.ts::queue"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+          "at": "local/azure-sdk-env::worker.ts::queue"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::orders/subscriptions/audit",
       "site": "local/azure-sdk-env::worker.ts::queue",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.ts::queue"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+          "at": "local/azure-sdk-env::worker.ts::queue"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::shipping/subscriptions/ops",
       "site": "local/azure-sdk-env::worker.ts::queue",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.ts::queue"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:QUEUE",
+          "at": "local/azure-sdk-env::worker.ts::queue"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:orders/audit",
       "site": "local/azure-sdk-env::worker.ts::receive",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.ts::receive"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::worker.ts::receive"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:shipping/ops",
       "site": "local/azure-sdk-env::worker.ts::receive",
-      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.ts::receive"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:SUB; workload:local/azure-sdk-env::pods.yaml::Pod/sdk-workers (root .), env:TOPIC",
+          "at": "local/azure-sdk-env::worker.ts::receive"
+        }
+      ],
+      "level": "inferred"
     }
   ],
   "communities": [

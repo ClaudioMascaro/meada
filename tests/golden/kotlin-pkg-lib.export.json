@@ -476,19 +476,55 @@
   "providers": [
     {
       "contract": "package::maven::dev.kt.core:core",
-      "site": "example.com/kotlin/lib::core/build.gradle.kts"
+      "site": "example.com/kotlin/lib::core/build.gradle.kts",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "dev.kt.core:core",
+          "at": "example.com/kotlin/lib::core/build.gradle.kts"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt.http:client",
-      "site": "example.com/kotlin/lib::http/client/build.gradle.kts"
+      "site": "example.com/kotlin/lib::http/client/build.gradle.kts",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "dev.kt.http:client",
+          "at": "example.com/kotlin/lib::http/client/build.gradle.kts"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt:toolbox",
-      "site": "example.com/kotlin/lib::build.gradle.kts"
+      "site": "example.com/kotlin/lib::build.gradle.kts",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "dev.kt:toolbox",
+          "at": "example.com/kotlin/lib::build.gradle.kts"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::dev.kt:util",
-      "site": "example.com/kotlin/lib::util/build.gradle.kts"
+      "site": "example.com/kotlin/lib::util/build.gradle.kts",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "dev.kt:util",
+          "at": "example.com/kotlin/lib::util/build.gradle.kts"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

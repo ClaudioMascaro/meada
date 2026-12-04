@@ -986,51 +986,141 @@
   "providers": [
     {
       "contract": "channel::pubsub::orders-js",
-      "site": "local/gcp-sdk-ts::send.js::send::topic.publishMessage#0"
+      "site": "local/gcp-sdk-ts::send.js::send::topic.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-ts::send.js::send::topic.publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::orders-ts",
-      "site": "local/gcp-sdk-ts::send.ts::send::topic.publishMessage#0"
+      "site": "local/gcp-sdk-ts::send.ts::send::topic.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-ts::send.ts::send::topic.publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcs::uploads-js",
-      "site": "local/gcp-sdk-ts::send.js::write::object.save#0"
+      "site": "local/gcp-sdk-ts::send.js::write::object.save#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-ts::send.js::write::object.save#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcs::uploads-ts",
-      "site": "local/gcp-sdk-ts::send.ts::write::object.save#0"
+      "site": "local/gcp-sdk-ts::send.ts::write::object.save#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-ts::send.ts::write::object.save#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "resource::gcs::uploads-js",
       "site": "local/gcp-sdk-ts::send.js::read::object.download#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-ts::send.js::read::object.download#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::subscriptions/orders-js",
       "site": "local/gcp-sdk-ts::send.js::receive",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-ts::send.js::receive"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager::token-js",
       "site": "local/gcp-sdk-ts::send.js::secret::secrets.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-ts::send.js::secret::secrets.accessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcs::uploads-ts",
       "site": "local/gcp-sdk-ts::send.ts::read::object.download#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-ts::send.ts::read::object.download#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::subscriptions/orders-ts",
       "site": "local/gcp-sdk-ts::send.ts::receive",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-ts::send.ts::receive"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager::token-ts",
       "site": "local/gcp-sdk-ts::send.ts::secret::secrets.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-ts::send.ts::secret::secrets.accessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "communities": [

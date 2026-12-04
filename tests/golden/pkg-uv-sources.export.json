@@ -219,116 +219,332 @@
   "providers": [
     {
       "contract": "package::pypi::alpha",
-      "site": "example.com/pkg/uv-sources::alpha/pyproject.toml"
+      "site": "example.com/pkg/uv-sources::alpha/pyproject.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "alpha",
+          "at": "example.com/pkg/uv-sources::alpha/pyproject.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::anyio",
-      "site": "example.com/pkg/uv-sources::stub/pyproject.toml"
+      "site": "example.com/pkg/uv-sources::stub/pyproject.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "anyio",
+          "at": "example.com/pkg/uv-sources::stub/pyproject.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::app",
-      "site": "example.com/pkg/uv-sources::beta/libs/app/pyproject.toml"
+      "site": "example.com/pkg/uv-sources::beta/libs/app/pyproject.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "app",
+          "at": "example.com/pkg/uv-sources::beta/libs/app/pyproject.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::bird-feeder",
-      "site": "example.com/pkg/uv-sources::alpha/packages/bird-feeder/pyproject.toml"
+      "site": "example.com/pkg/uv-sources::alpha/packages/bird-feeder/pyproject.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "bird-feeder",
+          "at": "example.com/pkg/uv-sources::alpha/packages/bird-feeder/pyproject.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::bird-feeder",
-      "site": "example.com/pkg/uv-sources::beta/libs/bird-feeder/pyproject.toml"
+      "site": "example.com/pkg/uv-sources::beta/libs/bird-feeder/pyproject.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "bird-feeder",
+          "at": "example.com/pkg/uv-sources::beta/libs/bird-feeder/pyproject.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::local",
-      "site": "example.com/pkg/uv-sources::local/pyproject.toml"
+      "site": "example.com/pkg/uv-sources::local/pyproject.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "local",
+          "at": "example.com/pkg/uv-sources::local/pyproject.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::pathy",
-      "site": "example.com/pkg/uv-sources::pathy/pyproject.toml"
+      "site": "example.com/pkg/uv-sources::pathy/pyproject.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "pathy",
+          "at": "example.com/pkg/uv-sources::pathy/pyproject.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::plain",
-      "site": "example.com/pkg/uv-sources::plain/pyproject.toml"
+      "site": "example.com/pkg/uv-sources::plain/pyproject.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "plain",
+          "at": "example.com/pkg/uv-sources::plain/pyproject.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::registry",
-      "site": "example.com/pkg/uv-sources::registry/pyproject.toml"
+      "site": "example.com/pkg/uv-sources::registry/pyproject.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "registry",
+          "at": "example.com/pkg/uv-sources::registry/pyproject.toml"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "package::pypi::bird-feeder",
       "site": "example.com/pkg/uv-sources::alpha/alpha/main.py::run::feed#0",
-      "via": "path alpha/packages/bird-feeder/pyproject.toml"
+      "via": "path alpha/packages/bird-feeder/pyproject.toml",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "bird-feeder",
+          "at": "example.com/pkg/uv-sources::alpha/alpha/main.py::run::feed#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::bird-feeder",
       "site": "example.com/pkg/uv-sources::alpha/pyproject.toml::project.dependencies::bird-feeder",
-      "via": "path alpha/packages/bird-feeder/pyproject.toml"
+      "via": "path alpha/packages/bird-feeder/pyproject.toml",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "bird-feeder",
+          "at": "example.com/pkg/uv-sources::alpha/pyproject.toml::project.dependencies::bird-feeder"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::bird-feeder",
       "site": "example.com/pkg/uv-sources::beta/libs/app/app/main.py::run::feed#0",
-      "via": "path beta/libs/bird-feeder/pyproject.toml"
+      "via": "path beta/libs/bird-feeder/pyproject.toml",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "bird-feeder",
+          "at": "example.com/pkg/uv-sources::beta/libs/app/app/main.py::run::feed#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::bird-feeder",
       "site": "example.com/pkg/uv-sources::beta/libs/app/pyproject.toml::project.dependencies::bird-feeder",
-      "via": "path beta/libs/bird-feeder/pyproject.toml"
+      "via": "path beta/libs/bird-feeder/pyproject.toml",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "bird-feeder",
+          "at": "example.com/pkg/uv-sources::beta/libs/app/pyproject.toml::project.dependencies::bird-feeder"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::anyio",
       "site": "example.com/pkg/uv-sources::local/local/main.py::run::sleep#0",
-      "via": "path stub/pyproject.toml"
+      "via": "path stub/pyproject.toml",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "anyio",
+          "at": "example.com/pkg/uv-sources::local/local/main.py::run::sleep#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::anyio",
       "site": "example.com/pkg/uv-sources::local/pyproject.toml::project.dependencies::anyio",
-      "via": "path stub/pyproject.toml"
+      "via": "path stub/pyproject.toml",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "anyio",
+          "at": "example.com/pkg/uv-sources::local/pyproject.toml::project.dependencies::anyio"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::bird-feeder",
       "site": "example.com/pkg/uv-sources::pathy/pathy/main.py::run::feed#0",
-      "via": "path alpha/packages/bird-feeder/pyproject.toml"
+      "via": "path alpha/packages/bird-feeder/pyproject.toml",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "bird-feeder",
+          "at": "example.com/pkg/uv-sources::pathy/pathy/main.py::run::feed#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::bird-feeder",
       "site": "example.com/pkg/uv-sources::pathy/pyproject.toml::project.dependencies::bird-feeder",
-      "via": "path alpha/packages/bird-feeder/pyproject.toml"
+      "via": "path alpha/packages/bird-feeder/pyproject.toml",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "bird-feeder",
+          "at": "example.com/pkg/uv-sources::pathy/pyproject.toml::project.dependencies::bird-feeder"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::bird-feeder",
       "site": "example.com/pkg/uv-sources::pinned/requirements-dev.txt::requirements::bird-feeder",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "bird-feeder",
+          "at": "example.com/pkg/uv-sources::pinned/requirements-dev.txt::requirements::bird-feeder"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::bird-feeder",
       "site": "example.com/pkg/uv-sources::pinned/requirements.txt::requirements::bird-feeder",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "bird-feeder",
+          "at": "example.com/pkg/uv-sources::pinned/requirements.txt::requirements::bird-feeder"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::bird-feeder",
       "site": "example.com/pkg/uv-sources::plain/plain/main.py::run::feed#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "bird-feeder",
+          "at": "example.com/pkg/uv-sources::plain/plain/main.py::run::feed#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::bird-feeder",
       "site": "example.com/pkg/uv-sources::plain/pyproject.toml::project.dependencies::bird-feeder",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "bird-feeder",
+          "at": "example.com/pkg/uv-sources::plain/pyproject.toml::project.dependencies::bird-feeder"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::anyio",
       "site": "example.com/pkg/uv-sources::registry/pyproject.toml::project.dependencies::anyio",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "anyio",
+          "at": "example.com/pkg/uv-sources::registry/pyproject.toml::project.dependencies::anyio"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::anyio",
       "site": "example.com/pkg/uv-sources::registry/registry/main.py::run::sleep#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "anyio",
+          "at": "example.com/pkg/uv-sources::registry/registry/main.py::run::sleep#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::anyio",
       "site": "example.com/pkg/uv-sources::registry/requirements.txt::requirements::anyio",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "anyio",
+          "at": "example.com/pkg/uv-sources::registry/requirements.txt::requirements::anyio"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

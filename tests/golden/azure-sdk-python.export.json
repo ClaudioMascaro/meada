@@ -401,42 +401,114 @@
   "providers": [
     {
       "contract": "channel::eventhubs::events-python",
-      "site": "local/azure-sdk-python::worker.py::send_events::producer.send_batch#0"
+      "site": "local/azure-sdk-python::worker.py::send_events::producer.send_batch#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-python::worker.py::send_events::producer.send_batch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-python",
-      "site": "local/azure-sdk-python::worker.py::send::sender.send_messages#0"
+      "site": "local/azure-sdk-python::worker.py::send::sender.send_messages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-python::worker.py::send::sender.send_messages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-python",
-      "site": "local/azure-sdk-python::worker.py::write::blob.upload_blob#0"
+      "site": "local/azure-sdk-python::worker.py::write::blob.upload_blob#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-python::worker.py::write::blob.upload_blob#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "resource::azureblob::uploads-python",
       "site": "local/azure-sdk-python::worker.py::read::blob.download_blob#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-python::worker.py::read::blob.download_blob#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-python",
       "site": "local/azure-sdk-python::worker.py::receive",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-python::worker.py::receive"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::events-python",
       "site": "local/azure-sdk-python::worker.py::receive_events",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-python::worker.py::receive_events"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault::token-python",
       "site": "local/azure-sdk-python::worker.py::secret::secrets.get_secret#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-python::worker.py::secret::secrets.get_secret#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:orders-python/audit",
       "site": "local/azure-sdk-python::worker.py::subscribe",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-python::worker.py::subscribe"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "links": [

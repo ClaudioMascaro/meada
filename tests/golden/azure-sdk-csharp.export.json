@@ -348,42 +348,114 @@
   "providers": [
     {
       "contract": "channel::eventhubs::events-csharp",
-      "site": "local/azure-sdk-csharp::Worker.cs::Worker.SendEvents()::producer.SendAsync#0"
+      "site": "local/azure-sdk-csharp::Worker.cs::Worker.SendEvents()::producer.SendAsync#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-csharp::Worker.cs::Worker.SendEvents()::producer.SendAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-csharp",
-      "site": "local/azure-sdk-csharp::Worker.cs::Worker.Send()::sender.SendMessageAsync#0"
+      "site": "local/azure-sdk-csharp::Worker.cs::Worker.Send()::sender.SendMessageAsync#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "sender.SendMessageAsync",
+          "at": "local/azure-sdk-csharp::Worker.cs::Worker.Send()::sender.SendMessageAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-csharp",
-      "site": "local/azure-sdk-csharp::Worker.cs::Worker.Write()::blob.UploadAsync#0"
+      "site": "local/azure-sdk-csharp::Worker.cs::Worker.Write()::blob.UploadAsync#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-csharp::Worker.cs::Worker.Write()::blob.UploadAsync#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "resource::azureblob::uploads-csharp",
       "site": "local/azure-sdk-csharp::Worker.cs::Worker.Read()::blob.DownloadToAsync#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-csharp::Worker.cs::Worker.Read()::blob.DownloadToAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-csharp",
       "site": "local/azure-sdk-csharp::Worker.cs::Worker.Receive()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-csharp::Worker.cs::Worker.Receive()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::events-csharp",
       "site": "local/azure-sdk-csharp::Worker.cs::Worker.ReceiveEvents()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-csharp::Worker.cs::Worker.ReceiveEvents()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault::token-csharp",
       "site": "local/azure-sdk-csharp::Worker.cs::Worker.Secret()::secret.GetSecretAsync#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-csharp::Worker.cs::Worker.Secret()::secret.GetSecretAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:orders-csharp/audit",
       "site": "local/azure-sdk-csharp::Worker.cs::Worker.Subscribe()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-csharp::Worker.cs::Worker.Subscribe()"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "links": [

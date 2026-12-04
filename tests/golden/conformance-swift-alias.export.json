@@ -734,7 +734,16 @@
   "providers": [
     {
       "contract": "package::swiftpm::Alias",
-      "site": "example.com/acme/conformance::Package.swift"
+      "site": "example.com/acme/conformance::Package.swift",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "Alias",
+          "at": "example.com/acme/conformance::Package.swift"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

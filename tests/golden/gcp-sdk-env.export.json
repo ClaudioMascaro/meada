@@ -1123,120 +1123,432 @@
     {
       "contract": "channel::pubsub",
       "site": "local/gcp-sdk-env::worker.ts::wrongTopic::(call_expression).publishMessage#0",
-      "via": "env:TYPED_SUB"
+      "via": "env:TYPED_SUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::worker.ts::wrongTopic::(call_expression).publishMessage#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub::orders-env",
       "site": "local/gcp-sdk-env::Worker.cs::Worker.publishCsharp()::publisher.PublishAsync#0",
-      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID"
+      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::Worker.cs::Worker.publishCsharp()::publisher.PublishAsync#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID",
+          "at": "local/gcp-sdk-env::Worker.cs::Worker.publishCsharp()::publisher.PublishAsync#0"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::pubsub::orders-env",
       "site": "local/gcp-sdk-env::Worker.java::Worker.publishJava()::publisher.publish#0",
-      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID"
+      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::Worker.java::Worker.publishJava()::publisher.publish#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID",
+          "at": "local/gcp-sdk-env::Worker.java::Worker.publishJava()::publisher.publish#0"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::pubsub::orders-env",
       "site": "local/gcp-sdk-env::worker.go::publishGo::(call_expression).Publish#0",
-      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID"
+      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::worker.go::publishGo::(call_expression).Publish#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID",
+          "at": "local/gcp-sdk-env::worker.go::publishGo::(call_expression).Publish#0"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::pubsub::orders-env",
       "site": "local/gcp-sdk-env::worker.js::publishJs::(call_expression).publishMessage#0",
-      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID"
+      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::worker.js::publishJs::(call_expression).publishMessage#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID",
+          "at": "local/gcp-sdk-env::worker.js::publishJs::(call_expression).publishMessage#0"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::pubsub::orders-env",
       "site": "local/gcp-sdk-env::worker.py::publishPython::publisher.publish#0",
-      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID"
+      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::worker.py::publishPython::publisher.publish#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID",
+          "at": "local/gcp-sdk-env::worker.py::publishPython::publisher.publish#0"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::pubsub::orders-env",
       "site": "local/gcp-sdk-env::worker.ts::publishPlain::(call_expression).publishMessage#0",
-      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID"
+      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::worker.ts::publishPlain::(call_expression).publishMessage#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID",
+          "at": "local/gcp-sdk-env::worker.ts::publishPlain::(call_expression).publishMessage#0"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::pubsub::orders-env",
       "site": "local/gcp-sdk-env::worker.ts::publishTyped::(call_expression).publishMessage#0",
-      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_TOPIC"
+      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::worker.ts::publishTyped::(call_expression).publishMessage#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_TOPIC",
+          "at": "local/gcp-sdk-env::worker.ts::publishTyped::(call_expression).publishMessage#0"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::pubsub::orders-path",
       "site": "local/gcp-sdk-env::worker.ts::publishStructured::(call_expression).publishMessage#0",
-      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_PATH"
+      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_PATH",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::worker.ts::publishStructured::(call_expression).publishMessage#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_PATH",
+          "at": "local/gcp-sdk-env::worker.ts::publishStructured::(call_expression).publishMessage#0"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "image::ghcr.io/acme/gcp-sdk-worker",
       "site": "local/gcp-sdk-env::.github/workflows/build.yml::jobs.build.steps[0]",
-      "at": ".github/workflows/build.yml#jobs.build.steps[0].with.tags"
+      "at": ".github/workflows/build.yml#jobs.build.steps[0].with.tags",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/gcp-sdk-worker",
+          "at": ".github/workflows/build.yml#jobs.build.steps[0].with.tags"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "channel::pubsub::subscriptions/orders-env",
       "site": "local/gcp-sdk-env::Worker.cs::Worker.receiveCsharp()",
-      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::Worker.cs::Worker.receiveCsharp()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+          "at": "local/gcp-sdk-env::Worker.cs::Worker.receiveCsharp()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::pubsub::subscriptions/orders-env",
       "site": "local/gcp-sdk-env::Worker.java::Worker.receiveJava()",
-      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::Worker.java::Worker.receiveJava()"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+          "at": "local/gcp-sdk-env::Worker.java::Worker.receiveJava()"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "image::ghcr.io/acme/gcp-sdk-worker",
       "site": "local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker",
       "via": null,
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/gcp-sdk-worker",
+          "at": "local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::subscriptions/orders-env",
       "site": "local/gcp-sdk-env::worker.go::receiveGo",
-      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::worker.go::receiveGo"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+          "at": "local/gcp-sdk-env::worker.go::receiveGo"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::pubsub::subscriptions/orders-env",
       "site": "local/gcp-sdk-env::worker.js::receiveJs",
-      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::worker.js::receiveJs"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+          "at": "local/gcp-sdk-env::worker.js::receiveJs"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::pubsub::subscriptions/orders-env",
       "site": "local/gcp-sdk-env::worker.py::receivePython",
-      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::worker.py::receivePython"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+          "at": "local/gcp-sdk-env::worker.py::receivePython"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "resource::gcs::uploads-env",
       "site": "local/gcp-sdk-env::worker.ts::readBucket::(call_expression).download#0",
-      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:BUCKET"
+      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:BUCKET",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::worker.ts::readBucket::(call_expression).download#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:BUCKET",
+          "at": "local/gcp-sdk-env::worker.ts::readBucket::(call_expression).download#0"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "resource::gcpsecretmanager::token-env",
       "site": "local/gcp-sdk-env::worker.ts::readSecret::secrets.accessSecretVersion#0",
-      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SECRET"
+      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SECRET",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::worker.ts::readSecret::secrets.accessSecretVersion#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SECRET",
+          "at": "local/gcp-sdk-env::worker.ts::readSecret::secrets.accessSecretVersion#0"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::pubsub::subscriptions/orders-env",
       "site": "local/gcp-sdk-env::worker.ts::receivePlain",
-      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::worker.ts::receivePlain"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+          "at": "local/gcp-sdk-env::worker.ts::receivePlain"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::pubsub::subscriptions/orders-path",
       "site": "local/gcp-sdk-env::worker.ts::receiveStructured",
-      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_PATH"
+      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_PATH",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::worker.ts::receiveStructured"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_PATH",
+          "at": "local/gcp-sdk-env::worker.ts::receiveStructured"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::pubsub::subscriptions/orders-env",
       "site": "local/gcp-sdk-env::worker.ts::receiveTyped",
-      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_SUB"
+      "via": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_SUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::worker.ts::receiveTyped"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_SUB",
+          "at": "local/gcp-sdk-env::worker.ts::receiveTyped"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::pubsub",
       "site": "local/gcp-sdk-env::worker.ts::unknown",
-      "via": "env:NO_SCOPE"
+      "via": "env:NO_SCOPE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::worker.ts::unknown"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
       "site": "local/gcp-sdk-env::worker.ts::wrongSubscription",
-      "via": "env:TYPED_TOPIC"
+      "via": "env:TYPED_TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-env::worker.ts::wrongSubscription"
+        }
+      ]
     }
   ],
   "communities": [

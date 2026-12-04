@@ -12490,995 +12490,2972 @@
   "providers": [
     {
       "contract": "channel::amqp",
-      "site": "example.com/acme/conformance::messages/rabbit.go::PublishUnknown::ch.Publish#0"
+      "site": "example.com/acme/conformance::messages/rabbit.go::PublishUnknown::ch.Publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "ch.Publish",
+          "at": "example.com/acme/conformance::messages/rabbit.go::PublishUnknown::ch.Publish#0"
+        }
+      ]
     },
     {
       "contract": "channel::amqp::jobs",
-      "site": "example.com/acme/conformance::messages/rabbit.go::PublishAll::ch.PublishWithContext#0"
+      "site": "example.com/acme/conformance::messages/rabbit.go::PublishAll::ch.PublishWithContext#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "ch.PublishWithContext",
+          "at": "example.com/acme/conformance::messages/rabbit.go::PublishAll::ch.PublishWithContext#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka",
-      "site": "example.com/acme/conformance::messages/confluent.go::ConfluentDeref::p.Produce#0"
+      "site": "example.com/acme/conformance::messages/confluent.go::ConfluentDeref::p.Produce#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "p.Produce",
+          "at": "example.com/acme/conformance::messages/confluent.go::ConfluentDeref::p.Produce#0"
+        }
+      ]
     },
     {
       "contract": "channel::kafka",
-      "site": "example.com/acme/conformance::messages/confluent.go::ConfluentProduce::p.Produce#2"
+      "site": "example.com/acme/conformance::messages/confluent.go::ConfluentProduce::p.Produce#2",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "p.Produce",
+          "at": "example.com/acme/conformance::messages/confluent.go::ConfluentProduce::p.Produce#2"
+        }
+      ]
     },
     {
       "contract": "channel::kafka",
-      "site": "example.com/acme/conformance::messages/sarama.go::SaramaSend::p.SendMessage#0"
+      "site": "example.com/acme/conformance::messages/sarama.go::SaramaSend::p.SendMessage#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "p.SendMessage",
+          "at": "example.com/acme/conformance::messages/sarama.go::SaramaSend::p.SendMessage#0"
+        }
+      ]
     },
     {
       "contract": "channel::kafka",
-      "site": "example.com/acme/conformance::messages/segmentio.go::ProduceLookalike::w.WriteMessages#0"
+      "site": "example.com/acme/conformance::messages/segmentio.go::ProduceLookalike::w.WriteMessages#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "w.WriteMessages",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ProduceLookalike::w.WriteMessages#0"
+        }
+      ]
     },
     {
       "contract": "channel::kafka",
-      "site": "example.com/acme/conformance::messages/segmentio.go::ProduceUnknown::w.WriteMessages#0"
+      "site": "example.com/acme/conformance::messages/segmentio.go::ProduceUnknown::w.WriteMessages#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "w.WriteMessages",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ProduceUnknown::w.WriteMessages#0"
+        }
+      ]
     },
     {
       "contract": "channel::kafka",
-      "site": "example.com/acme/conformance::messages/segmentio.go::Publisher.Send::p.w.WriteMessages#0"
+      "site": "example.com/acme/conformance::messages/segmentio.go::Publisher.Send::p.w.WriteMessages#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "p.w.WriteMessages",
+          "at": "example.com/acme/conformance::messages/segmentio.go::Publisher.Send::p.w.WriteMessages#0"
+        }
+      ]
     },
     {
       "contract": "channel::kafka::audits",
-      "site": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#0"
+      "site": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "bare.WriteMessages",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::audits.eu",
-      "site": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#0"
+      "site": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "bare.WriteMessages",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::invoices",
-      "site": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#1"
+      "site": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "bare.WriteMessages",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders",
-      "site": "example.com/acme/conformance::messages/confluent.go::ConfluentProduce::p.Produce#0"
+      "site": "example.com/acme/conformance::messages/confluent.go::ConfluentProduce::p.Produce#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "p.Produce",
+          "at": "example.com/acme/conformance::messages/confluent.go::ConfluentProduce::p.Produce#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders",
-      "site": "example.com/acme/conformance::messages/confluent.go::ConfluentProduce::p.Produce#1"
+      "site": "example.com/acme/conformance::messages/confluent.go::ConfluentProduce::p.Produce#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "p.Produce",
+          "at": "example.com/acme/conformance::messages/confluent.go::ConfluentProduce::p.Produce#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders",
-      "site": "example.com/acme/conformance::messages/sarama.go::SaramaProduce::producer.SendMessage#0"
+      "site": "example.com/acme/conformance::messages/sarama.go::SaramaProduce::producer.SendMessage#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.SendMessage",
+          "at": "example.com/acme/conformance::messages/sarama.go::SaramaProduce::producer.SendMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders",
-      "site": "example.com/acme/conformance::messages/segmentio.go::ProduceAll::orders.WriteMessages#0"
+      "site": "example.com/acme/conformance::messages/segmentio.go::ProduceAll::orders.WriteMessages#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "orders.WriteMessages",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ProduceAll::orders.WriteMessages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::payments",
-      "site": "example.com/acme/conformance::messages/sarama.go::SaramaProduce::producer.SendMessage#1"
+      "site": "example.com/acme/conformance::messages/sarama.go::SaramaProduce::producer.SendMessage#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.SendMessage",
+          "at": "example.com/acme/conformance::messages/sarama.go::SaramaProduce::producer.SendMessage#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::payments.eu",
-      "site": "example.com/acme/conformance::messages/segmentio.go::ProduceAll::payments.WriteMessages#0"
+      "site": "example.com/acme/conformance::messages/segmentio.go::ProduceAll::payments.WriteMessages#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "payments.WriteMessages",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ProduceAll::payments.WriteMessages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::refund.requested",
-      "site": "example.com/acme/conformance::messages/segmentio.go::EmitRefund::emit#0"
+      "site": "example.com/acme/conformance::messages/segmentio.go::EmitRefund::emit#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "emit",
+          "at": "example.com/acme/conformance::messages/segmentio.go::EmitRefund::emit#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::refunds",
-      "site": "example.com/acme/conformance::messages/segmentio.go::ProduceMade::w.WriteMessages#0"
+      "site": "example.com/acme/conformance::messages/segmentio.go::ProduceMade::w.WriteMessages#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "w.WriteMessages",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ProduceMade::w.WriteMessages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::retries",
-      "site": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#1"
+      "site": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "bare.WriteMessages",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::orders.created",
-      "site": "example.com/acme/conformance::messages/subjects.go::NatsPublish::nc.Publish#0"
+      "site": "example.com/acme/conformance::messages/subjects.go::NatsPublish::nc.Publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "nc.Publish",
+          "at": "example.com/acme/conformance::messages/subjects.go::NatsPublish::nc.Publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::orders.updated",
-      "site": "example.com/acme/conformance::messages/subjects.go::NatsPublish::nc.Publish#1"
+      "site": "example.com/acme/conformance::messages/subjects.go::NatsPublish::nc.Publish#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "nc.Publish",
+          "at": "example.com/acme/conformance::messages/subjects.go::NatsPublish::nc.Publish#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::orders",
-      "site": "example.com/acme/conformance::messages/streams.go::RedisProduce::rdb.XAdd#0"
+      "site": "example.com/acme/conformance::messages/streams.go::RedisProduce::rdb.XAdd#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "rdb.XAdd",
+          "at": "example.com/acme/conformance::messages/streams.go::RedisProduce::rdb.XAdd#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs",
       "site": "example.com/acme/conformance::messages/queues.go::SqsProduce::client.SendMessage#1",
-      "via": "env:QUEUE_URL"
+      "via": "env:QUEUE_URL",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "example.com/acme/conformance::messages/queues.go::SqsProduce::client.SendMessage#1"
+        }
+      ]
     },
     {
       "contract": "channel::sqs::invoices",
-      "site": "example.com/acme/conformance::messages/queues.go::SqsProduce::client.SendMessageBatch#0"
+      "site": "example.com/acme/conformance::messages/queues.go::SqsProduce::client.SendMessageBatch#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "example.com/acme/conformance::messages/queues.go::SqsProduce::client.SendMessageBatch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::tasks",
-      "site": "example.com/acme/conformance::messages/queues.go::SqsProduce::client.SendMessage#0"
+      "site": "example.com/acme/conformance::messages/queues.go::SqsProduce::client.SendMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "example.com/acme/conformance::messages/queues.go::SqsProduce::client.SendMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/",
-      "site": "example.com/acme/conformance::web/gorilla.go::MuxIndex"
+      "site": "example.com/acme/conformance::web/gorilla.go::MuxIndex",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::r.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/any",
-      "site": "example.com/acme/conformance::web/chi.go::ChiAny"
+      "site": "example.com/acme/conformance::web/chi.go::ChiAny",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/api/items/any",
-      "site": "example.com/acme/conformance::web/echo.go::Wide"
+      "site": "example.com/acme/conformance::web/echo.go::Wide",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/echo.go::EchoRoutes::items.Any#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/echo",
-      "site": "example.com/acme/conformance::web/stdlib.go::Echo"
+      "site": "example.com/acme/conformance::web/stdlib.go::Echo",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/stdlib.go::Default::http.Handle#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/exact",
-      "site": "example.com/acme/conformance::web/stdlib.go::Ledger"
+      "site": "example.com/acme/conformance::web/stdlib.go::Ledger",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/stdlib.go::Mounted::exact.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/files/{}",
-      "site": "example.com/acme/conformance::web/stdlib.go::Files"
+      "site": "example.com/acme/conformance::web/stdlib.go::Files",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/stdlib.go::Mux::mux.HandleFunc#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/handled",
-      "site": "example.com/acme/conformance::web/chi.go::ChiAny"
+      "site": "example.com/acme/conformance::web/chi.go::ChiAny",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Handle#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/handled",
-      "site": "example.com/acme/conformance::web/gorilla.go::MuxAny"
+      "site": "example.com/acme/conformance::web/gorilla.go::MuxAny",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::r.Handle#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/health",
-      "site": "example.com/acme/conformance::web/stdlib.go::Health"
+      "site": "example.com/acme/conformance::web/stdlib.go::Health",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/stdlib.go::Default::http.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/hosted",
-      "site": "example.com/acme/conformance::web/stdlib.go::Hosted"
+      "site": "example.com/acme/conformance::web/stdlib.go::Hosted",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/stdlib.go::Mux::mux.HandleFunc#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/legacy/{}",
-      "site": "example.com/acme/conformance::web/echo.go"
+      "site": "example.com/acme/conformance::web/echo.go",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/echo.go::EchoWrapped::e.Any#0"
+        },
+        {
+          "origin": "handler",
+          "variant": "absent",
+          "detail": "",
+          "at": "example.com/acme/conformance::web/echo.go"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "http::ANY::/legacy/{}",
-      "site": "example.com/acme/conformance::web/gin.go"
+      "site": "example.com/acme/conformance::web/gin.go",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gin.go::GinWrapped::r.Any#0"
+        },
+        {
+          "origin": "handler",
+          "variant": "absent",
+          "detail": "",
+          "at": "example.com/acme/conformance::web/gin.go"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "http::ANY::/star/*",
-      "site": "example.com/acme/conformance::web/stdlib.go::Stats"
+      "site": "example.com/acme/conformance::web/stdlib.go::Stats",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/stdlib.go::Literals::http.HandleFunc#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/sub/any",
-      "site": "example.com/acme/conformance::web/stdlib.go::Ledger"
+      "site": "example.com/acme/conformance::web/stdlib.go::Ledger",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/stdlib.go::Mounted::sub.HandleFunc#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/v1/users/any",
-      "site": "example.com/acme/conformance::web/gin.go::Save"
+      "site": "example.com/acme/conformance::web/gin.go::Save",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.Any#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::CONNECT::/probe",
-      "site": "example.com/acme/conformance::web/chi.go::ChiPing"
+      "site": "example.com/acme/conformance::web/chi.go::ChiPing",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Connect#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/api/items/{}",
-      "site": "example.com/acme/conformance::web/echo.go::EchoRoutes.DELETE /api/items/{}"
+      "site": "example.com/acme/conformance::web/echo.go::EchoRoutes.DELETE /api/items/{}",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/echo.go::EchoRoutes::items.DELETE#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/inline",
-      "site": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes.DELETE /inline"
+      "site": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes.DELETE /inline",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::r.HandleFunc#6"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/things/{}",
-      "site": "example.com/acme/conformance::web/chi.go::ChiRoutes.DELETE /things/{}"
+      "site": "example.com/acme/conformance::web/chi.go::ChiRoutes.DELETE /things/{}",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Delete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/users/{}",
-      "site": "example.com/acme/conformance::web/stdlib.go::Mux.DELETE /users/{}"
+      "site": "example.com/acme/conformance::web/stdlib.go::Mux.DELETE /users/{}",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/stdlib.go::Mux::mux.HandleFunc#5"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/v1/users/{}",
-      "site": "example.com/acme/conformance::web/gin.go::GinRoutes.DELETE /v1/users/{}"
+      "site": "example.com/acme/conformance::web/gin.go::GinRoutes.DELETE /v1/users/{}",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.DELETE#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/",
-      "site": "example.com/acme/conformance::web/stdlib.go::Home"
+      "site": "example.com/acme/conformance::web/stdlib.go::Home",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/stdlib.go::Mux::mux.HandleFunc#4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/a/shared",
-      "site": "example.com/acme/conformance::web/chi.go::ChiAdmin"
+      "site": "example.com/acme/conformance::web/chi.go::ChiAdmin",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiTwice::shared.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/admin/audit",
-      "site": "example.com/acme/conformance::web/gin.go::Audit"
+      "site": "example.com/acme/conformance::web/gin.go::Audit",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gin.go::RegisterAudit::audit.GET#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/admin/deep/x",
-      "site": "example.com/acme/conformance::web/chi.go::ChiAdmin"
+      "site": "example.com/acme/conformance::web/chi.go::ChiAdmin",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::deepRoutes::r.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/admin/stats",
-      "site": "example.com/acme/conformance::web/chi.go::ChiAdmin"
+      "site": "example.com/acme/conformance::web/chi.go::ChiAdmin",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::adminRoutes::r.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/billing",
-      "site": "example.com/acme/conformance::web/echo.go::Billing"
+      "site": "example.com/acme/conformance::web/echo.go::Billing",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/echo.go::RegisterBilling::g.GET#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/items/{}",
-      "site": "example.com/acme/conformance::web/echo.go::Item"
+      "site": "example.com/acme/conformance::web/echo.go::Item",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/echo.go::EchoRoutes::items.GET#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/users",
-      "site": "example.com/acme/conformance::web/gorilla.go::MuxShow"
+      "site": "example.com/acme/conformance::web/gorilla.go::MuxShow",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::api.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v2/users/{}",
-      "site": "example.com/acme/conformance::web/gorilla.go::MuxShow"
+      "site": "example.com/acme/conformance::web/gorilla.go::MuxShow",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::v2.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/audit",
-      "site": "example.com/acme/conformance::web/chi.go::ChiTeam"
+      "site": "example.com/acme/conformance::web/chi.go::ChiTeam",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiAudit::r.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/b/shared",
-      "site": "example.com/acme/conformance::web/chi.go::ChiAdmin"
+      "site": "example.com/acme/conformance::web/chi.go::ChiAdmin",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiTwice::shared.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/captured",
-      "site": "example.com/acme/conformance::web/gin.go::Show"
+      "site": "example.com/acme/conformance::web/gin.go::Show",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gin.go::GinCaptured::r.GET#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/chain/c",
-      "site": "example.com/acme/conformance::web/gorilla.go::MuxShow"
+      "site": "example.com/acme/conformance::web/gorilla.go::MuxShow",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::(call_expression).HandleFunc#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/files/{}",
-      "site": "example.com/acme/conformance::web/chi.go::ChiFiles"
+      "site": "example.com/acme/conformance::web/chi.go::ChiFiles",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/files/{}",
-      "site": "example.com/acme/conformance::web/gin.go::Serve"
+      "site": "example.com/acme/conformance::web/gin.go::Serve",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gin.go::GinRoutes::r.GET#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/grouped",
-      "site": "example.com/acme/conformance::web/chi.go::ChiPing"
+      "site": "example.com/acme/conformance::web/chi.go::ChiPing",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Get#4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/internal/billing",
-      "site": "example.com/acme/conformance::web/echo.go::Billing"
+      "site": "example.com/acme/conformance::web/echo.go::Billing",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/echo.go::RegisterBilling::g.GET#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/items/{}",
-      "site": "example.com/acme/conformance::web/gorilla.go::MuxShow"
+      "site": "example.com/acme/conformance::web/gorilla.go::MuxShow",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::r.HandleFunc#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/items/{}/tags",
-      "site": "example.com/acme/conformance::web/gorilla.go::MuxShow"
+      "site": "example.com/acme/conformance::web/gorilla.go::MuxShow",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::r.HandleFunc#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/lower",
-      "site": "example.com/acme/conformance::web/chi.go::ChiShow"
+      "site": "example.com/acme/conformance::web/chi.go::ChiShow",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Method#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/method",
-      "site": "example.com/acme/conformance::web/chi.go::ChiShow"
+      "site": "example.com/acme/conformance::web/chi.go::ChiShow",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Method#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/mw/chained",
-      "site": "example.com/acme/conformance::web/gin.go::Show"
+      "site": "example.com/acme/conformance::web/gin.go::Show",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gin.go::GinRoutes::(call_expression).GET#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/nested/audit",
-      "site": "example.com/acme/conformance::web/chi.go::ChiTeam"
+      "site": "example.com/acme/conformance::web/chi.go::ChiTeam",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiAudit::r.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/ops/status",
-      "site": "example.com/acme/conformance::web/gin.go::Status"
+      "site": "example.com/acme/conformance::web/gin.go::Status",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gin.go::GinRoutes::ops.GET#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/passed/loop",
-      "site": "example.com/acme/conformance::web/chi.go::ChiPing"
+      "site": "example.com/acme/conformance::web/chi.go::ChiPing",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::passedLoop::r.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/passed/stats",
-      "site": "example.com/acme/conformance::web/chi.go::ChiAdmin"
+      "site": "example.com/acme/conformance::web/chi.go::ChiAdmin",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::passedStats::r.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/passed/users",
-      "site": "example.com/acme/conformance::web/chi.go::ChiTeam"
+      "site": "example.com/acme/conformance::web/chi.go::ChiTeam",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::passedUsers::r.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/ping",
-      "site": "example.com/acme/conformance::web/chi.go::ChiPing"
+      "site": "example.com/acme/conformance::web/chi.go::ChiPing",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/ping",
-      "site": "example.com/acme/conformance::web/stdlib.go::Ping"
+      "site": "example.com/acme/conformance::web/stdlib.go::Ping",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/stdlib.go::Register::mux.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/plain/ledger",
-      "site": "example.com/acme/conformance::web/stdlib.go::Ledger"
+      "site": "example.com/acme/conformance::web/stdlib.go::Ledger",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/stdlib.go::Mounted::plain.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/returned/k1",
-      "site": "example.com/acme/conformance::web/stdlib.go::Ledger"
+      "site": "example.com/acme/conformance::web/stdlib.go::Ledger",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/stdlib.go::newAPI::api.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/rooms",
-      "site": "example.com/acme/conformance::web/chi.go::ChiIndex"
+      "site": "example.com/acme/conformance::web/chi.go::ChiIndex",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Get#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/rooms/members/{}",
-      "site": "example.com/acme/conformance::web/chi.go::ChiShow"
+      "site": "example.com/acme/conformance::web/chi.go::ChiShow",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Get#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/rooms/teams",
-      "site": "example.com/acme/conformance::web/chi.go::ChiTeam"
+      "site": "example.com/acme/conformance::web/chi.go::ChiTeam",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::teamRoutes::r.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/rooms/teams/{}/members",
-      "site": "example.com/acme/conformance::web/chi.go::ChiTeam"
+      "site": "example.com/acme/conformance::web/chi.go::ChiTeam",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::teamRoutes::r.Get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/static/a",
-      "site": "example.com/acme/conformance::web/stdlib.go::Ledger"
+      "site": "example.com/acme/conformance::web/stdlib.go::Ledger",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/stdlib.go::Mounted::only.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/static/{}",
-      "site": "example.com/acme/conformance::web/echo.go::Wide"
+      "site": "example.com/acme/conformance::web/echo.go::Wide",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/echo.go::EchoRoutes::e.GET#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/sub/a1",
-      "site": "example.com/acme/conformance::web/stdlib.go::Ledger"
+      "site": "example.com/acme/conformance::web/stdlib.go::Ledger",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/stdlib.go::Mounted::sub.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/users",
-      "site": "example.com/acme/conformance::web/chi.go::ChiTeam"
+      "site": "example.com/acme/conformance::web/chi.go::ChiTeam",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::passedUsers::r.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/users/{}",
-      "site": "example.com/acme/conformance::web/stdlib.go::GetUser"
+      "site": "example.com/acme/conformance::web/stdlib.go::GetUser",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/stdlib.go::Mux::mux.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v1/audit",
-      "site": "example.com/acme/conformance::web/gin.go::Audit"
+      "site": "example.com/acme/conformance::web/gin.go::Audit",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gin.go::RegisterAudit::audit.GET#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v1/users/{}",
-      "site": "example.com/acme/conformance::web/gin.go::Show"
+      "site": "example.com/acme/conformance::web/gin.go::Show",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.GET#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v1/users/{}/tags",
-      "site": "example.com/acme/conformance::web/gin.go::Show"
+      "site": "example.com/acme/conformance::web/gin.go::Show",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.Handle#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/api/items/{}",
-      "site": "example.com/acme/conformance::web/echo.go::Item"
+      "site": "example.com/acme/conformance::web/echo.go::Item",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/echo.go::EchoRoutes::items.HEAD#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/items/{}/tags",
-      "site": "example.com/acme/conformance::web/gorilla.go::MuxShow"
+      "site": "example.com/acme/conformance::web/gorilla.go::MuxShow",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::r.HandleFunc#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/probe",
-      "site": "example.com/acme/conformance::web/chi.go::ChiPing"
+      "site": "example.com/acme/conformance::web/chi.go::ChiPing",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Head#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/v1/users/{}",
-      "site": "example.com/acme/conformance::web/gin.go::Show"
+      "site": "example.com/acme/conformance::web/gin.go::Show",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.HEAD#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::OPTIONS::/api/items/{}",
-      "site": "example.com/acme/conformance::web/echo.go::Item"
+      "site": "example.com/acme/conformance::web/echo.go::Item",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/echo.go::EchoRoutes::items.OPTIONS#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::OPTIONS::/probe",
-      "site": "example.com/acme/conformance::web/chi.go::ChiPing"
+      "site": "example.com/acme/conformance::web/chi.go::ChiPing",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Options#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::OPTIONS::/v1/users/{}",
-      "site": "example.com/acme/conformance::web/gin.go::Show"
+      "site": "example.com/acme/conformance::web/gin.go::Show",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.OPTIONS#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/api/items/{}",
-      "site": "example.com/acme/conformance::web/echo.go::Create"
+      "site": "example.com/acme/conformance::web/echo.go::Create",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/echo.go::EchoRoutes::items.PATCH#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/things/{}/patch",
-      "site": "example.com/acme/conformance::web/chi.go::ChiEdit"
+      "site": "example.com/acme/conformance::web/chi.go::ChiEdit",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Patch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/v1/users/{}",
-      "site": "example.com/acme/conformance::web/gin.go::Save"
+      "site": "example.com/acme/conformance::web/gin.go::Save",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.PATCH#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/items",
-      "site": "example.com/acme/conformance::web/echo.go::Create"
+      "site": "example.com/acme/conformance::web/echo.go::Create",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/echo.go::EchoRoutes::items.POST#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/orders",
-      "site": "example.com/acme/conformance::web/gorilla.go::MuxOrder"
+      "site": "example.com/acme/conformance::web/gorilla.go::MuxOrder",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gorilla.go::RegisterOrders::orders.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/items",
-      "site": "example.com/acme/conformance::web/gorilla.go::MuxMake"
+      "site": "example.com/acme/conformance::web/gorilla.go::MuxMake",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::r.HandleFunc#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/lower",
-      "site": "example.com/acme/conformance::web/gorilla.go::MuxMake"
+      "site": "example.com/acme/conformance::web/gorilla.go::MuxMake",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::r.HandleFunc#5"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/method",
-      "site": "example.com/acme/conformance::web/chi.go::ChiMake"
+      "site": "example.com/acme/conformance::web/chi.go::ChiMake",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Method#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/shop/orders",
-      "site": "example.com/acme/conformance::web/gorilla.go::MuxOrder"
+      "site": "example.com/acme/conformance::web/gorilla.go::MuxOrder",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gorilla.go::RegisterOrders::orders.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/things",
-      "site": "example.com/acme/conformance::web/chi.go::ChiMake"
+      "site": "example.com/acme/conformance::web/chi.go::ChiMake",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/users",
-      "site": "example.com/acme/conformance::web/stdlib.go::CreateUser"
+      "site": "example.com/acme/conformance::web/stdlib.go::CreateUser",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/stdlib.go::Mux::mux.HandleFunc#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/v1/users",
-      "site": "example.com/acme/conformance::web/gin.go::Save"
+      "site": "example.com/acme/conformance::web/gin.go::Save",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.POST#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/v1/users/{}/tags",
-      "site": "example.com/acme/conformance::web/gin.go::Save"
+      "site": "example.com/acme/conformance::web/gin.go::Save",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.Handle#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/api/items/{}",
-      "site": "example.com/acme/conformance::web/echo.go::Create"
+      "site": "example.com/acme/conformance::web/echo.go::Create",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/echo.go::EchoRoutes::items.PUT#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/named",
-      "site": "example.com/acme/conformance::web/gorilla.go::MuxShow"
+      "site": "example.com/acme/conformance::web/gorilla.go::MuxShow",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gorilla.go::GorillaRoutes::r.HandleFunc#4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/rooms/members/{}",
-      "site": "example.com/acme/conformance::web/chi.go::ChiEdit"
+      "site": "example.com/acme/conformance::web/chi.go::ChiEdit",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Put#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/things/{}",
-      "site": "example.com/acme/conformance::web/chi.go::ChiEdit"
+      "site": "example.com/acme/conformance::web/chi.go::ChiEdit",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Put#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/v1/users/{}",
-      "site": "example.com/acme/conformance::web/gin.go::Save"
+      "site": "example.com/acme/conformance::web/gin.go::Save",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/gin.go::GinRoutes::users.PUT#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::TRACE::/probe",
-      "site": "example.com/acme/conformance::web/chi.go::ChiPing"
+      "site": "example.com/acme/conformance::web/chi.go::ChiPing",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "go",
+          "at": "example.com/acme/conformance::web/chi.go::ChiRoutes::r.Trace#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/acme/billing",
-      "site": "example.com/acme/conformance::billing/go.mod"
+      "site": "example.com/acme/conformance::billing/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/acme/billing",
+          "at": "example.com/acme/conformance::billing/go.mod"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/acme/billing",
-      "site": "example.com/acme/conformance::forks/billing/go.mod"
+      "site": "example.com/acme/conformance::forks/billing/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/acme/billing",
+          "at": "example.com/acme/conformance::forks/billing/go.mod"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/acme/legacy",
-      "site": "example.com/acme/conformance::legacy/go.mod"
+      "site": "example.com/acme/conformance::legacy/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/acme/legacy",
+          "at": "example.com/acme/conformance::legacy/go.mod"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/acme/shop",
-      "site": "example.com/acme/conformance::go.mod"
+      "site": "example.com/acme/conformance::go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/acme/shop",
+          "at": "example.com/acme/conformance::go.mod"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/acme/worker",
-      "site": "example.com/acme/conformance::worker/go.mod"
+      "site": "example.com/acme/conformance::worker/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/acme/worker",
+          "at": "example.com/acme/conformance::worker/go.mod"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "http::GET::/env/get",
       "site": "example.com/acme/conformance::client/env.go::FromEnv::http.Get#0",
-      "via": "env:API_URL"
+      "via": "env:API_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/env.go::FromEnv::http.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/env/lookup",
       "site": "example.com/acme/conformance::client/env.go::FromLookup::(call_expression).Get#0",
-      "via": "env:BILLING_URL"
+      "via": "env:BILLING_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/acme/conformance::client/env.go::FromLookup::(call_expression).Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v1/items",
       "site": "example.com/acme/conformance::client/fields.go::Billing.Items::(call_expression).Get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/acme/conformance::client/fields.go::Billing.Items::(call_expression).Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/entries",
       "site": "example.com/acme/conformance::client/fields.go::Ledger.Entries::(call_expression).Get#0",
-      "via": "host:ledger.example.com"
+      "via": "host:ledger.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/acme/conformance::client/fields.go::Ledger.Entries::(call_expression).Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/fields.go::Mirror.Sync::(call_expression).Get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/acme/conformance::client/fields.go::Mirror.Sync::(call_expression).Get#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/fields.go::Pair.Left::(call_expression).Get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/acme/conformance::client/fields.go::Pair.Left::(call_expression).Get#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/fields.go::Pool.Lease::(call_expression).Get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/acme/conformance::client/fields.go::Pool.Lease::(call_expression).Get#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/fields.go::Proxy.Forward::(call_expression).Get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/acme/conformance::client/fields.go::Proxy.Forward::(call_expression).Get#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/fields.go::Queue.Push::(call_expression).Post#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Post",
+          "at": "example.com/acme/conformance::client/fields.go::Queue.Push::(call_expression).Post#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/fields.go::Relay.Send::(call_expression).Post#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Post",
+          "at": "example.com/acme/conformance::client/fields.go::Relay.Send::(call_expression).Post#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/fields.go::Unset.Idle::(call_expression).Get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/acme/conformance::client/fields.go::Unset.Idle::(call_expression).Get#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/on-client",
       "site": "example.com/acme/conformance::client/net.go::Clients::c.Get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "c.Get",
+          "at": "example.com/acme/conformance::client/net.go::Clients::c.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/on-client",
       "site": "example.com/acme/conformance::client/net.go::Clients::c.Head#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "c.Head",
+          "at": "example.com/acme/conformance::client/net.go::Clients::c.Head#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/on-client",
       "site": "example.com/acme/conformance::client/net.go::Clients::c.Post#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "c.Post",
+          "at": "example.com/acme/conformance::client/net.go::Clients::c.Post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/on-client",
       "site": "example.com/acme/conformance::client/net.go::Clients::c.PostForm#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "c.PostForm",
+          "at": "example.com/acme/conformance::client/net.go::Clients::c.PostForm#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/on-default",
       "site": "example.com/acme/conformance::client/net.go::Clients::http.DefaultClient.Get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.DefaultClient.Get",
+          "at": "example.com/acme/conformance::client/net.go::Clients::http.DefaultClient.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/on-local",
       "site": "example.com/acme/conformance::client/net.go::Clients::local.Get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "local.Get",
+          "at": "example.com/acme/conformance::client/net.go::Clients::local.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/pad/{}",
       "site": "example.com/acme/conformance::client/net.go::Formats::http.Get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Formats::http.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/prec/{}",
       "site": "example.com/acme/conformance::client/net.go::Formats::http.Get#1",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Formats::http.Get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/num/{}",
       "site": "example.com/acme/conformance::client/net.go::Formats::http.Get#2",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Formats::http.Get#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v2/items/7",
       "site": "example.com/acme/conformance::client/net.go::Formats::http.Get#3",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Formats::http.Get#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/plain/ab/{}",
       "site": "example.com/acme/conformance::client/net.go::Formats::http.Get#4",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Formats::http.Get#4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/health",
       "site": "example.com/acme/conformance::client/net.go::Package::http.Get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Package::http.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/ping",
       "site": "example.com/acme/conformance::client/net.go::Package::http.Head#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Head",
+          "at": "example.com/acme/conformance::client/net.go::Package::http.Head#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/items",
       "site": "example.com/acme/conformance::client/net.go::Package::http.Post#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Post",
+          "at": "example.com/acme/conformance::client/net.go::Package::http.Post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/forms",
       "site": "example.com/acme/conformance::client/net.go::Package::http.PostForm#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.PostForm",
+          "at": "example.com/acme/conformance::client/net.go::Package::http.PostForm#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/req/get",
       "site": "example.com/acme/conformance::client/net.go::Requests::http.NewRequest#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.NewRequest",
+          "at": "example.com/acme/conformance::client/net.go::Requests::http.NewRequest#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/req/post",
       "site": "example.com/acme/conformance::client/net.go::Requests::http.NewRequest#1",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.NewRequest",
+          "at": "example.com/acme/conformance::client/net.go::Requests::http.NewRequest#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/req/delete",
       "site": "example.com/acme/conformance::client/net.go::Requests::http.NewRequestWithContext#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.NewRequestWithContext",
+          "at": "example.com/acme/conformance::client/net.go::Requests::http.NewRequestWithContext#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/net.go::Requests::http.NewRequestWithContext#1",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.NewRequestWithContext",
+          "at": "example.com/acme/conformance::client/net.go::Requests::http.NewRequestWithContext#1"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/net.go::Unresolved::http.Get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Unresolved::http.Get#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/net.go::Unresolved::http.Get#1",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Unresolved::http.Get#1"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/net.go::Unresolved::http.Get#2",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Unresolved::http.Get#2"
+        }
+      ]
     },
     {
       "contract": "http::GET::/raw",
       "site": "example.com/acme/conformance::client/net.go::Urls::http.Get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Urls::http.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/users/{}",
       "site": "example.com/acme/conformance::client/net.go::Urls::http.Get#1",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Urls::http.Get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/users/{}/orders",
       "site": "example.com/acme/conformance::client/net.go::Urls::http.Get#2",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Urls::http.Get#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/search/{}",
       "site": "example.com/acme/conformance::client/net.go::Urls::http.Get#3",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Urls::http.Get#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::client/net.go::Urls::http.Get#4",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Urls::http.Get#4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/users/{}",
       "site": "example.com/acme/conformance::client/net.go::Urls::http.Get#5",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Urls::http.Get#5"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v2/teams",
       "site": "example.com/acme/conformance::client/net.go::Urls::http.Get#6",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Urls::http.Get#6"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/net.go::Urls::http.Get#7",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Urls::http.Get#7"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/net.go::Urls::http.Get#8",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Urls::http.Get#8"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/net.go::Urls::http.Get#9",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Urls::http.Get#9"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/net.go::Written::http.Get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Written::http.Get#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/net.go::Written::http.Get#1",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Written::http.Get#1"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/net.go::Written::http.Get#2",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Written::http.Get#2"
+        }
+      ]
     },
     {
       "contract": "http::GET::/stable",
       "site": "example.com/acme/conformance::client/net.go::Written::http.Get#3",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/conformance::client/net.go::Written::http.Get#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/from-b",
       "site": "example.com/acme/conformance::client/rest.go::Factory::(call_expression).Get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/acme/conformance::client/rest.go::Factory::(call_expression).Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/from-a",
       "site": "example.com/acme/conformance::client/rest.go::Factory::(call_expression).Get#1",
-      "via": "host:a.example.com"
+      "via": "host:a.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/acme/conformance::client/rest.go::Factory::(call_expression).Get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/rest.go::Gateway.Items::(call_expression).Get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/acme/conformance::client/rest.go::Gateway.Items::(call_expression).Get#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/plain",
       "site": "example.com/acme/conformance::client/rest.go::Gateway.Items::g.plain.Get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "g.plain.Get",
+          "at": "example.com/acme/conformance::client/rest.go::Gateway.Items::g.plain.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/rest.go::Mixed::fetchBase#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetchBase",
+          "at": "example.com/acme/conformance::client/rest.go::Mixed::fetchBase#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/rest.go::Mixed::fetchBase#1",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetchBase",
+          "at": "example.com/acme/conformance::client/rest.go::Mixed::fetchBase#1"
+        }
+      ]
     },
     {
       "contract": "http::DELETE::/invoices/1",
       "site": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Delete#0",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Delete",
+          "at": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Delete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/executed",
       "site": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Execute#0",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Execute",
+          "at": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Execute#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/executed",
       "site": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Execute#1",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Execute",
+          "at": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Execute#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/invoices",
       "site": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Get#0",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/absolute",
       "site": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Get#1",
-      "via": "host:other.example.com"
+      "via": "host:other.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/invoices",
       "site": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Head#0",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Head",
+          "at": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Head#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::OPTIONS::/invoices",
       "site": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Options#0",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Options",
+          "at": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Options#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/invoices/1",
       "site": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Patch#0",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Patch",
+          "at": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Patch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/invoices",
       "site": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Post#0",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Post",
+          "at": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/invoices/1",
       "site": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Put#0",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Put",
+          "at": "example.com/acme/conformance::client/rest.go::Rest::(call_expression).Put#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/stored",
       "site": "example.com/acme/conformance::client/rest.go::Rest::req.Get#0",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "req.Get",
+          "at": "example.com/acme/conformance::client/rest.go::Rest::req.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/returned",
       "site": "example.com/acme/conformance::client/rest.go::Returned::(call_expression).Get#0",
-      "via": "host:returned.example.com"
+      "via": "host:returned.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/acme/conformance::client/rest.go::Returned::(call_expression).Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/rest.go::Reused::(call_expression).Get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/acme/conformance::client/rest.go::Reused::(call_expression).Get#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/entries",
       "site": "example.com/acme/conformance::client/rest.go::Separate::(call_expression).Get#0",
-      "via": "host:ledger.example.com"
+      "via": "host:ledger.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/acme/conformance::client/rest.go::Separate::(call_expression).Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/plain",
       "site": "example.com/acme/conformance::client/rest.go::Separate::(call_expression).Get#1",
-      "via": "host:bare.example.com"
+      "via": "host:bare.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/acme/conformance::client/rest.go::Separate::(call_expression).Get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/rest.go::Typed::(call_expression).Get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/acme/conformance::client/rest.go::Typed::(call_expression).Get#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::client/rest.go::Typed::r.Get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "r.Get",
+          "at": "example.com/acme/conformance::client/rest.go::Typed::r.Get#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/wrapped-rest",
       "site": "example.com/acme/conformance::client/rest.go::Wrapper::fetchJSON#0",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetchJSON",
+          "at": "example.com/acme/conformance::client/rest.go::Wrapper::fetchJSON#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/cycle",
       "site": "example.com/acme/conformance::client/wrappers.go::Cycle::ping#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "ping",
+          "at": "example.com/acme/conformance::client/wrappers.go::Cycle::ping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/wrapped",
       "site": "example.com/acme/conformance::client/wrappers.go::Wrapped::get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "get",
+          "at": "example.com/acme/conformance::client/wrappers.go::Wrapped::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/",
       "site": "example.com/acme/conformance::client/wrappers.go::Wrapped::get#1",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "get",
+          "at": "example.com/acme/conformance::client/wrappers.go::Wrapped::get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/users/42",
       "site": "example.com/acme/conformance::client/wrappers.go::Wrapped::getUser#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "getUser",
+          "at": "example.com/acme/conformance::client/wrappers.go::Wrapped::getUser#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/wrapped/put",
       "site": "example.com/acme/conformance::client/wrappers.go::Wrapped::send#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "send",
+          "at": "example.com/acme/conformance::client/wrappers.go::Wrapped::send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/",
       "site": "example.com/acme/conformance::client/wrappers.go::pong::ping#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "ping",
+          "at": "example.com/acme/conformance::client/wrappers.go::pong::ping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/acme/billing",
       "site": "example.com/acme/conformance::go.mod::require::example.com/acme/billing",
-      "via": "path forks/billing/go.mod"
+      "via": "path forks/billing/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "example.com/acme/billing",
+          "at": "example.com/acme/conformance::go.mod::require::example.com/acme/billing"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/acme/ledger",
       "site": "example.com/acme/conformance::go.mod::require::example.com/acme/ledger",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "example.com/acme/ledger",
+          "at": "example.com/acme/conformance::go.mod::require::example.com/acme/ledger"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::payments",
       "site": "example.com/acme/conformance::messages/confluent.go::ConfluentConsume",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "c.Subscribe",
+          "at": "example.com/acme/conformance::messages/confluent.go::ConfluentConsume::c.Subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::refunds.eu",
       "site": "example.com/acme/conformance::messages/confluent.go::ConfluentConsume",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "c.SubscribeTopics",
+          "at": "example.com/acme/conformance::messages/confluent.go::ConfluentConsume::c.SubscribeTopics#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::retries",
       "site": "example.com/acme/conformance::messages/confluent.go::ConfluentConsume",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "c.SubscribeTopics",
+          "at": "example.com/acme/conformance::messages/confluent.go::ConfluentConsume::c.SubscribeTopics#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka",
       "site": "example.com/acme/conformance::messages/confluent.go::ConfluentPattern",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "c.SubscribeTopics",
+          "at": "example.com/acme/conformance::messages/confluent.go::ConfluentPattern::c.SubscribeTopics#0"
+        }
+      ]
     },
     {
       "contract": "channel::sqs::reports",
       "site": "example.com/acme/conformance::messages/queues.go::SqsConsume",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "example.com/acme/conformance::messages/queues.go::SqsConsume"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::tasks",
       "site": "example.com/acme/conformance::messages/queues.go::SqsConsume",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "example.com/acme/conformance::messages/queues.go::SqsConsume"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::audit",
       "site": "example.com/acme/conformance::messages/rabbit.go::Audit",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "ch.Consume",
+          "at": "example.com/acme/conformance::messages/rabbit.go::Audit::ch.Consume#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::jobs",
       "site": "example.com/acme/conformance::messages/rabbit.go::WorkJobs",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "ch.Consume",
+          "at": "example.com/acme/conformance::messages/rabbit.go::WorkJobs::ch.Consume#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::refunds.eu",
       "site": "example.com/acme/conformance::messages/sarama.go::SaramaPartition",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.ConsumePartition",
+          "at": "example.com/acme/conformance::messages/sarama.go::SaramaPartition::consumer.ConsumePartition#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::invoices",
       "site": "example.com/acme/conformance::messages/sarama.go::orderHandler.ConsumeClaim",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "group.Consume",
+          "at": "example.com/acme/conformance::messages/sarama.go::SaramaGroup::group.Consume#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders",
       "site": "example.com/acme/conformance::messages/sarama.go::orderHandler.ConsumeClaim",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "group.Consume",
+          "at": "example.com/acme/conformance::messages/sarama.go::SaramaGroup::group.Consume#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::payments",
       "site": "example.com/acme/conformance::messages/sarama.go::orderHandler.ConsumeClaim",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "group.Consume",
+          "at": "example.com/acme/conformance::messages/sarama.go::SaramaGroup::group.Consume#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders",
       "site": "example.com/acme/conformance::messages/segmentio.go::ConsumeOrders",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "kafka.NewReader",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ConsumeOrders::kafka.NewReader#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::invoices",
       "site": "example.com/acme/conformance::messages/segmentio.go::ConsumeRefunds",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "kafka.NewReader",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ConsumeRefunds::kafka.NewReader#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::refunds.eu",
       "site": "example.com/acme/conformance::messages/segmentio.go::ConsumeRefunds",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "kafka.NewReader",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ConsumeRefunds::kafka.NewReader#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::retries",
       "site": "example.com/acme/conformance::messages/segmentio.go::ConsumeRefunds",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "kafka.NewReader",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ConsumeRefunds::kafka.NewReader#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka",
       "site": "example.com/acme/conformance::messages/segmentio.go::ConsumeUnknown",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "kafka.NewReader",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ConsumeUnknown::kafka.NewReader#0"
+        }
+      ]
     },
     {
       "contract": "channel::redis::orders",
       "site": "example.com/acme/conformance::messages/streams.go::RedisConsume",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "rdb.XReadGroup",
+          "at": "example.com/acme/conformance::messages/streams.go::RedisConsume::rdb.XReadGroup#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::payments",
       "site": "example.com/acme/conformance::messages/streams.go::RedisConsume",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "rdb.XReadGroup",
+          "at": "example.com/acme/conformance::messages/streams.go::RedisConsume::rdb.XReadGroup#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::orders.created",
       "site": "example.com/acme/conformance::messages/subjects.go::NatsSubscribe.nats orders.created",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "nc.Subscribe",
+          "at": "example.com/acme/conformance::messages/subjects.go::NatsSubscribe::nc.Subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::audit.>",
       "site": "example.com/acme/conformance::messages/subjects.go::auditor.onAudit",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "nc.Subscribe",
+          "at": "example.com/acme/conformance::messages/subjects.go::NatsSubscribe::nc.Subscribe#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::orders.*",
       "site": "example.com/acme/conformance::messages/subjects.go::onOrder",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "nc.QueueSubscribe",
+          "at": "example.com/acme/conformance::messages/subjects.go::NatsSubscribe::nc.QueueSubscribe#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "bindings": [

@@ -1018,19 +1018,67 @@
   "providers": [
     {
       "contract": "channel::kafka::orders.created",
-      "site": "example.com/chain/gateway::src/checkout.ts::createOrder::publish#0"
+      "site": "example.com/chain/gateway::src/checkout.ts::createOrder::publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "publish",
+          "at": "example.com/chain/gateway::src/checkout.ts::createOrder::publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/api/orders/{}",
-      "site": "example.com/chain/gateway::src/orders.ts::cancelOrder"
+      "site": "example.com/chain/gateway::src/orders.ts::cancelOrder",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/chain/gateway::src/routes.ts::api.delete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/carriers",
-      "site": "example.com/chain/gateway::docs/api-contract.yaml::GET /api/carriers"
+      "site": "example.com/chain/gateway::docs/api-contract.yaml::GET /api/carriers",
+      "marks": [
+        {
+          "origin": "openapi-operation",
+          "variant": "literal",
+          "detail": "GET /api/carriers",
+          "at": "example.com/chain/gateway::docs/api-contract.yaml::GET /api/carriers"
+        },
+        {
+          "origin": "handler",
+          "variant": "absent",
+          "detail": "",
+          "at": "example.com/chain/gateway::docs/api-contract.yaml::GET /api/carriers"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "http::GET::/api/generated",
-      "site": "example.com/chain/gateway::generated/openapi.yaml::GET /api/generated"
+      "site": "example.com/chain/gateway::generated/openapi.yaml::GET /api/generated",
+      "marks": [
+        {
+          "origin": "openapi-operation",
+          "variant": "literal",
+          "detail": "GET /api/generated",
+          "at": "example.com/chain/gateway::generated/openapi.yaml::GET /api/generated"
+        },
+        {
+          "origin": "handler",
+          "variant": "absent",
+          "detail": "",
+          "at": "example.com/chain/gateway::generated/openapi.yaml::GET /api/generated"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "http::GET::/api/health",
@@ -1043,7 +1091,16 @@
         "scalars": [
           ""
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/chain/gateway::src/server.ts::app.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/inventory/{}",
@@ -1069,7 +1126,16 @@
           "reserved",
           "warehouse"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/chain/gateway::src/inventory.ts::api.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/inventory/{}/image",
@@ -1087,7 +1153,16 @@
         "scalars": [
           "url"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/chain/gateway::src/inventory.ts::api.get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/inventory/{}/price",
@@ -1104,7 +1179,16 @@
           "amount",
           "currency"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/chain/gateway::src/inventory.ts::api.get#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders",
@@ -1124,7 +1208,22 @@
         "scalars": [
           "[].id"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/chain/gateway::src/routes.ts::api.get#0"
+        },
+        {
+          "origin": "openapi-operation",
+          "variant": "literal",
+          "detail": "GET /api/orders",
+          "at": "example.com/chain/gateway::openapi.yaml::GET /api/orders"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/ping",
@@ -1139,7 +1238,16 @@
         "scalars": [
           "ok"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/chain/gateway::src/ping.ts::api.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/shelves",
@@ -1157,7 +1265,16 @@
         "scalars": [
           "count"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/chain/gateway::src/shelves.ts::api.get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/shelves/{}",
@@ -1178,15 +1295,54 @@
           "reserved",
           "warehouse"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/chain/gateway::src/shelves.ts::api.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/shipments/{}",
-      "site": "example.com/chain/gateway::openapi.yaml::GET /api/shipments/{}"
+      "site": "example.com/chain/gateway::openapi.yaml::GET /api/shipments/{}",
+      "marks": [
+        {
+          "origin": "openapi-operation",
+          "variant": "literal",
+          "detail": "GET /api/shipments/{}",
+          "at": "example.com/chain/gateway::openapi.yaml::GET /api/shipments/{}"
+        },
+        {
+          "origin": "openapi-operation",
+          "variant": "literal",
+          "detail": "GET /api/shipments/{}",
+          "at": "example.com/chain/gateway::orders.openapi.json::GET /api/shipments/{}"
+        },
+        {
+          "origin": "handler",
+          "variant": "absent",
+          "detail": "",
+          "at": "example.com/chain/gateway::openapi.yaml::GET /api/shipments/{}"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "http::POST::/api/events",
-      "site": "example.com/chain/gateway::src/routes.ts::POST /api/events"
+      "site": "example.com/chain/gateway::src/routes.ts::POST /api/events",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/chain/gateway::src/routes.ts::api.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/inventory",
@@ -1204,42 +1360,114 @@
         "scalars": [
           "saved"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/chain/gateway::src/inventory.ts::api.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/api/orders/{}",
-      "site": "example.com/chain/gateway::src/checkout.ts::createOrder"
+      "site": "example.com/chain/gateway::src/checkout.ts::createOrder",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/chain/gateway::src/routes.ts::api.put#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::postgres::orders",
-      "site": "example.com/chain/gateway::src/orders.ts::cancelOrder"
+      "site": "example.com/chain/gateway::src/orders.ts::cancelOrder",
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "orders",
+          "at": "example.com/chain/gateway::src/orders.ts::cancelOrder"
+        }
+      ],
+      "level": "declared"
     }
   ],
   "consumers": [
     {
       "contract": "package::npm::@chain/contracts",
       "site": "example.com/chain/gateway::package.json::dependencies::@chain/contracts",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@chain/contracts",
+          "at": "example.com/chain/gateway::package.json::dependencies::@chain/contracts"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/products/{}",
       "site": "example.com/chain/gateway::src/checkout.ts::createOrder::productOf#0",
-      "via": "host:catalog.example.com"
+      "via": "host:catalog.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "productOf",
+          "at": "example.com/chain/gateway::src/checkout.ts::createOrder::productOf#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/products/{}",
       "site": "example.com/chain/gateway::src/orders.ts::listOrders::productOf#0",
-      "via": "host:catalog.example.com"
+      "via": "host:catalog.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "productOf",
+          "at": "example.com/chain/gateway::src/orders.ts::listOrders::productOf#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@chain/contracts",
       "site": "example.com/chain/gateway::src/shelves.ts::GET /api/shelves/{}::(value)SHELF#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@chain/contracts",
+          "at": "example.com/chain/gateway::src/shelves.ts::GET /api/shelves/{}::(value)SHELF#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@chain/contracts",
       "site": "example.com/chain/gateway::src/shelves.ts::GET /api/shelves::(value)LIMITS#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@chain/contracts",
+          "at": "example.com/chain/gateway::src/shelves.ts::GET /api/shelves::(value)LIMITS#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "documents": [

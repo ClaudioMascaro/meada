@@ -271,37 +271,100 @@
   "providers": [
     {
       "contract": "channel::sqs::orders",
-      "site": "example.com/provision/app::src/producer.ts::enqueueOrder::SendMessageCommand#0"
+      "site": "example.com/provision/app::src/producer.ts::enqueueOrder::SendMessageCommand#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "SendMessageCommand",
+          "at": "example.com/provision/app::src/producer.ts::enqueueOrder::SendMessageCommand#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::refunds",
-      "site": "example.com/provision/app::src/producer.ts::enqueueRefund::enqueue#0"
+      "site": "example.com/provision/app::src/producer.ts::enqueueRefund::enqueue#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "enqueue",
+          "at": "example.com/provision/app::src/producer.ts::enqueueRefund::enqueue#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::s3::archive",
-      "site": "example.com/provision/app::src/producer.ts::enqueueOrder"
+      "site": "example.com/provision/app::src/producer.ts::enqueueOrder",
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "archive",
+          "at": "example.com/provision/app::src/producer.ts::enqueueOrder"
+        }
+      ],
+      "level": "declared"
     }
   ],
   "consumers": [
     {
       "contract": "resource::postgres::archive",
       "site": "example.com/provision/app",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "archive",
+          "at": "example.com/provision/app"
+        }
+      ],
+      "level": "declared"
     },
     {
       "contract": "resource::s3::archive",
       "site": "example.com/provision/app",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "archive",
+          "at": "example.com/provision/app"
+        }
+      ],
+      "level": "declared"
     },
     {
       "contract": "channel::sqs::orders",
       "site": "example.com/provision/app::src/consumer.ts::drain",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "ReceiveMessageCommand",
+          "at": "example.com/provision/app::src/consumer.ts::drain::ReceiveMessageCommand#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::refunds",
       "site": "example.com/provision/app::src/consumer.ts::handleRefund",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "Consumer.create",
+          "at": "example.com/provision/app::src/consumer.ts::startRefunds::Consumer.create#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "communities": [

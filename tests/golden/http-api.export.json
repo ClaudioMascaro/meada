@@ -253,11 +253,35 @@
   "providers": [
     {
       "contract": "http::DELETE::/api/users/{}",
-      "site": "example.com/acme/api::app/api/users/[id]/route.ts::DELETE"
+      "site": "example.com/acme/api::app/api/users/[id]/route.ts::DELETE",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/acme/api::app/api/users/[id]/route.ts::DELETE"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/health",
-      "site": "example.com/acme/api::app/api/health/route.js"
+      "site": "example.com/acme/api::app/api/health/route.js",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/acme/api::app/api/health/route.js"
+        },
+        {
+          "origin": "handler",
+          "variant": "absent",
+          "detail": "",
+          "at": "example.com/acme/api::app/api/health/route.js"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "http::GET::/api/reports/{}",
@@ -272,7 +296,16 @@
         "open": [
           "[]"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/acme/api::app/(admin)/api/reports/[...slug]/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/users",
@@ -285,7 +318,16 @@
         "open": [
           ""
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/acme/api::app/api/users/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/users/{}",
@@ -298,7 +340,16 @@
         "open": [
           ""
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/acme/api::app/api/users/[id]/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/users",
@@ -311,7 +362,16 @@
         "open": [
           ""
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/acme/api::app/api/users/route.ts::POST"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

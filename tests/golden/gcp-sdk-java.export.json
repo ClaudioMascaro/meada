@@ -376,28 +376,73 @@
   "providers": [
     {
       "contract": "channel::pubsub::orders-java",
-      "site": "local/gcp-sdk-java::Worker.java::Worker.send()::publisher.publish#0"
+      "site": "local/gcp-sdk-java::Worker.java::Worker.send()::publisher.publish#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-java::Worker.java::Worker.send()::publisher.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcs::uploads-java",
-      "site": "local/gcp-sdk-java::Worker.java::Worker.storage()::storage.create#0"
+      "site": "local/gcp-sdk-java::Worker.java::Worker.storage()::storage.create#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-java::Worker.java::Worker.storage()::storage.create#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "channel::pubsub::subscriptions/orders-java",
       "site": "local/gcp-sdk-java::Worker.java::Worker.receive()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-java::Worker.java::Worker.receive()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcs::uploads-java",
       "site": "local/gcp-sdk-java::Worker.java::Worker.storage()::storage.readAllBytes#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-java::Worker.java::Worker.storage()::storage.readAllBytes#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager::token-java",
       "site": "local/gcp-sdk-java::Worker.java::Worker.token()::secrets.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-java::Worker.java::Worker.token()::secrets.accessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "links": [

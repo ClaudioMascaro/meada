@@ -229,7 +229,16 @@
   "providers": [
     {
       "contract": "package::swiftpm::Kit",
-      "site": "example.com/swift/kit::Package.swift"
+      "site": "example.com/swift/kit::Package.swift",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "Kit",
+          "at": "example.com/swift/kit::Package.swift"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

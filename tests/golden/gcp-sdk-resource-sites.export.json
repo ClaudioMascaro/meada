@@ -179,22 +179,58 @@
     {
       "contract": "resource::gcs::double-reads",
       "site": "local/gcp-sdk-resource-sites::reads.ts::readTwice::(call_expression).download#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-resource-sites::reads.ts::readTwice::(call_expression).download#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcs::double-reads",
       "site": "local/gcp-sdk-resource-sites::reads.ts::readTwice::(call_expression).download#1",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-resource-sites::reads.ts::readTwice::(call_expression).download#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager::double-token",
       "site": "local/gcp-sdk-resource-sites::reads.ts::readTwice::secrets.accessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-resource-sites::reads.ts::readTwice::secrets.accessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager::double-token",
       "site": "local/gcp-sdk-resource-sites::reads.ts::readTwice::secrets.accessSecretVersion#1",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-resource-sites::reads.ts::readTwice::secrets.accessSecretVersion#1"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "communities": [

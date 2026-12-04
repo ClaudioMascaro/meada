@@ -148,12 +148,35 @@
   "providers": [
     {
       "contract": "channel::sqs",
-      "site": "example.com/acme/sam::outside.ts::outside::SendMessageCommand#0"
+      "site": "example.com/acme/sam::outside.ts::outside::SendMessageCommand#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "SendMessageCommand",
+          "at": "example.com/acme/sam::outside.ts::outside::SendMessageCommand#0"
+        }
+      ]
     },
     {
       "contract": "channel::sqs::orders",
       "site": "example.com/acme/sam::worker/send.ts::dispatch::SendMessageCommand#0",
-      "via": "workload:example.com/acme/sam::template.yaml::Worker (root template.yaml), env:QUEUE_NAME"
+      "via": "workload:example.com/acme/sam::template.yaml::Worker (root template.yaml), env:QUEUE_NAME",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "SendMessageCommand",
+          "at": "example.com/acme/sam::worker/send.ts::dispatch::SendMessageCommand#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:example.com/acme/sam::template.yaml::Worker (root template.yaml), env:QUEUE_NAME",
+          "at": "example.com/acme/sam::worker/send.ts::dispatch::SendMessageCommand#0"
+        }
+      ],
+      "level": "inferred"
     }
   ],
   "consumers": [],

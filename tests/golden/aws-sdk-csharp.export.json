@@ -143,19 +143,44 @@
     {
       "contract": "channel::sns",
       "site": "local/aws-sdk-csharp::Sends.cs::Sends.Use()::sns.PublishAsync#0",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-csharp::Sends.cs::Sends.Use()::sns.PublishAsync#0"
+        }
+      ]
     },
     {
       "contract": "channel::sns",
       "site": "local/aws-sdk-csharp::Sends.cs::Sends.Use()::sns.PublishAsync#1",
-      "via": "env:NAMED_TOPIC"
+      "via": "env:NAMED_TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-csharp::Sends.cs::Sends.Use()::sns.PublishAsync#1"
+        }
+      ]
     }
   ],
   "consumers": [
     {
       "contract": "resource::secretsmanager::orders/token",
       "site": "local/aws-sdk-csharp::Sends.cs::Sends.Use()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-csharp::Sends.cs::Sends.Use()"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "links": []

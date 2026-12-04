@@ -601,42 +601,114 @@
   "providers": [
     {
       "contract": "channel::eventhubs::events-java",
-      "site": "local/azure-sdk-java::Worker.java::Worker.sendEvents()::(method_invocation).send#0"
+      "site": "local/azure-sdk-java::Worker.java::Worker.sendEvents()::(method_invocation).send#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-java::Worker.java::Worker.sendEvents()::(method_invocation).send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-java",
-      "site": "local/azure-sdk-java::Worker.java::Worker.send()::(method_invocation).sendMessage#0"
+      "site": "local/azure-sdk-java::Worker.java::Worker.send()::(method_invocation).sendMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-java::Worker.java::Worker.send()::(method_invocation).sendMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-java",
-      "site": "local/azure-sdk-java::Worker.java::Worker.write()::(method_invocation).upload#0"
+      "site": "local/azure-sdk-java::Worker.java::Worker.write()::(method_invocation).upload#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-java::Worker.java::Worker.write()::(method_invocation).upload#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "resource::azureblob::uploads-java",
       "site": "local/azure-sdk-java::Worker.java::Worker.read()::(method_invocation).downloadContent#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-java::Worker.java::Worker.read()::(method_invocation).downloadContent#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-java",
       "site": "local/azure-sdk-java::Worker.java::Worker.receive()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-java::Worker.java::Worker.receive()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::events-java",
       "site": "local/azure-sdk-java::Worker.java::Worker.receiveEvents()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-java::Worker.java::Worker.receiveEvents()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault::token-java",
       "site": "local/azure-sdk-java::Worker.java::Worker.secret()::(method_invocation).getSecret#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-java::Worker.java::Worker.secret()::(method_invocation).getSecret#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:orders-java/audit",
       "site": "local/azure-sdk-java::Worker.java::Worker.subscribe()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-java::Worker.java::Worker.subscribe()"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "links": [

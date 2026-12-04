@@ -7866,570 +7866,1666 @@
   "providers": [
     {
       "contract": "channel::amqp::fanout",
-      "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.RabbitFanOut.Announce()::channel.BasicPublishAsync#0"
+      "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.RabbitFanOut.Announce()::channel.BasicPublishAsync#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "channel.BasicPublishAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.RabbitFanOut.Announce()::channel.BasicPublishAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::refunds",
-      "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RabbitInvoicing.Refund()::_channel.BasicPublishAsync#0"
+      "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RabbitInvoicing.Refund()::_channel.BasicPublishAsync#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "_channel.BasicPublishAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RabbitInvoicing.Refund()::_channel.BasicPublishAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka",
-      "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaSales.Dynamic()::_producer.Produce#0"
+      "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaSales.Dynamic()::_producer.Produce#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "_producer.Produce",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaSales.Dynamic()::_producer.Produce#0"
+        }
+      ]
     },
     {
       "contract": "channel::kafka::orders.created",
-      "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaSales.Created()::_producer.Produce#0"
+      "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaSales.Created()::_producer.Produce#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "_producer.Produce",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaSales.Created()::_producer.Produce#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.paid",
-      "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaSales.Paid()::_producer.ProduceAsync#0"
+      "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaSales.Paid()::_producer.ProduceAsync#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "_producer.ProduceAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaSales.Paid()::_producer.ProduceAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::delivery.eu.tracked",
-      "site": "example.com/acme/conformance::src/Acme.Api/Channels.Nats.cs::Acme.Api.Channels.NatsDelivery.Track(byte[])::_connection.Publish#0"
+      "site": "example.com/acme/conformance::src/Acme.Api/Channels.Nats.cs::Acme.Api.Channels.NatsDelivery.Track(byte[])::_connection.Publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "_connection.Publish",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.Nats.cs::Acme.Api.Channels.NatsDelivery.Track(byte[])::_connection.Publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::audits",
-      "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RedisAudits.Record()::db.StreamAddAsync#0"
+      "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RedisAudits.Record()::db.StreamAddAsync#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "db.StreamAddAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RedisAudits.Record()::db.StreamAddAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
-      "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Constructed(ServiceBusMessage)::_constructed.SendMessageAsync#0"
+      "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Constructed(ServiceBusMessage)::_constructed.SendMessageAsync#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "_constructed.SendMessageAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Constructed(ServiceBusMessage)::_constructed.SendMessageAsync#0"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
-      "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Replaced(ServiceBusMessage)::_replaced.SendMessageAsync#0"
+      "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Replaced(ServiceBusMessage)::_replaced.SendMessageAsync#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "_replaced.SendMessageAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Replaced(ServiceBusMessage)::_replaced.SendMessageAsync#0"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
-      "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Swapped(ServiceBusMessage)::_swapped.SendMessageAsync#0"
+      "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Swapped(ServiceBusMessage)::_swapped.SendMessageAsync#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "_swapped.SendMessageAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Swapped(ServiceBusMessage)::_swapped.SendMessageAsync#0"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
-      "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Twice(ServiceBusMessage)::outbox.SendMessageAsync#0"
+      "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Twice(ServiceBusMessage)::outbox.SendMessageAsync#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "outbox.SendMessageAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Twice(ServiceBusMessage)::outbox.SendMessageAsync#0"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
-      "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Twice(ServiceBusMessage)::outbox.SendMessageAsync#1"
+      "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Twice(ServiceBusMessage)::outbox.SendMessageAsync#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "outbox.SendMessageAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Twice(ServiceBusMessage)::outbox.SendMessageAsync#1"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
-      "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Dynamic(ServiceBusMessage)::sender.SendMessageAsync#0"
+      "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Dynamic(ServiceBusMessage)::sender.SendMessageAsync#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "sender.SendMessageAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Dynamic(ServiceBusMessage)::sender.SendMessageAsync#0"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::dispatch",
-      "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Send(ServiceBusMessage)::sender.SendMessageAsync#0"
+      "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Send(ServiceBusMessage)::sender.SendMessageAsync#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "sender.SendMessageAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Send(ServiceBusMessage)::sender.SendMessageAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::dispatch.events",
-      "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Send(ServiceBusMessage)::(invocation_expression).SendMessageAsync#0"
+      "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Send(ServiceBusMessage)::(invocation_expression).SendMessageAsync#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "(invocation_expression).SendMessageAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Send(ServiceBusMessage)::(invocation_expression).SendMessageAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::wrapped.audit",
-      "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusWrapped.Audit(ServiceBusMessage)::Send#0"
+      "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusWrapped.Audit(ServiceBusMessage)::Send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "Send",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusWrapped.Audit(ServiceBusMessage)::Send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::wrapped.orders",
-      "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusWrapped.Order(ServiceBusMessage)::Send#0"
+      "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusWrapped.Order(ServiceBusMessage)::Send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "Send",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusWrapped.Order(ServiceBusMessage)::Send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::shipments",
-      "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.SqsShipments.Ship()::_sqs.SendMessageAsync#0"
+      "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.SqsShipments.Ship()::_sqs.SendMessageAsync#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.SqsShipments.Ship()::_sqs.SendMessageAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/api/Orders/any/Anything",
-      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Anything()"
+      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Anything()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController::Route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/api/Orders/{}",
-      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Remove(int?)"
+      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Remove(int?)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController::HttpDelete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/api/admin/users/{}",
-      "site": "example.com/acme/conformance::src/Acme.Web/Routes/Handlers.cs::Acme.Web.Routes.Handlers.Ban(int)"
+      "site": "example.com/acme/conformance::src/Acme.Web/Routes/Handlers.cs::Acme.Web.Routes.Handlers.Ban(int)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Web/Routes/Admin.cs::Acme.Web.Routes.Admin.Map(RouteGroupBuilder)::admin.MapDelete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/api/v1/orders/{}",
-      "site": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.MapOrders(RouteGroupBuilder).DELETE /api/v1/orders/{}"
+      "site": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.MapOrders(RouteGroupBuilder).DELETE /api/v1/orders/{}",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.MapOrders(RouteGroupBuilder)::group.MapDelete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/api/v2/orders/{}",
-      "site": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.MapOrders(RouteGroupBuilder).DELETE /api/v1/orders/{}"
+      "site": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.MapOrders(RouteGroupBuilder).DELETE /api/v1/orders/{}",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.MapOrders(RouteGroupBuilder)::group.MapDelete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/",
-      "site": "example.com/acme/conformance::src/Acme.Api/ControllerEdges.cs::Acme.Api.Edges.RootController.Index()"
+      "site": "example.com/acme/conformance::src/Acme.Api/ControllerEdges.cs::Acme.Api.Edges.RootController.Index()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Api/ControllerEdges.cs::Acme.Api.Edges.RootController::HttpGet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/Orders",
-      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.List()"
+      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.List()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController::HttpGet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/Orders/{}",
-      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Get(int)"
+      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Get(int)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController::HttpGet#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/orders",
-      "site": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.MapOrders(RouteGroupBuilder).GET /api/v1/orders"
+      "site": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.MapOrders(RouteGroupBuilder).GET /api/v1/orders",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.MapOrders(RouteGroupBuilder)::group.MapGet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/orders/{}",
-      "site": "example.com/acme/conformance::src/Acme.Web/Routes/Handlers.cs::Acme.Web.Routes.Handlers.Find(int)"
+      "site": "example.com/acme/conformance::src/Acme.Web/Routes/Handlers.cs::Acme.Web.Routes.Handlers.Find(int)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.MapOrders(RouteGroupBuilder)::group.MapGet#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v2/orders",
-      "site": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.MapOrders(RouteGroupBuilder).GET /api/v1/orders"
+      "site": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.MapOrders(RouteGroupBuilder).GET /api/v1/orders",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.MapOrders(RouteGroupBuilder)::group.MapGet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v2/orders/{}",
-      "site": "example.com/acme/conformance::src/Acme.Web/Routes/Handlers.cs::Acme.Web.Routes.Handlers.Find(int)"
+      "site": "example.com/acme/conformance::src/Acme.Web/Routes/Handlers.cs::Acme.Web.Routes.Handlers.Find(int)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.MapOrders(RouteGroupBuilder)::group.MapGet#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/edges/Jobs/List",
-      "site": "example.com/acme/conformance::src/Acme.Api/ControllerEdges.cs::Acme.Api.Edges.JobsController.ListAsync()"
+      "site": "example.com/acme/conformance::src/Acme.Api/ControllerEdges.cs::Acme.Api.Edges.JobsController.ListAsync()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Api/ControllerEdges.cs::Acme.Api.Edges.JobsController::HttpGet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/edges/Jobs/done",
-      "site": "example.com/acme/conformance::src/Acme.Api/ControllerEdges.cs::Acme.Api.Edges.JobsController.FinishAsync()"
+      "site": "example.com/acme/conformance::src/Acme.Api/ControllerEdges.cs::Acme.Api.Edges.JobsController.FinishAsync()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Api/ControllerEdges.cs::Acme.Api.Edges.JobsController::HttpGet#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/health",
-      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Health()"
+      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Health()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController::HttpGet#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/health",
-      "site": "example.com/acme/conformance::src/Acme.Web/Program.cs::Main.GET /health"
+      "site": "example.com/acme/conformance::src/Acme.Web/Program.cs::Main.GET /health",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Web/Program.cs::Main::app.MapGet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/loop/again/leaf",
-      "site": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.Nest(RouteGroupBuilder).GET /loop/leaf"
+      "site": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.Nest(RouteGroupBuilder).GET /loop/leaf",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.Nest(RouteGroupBuilder)::group.MapGet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/loop/leaf",
-      "site": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.Nest(RouteGroupBuilder).GET /loop/leaf"
+      "site": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.Nest(RouteGroupBuilder).GET /loop/leaf",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Web/Routes/OrderRoutes.cs::Acme.Web.Routes.OrderRoutes.Nest(RouteGroupBuilder)::group.MapGet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/ping",
-      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.PingController.Pong()"
+      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.PingController.Pong()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.PingController::HttpGet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/reports/daily",
-      "site": "example.com/acme/conformance::src/Acme.Web/Routes/Handlers.cs::Acme.Web.Routes.Handlers.Daily()"
+      "site": "example.com/acme/conformance::src/Acme.Web/Routes/Handlers.cs::Acme.Web.Routes.Handlers.Daily()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Web/Program.cs::Main::reports.MapGet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/status/{}",
-      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Status(int?)"
+      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Status(int?)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController::HttpGet#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/api/Orders",
-      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Probe()"
+      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Probe()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController::HttpHead#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::OPTIONS::/api/Orders",
-      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Allowed()"
+      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Allowed()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController::HttpOptions#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/api/Orders/{}/Touch",
-      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Touch(int)"
+      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Touch(int)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController::HttpPatch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/sync",
-      "site": "example.com/acme/conformance::src/Acme.Web/Routes/Handlers.cs::Acme.Web.Routes.Handlers.Sync()"
+      "site": "example.com/acme/conformance::src/Acme.Web/Routes/Handlers.cs::Acme.Web.Routes.Handlers.Sync()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Web/Program.cs::Main::app.MapMethods#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/Orders",
-      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Create()"
+      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Create()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController::HttpPost#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/echo",
-      "site": "example.com/acme/conformance::src/Acme.Web/Routes/Handlers.cs::Acme.Web.Routes.Handlers.Echo(string)"
+      "site": "example.com/acme/conformance::src/Acme.Web/Routes/Handlers.cs::Acme.Web.Routes.Handlers.Echo(string)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Web/Program.cs::Main::app.MapPost#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/api/Orders/{}",
-      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Replace(int)"
+      "site": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController.Replace(int)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Api/Controllers.cs::Acme.Api.OrdersController::HttpPut#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/sync",
-      "site": "example.com/acme/conformance::src/Acme.Web/Routes/Handlers.cs::Acme.Web.Routes.Handlers.Sync()"
+      "site": "example.com/acme/conformance::src/Acme.Web/Routes/Handlers.cs::Acme.Web.Routes.Handlers.Sync()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "aspnetcore",
+          "at": "example.com/acme/conformance::src/Acme.Web/Program.cs::Main::app.MapMethods#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::nuget::Acme.Api",
-      "site": "example.com/acme/conformance::src/Acme.Api/Acme.Api.csproj"
+      "site": "example.com/acme/conformance::src/Acme.Api/Acme.Api.csproj",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "Acme.Api",
+          "at": "example.com/acme/conformance::src/Acme.Api/Acme.Api.csproj"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::nuget::Acme.Core",
-      "site": "example.com/acme/conformance::src/Acme.Core/Acme.Core.csproj"
+      "site": "example.com/acme/conformance::src/Acme.Core/Acme.Core.csproj",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "Acme.Core",
+          "at": "example.com/acme/conformance::src/Acme.Core/Acme.Core.csproj"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::nuget::Acme.Web",
-      "site": "example.com/acme/conformance::src/Acme.Web/Acme.Web.csproj"
+      "site": "example.com/acme/conformance::src/Acme.Web/Acme.Web.csproj",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "Acme.Web",
+          "at": "example.com/acme/conformance::src/Acme.Web/Acme.Web.csproj"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "channel::nats::delivery.polled",
       "site": "example.com/acme/conformance::src/Acme.Api/Channels.Nats.cs::Acme.Api.Channels.NatsDelivery.Poll()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "connection.SubscribeAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.Nats.cs::Acme.Api.Channels.NatsDelivery.Poll()::connection.SubscribeAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::delivery.*.tracked",
       "site": "example.com/acme/conformance::src/Acme.Api/Channels.Nats.cs::Acme.Api.Channels.NatsDelivery.Watch().nats delivery.*.tracked",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "_connection.SubscribeAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.Nats.cs::Acme.Api.Channels.NatsDelivery.Watch()::_connection.SubscribeAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::wrapped.orders",
       "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusWrapped.OnOrder(ProcessMessageEventArgs)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "_client.CreateProcessor",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusWrapped.Work()::_client.CreateProcessor#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::fanout",
       "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.RabbitFanOut.OnFirst(object,BasicDeliverEventArgs)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.BasicConsumeAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.RabbitFanOut.Attend(IChannel)::channel.BasicConsumeAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::fanout",
       "site": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.RabbitFanOut.OnSecond(object,BasicDeliverEventArgs)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.BasicConsumeAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.RabbitFanOut.Attend(IChannel)::channel.BasicConsumeAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::dispatch",
       "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.OnDispatch(ProcessMessageEventArgs)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "_client.CreateProcessor",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Work()::_client.CreateProcessor#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::dispatch.events",
       "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.OnDispatch(ProcessMessageEventArgs)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "_client.CreateProcessor",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Watch()::_client.CreateProcessor#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::dispatch.events",
       "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Watch().servicebus dispatch.events",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "_client.CreateProcessor",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Watch()::_client.CreateProcessor#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka",
       "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaFeed.OnMissing(IConsumer<string,string>)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.Subscribe",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaFeed.OnMissing(IConsumer<string,string>)::consumer.Subscribe#0"
+        }
+      ]
     },
     {
       "contract": "channel::kafka::orders.created",
       "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaFeed.OnSale()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.Subscribe",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaFeed.OnSale()::consumer.Subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.paid",
       "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaFeed.OnSale()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.Subscribe",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaFeed.OnSale()::consumer.Subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::refunds",
       "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RabbitInvoicing.Attend().amqp refunds",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "_channel.BasicConsumeAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RabbitInvoicing.Attend()::_channel.BasicConsumeAsync#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::invoices",
       "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RabbitInvoicing.OnInvoice(object,BasicDeliverEventArgs)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "_channel.BasicConsumeAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RabbitInvoicing.Attend()::_channel.BasicConsumeAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::audits",
       "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RedisAudits.Drain()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "db.StreamReadGroupAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RedisAudits.Drain()::db.StreamReadGroupAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::shipments",
       "site": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.SqsShipments.Poll()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.SqsShipments.Poll()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/items",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Based.Run()::Shared.GetAsync#0",
-      "via": "host:shared.example.com"
+      "via": "host:shared.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "Shared.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Based.Run()::Shared.GetAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/root",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Based.Run()::Shared.GetAsync#1",
-      "via": "host:shared.example.com"
+      "via": "host:shared.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "Shared.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Based.Run()::Shared.GetAsync#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/billing",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Based.Run()::field.GetAsync#0",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "field.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Based.Run()::field.GetAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders/1",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Based.Run()::local.GetStringAsync#0",
-      "via": "host:local.example.com"
+      "via": "host:local.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "local.GetStringAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Based.Run()::local.GetStringAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v1/orders/2",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Based.Run()::slash.GetStringAsync#0",
-      "via": "host:slash.example.com"
+      "via": "host:slash.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "slash.GetStringAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Based.Run()::slash.GetStringAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/invoices/{}",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Folds.Run(string)::http.GetAsync#0",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Folds.Run(string)::http.GetAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/invoices",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Folds.Run(string)::http.GetAsync#1",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Folds.Run(string)::http.GetAsync#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/items/stock",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Folds.Run(string)::http.GetAsync#2",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Folds.Run(string)::http.GetAsync#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/plus/{}",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Folds.Run(string)::http.GetAsync#3",
-      "via": "host:local.example.com"
+      "via": "host:local.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Folds.Run(string)::http.GetAsync#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/a",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Folds.Run(string)::http.GetAsync#4",
-      "via": "host:verbatim.example.com"
+      "via": "host:verbatim.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Folds.Run(string)::http.GetAsync#4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/{}/b",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Folds.Run(string)::http.GetAsync#5",
-      "via": "host:verbatim.example.com"
+      "via": "host:verbatim.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Folds.Run(string)::http.GetAsync#5"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/{}/{}",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Folds.Run(string)::http.GetAsync#6",
-      "via": "host:format.example.com"
+      "via": "host:format.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Folds.Run(string)::http.GetAsync#6"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/property",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reads.Run(int)::Client.GetAsync#0",
-      "via": "host:property.example.com"
+      "via": "host:property.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "Client.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reads.Run(int)::Client.GetAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/u/{}",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reads.Run(int)::http.GetAsync#0",
-      "via": "host:locals.example.com"
+      "via": "host:locals.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reads.Run(int)::http.GetAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/s",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reads.Run(int)::http.GetAsync#1",
-      "via": "host:locals.example.com"
+      "via": "host:locals.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reads.Run(int)::http.GetAsync#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/c",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reads.Run(int)::http.GetAsync#2",
-      "via": "host:locals.example.com"
+      "via": "host:locals.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reads.Run(int)::http.GetAsync#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/n",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reads.Run(int)::http.GetAsync#3",
-      "via": "host:null.example.com"
+      "via": "host:null.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reads.Run(int)::http.GetAsync#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/m",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reads.Run(int)::http.SendAsync#0",
-      "via": "host:method.example.com"
+      "via": "host:method.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.SendAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reads.Run(int)::http.SendAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/q",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reads.Run(int)::qualified.GetAsync#0",
-      "via": "host:qualified.example.com"
+      "via": "host:qualified.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "qualified.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reads.Run(int)::qualified.GetAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/rooted",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reads.Run(int)::unknown.GetAsync#0",
-      "via": "host:config.example.com"
+      "via": "host:config.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "unknown.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reads.Run(int)::unknown.GetAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/inner",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Inner.Run()::shadow.GetAsync#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "shadow.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Inner.Run()::shadow.GetAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/branch",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Run(bool)::branch.GetAsync#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "branch.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Run(bool)::branch.GetAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/client",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Run(bool)::c.GetAsync#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "c.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Run(bool)::c.GetAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Run(bool)::http.GetAsync#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Run(bool)::http.GetAsync#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Run(bool)::http.SendAsync#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.SendAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Run(bool)::http.SendAsync#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/swapped",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Run(bool)::swapped.GetAsync#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "swapped.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Run(bool)::swapped.GetAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/twice",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Run(bool)::twice.GetAsync#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "twice.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Run(bool)::twice.GetAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/hidden",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Use()::Hidden#0",
-      "via": "host:arg.example.com"
+      "via": "host:arg.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "Hidden",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Use()::Hidden#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/invoices",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Settings.Run()::http.GetAsync#0",
-      "via": "env:BILLING_URL"
+      "via": "env:BILLING_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Settings.Run()::http.GetAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/levels",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Settings.Run()::http.GetAsync#1",
-      "via": "env:Services__Stock"
+      "via": "env:Services__Stock",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Settings.Run()::http.GetAsync#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/x",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Unread.Run()::http.GetAsync#0",
-      "via": "host:lookup.example.com"
+      "via": "host:lookup.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Unread.Run()::http.GetAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/orders/3",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.DeleteAsync#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.DeleteAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.DeleteAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.GetAsync#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.GetAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/bytes",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.GetByteArrayAsync#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetByteArrayAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.GetByteArrayAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/json",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.GetFromJsonAsync#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetFromJsonAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.GetFromJsonAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/stream",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.GetStreamAsync#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetStreamAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.GetStreamAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/text",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.GetStringAsync#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.GetStringAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.GetStringAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/orders/2",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.PatchAsync#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.PatchAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.PatchAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/json",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.PostAsJsonAsync#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.PostAsJsonAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.PostAsJsonAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/orders",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.PostAsync#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.PostAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.PostAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/json/1",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.PutAsJsonAsync#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.PutAsJsonAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.PutAsJsonAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/orders/1",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.PutAsync#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.PutAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.PutAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/send",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.SendAsync#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.SendAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.SendAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/uri",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.SendAsync#1",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.SendAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Verbs.Run(int)::http.SendAsync#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/direct",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Wrappers.Run(string)::Fetch#0",
-      "via": "host:wrapped.example.com"
+      "via": "host:wrapped.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "Fetch",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Wrappers.Run(string)::Fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders/7",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Wrappers.Run(string)::ForOrder#0",
-      "via": "host:wrapped.example.com"
+      "via": "host:wrapped.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "ForOrder",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Wrappers.Run(string)::ForOrder#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders/{}",
       "site": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Wrappers.Run(string)::ForOrder#1",
-      "via": "host:wrapped.example.com"
+      "via": "host:wrapped.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "ForOrder",
+          "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Wrappers.Run(string)::ForOrder#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/ping",
       "site": "example.com/acme/conformance::src/Acme.Api/Remote.cs::Acme.Api.Remote.IHealthApi.Ping()",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "refit",
+          "at": "example.com/acme/conformance::src/Acme.Api/Remote.cs::Acme.Api.Remote.IHealthApi.Ping()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/items",
       "site": "example.com/acme/conformance::src/Acme.Api/Remote.cs::Acme.Api.Remote.IInventoryApi.Add(string)",
-      "via": "host:inventory.example.com"
+      "via": "host:inventory.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "refit",
+          "at": "example.com/acme/conformance::src/Acme.Api/Remote.cs::Acme.Api.Remote.IInventoryApi.Add(string)"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/api/items/{}",
       "site": "example.com/acme/conformance::src/Acme.Api/Remote.cs::Acme.Api.Remote.IInventoryApi.Delete(string)",
-      "via": "host:inventory.example.com"
+      "via": "host:inventory.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "refit",
+          "at": "example.com/acme/conformance::src/Acme.Api/Remote.cs::Acme.Api.Remote.IInventoryApi.Delete(string)"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/items/{}",
       "site": "example.com/acme/conformance::src/Acme.Api/Remote.cs::Acme.Api.Remote.IInventoryApi.Item(string)",
-      "via": "host:inventory.example.com"
+      "via": "host:inventory.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "refit",
+          "at": "example.com/acme/conformance::src/Acme.Api/Remote.cs::Acme.Api.Remote.IInventoryApi.Item(string)"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::src/Acme.Api/Remote.cs::Acme.Api.Remote.IOrdersApi.List()",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "refit",
+          "at": "example.com/acme/conformance::src/Acme.Api/Remote.cs::Acme.Api.Remote.IOrdersApi.List()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::src/Acme.Api/Remote.cs::Acme.Api.Remote.IReportsApi.All()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "refit",
+          "at": "example.com/acme/conformance::src/Acme.Api/Remote.cs::Acme.Api.Remote.IReportsApi.All()"
+        }
+      ]
     },
     {
       "contract": "http::GET::/built",
       "site": "example.com/acme/conformance::src/Acme.Api/Typed.cs::Acme.Api.Typed.BuiltClient.Run()::_http.GetStringAsync#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "_http.GetStringAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Typed.cs::Acme.Api.Typed.BuiltClient.Run()::_http.GetStringAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/products/{}",
       "site": "example.com/acme/conformance::src/Acme.Api/Typed.cs::Acme.Api.Typed.CatalogClient.Product(int)::this._http.GetStringAsync#0",
-      "via": "host:catalog.example.com"
+      "via": "host:catalog.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "this._http.GetStringAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Typed.cs::Acme.Api.Typed.CatalogClient.Product(int)::this._http.GetStringAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v1/products",
       "site": "example.com/acme/conformance::src/Acme.Api/Typed.cs::Acme.Api.Typed.CatalogClient.Products()::_http.GetStringAsync#0",
-      "via": "host:catalog.example.com"
+      "via": "host:catalog.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "_http.GetStringAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Typed.cs::Acme.Api.Typed.CatalogClient.Products()::_http.GetStringAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/level",
       "site": "example.com/acme/conformance::src/Acme.Api/Typed.cs::Acme.Api.Typed.StockClient.Level()::_http.GetStringAsync#0",
-      "via": "host:stock.example.com"
+      "via": "host:stock.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "_http.GetStringAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Typed.cs::Acme.Api.Typed.StockClient.Level()::_http.GetStringAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/twice",
       "site": "example.com/acme/conformance::src/Acme.Api/Typed.cs::Acme.Api.Typed.TwiceClient.Run()::_http.GetStringAsync#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "_http.GetStringAsync",
+          "at": "example.com/acme/conformance::src/Acme.Api/Typed.cs::Acme.Api.Typed.TwiceClient.Run()::_http.GetStringAsync#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "bindings": [

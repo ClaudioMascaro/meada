@@ -22,7 +22,16 @@
   "providers": [
     {
       "contract": "resource::routing::team-b",
-      "site": "example.com/resource-via/app::values.yaml#groups[1].rules[0].labels.support"
+      "site": "example.com/resource-via/app::values.yaml#groups[1].rules[0].labels.support",
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "team-b",
+          "at": "example.com/resource-via/app::values.yaml#groups[1].rules[0].labels.support"
+        }
+      ],
+      "level": "declared"
     }
   ],
   "consumers": [],

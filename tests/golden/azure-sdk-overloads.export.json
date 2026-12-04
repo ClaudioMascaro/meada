@@ -1576,167 +1576,452 @@
     {
       "contract": "channel::servicebus::csharp-fields",
       "site": "local/azure-sdk-overloads::Worker.cs::Worker.ChangedFields()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::Worker.cs::Worker.ChangedFields()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-overloads::Worker.cs::Worker.ExactFactories()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::Worker.cs::Worker.ExactFactories()"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::csharp-factory",
       "site": "local/azure-sdk-overloads::Worker.cs::Worker.ExactFactories()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::Worker.cs::Worker.ExactFactories()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-overloads::Worker.cs::Worker.Hidden.HiddenOptions()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::Worker.cs::Worker.Hidden.HiddenOptions()"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::csharp-inline",
       "site": "local/azure-sdk-overloads::Worker.cs::Worker.InlineOptions()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::Worker.cs::Worker.InlineOptions()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::csharp-named",
       "site": "local/azure-sdk-overloads::Worker.cs::Worker.NamedOptions()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::Worker.cs::Worker.NamedOptions()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::csharp-null-named",
       "site": "local/azure-sdk-overloads::Worker.cs::Worker.NullNamedOptions()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::Worker.cs::Worker.NullNamedOptions()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-overloads::Worker.cs::Worker.Reassigned()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::Worker.cs::Worker.Reassigned()"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::subscription:csharp-topic/audit",
       "site": "local/azure-sdk-overloads::Worker.cs::Worker.StringSubscription()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::Worker.cs::Worker.StringSubscription()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::csharp-unaffected",
       "site": "local/azure-sdk-overloads::Worker.cs::Worker.Unaffected()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::Worker.cs::Worker.Unaffected()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-overloads::Worker.cs::Worker.UnknownOptions(ServiceBusReceiverOptions)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::Worker.cs::Worker.UnknownOptions(ServiceBusReceiverOptions)"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::javascript-fields",
       "site": "local/azure-sdk-overloads::worker.js::changedFields",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.js::changedFields"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-overloads::worker.js::exactFactories",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.js::exactFactories"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::javascript-factory",
       "site": "local/azure-sdk-overloads::worker.js::exactFactories",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.js::exactFactories"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-overloads::worker.js::hiddenUndefined",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.js::hiddenUndefined"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::javascript-inline",
       "site": "local/azure-sdk-overloads::worker.js::inlineOptions",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.js::inlineOptions"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::javascript-named",
       "site": "local/azure-sdk-overloads::worker.js::namedOptions",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.js::namedOptions"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-overloads::worker.js::reassigned",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.js::reassigned"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::subscription:javascript-topic/audit",
       "site": "local/azure-sdk-overloads::worker.js::stringSubscription",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.js::stringSubscription"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::javascript-unaffected",
       "site": "local/azure-sdk-overloads::worker.js::unaffected",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.js::unaffected"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::javascript-undefined",
       "site": "local/azure-sdk-overloads::worker.js::undefinedOptions",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.js::undefinedOptions"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-overloads::worker.js::unknownOptions",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.js::unknownOptions"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::typescript-fields",
       "site": "local/azure-sdk-overloads::worker.ts::changedFields",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.ts::changedFields"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-overloads::worker.ts::exactFactories",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.ts::exactFactories"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::typescript-factory",
       "site": "local/azure-sdk-overloads::worker.ts::exactFactories",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.ts::exactFactories"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-overloads::worker.ts::hiddenUndefined",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.ts::hiddenUndefined"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::typescript-inline",
       "site": "local/azure-sdk-overloads::worker.ts::inlineOptions",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.ts::inlineOptions"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::typescript-named",
       "site": "local/azure-sdk-overloads::worker.ts::namedOptions",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.ts::namedOptions"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-overloads::worker.ts::reassigned",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.ts::reassigned"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::subscription:typescript-topic/audit",
       "site": "local/azure-sdk-overloads::worker.ts::stringSubscription",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.ts::stringSubscription"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::typescript-unaffected",
       "site": "local/azure-sdk-overloads::worker.ts::unaffected",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.ts::unaffected"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::typescript-undefined",
       "site": "local/azure-sdk-overloads::worker.ts::undefinedOptions",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.ts::undefinedOptions"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-overloads::worker.ts::unknownOptions",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-overloads::worker.ts::unknownOptions"
+        }
+      ]
     }
   ],
   "communities": [

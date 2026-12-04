@@ -503,159 +503,438 @@
   "providers": [
     {
       "contract": "package::npm::@example/web",
-      "site": "example.com/pkg/web::package.json"
+      "site": "example.com/pkg/web::package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@example/web",
+          "at": "example.com/pkg/web::package.json"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "package::npm::@example/kit",
       "site": "example.com/pkg/web::e2e/package.json::devDependencies::@example/kit",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/kit",
+          "at": "example.com/pkg/web::e2e/package.json::devDependencies::@example/kit"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/kit",
       "site": "example.com/pkg/web::e2e/smoke.ts::smoke::greet#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/kit",
+          "at": "example.com/pkg/web::e2e/smoke.ts::smoke::greet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/bare",
       "site": "example.com/pkg/web::package.json::dependencies::@example/bare",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/bare",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/bare"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/dts",
       "site": "example.com/pkg/web::package.json::dependencies::@example/dts",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/dts",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/dts"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/esm",
       "site": "example.com/pkg/web::package.json::dependencies::@example/esm",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/esm",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/esm"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/kit",
       "site": "example.com/pkg/web::package.json::dependencies::@example/kit",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/kit",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/kit"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/nest",
       "site": "example.com/pkg/web::package.json::dependencies::@example/nest",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/nest",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/nest"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/plain",
       "site": "example.com/pkg/web::package.json::dependencies::@example/plain",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/plain",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/plain"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/prec",
       "site": "example.com/pkg/web::package.json::dependencies::@example/prec",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/prec",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/prec"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/sealed",
       "site": "example.com/pkg/web::package.json::dependencies::@example/sealed",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/sealed",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/sealed"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/shared",
       "site": "example.com/pkg/web::package.json::dependencies::@example/shared",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/shared",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/shared"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/typed",
       "site": "example.com/pkg/web::package.json::dependencies::@example/typed",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/typed",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/typed"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/shared",
       "site": "example.com/pkg/web::package.json::devDependencies::@example/shared",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/shared",
+          "at": "example.com/pkg/web::package.json::devDependencies::@example/shared"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/kit",
       "site": "example.com/pkg/web::src/app.ts::main::Client.create#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/kit",
+          "at": "example.com/pkg/web::src/app.ts::main::Client.create#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/kit",
       "site": "example.com/pkg/web::src/app.ts::main::all.farewell#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/kit",
+          "at": "example.com/pkg/web::src/app.ts::main::all.farewell#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/kit",
       "site": "example.com/pkg/web::src/app.ts::main::fixed#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/kit",
+          "at": "example.com/pkg/web::src/app.ts::main::fixed#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/kit",
       "site": "example.com/pkg/web::src/app.ts::main::kit#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/kit",
+          "at": "example.com/pkg/web::src/app.ts::main::kit#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/kit",
       "site": "example.com/pkg/web::src/app.ts::main::slugify#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/kit",
+          "at": "example.com/pkg/web::src/app.ts::main::slugify#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/kit",
       "site": "example.com/pkg/web::src/app.ts::welcome::greet#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/kit",
+          "at": "example.com/pkg/web::src/app.ts::welcome::greet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/dts",
       "site": "example.com/pkg/web::src/entries.ts::entries::dts#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/dts",
+          "at": "example.com/pkg/web::src/entries.ts::entries::dts#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/esm",
       "site": "example.com/pkg/web::src/entries.ts::entries::esm#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/esm",
+          "at": "example.com/pkg/web::src/entries.ts::entries::esm#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/esm",
       "site": "example.com/pkg/web::src/entries.ts::entries::part#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/esm",
+          "at": "example.com/pkg/web::src/entries.ts::entries::part#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/plain",
       "site": "example.com/pkg/web::src/entries.ts::entries::plain#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/plain",
+          "at": "example.com/pkg/web::src/entries.ts::entries::plain#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/bare",
       "site": "example.com/pkg/web::src/entries.ts::entries::thing#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/bare",
+          "at": "example.com/pkg/web::src/entries.ts::entries::thing#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/esm",
       "site": "example.com/pkg/web::src/entries.ts::entries::tool#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/esm",
+          "at": "example.com/pkg/web::src/entries.ts::entries::tool#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/typed",
       "site": "example.com/pkg/web::src/entries.ts::entries::typed#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/typed",
+          "at": "example.com/pkg/web::src/entries.ts::entries::typed#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/prec",
       "site": "example.com/pkg/web::src/nest.ts::nest::prec#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/prec",
+          "at": "example.com/pkg/web::src/nest.ts::nest::prec#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/shared",
       "site": "example.com/pkg/web::src/text.ts::clean::normalize#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/shared",
+          "at": "example.com/pkg/web::src/text.ts::clean::normalize#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/sealed",
       "site": "example.com/pkg/web::src/text.ts::lock::seal#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/sealed",
+          "at": "example.com/pkg/web::src/text.ts::lock::seal#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/shared",
       "site": "example.com/pkg/web::src/text.ts::squash::collapse#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/shared",
+          "at": "example.com/pkg/web::src/text.ts::squash::collapse#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

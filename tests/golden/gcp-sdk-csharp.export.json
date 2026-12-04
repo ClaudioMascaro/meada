@@ -339,42 +339,114 @@
   "providers": [
     {
       "contract": "channel::pubsub::orders-csharp",
-      "site": "local/gcp-sdk-csharp::Worker.cs::Worker.Send()::publisher.PublishAsync#0"
+      "site": "local/gcp-sdk-csharp::Worker.cs::Worker.Send()::publisher.PublishAsync#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-csharp::Worker.cs::Worker.Send()::publisher.PublishAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcs::uploads-csharp",
-      "site": "local/gcp-sdk-csharp::Worker.cs::Worker.Objects()::storage.UploadObject#0"
+      "site": "local/gcp-sdk-csharp::Worker.cs::Worker.Objects()::storage.UploadObject#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-csharp::Worker.cs::Worker.Objects()::storage.UploadObject#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcs::uploads-csharp",
-      "site": "local/gcp-sdk-csharp::Worker.cs::Worker.ObjectsAsync()::storage.UploadObjectAsync#0"
+      "site": "local/gcp-sdk-csharp::Worker.cs::Worker.ObjectsAsync()::storage.UploadObjectAsync#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-csharp::Worker.cs::Worker.ObjectsAsync()::storage.UploadObjectAsync#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "resource::gcs::uploads-csharp",
       "site": "local/gcp-sdk-csharp::Worker.cs::Worker.Objects()::storage.DownloadObject#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-csharp::Worker.cs::Worker.Objects()::storage.DownloadObject#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcs::uploads-csharp",
       "site": "local/gcp-sdk-csharp::Worker.cs::Worker.ObjectsAsync()::storage.DownloadObjectAsync#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-csharp::Worker.cs::Worker.ObjectsAsync()::storage.DownloadObjectAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::subscriptions/orders-csharp",
       "site": "local/gcp-sdk-csharp::Worker.cs::Worker.Receive()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-csharp::Worker.cs::Worker.Receive()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager::token-csharp",
       "site": "local/gcp-sdk-csharp::Worker.cs::Worker.Token()::secrets.AccessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-csharp::Worker.cs::Worker.Token()::secrets.AccessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager::token-csharp",
       "site": "local/gcp-sdk-csharp::Worker.cs::Worker.TokenAsync()::secrets.AccessSecretVersionAsync#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-csharp::Worker.cs::Worker.TokenAsync()::secrets.AccessSecretVersionAsync#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "links": [

@@ -12,7 +12,16 @@
       "contract": "image::ghcr.io/azure/functions",
       "site": "example.com/azure/infra::main.tf::azurerm_linux_function_app.image",
       "via": "image: main.tf#resource.azurerm_linux_function_app.image (var.tag main.tf:1)",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "through-value",
+          "detail": "ghcr.io/azure/functions",
+          "at": "example.com/azure/infra::main.tf::azurerm_linux_function_app.image"
+        }
+      ],
+      "level": "inferred"
     }
   ],
   "iac_nodes": [

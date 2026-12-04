@@ -12,7 +12,16 @@
       "contract": "image::ghcr.io/acme/orders",
       "site": "example.com/acme/deploy::deployment.yaml::Deployment.apps/shop/orders",
       "via": null,
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/orders",
+          "at": "example.com/acme/deploy::deployment.yaml::Deployment.apps/shop/orders"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "iac_nodes": [

@@ -5122,373 +5122,1113 @@
   "providers": [
     {
       "contract": "http::DELETE::/api/v1/assets/{}",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).DELETE /api/v1/assets/{}"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).DELETE /api/v1/assets/{}",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:)::api.delete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/v1/files/{}",
-      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().DELETE /v1/files/{}"
+      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().DELETE /v1/files/{}",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway()::v1.delete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).GET /"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).GET /",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:)::app.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/a/b",
-      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().GET /a/b"
+      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().GET /a/b",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway()::router.get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/admin/stats",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::mount(admin:_:).GET /admin/stats"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::mount(admin:_:).GET /admin/stats",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::mount(admin:_:)::admin.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/admin/tools/ping",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).GET /api/v1/admin/tools/ping"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).GET /api/v1/admin/tools/ping",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:)::tools.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/alias",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.boot(routes:).GET /api/v1/alias"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.boot(routes:).GET /api/v1/alias",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.boot(routes:)::alias.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/audit/log",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::mountAudit(under:).GET /api/v1/audit/log"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::mountAudit(under:).GET /api/v1/audit/log",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::mountAudit(under:)::routes.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/beta/alias",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.boot(routes:).GET /api/v1/alias"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.boot(routes:).GET /api/v1/alias",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.boot(routes:)::alias.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/beta/orders",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.list(req:)"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.list(req:)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.boot(routes:)::orders.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/beta/orders/reports",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.mountReports(_:).GET /api/v1/beta/orders/reports"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.mountReports(_:).GET /api/v1/beta/orders/reports",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.mountReports(_:)::r.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/beta/orders/self",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.mountSelf(_:).GET /api/v1/beta/orders/self"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.mountSelf(_:).GET /api/v1/beta/orders/self",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.mountSelf(_:)::r.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/beta/orders/{}",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.show(req:)"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.show(req:)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.boot(routes:)::orders.get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/beta/unlisted",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::unlisted(_:).GET /api/v1/unlisted"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::unlisted(_:).GET /api/v1/unlisted",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::unlisted(_:)::routes.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/ex/explicit",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).GET /api/v1/ex/explicit"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).GET /api/v1/ex/explicit",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:)::(call_expression).get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/orders",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.list(req:)"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.list(req:)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.boot(routes:)::orders.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/orders/reports",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.mountReports(_:).GET /api/v1/beta/orders/reports"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.mountReports(_:).GET /api/v1/beta/orders/reports",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.mountReports(_:)::r.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/orders/self",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.mountSelf(_:).GET /api/v1/beta/orders/self"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.mountSelf(_:).GET /api/v1/beta/orders/self",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.mountSelf(_:)::r.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/orders/{}",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.show(req:)"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.show(req:)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.boot(routes:)::orders.get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/reports",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::showReport(req:)"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::showReport(req:)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::mountReports(_:)::routes.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/sec/secured",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::secured(on:_:).GET /api/v1/sec/secured"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::secured(on:_:).GET /api/v1/sec/secured",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::secured(on:_:)::routes.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/shared/hammer",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).GET /api/v1/shared/hammer"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).GET /api/v1/shared/hammer",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:)::shared.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/unlisted",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::unlisted(_:).GET /api/v1/unlisted"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::unlisted(_:).GET /api/v1/unlisted",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::unlisted(_:)::routes.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/users/{}",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::showUser(req:)"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::showUser(req:)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:)::api.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/bare",
-      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().GET /bare"
+      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().GET /bare",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway()::(call_expression).get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/guarded",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).GET /guarded"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).GET /guarded",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:)::(call_expression).get#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/health",
-      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().GET /health"
+      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().GET /health",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway()::router.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/internal/metrics",
-      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::mountMetrics(_:).GET /internal/metrics"
+      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::mountMetrics(_:).GET /internal/metrics",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::mountMetrics(_:)::routes.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/internal/reports",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::showReport(req:)"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::showReport(req:)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::mountReports(_:)::routes.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/loop/again/leaf",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::nest(_:).GET /loop/leaf"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::nest(_:).GET /loop/leaf",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::nest(_:)::routes.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/loop/leaf",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::nest(_:).GET /loop/leaf"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::nest(_:).GET /loop/leaf",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::nest(_:)::routes.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/me",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).GET /me"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).GET /me",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:)::(call_expression).get#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/pick/one",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::pick(_:).GET /pick/one"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::pick(_:).GET /pick/one",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::pick(_:)::(call_expression).get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/started",
-      "site": "example.com/acme/conformance::Sources/Checkout/main.swift::main.GET /started"
+      "site": "example.com/acme/conformance::Sources/Checkout/main.swift::main.GET /started",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/main.swift::main::app.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v1/admin/tools/deeper/hammer",
-      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().GET /v1/admin/tools/deeper/hammer"
+      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().GET /v1/admin/tools/deeper/hammer",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway()::shared.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v1/admin/tools/ping",
-      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().GET /v1/admin/tools/ping"
+      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().GET /v1/admin/tools/ping",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway()::admin.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v1/items/{}",
-      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::showItem(request:context:)"
+      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::showItem(request:context:)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway()::v1.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v1/search",
-      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().GET /v1/search"
+      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().GET /v1/search",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway()::v1.on#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/api/v1/users/{}/name",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).PATCH /api/v1/users/{}/name"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).PATCH /api/v1/users/{}/name",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:)::api.on#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/v1/items/{}/name",
-      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().PATCH /v1/items/{}/name"
+      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().PATCH /v1/items/{}/name",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway()::v1.patch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/v1/beta/orders",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.boot(routes:).POST /api/v1/beta/orders"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.boot(routes:).POST /api/v1/beta/orders",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.boot(routes:)::orders.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/v1/orders",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.boot(routes:).POST /api/v1/beta/orders"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.boot(routes:).POST /api/v1/beta/orders",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::OrderController.boot(routes:)::orders.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/v1/users",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).POST /api/v1/users"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).POST /api/v1/users",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:)::api.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/v1/items",
-      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().POST /v1/items"
+      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().POST /v1/items",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway()::v1.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/api/v1/assets/{}",
-      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).PUT /api/v1/assets/{}"
+      "site": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:).PUT /api/v1/assets/{}",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Routes.swift::routes(_:)::api.put#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/v1/items/{}",
-      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().PUT /v1/items/{}"
+      "site": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway().PUT /v1/items/{}",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/acme/conformance::Sources/Checkout/Gateway.swift::gateway()::v1.put#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Shop",
-      "site": "example.com/acme/conformance::Package.swift"
+      "site": "example.com/acme/conformance::Package.swift",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "Shop",
+          "at": "example.com/acme/conformance::Package.swift"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "http::GET::/users/{}",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::Api.profile()::user#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "user",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::Api.profile()::user#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/gateway",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::Gateway.ping()::self.session.data#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "self.session.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::Gateway.ping()::self.session.data#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/pong",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::Gateway.pong()::session.data#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "session.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::Gateway.pong()::session.data#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/af",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::alamofire(id:session:)::AF.request#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "AF.request",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::alamofire(id:session:)::AF.request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/af/{}",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::alamofire(id:session:)::AF.request#1",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "AF.request",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::alamofire(id:session:)::AF.request#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/health",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::alamofire(id:session:)::AF.request#2",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "AF.request",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::alamofire(id:session:)::AF.request#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/default",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::alamofire(id:session:)::Session.default.request#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "Session.default.request",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::alamofire(id:session:)::Session.default.request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/users",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::alamofire(id:session:)::session.request#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "session.request",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::alamofire(id:session:)::session.request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/health",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::asyncHTTP(client:)::HTTPClient.shared.execute#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "HTTPClient.shared.execute",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::asyncHTTP(client:)::HTTPClient.shared.execute#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/ahc",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::asyncHTTP(client:)::client.execute#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.execute",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::asyncHTTP(client:)::client.execute#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/do",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::guarded(session:)::session.data#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "session.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::guarded(session:)::session.data#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::mutated(id:)::URLSession.shared.data#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "URLSession.shared.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::mutated(id:)::URLSession.shared.data#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::mutated(id:)::URLSession.shared.data#1",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "URLSession.shared.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::mutated(id:)::URLSession.shared.data#1"
+        }
+      ]
     },
     {
       "contract": "http::GET::/headers",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::mutated(id:)::URLSession.shared.data#2",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "URLSession.shared.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::mutated(id:)::URLSession.shared.data#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::mutated(id:)::URLSession.shared.data#3",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "URLSession.shared.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::mutated(id:)::URLSession.shared.data#3"
+        }
+      ]
     },
     {
       "contract": "http::GET::/ping",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::sessions(id:session:)::URLSession.shared.data#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "URLSession.shared.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::sessions(id:session:)::URLSession.shared.data#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/users",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::sessions(id:session:)::URLSession.shared.data#1",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "URLSession.shared.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::sessions(id:session:)::URLSession.shared.data#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/orders/new",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::sessions(id:session:)::URLSession.shared.data#2",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "URLSession.shared.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::sessions(id:session:)::URLSession.shared.data#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/items/{}",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::sessions(id:session:)::URLSession.shared.data#3",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "URLSession.shared.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::sessions(id:session:)::URLSession.shared.data#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/own",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::sessions(id:session:)::own.data#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "own.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::sessions(id:session:)::own.data#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/users/{}",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::sessions(id:session:)::session.data#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "session.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::sessions(id:session:)::session.data#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/health",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::sessions(id:session:)::session.data#1",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "session.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::sessions(id:session:)::session.data#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/status",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::sessions(id:session:)::session.data#2",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "session.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::sessions(id:session:)::session.data#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/lookup",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::unresolved(path:flag:)::URLSession.shared.data#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "URLSession.shared.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::unresolved(path:flag:)::URLSession.shared.data#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::unresolved(path:flag:)::URLSession.shared.data#1",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "URLSession.shared.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::unresolved(path:flag:)::URLSession.shared.data#1"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::unresolved(path:flag:)::URLSession.shared.data#2",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "URLSession.shared.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::unresolved(path:flag:)::URLSession.shared.data#2"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::unresolved(path:flag:)::URLSession.shared.data#3",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "URLSession.shared.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::unresolved(path:flag:)::URLSession.shared.data#3"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::unresolved(path:flag:)::URLSession.shared.data#4",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "URLSession.shared.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::unresolved(path:flag:)::URLSession.shared.data#4"
+        }
+      ]
     },
     {
       "contract": "http::GET::/direct",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::useApi()::api.fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "api.fetch",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::useApi()::api.fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/local/a",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::useApi()::api.fetch#1",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "api.fetch",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::useApi()::api.fetch#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/users/{}",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::useApi()::api.remove#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "api.remove",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::useApi()::api.remove#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/whole",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::useApi()::whole#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "whole",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::useApi()::whole#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v1/users",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::versions()::relative#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "relative",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::versions()::relative#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/health",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::versions()::relative#1",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "relative",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::versions()::relative#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/up",
       "site": "example.com/acme/conformance::Sources/Checkout/Clients.swift::versions()::relative#2",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "relative",
+          "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::versions()::relative#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/uikit",
       "site": "example.com/acme/conformance::Sources/Checkout/Ui.swift::uikit(session:)::session.data#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "session.data",
+          "at": "example.com/acme/conformance::Sources/Checkout/Ui.swift::uikit(session:)::session.data#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

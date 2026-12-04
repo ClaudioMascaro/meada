@@ -282,22 +282,57 @@
     {
       "contract": "http::GET::/items/1",
       "site": "example.com/acme/portal::src/client.ts::getOne::getItem#0",
-      "via": "env:SERVICE_URL"
+      "via": "env:SERVICE_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "getItem",
+          "at": "example.com/acme/portal::src/client.ts::getOne::getItem#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/reports",
       "site": "example.com/acme/portal::src/client.ts::listReports::request#0",
-      "via": "env:SERVICE_URL"
+      "via": "env:SERVICE_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "request",
+          "at": "example.com/acme/portal::src/client.ts::listReports::request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/portal::src/client.ts::mirrors::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/portal::src/client.ts::mirrors::fetch#0"
+        }
+      ]
     },
     {
       "contract": "http::POST::/reports",
       "site": "example.com/acme/portal::src/client.ts::pushReport::fetchImpl#0",
-      "via": "env:SERVICE_URL"
+      "via": "env:SERVICE_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetchImpl",
+          "at": "example.com/acme/portal::src/client.ts::pushReport::fetchImpl#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "communities": [

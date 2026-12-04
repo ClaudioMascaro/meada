@@ -77,24 +77,60 @@
     {
       "contract": "image::ghcr.io/http-iac/client",
       "site": "example.com/http-iac/client::.github/workflows/build.yml::jobs.image.steps[0]",
-      "at": ".github/workflows/build.yml#jobs.image.steps[0].with.tags"
+      "at": ".github/workflows/build.yml#jobs.image.steps[0].with.tags",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "literal",
+          "detail": "ghcr.io/http-iac/client",
+          "at": ".github/workflows/build.yml#jobs.image.steps[0].with.tags"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "http::GET::/orders",
       "site": "example.com/http-iac/client::client.ts::directOrders::fetch#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/http-iac/client::client.ts::directOrders::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/store/orders",
       "site": "example.com/http-iac/client::client.ts::publicOrders::fetch#0",
-      "via": "host:shop.example.com"
+      "via": "host:shop.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/http-iac/client::client.ts::publicOrders::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/http-iac/client::client.ts::workloadOrders::fetch#0",
-      "via": "env:ORDERS_URL"
+      "via": "env:ORDERS_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/http-iac/client::client.ts::workloadOrders::fetch#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "iac_nodes": [

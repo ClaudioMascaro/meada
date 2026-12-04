@@ -9,22 +9,58 @@
   "providers": [
     {
       "contract": "alert::support::team-d",
-      "site": "example.com/acme/monitoring::group.tofu::resource.grafana_rule_group.ops.rule"
+      "site": "example.com/acme/monitoring::group.tofu::resource.grafana_rule_group.ops.rule",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "Disk",
+          "at": "group.tofu:2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::support::team-d",
-      "site": "example.com/acme/monitoring::other.tofu.json::resource.grafana_rule_group.ops.rule[0]"
+      "site": "example.com/acme/monitoring::other.tofu.json::resource.grafana_rule_group.ops.rule[0]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "Memory",
+          "at": "other.tofu.json:8"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::support::team-d",
-      "site": "example.com/acme/monitoring::standalone.json::rule"
+      "site": "example.com/acme/monitoring::standalone.json::rule",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "Standalone",
+          "at": "standalone.json:1"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "alert::support::team-d",
       "site": "example.com/acme/monitoring::alertmanager.yaml::route.routes[0]",
-      "via": "alert matcher ="
+      "via": "alert matcher =",
+      "marks": [
+        {
+          "origin": "alert-route",
+          "variant": "literal",
+          "detail": "team-d",
+          "at": "alertmanager.yaml:4"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "iac_nodes": [

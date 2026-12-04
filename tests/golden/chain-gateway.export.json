@@ -582,11 +582,29 @@
   "providers": [
     {
       "contract": "channel::kafka::orders.created",
-      "site": "example.com/chain/gateway::src/checkout.ts::createOrder::publish#0"
+      "site": "example.com/chain/gateway::src/checkout.ts::createOrder::publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "publish",
+          "at": "example.com/chain/gateway::src/checkout.ts::createOrder::publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/api/orders/{}",
-      "site": "example.com/chain/gateway::src/orders.ts::cancelOrder"
+      "site": "example.com/chain/gateway::src/orders.ts::cancelOrder",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/chain/gateway::src/routes.ts::api.delete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/health",
@@ -599,7 +617,16 @@
         "scalars": [
           ""
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/chain/gateway::src/server.ts::app.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders",
@@ -619,31 +646,85 @@
         "scalars": [
           "[].id"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/chain/gateway::src/routes.ts::api.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/events",
-      "site": "example.com/chain/gateway::src/routes.ts::POST /api/events"
+      "site": "example.com/chain/gateway::src/routes.ts::POST /api/events",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/chain/gateway::src/routes.ts::api.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/api/orders/{}",
-      "site": "example.com/chain/gateway::src/checkout.ts::createOrder"
+      "site": "example.com/chain/gateway::src/checkout.ts::createOrder",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/chain/gateway::src/routes.ts::api.put#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::postgres::orders",
-      "site": "example.com/chain/gateway::src/orders.ts::cancelOrder"
+      "site": "example.com/chain/gateway::src/orders.ts::cancelOrder",
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "orders",
+          "at": "example.com/chain/gateway::src/orders.ts::cancelOrder"
+        }
+      ],
+      "level": "declared"
     }
   ],
   "consumers": [
     {
       "contract": "http::GET::/api/products/{}",
       "site": "example.com/chain/gateway::src/checkout.ts::createOrder::productOf#0",
-      "via": "host:catalog.example.com"
+      "via": "host:catalog.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "productOf",
+          "at": "example.com/chain/gateway::src/checkout.ts::createOrder::productOf#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/products/{}",
       "site": "example.com/chain/gateway::src/orders.ts::listOrders::productOf#0",
-      "via": "host:catalog.example.com"
+      "via": "host:catalog.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "productOf",
+          "at": "example.com/chain/gateway::src/orders.ts::listOrders::productOf#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "communities": [

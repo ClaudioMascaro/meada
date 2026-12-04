@@ -241,68 +241,185 @@
   "providers": [
     {
       "contract": "package::npm::pyweb-ui",
-      "site": "example.com/pkg/pyweb::ui/package.json"
+      "site": "example.com/pkg/pyweb::ui/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "pyweb-ui",
+          "at": "example.com/pkg/pyweb::ui/package.json"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::pyweb",
-      "site": "example.com/pkg/pyweb::pyproject.toml"
+      "site": "example.com/pkg/pyweb::pyproject.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "pyweb",
+          "at": "example.com/pkg/pyweb::pyproject.toml"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "package::pypi::shared-lib",
       "site": "example.com/pkg/pyweb::app/main.py::extra::sl_extras.boost#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "shared-lib",
+          "at": "example.com/pkg/pyweb::app/main.py::extra::sl_extras.boost#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::shared-tools",
       "site": "example.com/pkg/pyweb::app/main.py::extra::sl_extras.boost#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "shared-tools",
+          "at": "example.com/pkg/pyweb::app/main.py::extra::sl_extras.boost#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::shared-lib",
       "site": "example.com/pkg/pyweb::app/main.py::lookup::shared_lib.api.fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "shared-lib",
+          "at": "example.com/pkg/pyweb::app/main.py::lookup::shared_lib.api.fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::shared-lib",
       "site": "example.com/pkg/pyweb::app/main.py::make::Client.create#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "shared-lib",
+          "at": "example.com/pkg/pyweb::app/main.py::make::Client.create#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::shared-lib",
       "site": "example.com/pkg/pyweb::app/main.py::welcome::greet#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "shared-lib",
+          "at": "example.com/pkg/pyweb::app/main.py::welcome::greet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::shared-lib",
       "site": "example.com/pkg/pyweb::pyproject.toml::project.dependencies::shared-lib",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "shared-lib",
+          "at": "example.com/pkg/pyweb::pyproject.toml::project.dependencies::shared-lib"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::shared-lib",
       "site": "example.com/pkg/pyweb::requirements-dev.txt::requirements::shared-lib",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "shared-lib",
+          "at": "example.com/pkg/pyweb::requirements-dev.txt::requirements::shared-lib"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::shared-tools",
       "site": "example.com/pkg/pyweb::requirements.txt::requirements::shared-tools",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "shared-tools",
+          "at": "example.com/pkg/pyweb::requirements.txt::requirements::shared-tools"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::shared-lib",
       "site": "example.com/pkg/pyweb::tests/test_api.py::test_greet::greet#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "shared-lib",
+          "at": "example.com/pkg/pyweb::tests/test_api.py::test_greet::greet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::shared-tools",
       "site": "example.com/pkg/pyweb::worker/job.py::run::toolkit.polish#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "shared-tools",
+          "at": "example.com/pkg/pyweb::worker/job.py::run::toolkit.polish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::shared-tools",
       "site": "example.com/pkg/pyweb::worker/pyproject.toml::tool.poetry.dependencies::shared-tools",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "shared-tools",
+          "at": "example.com/pkg/pyweb::worker/pyproject.toml::tool.poetry.dependencies::shared-tools"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

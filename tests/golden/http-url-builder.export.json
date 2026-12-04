@@ -2081,207 +2081,560 @@
     {
       "contract": null,
       "site": "example.com/acme/vets-web::src/block.ts::owners::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/block.ts::owners::fetch#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/api/vets",
       "site": "example.com/acme/vets-web::src/block.ts::vets::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/block.ts::vets::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/vets-web::src/declared.ts::vets::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/declared.ts::vets::fetch#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/api/owners",
       "site": "example.com/acme/vets-web::src/env.ts::owners::fetch#0",
-      "via": "env:API_URL"
+      "via": "env:API_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/env.ts::owners::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/vets",
       "site": "example.com/acme/vets-web::src/env.ts::vets::fetch#0",
-      "via": "env:API_URL"
+      "via": "env:API_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/env.ts::vets::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/vets-web::src/hidden.ts::owners::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/hidden.ts::owners::fetch#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/vets-web::src/hidden.ts::pets::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/hidden.ts::pets::fetch#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/vets-web::src/hidden.ts::vets::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/hidden.ts::vets::fetch#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/api/vets",
       "site": "example.com/acme/vets-web::src/join.ts::absolute::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/join.ts::absolute::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/vets",
       "site": "example.com/acme/vets-web::src/join.ts::absolutePath::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/join.ts::absolutePath::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/vets",
       "site": "example.com/acme/vets-web::src/join.ts::envAbsolutePath::fetch#0",
-      "via": "env:API_URL"
+      "via": "env:API_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/join.ts::envAbsolutePath::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/vets-web::src/join.ts::envNetworkPath::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/join.ts::envNetworkPath::fetch#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/vets-web::src/join.ts::envReference::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/join.ts::envReference::fetch#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/vets-web::src/join.ts::envRelative::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/join.ts::envRelative::fetch#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/vets-web::src/join.ts::fragmentOnly::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/join.ts::fragmentOnly::fetch#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/api/vets",
       "site": "example.com/acme/vets-web::src/join.ts::holeAbsolutePath::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/join.ts::holeAbsolutePath::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/owners",
       "site": "example.com/acme/vets-web::src/join.ts::holeBareAbsolutePath::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/join.ts::holeBareAbsolutePath::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/vets-web::src/join.ts::holeBareRelative::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/join.ts::holeBareRelative::fetch#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/api/owners",
       "site": "example.com/acme/vets-web::src/join.ts::networkPath::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/join.ts::networkPath::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/vets-web::src/join.ts::queryOnly::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/join.ts::queryOnly::fetch#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/api/owners",
       "site": "example.com/acme/vets-web::src/join.ts::relativeUnderSlash::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/join.ts::relativeUnderSlash::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/vets",
       "site": "example.com/acme/vets-web::src/join.ts::relativeWithoutSlash::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/join.ts::relativeWithoutSlash::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/owners",
       "site": "example.com/acme/vets-web::src/join.ts::throughConstant::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/join.ts::throughConstant::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/vets",
       "site": "example.com/acme/vets-web::src/join.ts::wrapped::from#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "from",
+          "at": "example.com/acme/vets-web::src/join.ts::wrapped::from#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/owners",
       "site": "example.com/acme/vets-web::src/join.ts::wrapped::get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "get",
+          "at": "example.com/acme/vets-web::src/join.ts::wrapped::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/vets",
       "site": "example.com/acme/vets-web::src/local.ts::vets::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/local.ts::vets::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/vets-web::src/names.ts::vets::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/names.ts::vets::fetch#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/vets-web::src/own.ts::vets::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/own.ts::vets::fetch#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/api/owners",
       "site": "example.com/acme/vets-web::src/pages.ts::owners::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/pages.ts::owners::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/owners",
       "site": "example.com/acme/vets-web::src/pages.ts::ownersAgain::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/pages.ts::ownersAgain::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/vets",
       "site": "example.com/acme/vets-web::src/pages.ts::vets::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/pages.ts::vets::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/vets",
       "site": "example.com/acme/vets-web::src/plain.js::vets::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/plain.js::vets::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/vets-web::src/statements.ts::vets::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/statements.ts::vets::fetch#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/api/owners",
       "site": "example.com/acme/vets-web::src/whatwg.ts::owners::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/whatwg.ts::owners::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/owners",
       "site": "example.com/acme/vets-web::src/whatwg.ts::ownersInTemplate::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/whatwg.ts::ownersInTemplate::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/owners",
       "site": "example.com/acme/vets-web::src/whatwg.ts::ownersThroughWrapper::get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "get",
+          "at": "example.com/acme/vets-web::src/whatwg.ts::ownersThroughWrapper::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/vets",
       "site": "example.com/acme/vets-web::src/whatwg.ts::vets::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/whatwg.ts::vets::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/vets",
       "site": "example.com/acme/vets-web::src/whatwg.ts::vetsAsString::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/whatwg.ts::vetsAsString::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/vets",
       "site": "example.com/acme/vets-web::src/whatwg.ts::vetsQuery::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/whatwg.ts::vetsQuery::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/vets-web::src/written.ts::owners::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/written.ts::owners::fetch#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/vets-web::src/written.ts::vets::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/vets-web::src/written.ts::vets::fetch#0"
+        }
+      ]
     }
   ],
   "communities": [

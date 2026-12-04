@@ -73,46 +73,127 @@
   "providers": [
     {
       "contract": "package::npm::@example/a",
-      "site": "example.com/pkg/mono::packages/a/package.json"
+      "site": "example.com/pkg/mono::packages/a/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@example/a",
+          "at": "example.com/pkg/mono::packages/a/package.json"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/b",
-      "site": "example.com/pkg/mono::packages/b/package.json"
+      "site": "example.com/pkg/mono::packages/b/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@example/b",
+          "at": "example.com/pkg/mono::packages/b/package.json"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/c",
-      "site": "example.com/pkg/mono::packages/c/package.json"
+      "site": "example.com/pkg/mono::packages/c/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@example/c",
+          "at": "example.com/pkg/mono::packages/c/package.json"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/mono",
-      "site": "example.com/pkg/mono::package.json"
+      "site": "example.com/pkg/mono::package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@example/mono",
+          "at": "example.com/pkg/mono::package.json"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "package::npm::@example/a",
       "site": "example.com/pkg/mono::packages/b/package.json::dependencies::@example/a",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/a",
+          "at": "example.com/pkg/mono::packages/b/package.json::dependencies::@example/a"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/c",
       "site": "example.com/pkg/mono::packages/b/package.json::dependencies::@example/c",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/c",
+          "at": "example.com/pkg/mono::packages/b/package.json::dependencies::@example/c"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/a",
       "site": "example.com/pkg/mono::packages/b/src/app.ts::total::add#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/a",
+          "at": "example.com/pkg/mono::packages/b/src/app.ts::total::add#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/a",
       "site": "example.com/pkg/mono::packages/c/package.json::dependencies::@example/a",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@example/a",
+          "at": "example.com/pkg/mono::packages/c/package.json::dependencies::@example/a"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/a",
       "site": "example.com/pkg/mono::packages/c/src/use.js::sum::add#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@example/a",
+          "at": "example.com/pkg/mono::packages/c/src/use.js::sum::add#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

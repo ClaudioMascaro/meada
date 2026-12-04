@@ -24,7 +24,22 @@
         "scalars": [
           "name"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "openapi-operation",
+          "variant": "literal",
+          "detail": "GET /categories/{}",
+          "at": "example.com/documents/shapes::openapi.json::GET /categories/{}"
+        },
+        {
+          "origin": "handler",
+          "variant": "absent",
+          "detail": "",
+          "at": "example.com/documents/shapes::openapi.json::GET /categories/{}"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "http::GET::/orders",
@@ -56,7 +71,22 @@
           "[].items[].sku",
           "[].total"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "openapi-operation",
+          "variant": "literal",
+          "detail": "GET /orders",
+          "at": "example.com/documents/shapes::openapi.json::GET /orders"
+        },
+        {
+          "origin": "handler",
+          "variant": "absent",
+          "detail": "",
+          "at": "example.com/documents/shapes::openapi.json::GET /orders"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "http::GET::/orders/{}",
@@ -87,7 +117,28 @@
           "items[].sku",
           "total"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "openapi-operation",
+          "variant": "literal",
+          "detail": "GET /orders/{}",
+          "at": "example.com/documents/shapes::openapi.json::GET /orders/{}"
+        },
+        {
+          "origin": "openapi-operation",
+          "variant": "literal",
+          "detail": "GET /orders/{}",
+          "at": "example.com/documents/shapes::v2.openapi.json::GET /orders/{}"
+        },
+        {
+          "origin": "handler",
+          "variant": "absent",
+          "detail": "",
+          "at": "example.com/documents/shapes::openapi.json::GET /orders/{}"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "http::GET::/payments/{}",
@@ -106,11 +157,41 @@
           "iban",
           "last4"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "openapi-operation",
+          "variant": "literal",
+          "detail": "GET /payments/{}",
+          "at": "example.com/documents/shapes::openapi.json::GET /payments/{}"
+        },
+        {
+          "origin": "handler",
+          "variant": "absent",
+          "detail": "",
+          "at": "example.com/documents/shapes::openapi.json::GET /payments/{}"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "http::GET::/reports",
-      "site": "example.com/documents/shapes::openapi.json::GET /reports"
+      "site": "example.com/documents/shapes::openapi.json::GET /reports",
+      "marks": [
+        {
+          "origin": "openapi-operation",
+          "variant": "literal",
+          "detail": "GET /reports",
+          "at": "example.com/documents/shapes::openapi.json::GET /reports"
+        },
+        {
+          "origin": "handler",
+          "variant": "absent",
+          "detail": "",
+          "at": "example.com/documents/shapes::openapi.json::GET /reports"
+        }
+      ],
+      "level": "inferred"
     }
   ],
   "consumers": [],
