@@ -233,6 +233,14 @@ export function wrongHost(id: string) { return fetch(`https://unknown.example.te
     comparisons.compare('repository fallback outgoing links', sorted(wanted), sorted(links(fallback)), oracle=True)
     comparisons.compare('repository fallback incoming links', [PREFIX + 'sam'] * 2,
                         [row['provider'] for row in incoming['links']], oracle=True)
+    if args.base_bin:
+        # The same repositories on the base binary, so a change that raises or lowers a fallback link shows.
+        base_work = run / 'work-base'
+        shutil.copytree(run / 'work', base_work, symlinks=True, ignore=shutil.ignore_patterns('.meada'))
+        base_fallback = export(str(Path(args.base_bin).resolve()), base_work / 'consumer')
+        dump(run, 'repository-fallback-base.json', base_fallback)
+        comparisons.compare('repository fallback outgoing links against the base',
+                            sorted(links(base_fallback)), sorted(links(fallback)))
     write(repos['sam'], 'template.yaml', SAM)
     comparisons.compare('restored consumer links', sorted(expected_links),
                         sorted(links(export(binary, repos['consumer']))), oracle=True)
