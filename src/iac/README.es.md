@@ -27,6 +27,8 @@ considera las exportaciones visibles en la consulta.
 
 ## Invariantes
 
+Un enlazador no asigna nivel, y un lado no tiene techo: el nivel de cada lado y de cada vínculo sale de sus marcas, calculado en `meada_core::marks`. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
+
 Cada raíz de Terraform se evalúa en su propio contexto. Las funciones puras registradas solo usan
 sus argumentos. Los usos derivados de configuración requieren valores completos y sin censura para
 identificar el contrato.

@@ -29,6 +29,8 @@ MVC/JAX-RS, Ktor, ASP.NET controllers, actix-web/Rocket and Vapor/Hummingbird.
 
 ## Invariants
 
+A linker assigns no level, and a side has no cap: the level of each side and each link comes from its marks, computed in `meada_core::marks`. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
+
 Identity uses the method and normalized path. Relative URLs use RFC 3986 reference resolution for
 clients that adopt it. Infrastructure links depend on evaluated routing information.
 [../http.rs:contract](../http.rs) [join.rs:resolve](./join.rs) [infrastructure.rs:prepare](./infrastructure.rs)

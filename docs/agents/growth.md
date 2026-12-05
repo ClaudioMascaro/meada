@@ -250,7 +250,7 @@ name lost, which the PR names.
 
 When Meada emulates a tool that has a fork reading the same files (Terraform and OpenTofu), a
 rule is checked against both. Where they differ Meada follows Terraform (#740), an exception
-to "marked or absent" (the fork's reader may be right) that covers what Terraform reads: a
+to "certain or absent" (the fork's reader may be right) that covers what Terraform reads: a
 variable with a block in a file only OpenTofu reads (`.tofu`, `.tofu.json`), declaring or
 overriding, has no whole Terraform answer to follow, and is unresolved where the two rules
 differ; declared in a file Terraform reads, it is Terraform's reading where OpenTofu refuses the

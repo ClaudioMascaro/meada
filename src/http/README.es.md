@@ -29,6 +29,8 @@ Go, Spring MVC/JAX-RS, Ktor, controladores ASP.NET, actix-web/Rocket y Vapor/Hum
 
 ## Invariantes
 
+Un enlazador no asigna nivel, y un lado no tiene techo: el nivel de cada lado y de cada vínculo sale de sus marcas, calculado en `meada_core::marks`. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
+
 La identidad usa el método y la ruta normalizada. Las URL relativas siguen la resolución de
 referencias RFC 3986 en los clientes que la adoptan. Los enlaces por infraestructura dependen de
 las rutas evaluadas.

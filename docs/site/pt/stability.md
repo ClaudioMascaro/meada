@@ -259,7 +259,7 @@ Pares num vínculo. Um vínculo traz a marca da forma pela qual os dois nomes ca
 | `subscription` | `filtered` | `form` | `inferred` | A assinatura tem um filtro. |
 | `subscription` | `overridable` | `form` | `inferred` | A assinatura vem por um valor que pode ser sobrescrito. |
 | `alert-matcher` | `equal` | `form` | `exact` | Um matcher de igualdade de uma rota de alerta. |
-| `alert-matcher` | `other` | `form` | `inferred` | Qualquer outro matcher (uma expressão regular, uma negação). |
+| `alert-matcher` | `other` | `form` | `inferred` | Qualquer outro matcher: uma expressão regular, um prefixo, um sufixo ou um trecho. |
 | `dependency` | `pattern` | `form` | `inferred` | O nome da dependência é um padrão. |
 | `dependency` | `unsourced` | `form` | `inferred` | A dependência nomeia um pacote do próprio repositório, sem uma fonte que o diga. |
 | `dependency` | `by-name` | `form` | `inferred` | Um script instala o pacote pelo nome. |

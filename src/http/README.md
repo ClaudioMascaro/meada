@@ -29,6 +29,8 @@ Spring MVC/JAX-RS, Ktor, controladores ASP.NET, actix-web/Rocket e Vapor/Humming
 
 ## Invariantes
 
+Um ligador não atribui nível, e um lado não tem teto: o nível de cada lado e de cada vínculo vem das suas marcas, calculado em `meada_core::marks`. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
+
 A identidade usa o método e o caminho normalizado. URLs relativas são resolvidas pelas regras de
 referências RFC 3986 onde o cliente as adota. O vínculo por infraestrutura depende da estrutura de
 rotas avaliada.

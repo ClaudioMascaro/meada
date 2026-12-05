@@ -259,7 +259,7 @@ Pairs on a link. A link carries the mark of the form its two names met by and, w
 | `subscription` | `filtered` | `form` | `inferred` | The subscription has a filter. |
 | `subscription` | `overridable` | `form` | `inferred` | The subscription comes through a value that can be overridden. |
 | `alert-matcher` | `equal` | `form` | `exact` | An equality matcher of an alert route. |
-| `alert-matcher` | `other` | `form` | `inferred` | Any other matcher (a regular expression, a negation). |
+| `alert-matcher` | `other` | `form` | `inferred` | Any other matcher: a regular expression, a prefix, a suffix or a substring. |
 | `dependency` | `pattern` | `form` | `inferred` | The dependency's name is a pattern. |
 | `dependency` | `unsourced` | `form` | `inferred` | The dependency names a package of its own repository, with no source that says so. |
 | `dependency` | `by-name` | `form` | `inferred` | A script installs the package by its name. |

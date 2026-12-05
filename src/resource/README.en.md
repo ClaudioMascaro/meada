@@ -10,6 +10,8 @@ Looking up a site shows the resources it provides or consumes, the matching read
 
 ## Invariants
 
+A linker assigns no level, and a side has no cap: the level of each side and each link comes from its marks, computed in `meada_core::marks`. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
+
 In JS/TS the client and command must come from the same expected SDK package for the operation. In Python the client factory must match the service. `[ts.rs:sides]` `[python.rs:sides]`
 
 When linking a reader to a writer, the link takes the weakest level of its form mark and its two sides, each side by its marks. A name obtained from the workload environment reaches the side as the `workload-env` mark, which puts the link at `inferred`. `[../resource.rs:link]` `[../contract.rs:environment_link]`

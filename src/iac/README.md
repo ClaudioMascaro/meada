@@ -27,6 +27,8 @@ exportações visíveis na consulta.
 
 ## Invariantes
 
+Um ligador não atribui nível, e um lado não tem teto: o nível de cada lado e de cada vínculo vem das suas marcas, calculado em `meada_core::marks`. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
+
 Cada raiz Terraform é avaliada no seu próprio contexto. As funções puras registradas só usam
 argumentos. Usos derivados de configuração exigem valores completos e sem redação para identificar
 o contrato.
