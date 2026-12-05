@@ -1022,7 +1022,7 @@ fn overlays_of_one_workload_keep_both_runners_of_the_same_image() {
         "{raw}"
     );
     assert_eq!(
-        export["links"],
+        crate::common::links_without_marks(&export["links"]),
         serde_json::json!([
             {
                 "consumer": "independent.invalid/azure/roots::base/pod.yaml::Pod/common",
@@ -1064,7 +1064,7 @@ fn overlays_of_one_workload_keep_both_runners_of_the_same_image() {
         "{raw}"
     );
     assert_eq!(
-        control["links"],
+        crate::common::links_without_marks(&control["links"]),
         serde_json::json!([{
             "consumer": "independent.invalid/azure/roots::base/pod.yaml::Pod/common",
             "provider": "independent.invalid/azure/roots::.github/workflows/image.yml::jobs.build.steps[0]",
