@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, HashMap};
 
-use crate::contract::{ContractKind, Found, Level, Link, Pair, Reading, Related, Role, Site};
+use crate::contract::{ContractKind, Ends, Found, Level, Link, Pair, Reading, Related, Role, Site};
 use crate::document;
 use crate::entry::EntryKind;
 use crate::index::{self, Binding, Consumer, Export, Indexed, Provider, Publish};
@@ -72,10 +72,12 @@ impl<'a> Routes<'a> {
         let mut found = BTreeMap::new();
         for b in self.bindings.iter().copied() {
             if let Some(matched) = routed(publish, b) {
-                strongest(&mut found, &b.contract, matched);
+                strongest(&mut found, &b.contract, Candidate::new(matched, None));
             }
         }
-        found
+        (found.into_iter())
+            .map(|(queue, c)| (queue, (c.level, c.reason)))
+            .collect()
     }
 }
 
@@ -187,7 +189,7 @@ impl ContractKind for Channel {
                     site: &p.site,
                     role: Role::Provider,
                     words: producer.into(),
-                    matched: Some(fits(&p.contract, contract)?),
+                    matched: Some(shown(fits(&p.contract, contract, &p.site)?)),
                     shape: p.shape.as_ref(),
                 })
             });
@@ -206,7 +208,7 @@ impl ContractKind for Channel {
                 site: &c.site,
                 role: Role::Consumer,
                 words: consumer.into(),
-                matched: Some(fits(contract, own)?),
+                matched: Some(shown(fits(contract, own, &c.site)?)),
                 shape: c.shape.as_ref(),
             })
         });
@@ -224,7 +226,7 @@ impl ContractKind for Channel {
                 site: &p.site,
                 role: Role::Provider,
                 words: format!("{producer} {}", crate::render::label(&p.site)),
-                matched: Some(subscribed(&p.contract, contract, &routes)?),
+                matched: Some(shown(subscribed(&p.contract, contract, &routes)?)),
                 shape: p.shape.as_ref(),
             })
         });
@@ -233,7 +235,11 @@ impl ContractKind for Channel {
                 site: &c.site,
                 role: Role::Consumer,
                 words: consumer.into(),
-                matched: Some(subscribed(contract, c.contract.as_deref()?, &routes)?),
+                matched: Some(shown(subscribed(
+                    contract,
+                    c.contract.as_deref()?,
+                    &routes,
+                )?)),
                 shape: c.shape.as_ref(),
             })
         });
@@ -356,7 +362,6 @@ impl ContractKind for Channel {
                     fragments: Vec::new(),
                     shape: None,
                     lead: None,
-                    cap: m.cap,
                     client: m.client.clone(),
                     marks,
                     // A consumer's site is its handler: the subscribe call registers it.
@@ -415,7 +420,6 @@ impl ContractKind for Channel {
                         hops: Vec::new(),
                         root: None,
                         lead: None,
-                        cap: None,
                         client: None,
                         marks,
                     }),
@@ -503,19 +507,22 @@ impl ContractKind for Channel {
             return Vec::new();
         };
         let providers = providers.iter().map(|&(_, p)| p);
+        let bound = meada_core::marks::level(&consumer.marks);
         (reaching(contract, providers, &Routes::new(exports)).into_iter())
-            .map(|(provider, (level, reason))| {
-                let mut link = Link::new(
+            .map(|(provider, found)| {
+                let ends = Ends {
+                    provider: found.provider,
+                    consumer: bound,
+                };
+                let mut link = Link::read(
                     consumer.site.clone(),
                     provider.to_string(),
                     contract.clone(),
-                    level,
-                    reason,
-                    None,
-                    None,
-                    None,
+                    vec![found.mark],
+                    ends,
+                    found.reason,
                 );
-                crate::contract::environment_link(&mut link, consumer.cap, consumer.via.as_deref());
+                crate::contract::environment_link(&mut link, consumer.via.as_deref());
                 link
             })
             .collect()
@@ -551,90 +558,127 @@ fn merge<'a>(own: impl Iterator<Item = &'a mut Option<Shape>>, shape: &Option<Sh
     any
 }
 
-fn fits(produced: &str, consumed: &str) -> Option<(Level, String)> {
+/// How a consumer's name meets a provider's: the mark of the form, and the reason.
+type Met = (Reading, String);
+
+fn fits(produced: &str, consumed: &str, at: &str) -> Option<Met> {
     let (Some((broker, Some(name))), Some((kind, Some(pattern)))) =
         (parse(produced), parse(consumed))
     else {
         return None;
     };
     if produced == consumed {
-        return Some((Level::Exact, consumed.to_string()));
+        return Some((Pair::NameEqual.read(consumed, at), consumed.to_string()));
     }
     let reason = || format!("{produced} wildcard {pattern}");
-    (kind == broker && wildcard(broker, pattern, name)).then(|| (Level::Inferred, reason()))
+    (kind == broker && wildcard(broker, pattern, name))
+        .then(|| (Pair::NameWildcard.read(pattern, at), reason()))
 }
 
-fn routed(publish: &Publish, binding: &Binding) -> Option<(Level, String)> {
+fn routed(publish: &Publish, binding: &Binding) -> Option<Met> {
     if publish.exchange != binding.exchange || !pattern_matches(&binding.pattern, &publish.key) {
         return None;
     }
-    let level = match binding.pattern == publish.key {
-        true => Level::Exact,
-        false => Level::Inferred,
+    let pair = match binding.pattern == publish.key {
+        true => Pair::AmqpBindingEqual,
+        false => Pair::AmqpBindingPattern,
     };
     let (exchange, pattern) = (&binding.exchange, &binding.pattern);
     Some((
-        level,
+        pair.read(format!("{exchange} {pattern}"), &binding.site),
         format!("{} binding {exchange} {pattern}", binding.contract),
     ))
+}
+
+/// The level a match alone gives, as a related side shows it.
+fn shown((mark, reason): Met) -> (Level, String) {
+    let level = meada_core::marks::level(std::slice::from_ref(&mark));
+    (level.unwrap_or(Level::Exact), reason)
+}
+
+/// A provider a consumer reaches, with the level the link takes before the consumer's bound:
+/// candidates for one provider are ranked by it.
+struct Candidate {
+    level: Level,
+    reason: String,
+    mark: Reading,
+    provider: Option<Level>,
+}
+
+impl Candidate {
+    fn new((mark, reason): Met, provider: Option<Level>) -> Self {
+        let ends = Ends {
+            provider,
+            consumer: None,
+        };
+        let level = meada_core::marks::link_level(std::slice::from_ref(&mark), ends);
+        Self {
+            level,
+            reason,
+            mark,
+            provider,
+        }
+    }
 }
 
 fn reaching<'p>(
     contract: &str,
     providers: impl IntoIterator<Item = &'p Provider>,
     routes: &Routes<'p>,
-) -> BTreeMap<&'p str, (Level, String)> {
+) -> BTreeMap<&'p str, Candidate> {
     let mut found = BTreeMap::new();
     for p in providers {
-        let capped = |(level, mut reason): (Level, String)| {
-            let level = crate::contract::environment_cap(p.cap, p.via.as_deref())
-                .map_or(level, |cap| level.max(cap));
+        let side = |(mark, mut reason): Met| {
             if let Some(evidence) = crate::contract::environment_reason(p.via.as_deref()) {
                 reason += &format!("; {evidence}");
             }
-            (level, reason)
+            Candidate::new((mark, reason), meada_core::marks::level(&p.marks))
         };
-        if let Some(matched) = fits(&p.contract, contract) {
-            strongest(&mut found, &p.site, capped(matched));
+        if let Some(matched) = fits(&p.contract, contract, &p.site) {
+            strongest(&mut found, &p.site, side(matched));
         }
         if let Some(matched) = subscribed(&p.contract, contract, routes) {
-            strongest(&mut found, &p.site, capped(matched));
+            strongest(&mut found, &p.site, side(matched));
         }
     }
     for b in routes.bindings.iter().filter(|b| b.contract == contract) {
         for p in routes.publishes.iter().copied() {
             if let Some(matched) = routed(p, b) {
-                strongest(&mut found, &p.site, matched);
+                // A publish is no record: it puts no bound.
+                strongest(&mut found, &p.site, Candidate::new(matched, None));
             }
         }
     }
     found
 }
 
-fn subscribed(source: &str, target: &str, routes: &Routes<'_>) -> Option<(Level, String)> {
+fn subscribed(source: &str, target: &str, routes: &Routes<'_>) -> Option<Met> {
     routes
         .subscriptions
         .iter()
         .filter(|s| s.source == source && s.target == target)
         .map(|s| {
+            let pair = match (s.inferred, s.filtered) {
+                (false, _) => Pair::SubscriptionLiteral,
+                (true, true) => Pair::SubscriptionFiltered,
+                (true, false) => Pair::SubscriptionOverridable,
+            };
             (
-                if s.inferred {
-                    Level::Inferred
-                } else {
-                    Level::Exact
-                },
+                pair.level(),
+                pair.read(&s.target, &s.node),
                 s.reason.clone(),
             )
         })
-        .min()
+        .min_by(|a, b| (a.0, &a.2).cmp(&(b.0, &b.2)))
+        .map(|(_, mark, reason)| (mark, reason))
 }
 
-fn strongest<'k>(
-    found: &mut BTreeMap<&'k str, (Level, String)>,
-    key: &'k str,
-    matched: (Level, String),
-) {
-    if found.get(key).is_none_or(|known| matched < *known) {
+fn strongest<'k>(found: &mut BTreeMap<&'k str, Candidate>, key: &'k str, matched: Candidate) {
+    let rank = |c: &Candidate| (c.level, c.reason.clone());
+    if found
+        .get(key)
+        .is_none_or(|known| rank(&matched) < rank(known))
+    {
         found.insert(key, matched);
     }
 }
@@ -690,7 +734,6 @@ mod tests {
             hops: Vec::new(),
             root: None,
             lead: None,
-            cap: None,
             client: None,
             marks: Vec::new(),
         }

@@ -532,7 +532,6 @@ fn listen<'a>(
         call: n,
         role,
         client: None,
-        cap: None,
         marks: Vec::new(),
     };
     let handler = || {

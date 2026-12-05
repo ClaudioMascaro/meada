@@ -2,7 +2,7 @@ use super::super::join::{depends, opaque_lead, resolve, text_parts};
 use super::super::{consumer, fetch};
 use super::backstage;
 use super::config::Config;
-use crate::contract::{Found, Level, Pair, ReceiverIdentity};
+use crate::contract::{Found, ReceiverIdentity};
 use crate::declared::{self, Declared, Types};
 use crate::lang::ts::GLOBAL_URL;
 use crate::lang::{Part, Step, Ty, Value};
@@ -56,11 +56,7 @@ pub(in crate::http) fn consumers(
                 let shape = response_reads(code, literals.types(), (path, n), &frames);
                 for (read, identity, mark) in read {
                     let mut side = consumer(code, site, at, read, shape.clone());
-                    if let Some(mark) = mark {
-                        let level = Pair::of(&mark.origin, &mark.variant).map(Pair::level);
-                        side.cap = level.filter(|&l| l != Level::Exact);
-                        side.marks.push(mark);
-                    }
+                    side.marks.extend(mark);
                     side.identity = identity.or(side.identity);
                     found.push(side);
                 }

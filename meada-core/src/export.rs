@@ -748,6 +748,10 @@ pub struct Link {
     /// The workload side's evaluation root, retained when a decision is replayed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub root: Option<String>,
+    /// How the link was read (`crate::marks`): `level` is the weakest of these and of its two
+    /// ends, or `ambiguous` when two or more candidates remain.
+    #[serde(default)]
+    pub marks: Vec<Reading>,
 }
 
 /// A workload's independent image sides share its location, but have separate decisions.
@@ -762,31 +766,45 @@ impl Link {
     pub fn item_site(&self) -> std::borrow::Cow<'_, str> {
         side_id(&self.consumer, &self.contract, self.root.as_deref())
     }
-    /// Every current field, in declaration order. A field added later is optional: it starts
-    /// empty and is set after `new`.
-    #[expect(clippy::too_many_arguments)]
-    pub fn new(
+    /// A link whose level its marks and its two ends give (`marks::link_level`): no caller
+    /// names a level. The fields after `reason` start empty.
+    pub fn read(
         consumer: String,
         provider: String,
         contract: String,
-        level: Level,
+        mut marks: Vec<Reading>,
+        ends: crate::marks::Ends,
         reason: String,
-        by: Option<String>,
-        p: Option<f64>,
-        drift: Option<Drift>,
     ) -> Self {
+        crate::marks::settle(&mut marks);
         Self {
             consumer,
             provider,
             contract,
-            level,
+            level: crate::marks::link_level(&marks, ends),
             reason,
-            by,
-            p,
-            drift,
+            by: None,
+            p: None,
+            drift: None,
             document: None,
             root: None,
+            marks,
         }
+    }
+
+    /// One more mark, after the link is built. The level only falls: the weaker of the level the
+    /// link had and the level its own marks now give.
+    pub fn add(&mut self, mark: Reading) {
+        self.marks.push(mark);
+        crate::marks::settle(&mut self.marks);
+        if let Some(level) = crate::marks::level(&self.marks) {
+            self.level = self.level.max(level);
+        }
+    }
+
+    /// Two or more candidates remain: the level is `ambiguous`.
+    pub fn contest(&mut self) {
+        self.level = Level::Ambiguous;
     }
 }
 
