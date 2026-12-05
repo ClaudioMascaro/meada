@@ -18,9 +18,20 @@ fn fixture(case: &str) -> PathBuf {
 }
 
 fn export(case: &str, change: impl FnOnce(&Path)) -> Value {
+    serde_json::from_str(&exported(case, change)).unwrap()
+}
+
+fn exported(case: &str, change: impl FnOnce(&Path)) -> String {
     let repo = fixture(case);
     change(&repo);
-    serde_json::from_str(&Engine::open(&repo).unwrap().export().unwrap()).unwrap()
+    Engine::open(&repo).unwrap().export().unwrap()
+}
+
+/// The export of a case, kept as a golden: the reading of the configuration it names is in it.
+fn golden(name: &str, case: &str, change: impl FnOnce(&Path)) -> Value {
+    let text = exported(case, change);
+    crate::common::assert_golden(name, &text);
+    serde_json::from_str(&text).unwrap()
 }
 
 fn sides(export: &Value, role: &str, at: &str) -> Vec<String> {
@@ -78,7 +89,11 @@ fn a_hash_private_field_is_a_client() {
 
 #[test]
 fn a_topic_from_app_config_is_exact() {
-    let export = export("kafkajs_app_config", |_| {});
+    let export = golden(
+        "kafkajs.app-config.export.json",
+        "kafkajs_app_config",
+        |_| {},
+    );
     for caller in [METHOD, ROUTE] {
         assert_eq!(levels(&export, APPROVED, caller), ["exact"]);
     }
@@ -86,10 +101,14 @@ fn a_topic_from_app_config_is_exact() {
 
 #[test]
 fn two_app_config_values_give_one_inferred_side_each() {
-    let export = export("kafkajs_two_values", |repo| {
-        let production = "acme:\n  orders:\n    topics:\n      approved: orders.v2\n";
-        std::fs::write(repo.join("app-config.production.yaml"), production).unwrap();
-    });
+    let export = golden(
+        "kafkajs.app-config-two.export.json",
+        "kafkajs_two_values",
+        |repo| {
+            let production = "acme:\n  orders:\n    topics:\n      approved: orders.v2\n";
+            std::fs::write(repo.join("app-config.production.yaml"), production).unwrap();
+        },
+    );
     let v2 = "channel::kafka::orders.v2";
     for caller in [METHOD, ROUTE] {
         assert_eq!(sides(&export, "providers", caller), [APPROVED, v2]);
@@ -101,6 +120,22 @@ fn two_app_config_values_give_one_inferred_side_each() {
         sides(&export, "consumers", APPROVALS),
         [APPROVED, SHIPPED, v2]
     );
+}
+
+#[test]
+fn an_include_not_followed_lowers_a_topic_from_app_config() {
+    let export = golden(
+        "kafkajs.app-config-partial.export.json",
+        "kafkajs_partial",
+        |repo| {
+            let production = "acme:\n  extra: { $include: ./partials/missing.yaml }\n";
+            std::fs::write(repo.join("app-config.production.yaml"), production).unwrap();
+        },
+    );
+    for caller in [METHOD, ROUTE] {
+        assert_eq!(sides(&export, "providers", caller), [APPROVED]);
+        assert_eq!(levels(&export, APPROVED, caller), ["inferred"]);
+    }
 }
 
 #[test]

@@ -27,15 +27,17 @@ exportações visíveis na consulta.
 
 ## Invariantes
 
+Um ligador não atribui nível, e um lado não tem teto: o nível de cada lado e de cada vínculo vem das suas marcas, calculado em `meada_core::marks`. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
+
 Cada raiz Terraform é avaliada no seu próprio contexto. As funções puras registradas só usam
 argumentos. Usos derivados de configuração exigem valores completos e sem redação para identificar
 o contrato.
 [../iac.rs:Eval](../iac.rs) [functions.rs:declare](./functions.rs) [config_uses.rs:read](./config_uses.rs)
 
-Ao ligar um uso a seu provisionador, o cálculo respeita o limite de certeza do uso derivado do
-ambiente. Na avaliação do CloudFormation, uma função intrínseca além de 32 níveis deixa essa parte
+Ao ligar um uso a seu provisionador, o cálculo lê o nível do uso nas suas marcas, e um uso
+derivado do ambiente traz a marca `workload-env`. Na avaliação do CloudFormation, uma função intrínseca além de 32 níveis deixa essa parte
 do nome desconhecida.
-[provision.rs:directed_uses](./provision.rs) [../contract.rs:use_level](../contract.rs) [cloudformation.rs:INTRINSIC_DEPTH_MAX](./cloudformation.rs)
+[provision.rs:directed_uses](./provision.rs) [../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs) [cloudformation.rs:INTRINSIC_DEPTH_MAX](./cloudformation.rs)
 
 Uma assinatura de nuvem diz se foi um filtro que a deixou `inferred`. Uma assinatura `inferred` sem filtro deve isso a um valor substituível.
 [subscription.rs:Subscription](./subscription.rs)

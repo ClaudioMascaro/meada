@@ -134,7 +134,7 @@ A repository's export is indented JSON ending in a newline, with every list sort
 | `dependencies` | `manifest`, `field`, `name`, `alias`, `range`. |
 | `imports` | `site`, `specifier`, `name`, `level`, `how`, `target`. |
 | `communities` | `name`, `members`. |
-| `links` | `consumer`, `provider`, `contract`, `level`, `reason`, `by`, `p`, `drift` (`missing`, `unchecked`). |
+| `links` | `consumer`, `provider`, `contract`, `level`, `reason`, `marks`, `by`, `p`, `drift` (`missing`, `unchecked`). |
 | `processes` | `entry_point`, `kind` (`route`, `export`, `channel` or `program`), `label`, `steps`. |
 | `open_items` | Open items in the repository: `call`, `kind` (`ambiguous-link` or `dynamic-url`), `candidates` (all targets, sorted and unique), and `limit` when present. |
 | `stale_decisions` | Decisions that do not apply: `call`, `target`, `cause` and `expected_kind` for `wrong-kind`. |
@@ -159,7 +159,7 @@ accept the new values.
 
 #### Marks
 
-Each provider and each consumer carries `marks`, the list of how it was read, always written. A mark has four strings:
+Each provider, consumer and link carries `marks`, the list of how it was read, always written. A mark has four strings:
 
 | Field | Content |
 | --- | --- |
@@ -231,6 +231,45 @@ Pairs on a consumer. `sdk-call`, `resource-declaration`, `asyncapi-channel`, `ap
 | `import-statement` | `literal` | `statement` | `exact` | An import of a package a manifest declares. |
 | `alert-route` | `literal` | `statement` | `exact` | A route of an alert configuration. |
 | `ci-uses` | `literal` | `statement` | `exact` | A `uses` of a workflow. |
+
+Pairs on a link. A link carries the mark of the form its two names met by and, where it has one, the mark of its target, its hop or its choice. A link's `level` is the weakest of the level its marks give and the levels of its two ends; an end that is no record (a publish, the symbol a hop reaches, a repository) puts no bound. A link stays `ambiguous` when two or more candidates remain, whatever its marks. The level of a link changes after it is read only to fall.
+
+| Origin | Variant | Fact | Level | What was read |
+| --- | --- | --- | --- | --- |
+| `host` | `literal` | `target` | `exact` | The host of the call's URL is one a repository serves. |
+| `chart-pair` | `table` | `target` | `declared` | A chart pairs the call's base variable with the provider's repository. |
+| `base-url` | `literal` | `target` | `declared` | A `base_url` entry of `meada.toml` names the provider's directory. |
+| `peer-env` | `literal` | `target` | `inferred` | A peer's `base_url_env` names the call's variable. |
+| `match` | `path-only` | `target` | `inferred` | Only the method and the path met; nothing names the provider. |
+| `kube-service` | `literal` | `target` | `inferred` | Reached through a Kubernetes Service. |
+| `compose-service` | `literal` | `target` | `inferred` | Reached through a Compose service. |
+| `ingress` | `literal` | `target` | `inferred` | Reached through an Ingress. |
+| `decision` | `person` | `target` | `decided` | A person's saved decision chose the provider. |
+| `decision` | `model` | `target` | `decided` | A model's saved decision chose the provider. |
+| `alertmanager-config` | `namespaced` | `target` | `inferred` | An `AlertmanagerConfig` route, which adds a namespace matcher. |
+| `name` | `equal` | `form` | `exact` | The two names are equal. |
+| `name` | `wildcard` | `form` | `inferred` | A channel name with a wildcard met the other. |
+| `name` | `pattern` | `form` | `exact` | An image name met a pattern; its doubt stays on the end that wrote the wildcard. |
+| `serve-gateway` | `literal` | `form` | `inferred` | Through a gateway prefix `serve` of `meada.toml` declares. |
+| `openapi-server` | `literal` | `form` | `inferred` | Through a base path of an OpenAPI document's `servers`. |
+| `ingress-path` | `literal` | `form` | `inferred` | Through the path prefix of an Ingress. |
+| `amqp-binding` | `equal` | `form` | `exact` | An AMQP binding key equal to the routing key. |
+| `amqp-binding` | `pattern` | `form` | `inferred` | An AMQP binding pattern met the routing key. |
+| `subscription` | `literal` | `form` | `exact` | A subscription of the topic, read whole. |
+| `subscription` | `filtered` | `form` | `inferred` | The subscription has a filter. |
+| `subscription` | `overridable` | `form` | `inferred` | The subscription comes through a value that can be overridden. |
+| `alert-matcher` | `equal` | `form` | `exact` | An equality matcher of an alert route. |
+| `alert-matcher` | `other` | `form` | `inferred` | Any other matcher: a regular expression, a prefix, a suffix or a substring. |
+| `dependency` | `pattern` | `form` | `inferred` | The dependency's name is a pattern. |
+| `dependency` | `unsourced` | `form` | `inferred` | The dependency names a package of its own repository, with no source that says so. |
+| `dependency` | `by-name` | `form` | `inferred` | A script installs the package by its name. |
+| `import` | `resolved` | `hop` | `exact` | The import reaches one symbol of the package. |
+| `import` | `uncertain` | `hop` | `inferred` | The import was resolved by a rule that can miss. |
+| `console-script` | `by-package` | `hop` | `exact` | A program the package itself declares. |
+| `console-script` | `installed` | `hop` | `exact` | The one declaring package installed earlier in the CI job. |
+| `console-script` | `not-installed` | `hop` | `inferred` | One package declares the program, and nothing installed it. |
+| `workload-env` | `completed` | `value` | `inferred` | A workload's environment completed the URL's host. |
+| `runner-names` | `several` | `choice` | `inferred` | A builder's pattern stands for several literal runner names. |
 
 Every pair of this list counts as a candidate.
 

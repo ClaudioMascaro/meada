@@ -197,7 +197,15 @@
       "contract": "image::ghcr.io/probe/azure-sdk-worker",
       "level": "exact",
       "reason": "image::ghcr.io/probe/azure-sdk-worker",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "image::ghcr.io/probe/azure-sdk-worker",
+          "at": "local/azure-sdk-same-handler::pods.yaml::Pod/same-handler"
+        }
+      ]
     }
   ]
 }

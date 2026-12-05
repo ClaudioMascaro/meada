@@ -9,26 +9,9 @@ pub struct Message {
     pub call: usize,
     pub role: Side,
     pub client: Option<String>,
-    pub cap: Option<crate::contract::Level>,
     /// The marks of how the name was read, beside the statement's: `app-config` for a topic
     /// read from the application's configuration.
     pub marks: Vec<crate::contract::Reading>,
-}
-
-/// A side's cap and marks from the `app-config` mark of its name, if any: the cap is the mark's
-/// level where it is below `exact`.
-pub fn configured(
-    mark: Option<crate::contract::Reading>,
-) -> (
-    Option<crate::contract::Level>,
-    Vec<crate::contract::Reading>,
-) {
-    let pair = mark
-        .as_ref()
-        .and_then(|m| crate::contract::Pair::of(&m.origin, &m.variant));
-    let cap = pair.map(crate::contract::Pair::level);
-    let cap = cap.filter(|&l| l != crate::contract::Level::Exact);
-    (cap, mark.into_iter().collect())
 }
 
 #[derive(Clone)]
@@ -143,7 +126,6 @@ pub fn produce_env_with<'a>(
                     call: at,
                     role: Side::Producer,
                     client: None,
-                    cap: None,
                     marks: Vec::new(),
                 })
             },
@@ -212,7 +194,6 @@ pub fn consume_env_with<'a>(
                     call: at,
                     role: Side::Consumer(handler.clone()),
                     client: None,
-                    cap: None,
                     marks: Vec::new(),
                 })
             },
@@ -263,7 +244,6 @@ pub fn publish_with<'a>(
                     call: at,
                     role,
                     client: None,
-                    cap: None,
                     marks: Vec::new(),
                 }
             },
@@ -301,7 +281,6 @@ pub fn bind_with<'a>(
                     call: at,
                     role: Side::Binding { exchange, pattern },
                     client: None,
-                    cap: None,
                     marks: Vec::new(),
                 })
             },

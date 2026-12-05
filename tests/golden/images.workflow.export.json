@@ -42,7 +42,15 @@
       "contract": "image::ghcr.io/acme/orders",
       "level": "exact",
       "reason": "image::ghcr.io/acme/orders",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "image::ghcr.io/acme/orders",
+          "at": "example.com/acme/deploy::deployment.yaml::Deployment.apps/shop/orders"
+        }
+      ]
     }
   ]
 }

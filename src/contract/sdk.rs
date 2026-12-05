@@ -4,7 +4,7 @@ use crate::resolve::{Code, Expand, Frame};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// `found` with its statement mark, `sdk-call`: an SDK reader builds a side from a call, whatever
-/// arm of `Resource::use_level` it takes. `sdk` names the SDK.
+/// arm of the resource kind it takes. `sdk` names the SDK.
 pub(crate) fn marked(mut found: Found, sdk: &str) -> Found {
     found.marks.push(Pair::SdkCallTable.read(sdk, ""));
     found
@@ -303,7 +303,6 @@ pub(crate) fn extract<'a>(
                                     fragments: Vec::new(),
                                     shape: None,
                                     lead: None,
-                                    cap: None,
                                     client: None,
                                     marks: Vec::new(),
                                     registered: None,

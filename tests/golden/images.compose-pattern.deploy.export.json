@@ -42,7 +42,15 @@
       "contract": "image::ghcr.io/acme/orders-east",
       "level": "inferred",
       "reason": "image::ghcr.io/acme/orders-east; pattern image::ghcr.io/acme/orders-* on image::ghcr.io/acme/orders-east",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "pattern",
+          "detail": "image::ghcr.io/acme/orders-*",
+          "at": "example.com/acme/deploy::deployment.yaml::Pod/orders"
+        }
+      ]
     }
   ]
 }

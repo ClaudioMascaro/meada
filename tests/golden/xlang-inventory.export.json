@@ -500,63 +500,183 @@
       "provider": "example.com/xlang/storefront::src/events.ts::announceRestock::producer.send#0",
       "contract": "channel::kafka::stock.restocked",
       "level": "exact",
-      "reason": "channel::kafka::stock.restocked"
+      "reason": "channel::kafka::stock.restocked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::stock.restocked",
+          "at": "example.com/xlang/storefront::src/events.ts::announceRestock::producer.send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang/inventory::inventory/jobs.py::refresh_prices::requests.get#0",
       "provider": "example.com/xlang/storefront::app/api/prices/[sku]/route.ts::GET",
       "contract": "http::GET::/api/prices/{}",
       "level": "inferred",
-      "reason": "base URL from STOREFRONT_URL, a base_url_env of peer example.com/xlang/storefront"
+      "reason": "base URL from STOREFRONT_URL, a base_url_env of peer example.com/xlang/storefront",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/prices/{}",
+          "at": "example.com/xlang/inventory::inventory/jobs.py::refresh_prices::requests.get#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "STOREFRONT_URL",
+          "at": "example.com/xlang/inventory::inventory/jobs.py::refresh_prices::requests.get#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang/inventory::inventory/jobs.py::restock::requests.post#0",
       "provider": "example.com/xlang/storefront::app/api/audit/route.ts::POST",
       "contract": "http::POST::/api/audit",
       "level": "exact",
-      "reason": "host storefront.example.com is served by example.com/xlang/storefront"
+      "reason": "host storefront.example.com is served by example.com/xlang/storefront",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "storefront.example.com",
+          "at": "example.com/xlang/inventory::inventory/jobs.py::restock::requests.post#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/api/audit",
+          "at": "example.com/xlang/inventory::inventory/jobs.py::restock::requests.post#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang/inventory::inventory/jobs.py::warm::requests.get#0",
       "provider": "example.com/xlang/storefront::app/api/health/route.ts::GET",
       "contract": "http::GET::/api/health",
       "level": "exact",
-      "reason": "host storefront.example.com is served by example.com/xlang/storefront"
+      "reason": "host storefront.example.com is served by example.com/xlang/storefront",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "storefront.example.com",
+          "at": "example.com/xlang/inventory::inventory/jobs.py::warm::requests.get#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/health",
+          "at": "example.com/xlang/inventory::inventory/jobs.py::warm::requests.get#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang/inventory::inventory/main.py::audit::requests.post#0",
       "provider": "example.com/xlang/storefront::app/api/audit/route.ts::POST",
       "contract": "http::POST::/api/audit",
       "level": "inferred",
-      "reason": "base URL from STOREFRONT_URL, a base_url_env of peer example.com/xlang/storefront"
+      "reason": "base URL from STOREFRONT_URL, a base_url_env of peer example.com/xlang/storefront",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/api/audit",
+          "at": "example.com/xlang/inventory::inventory/main.py::audit::requests.post#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "STOREFRONT_URL",
+          "at": "example.com/xlang/inventory::inventory/main.py::audit::requests.post#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang/inventory::inventory/main.py::reserve::client.get#0",
       "provider": "example.com/xlang/storefront::app/api/promotions/route.ts::GET",
       "contract": "http::GET::/api/promotions",
       "level": "inferred",
-      "reason": "base URL from STOREFRONT_URL, a base_url_env of peer example.com/xlang/storefront"
+      "reason": "base URL from STOREFRONT_URL, a base_url_env of peer example.com/xlang/storefront",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/promotions",
+          "at": "example.com/xlang/inventory::inventory/main.py::reserve::client.get#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "STOREFRONT_URL",
+          "at": "example.com/xlang/inventory::inventory/main.py::reserve::client.get#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang/inventory::inventory/main.py::stock_level::requests.get#0",
       "provider": "example.com/xlang/storefront::app/api/prices/[sku]/route.ts::GET",
       "contract": "http::GET::/api/prices/{}",
       "level": "inferred",
-      "reason": "base URL from STOREFRONT_URL, a base_url_env of peer example.com/xlang/storefront"
+      "reason": "base URL from STOREFRONT_URL, a base_url_env of peer example.com/xlang/storefront",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/prices/{}",
+          "at": "example.com/xlang/inventory::inventory/main.py::stock_level::requests.get#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "STOREFRONT_URL",
+          "at": "example.com/xlang/inventory::inventory/main.py::stock_level::requests.get#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang/storefront::src/inventory.ts::reserveStock::fetch#0",
       "provider": "example.com/xlang/inventory::inventory/main.py::reserve",
       "contract": "http::POST::/stock/reserve",
       "level": "exact",
-      "reason": "host inventory.example.com is served by example.com/xlang/inventory"
+      "reason": "host inventory.example.com is served by example.com/xlang/inventory",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "inventory.example.com",
+          "at": "example.com/xlang/storefront::src/inventory.ts::reserveStock::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/stock/reserve",
+          "at": "example.com/xlang/storefront::src/inventory.ts::reserveStock::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang/storefront::src/sync.ts::syncInventory::stockLevel#0",
       "provider": "example.com/xlang/inventory::inventory/main.py::stock_level",
       "contract": "http::GET::/stock/{}",
       "level": "inferred",
-      "reason": "base URL from INVENTORY_URL, a base_url_env of peer example.com/xlang/inventory"
+      "reason": "base URL from INVENTORY_URL, a base_url_env of peer example.com/xlang/inventory",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/stock/{}",
+          "at": "example.com/xlang/storefront::src/sync.ts::syncInventory::stockLevel#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "INVENTORY_URL",
+          "at": "example.com/xlang/storefront::src/sync.ts::syncInventory::stockLevel#0"
+        }
+      ]
     }
   ],
   "open_items": [

@@ -107,21 +107,45 @@
       "provider": "example.com/acme/monitoring::group.tofu::resource.grafana_rule_group.ops.rule",
       "contract": "alert::support::team-d",
       "level": "exact",
-      "reason": "alert::support::team-d; matchers \"support\"=\"team-d\"; receiver: team-d"
+      "reason": "alert::support::team-d; matchers \"support\"=\"team-d\"; receiver: team-d",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "equal",
+          "detail": "\"support\"=\"team-d\"",
+          "at": "alertmanager.yaml#route.routes[0]"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/monitoring::alertmanager.yaml::route.routes[0]",
       "provider": "example.com/acme/monitoring::other.tofu.json::resource.grafana_rule_group.ops.rule[0]",
       "contract": "alert::support::team-d",
       "level": "exact",
-      "reason": "alert::support::team-d; matchers \"support\"=\"team-d\"; receiver: team-d"
+      "reason": "alert::support::team-d; matchers \"support\"=\"team-d\"; receiver: team-d",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "equal",
+          "detail": "\"support\"=\"team-d\"",
+          "at": "alertmanager.yaml#route.routes[0]"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/monitoring::alertmanager.yaml::route.routes[0]",
       "provider": "example.com/acme/monitoring::standalone.json::rule",
       "contract": "alert::support::team-d",
       "level": "exact",
-      "reason": "alert::support::team-d; matchers \"support\"=\"team-d\"; receiver: team-d"
+      "reason": "alert::support::team-d; matchers \"support\"=\"team-d\"; receiver: team-d",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "equal",
+          "detail": "\"support\"=\"team-d\"",
+          "at": "alertmanager.yaml#route.routes[0]"
+        }
+      ]
     }
   ]
 }

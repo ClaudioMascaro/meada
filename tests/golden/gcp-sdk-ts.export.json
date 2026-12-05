@@ -1195,14 +1195,30 @@
       "provider": "local/gcp-sdk-ts::send.js::write::object.save#0",
       "contract": "resource::gcs::uploads-js",
       "level": "exact",
-      "reason": "resource::gcs::uploads-js"
+      "reason": "resource::gcs::uploads-js",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::gcs::uploads-js",
+          "at": "local/gcp-sdk-ts::send.js::read::object.download#0"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-ts::send.ts::read::object.download#0",
       "provider": "local/gcp-sdk-ts::send.ts::write::object.save#0",
       "contract": "resource::gcs::uploads-ts",
       "level": "exact",
-      "reason": "resource::gcs::uploads-ts"
+      "reason": "resource::gcs::uploads-ts",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::gcs::uploads-ts",
+          "at": "local/gcp-sdk-ts::send.ts::read::object.download#0"
+        }
+      ]
     }
   ]
 }

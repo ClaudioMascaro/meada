@@ -1,0 +1,1688 @@
+{
+  "format": 1,
+  "repository": "example.com/acme/mono",
+  "commit": "c7cd9b252219e829bda758f736f8cd638fd5b7e8",
+  "dirty": true,
+  "files": [
+    {
+      "path": "svc-a/client/client.go",
+      "hash": "49096cdcc4c2404c19541daeb0749e205a39d0b5dd8a505e5467cedc4612ebf2"
+    },
+    {
+      "path": "svc-a/config/config.go",
+      "hash": "a57e24c3bed206e297edc3d1a325c04109d417984e928a8ae4c3ccc0100b1f89"
+    },
+    {
+      "path": "svc-a/main.go",
+      "hash": "d41b14966dc2d2d926e7153ca9eb2b57c72b0b06cdcd292a9e4a3e10a0cdcfaa"
+    },
+    {
+      "path": "svc-b-ui/src/server.ts",
+      "hash": "0af577ddc533e0d6b86f79c6ab04ac1f434812313d4bec98b2d39544ba5285b6"
+    },
+    {
+      "path": "svc-b/main.go",
+      "hash": "c9a8db32c4174564f2353a15c3d5ba756d9538ebe20b99384a5f95296d770074"
+    },
+    {
+      "path": "svc-b/router_test.go",
+      "hash": "948aecebca596545d5b355f91bd2ea638137b78e31930ecfe1767bd18eccf170"
+    },
+    {
+      "path": "svc-b/routes.go",
+      "hash": "1633a9f86995f731151cb9a128277dfd5f3559680f703ef5e34368cbc29e3ca6"
+    },
+    {
+      "path": "svc-b/svc/types.go",
+      "hash": "c1bdf38fc28b06458fe230e4b4b3bb90076bfaafd085d13a52d7702a7daccec6"
+    },
+    {
+      "path": "svc-c/main.go",
+      "hash": "54c9dce513d0ca14ec862bcdfaba621abb84466422bd8673987a56a7cb92e9b4"
+    },
+    {
+      "path": "web/src/api.ts",
+      "hash": "dfa6a011cbdd212ff6006bfa3e495b82d89665aa3f7fd2fa2405a3fba14e447b"
+    },
+    {
+      "path": "web/src/client.ts",
+      "hash": "804024f1ed0ed016b34a34bfb319fac5304cf07aeb5bcf0cc5247916e327f830"
+    },
+    {
+      "path": "web/src/front.ts",
+      "hash": "b641df2d525f514ca4a6a9b9b375872d186edd1a233b2d9ce174797efc2dd224"
+    }
+  ],
+  "symbols": [
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::Client",
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 268,
+        "end": 317
+      },
+      "hash": "3107c9899e9d038790a98b45bfceda423389b00d2e1595f24ffef7e5223d84ed"
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel",
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 855,
+        "end": 1027
+      },
+      "hash": "db95b6d341e6931ce96f6d3d502c9e1438680ff42b765fd4161bde14b66673b9"
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::Client.Run",
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 721,
+        "end": 853
+      },
+      "hash": "16380dea2a450684659ecdc756eecfb38fb553fc376d930d4df342ac41c70c02"
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::Client.send",
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 405,
+        "end": 719
+      },
+      "hash": "58ef7153255d0dbd53bb7280fa7e81cd72445abb58fd8e73b0c84ba52bba86c6"
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::New",
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 319,
+        "end": 403
+      },
+      "hash": "f77bc10610b9b36b752bd627bfceb534fcc1dfd956e0e7275cf564d525fce36a"
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::RunRequest",
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 213,
+        "end": 261
+      },
+      "hash": "0c53059cae14b03924f9c36e775292f4a1dcd6d628409671717a33841519d51d"
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/config/config.go::B",
+      "span": {
+        "path": "svc-a/config/config.go",
+        "start": 144,
+        "end": 191
+      },
+      "hash": "46bb3973c1ce210aa53e0787718eff27e9a754311d5f0e4e355b44fb49c0065e"
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/config/config.go::Config",
+      "span": {
+        "path": "svc-a/config/config.go",
+        "start": 115,
+        "end": 137
+      },
+      "hash": "85fd6b12b7da55ad03ea8f5fe54f42fcafb0997124acdc1e19749dfa7bcbdd3a"
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/config/config.go::Load",
+      "span": {
+        "path": "svc-a/config/config.go",
+        "start": 193,
+        "end": 247
+      },
+      "hash": "a7085aaca75425dfb8f69e446ce5cc7e326d5d72b5bc213f562132ef12a410ce"
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/main.go::main",
+      "span": {
+        "path": "svc-a/main.go",
+        "start": 104,
+        "end": 287
+      },
+      "hash": "a572124a6d959ac900896e339fc4ea18bf08aa7d89e6fd88eafdc41147aa02e1"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b-ui/src/server.ts::GET /status",
+      "span": {
+        "path": "svc-b-ui/src/server.ts",
+        "start": 110,
+        "end": 146
+      },
+      "hash": "c781117a5085d0f73e1be36bbd6f7d0869ad40a42caa7d8ca9b12a0dbe63a59a"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b-ui/src/server.ts::app",
+      "span": {
+        "path": "svc-b-ui/src/server.ts",
+        "start": 38,
+        "end": 53
+      },
+      "hash": "ab91d989774dae76bf44e54fdab42d07cca448bdbcf381d1046ad2b0927e8966"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b-ui/src/server.ts::router",
+      "span": {
+        "path": "svc-b-ui/src/server.ts",
+        "start": 61,
+        "end": 86
+      },
+      "hash": "3cd0671122ff0c9152526e65deb9657a55b249b0d282072fbdc72583685e8016"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/main.go::main",
+      "span": {
+        "path": "svc-b/main.go",
+        "start": 49,
+        "end": 152
+      },
+      "hash": "8d15b885925b697c7e9c11ca8734957304435812bc957e784eda9e86d1431a66"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/router_test.go::TestRun",
+      "span": {
+        "path": "svc-b/router_test.go",
+        "start": 49,
+        "end": 136
+      },
+      "hash": "a3109197219149ea942adaa9f6430b6dbae7eb94a60516421c6ae81d11f6c54a"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/routes.go::Routes",
+      "span": {
+        "path": "svc-b/routes.go",
+        "start": 90,
+        "end": 105
+      },
+      "hash": "9829b2b5b23ed2f4cf25d3cfdebeec0468e2375bce2e007bebc2cc5dc82d04ef"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/routes.go::Routes.Register",
+      "span": {
+        "path": "svc-b/routes.go",
+        "start": 107,
+        "end": 262
+      },
+      "hash": "a197d9be1d46f4513604f8b7cd7be9605ddc0ce50880983f933a0b96e41c6fc5"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/routes.go::Routes.cancel",
+      "span": {
+        "path": "svc-b/routes.go",
+        "start": 358,
+        "end": 400
+      },
+      "hash": "996e56815246ef75dec4e3b4ccd26d5e05e38aa2b9954506bc5c51bf70ef4cf9"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/routes.go::Routes.run",
+      "span": {
+        "path": "svc-b/routes.go",
+        "start": 264,
+        "end": 356
+      },
+      "hash": "2704656e1a3b0e3437982e9dc7867db1626b0af4e8fddbe15e130f8ebc9707cd"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/svc/types.go::RunRequest",
+      "span": {
+        "path": "svc-b/svc/types.go",
+        "start": 61,
+        "end": 109
+      },
+      "hash": "0c53059cae14b03924f9c36e775292f4a1dcd6d628409671717a33841519d51d"
+    },
+    {
+      "id": "example.com/acme/mono::svc-c/main.go::main",
+      "span": {
+        "path": "svc-c/main.go",
+        "start": 49,
+        "end": 121
+      },
+      "hash": "a21fd000df882951ce6c83a30c40b311bb6310682ce3a81976c0366008455c2e"
+    },
+    {
+      "id": "example.com/acme/mono::svc-c/main.go::run",
+      "span": {
+        "path": "svc-c/main.go",
+        "start": 123,
+        "end": 150
+      },
+      "hash": "51d9186f6b4f6cb9cdc7463d32719d463171eaf54562e0e19e064ec5f4bb9b90"
+    },
+    {
+      "id": "example.com/acme/mono::web/src/api.ts::gatewayRun",
+      "span": {
+        "path": "web/src/api.ts",
+        "start": 190,
+        "end": 289
+      },
+      "hash": "4cc8c4bf453336cb312cc46bf0d5d2a7b28032a2a8e5d4ce40d88559a0566404"
+    },
+    {
+      "id": "example.com/acme/mono::web/src/api.ts::literalHost",
+      "span": {
+        "path": "web/src/api.ts",
+        "start": 298,
+        "end": 395
+      },
+      "hash": "e19e0f37096759bb51f98f20b8e58fcf458e4d82b9821089d4c8729b048535ac"
+    },
+    {
+      "id": "example.com/acme/mono::web/src/api.ts::runJob",
+      "span": {
+        "path": "web/src/api.ts",
+        "start": 7,
+        "end": 98
+      },
+      "hash": "3b0ba286d6000f7efcaa6210c09d3ca17a66f3a112eaf7ed6bef8d80bd714d8a"
+    },
+    {
+      "id": "example.com/acme/mono::web/src/api.ts::status",
+      "span": {
+        "path": "web/src/api.ts",
+        "start": 107,
+        "end": 181
+      },
+      "hash": "406a454920ee1bee73fa621eb5146f36a847da1f9d24faad6ab97a6d36b6e270"
+    },
+    {
+      "id": "example.com/acme/mono::web/src/client.ts::relativeRun",
+      "span": {
+        "path": "web/src/client.ts",
+        "start": 7,
+        "end": 83
+      },
+      "hash": "e5703f43f4f8e346740c72324abfa74742bf5b764aff664f95a54a8f80c2cdaa"
+    },
+    {
+      "id": "example.com/acme/mono::web/src/front.ts::viaProxy",
+      "span": {
+        "path": "web/src/front.ts",
+        "start": 7,
+        "end": 92
+      },
+      "hash": "c1567ee6c626df7b4ecfa40e507d4df0fc2ecfc0f1e744a5a244f9c07c30f63c"
+    }
+  ],
+  "calls": [
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel::(type)Client#0",
+      "caller": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel",
+      "target": "example.com/acme/mono::svc-a/client/client.go::Client",
+      "level": "exact",
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 864,
+        "end": 870
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel::c.send#0",
+      "caller": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel",
+      "target": "example.com/acme/mono::svc-a/client/client.go::Client.send",
+      "level": "exact",
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 945,
+        "end": 1025
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel::fmt.Sprintf#0",
+      "caller": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 974,
+        "end": 1019
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel::url.PathEscape#0",
+      "caller": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 1000,
+        "end": 1018
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::Client.Run::(type)Client#0",
+      "caller": "example.com/acme/mono::svc-a/client/client.go::Client.Run",
+      "target": "example.com/acme/mono::svc-a/client/client.go::Client",
+      "level": "exact",
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 730,
+        "end": 736
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::Client.Run::(type)RunRequest#0",
+      "caller": "example.com/acme/mono::svc-a/client/client.go::Client.Run",
+      "target": "example.com/acme/mono::svc-a/client/client.go::RunRequest",
+      "level": "exact",
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 765,
+        "end": 775
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::Client.Run::c.send#0",
+      "caller": "example.com/acme/mono::svc-a/client/client.go::Client.Run",
+      "target": "example.com/acme/mono::svc-a/client/client.go::Client.send",
+      "level": "exact",
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 811,
+        "end": 851
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::Client.send::(type)Client#0",
+      "caller": "example.com/acme/mono::svc-a/client/client.go::Client.send",
+      "target": "example.com/acme/mono::svc-a/client/client.go::Client",
+      "level": "exact",
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 414,
+        "end": 420
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::Client.send::bytes.NewReader#0",
+      "caller": "example.com/acme/mono::svc-a/client/client.go::Client.send",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 639,
+        "end": 657
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::Client.send::c.hc.Do#0",
+      "caller": "example.com/acme/mono::svc-a/client/client.go::Client.send",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 705,
+        "end": 717
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::Client.send::http.NewRequestWithContext#0",
+      "caller": "example.com/acme/mono::svc-a/client/client.go::Client.send",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 586,
+        "end": 658
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::Client.send::json.Marshal#0",
+      "caller": "example.com/acme/mono::svc-a/client/client.go::Client.send",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 516,
+        "end": 534
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/client/client.go::New::(type)Client#0",
+      "caller": "example.com/acme/mono::svc-a/client/client.go::New",
+      "target": "example.com/acme/mono::svc-a/client/client.go::Client",
+      "level": "exact",
+      "span": {
+        "path": "svc-a/client/client.go",
+        "start": 342,
+        "end": 348
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/config/config.go::(type)B#0",
+      "caller": "example.com/acme/mono::svc-a/config/config.go",
+      "target": "example.com/acme/mono::svc-a/config/config.go::B",
+      "level": "exact",
+      "span": {
+        "path": "svc-a/config/config.go",
+        "start": 134,
+        "end": 135
+      },
+      "kind": "type",
+      "holder": "example.com/acme/mono::svc-a/config/config.go::Config"
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/config/config.go::Load::(type)Config#0",
+      "caller": "example.com/acme/mono::svc-a/config/config.go::Load",
+      "target": "example.com/acme/mono::svc-a/config/config.go::Config",
+      "level": "exact",
+      "span": {
+        "path": "svc-a/config/config.go",
+        "start": 207,
+        "end": 213
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/main.go::main::(type)client.RunRequest#0",
+      "caller": "example.com/acme/mono::svc-a/main.go::main",
+      "target": "example.com/acme/mono::svc-a/client/client.go::RunRequest",
+      "level": "exact",
+      "span": {
+        "path": "svc-a/main.go",
+        "start": 211,
+        "end": 228
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/main.go::main::c.Cancel#0",
+      "caller": "example.com/acme/mono::svc-a/main.go::main",
+      "target": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel",
+      "level": "exact",
+      "span": {
+        "path": "svc-a/main.go",
+        "start": 249,
+        "end": 285
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/main.go::main::c.Run#0",
+      "caller": "example.com/acme/mono::svc-a/main.go::main",
+      "target": "example.com/acme/mono::svc-a/client/client.go::Client.Run",
+      "level": "exact",
+      "span": {
+        "path": "svc-a/main.go",
+        "start": 183,
+        "end": 240
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/main.go::main::client.New#0",
+      "caller": "example.com/acme/mono::svc-a/main.go::main",
+      "target": "example.com/acme/mono::svc-a/client/client.go::New",
+      "level": "exact",
+      "span": {
+        "path": "svc-a/main.go",
+        "start": 149,
+        "end": 174
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/main.go::main::config.Load#0",
+      "caller": "example.com/acme/mono::svc-a/main.go::main",
+      "target": "example.com/acme/mono::svc-a/config/config.go::Load",
+      "level": "exact",
+      "span": {
+        "path": "svc-a/main.go",
+        "start": 129,
+        "end": 142
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/main.go::main::context.Background#0",
+      "caller": "example.com/acme/mono::svc-a/main.go::main",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-a/main.go",
+        "start": 189,
+        "end": 209
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-a/main.go::main::context.Background#1",
+      "caller": "example.com/acme/mono::svc-a/main.go::main",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-a/main.go",
+        "start": 258,
+        "end": 278
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-b-ui/src/server.ts::(member)app#0",
+      "caller": "example.com/acme/mono::svc-b-ui/src/server.ts",
+      "target": "example.com/acme/mono::svc-b-ui/src/server.ts::app",
+      "level": "exact",
+      "span": {
+        "path": "svc-b-ui/src/server.ts",
+        "start": 149,
+        "end": 156
+      },
+      "kind": "member"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b-ui/src/server.ts::(member)router#0",
+      "caller": "example.com/acme/mono::svc-b-ui/src/server.ts",
+      "target": "example.com/acme/mono::svc-b-ui/src/server.ts::router",
+      "level": "exact",
+      "span": {
+        "path": "svc-b-ui/src/server.ts",
+        "start": 88,
+        "end": 98
+      },
+      "kind": "member"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b-ui/src/server.ts::(value)router#0",
+      "caller": "example.com/acme/mono::svc-b-ui/src/server.ts",
+      "target": "example.com/acme/mono::svc-b-ui/src/server.ts::router",
+      "level": "exact",
+      "span": {
+        "path": "svc-b-ui/src/server.ts",
+        "start": 157,
+        "end": 163
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b-ui/src/server.ts::GET /status::res.json#0",
+      "caller": "example.com/acme/mono::svc-b-ui/src/server.ts::GET /status",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-b-ui/src/server.ts",
+        "start": 124,
+        "end": 146
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-b-ui/src/server.ts::app.listen#0",
+      "caller": "example.com/acme/mono::svc-b-ui/src/server.ts",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-b-ui/src/server.ts",
+        "start": 166,
+        "end": 182
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-b-ui/src/server.ts::app.use#0",
+      "caller": "example.com/acme/mono::svc-b-ui/src/server.ts",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-b-ui/src/server.ts",
+        "start": 149,
+        "end": 164
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-b-ui/src/server.ts::express#0",
+      "caller": "example.com/acme/mono::svc-b-ui/src/server.ts",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-b-ui/src/server.ts",
+        "start": 44,
+        "end": 53
+      },
+      "holder": "example.com/acme/mono::svc-b-ui/src/server.ts::app"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b-ui/src/server.ts::express.Router#0",
+      "caller": "example.com/acme/mono::svc-b-ui/src/server.ts",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-b-ui/src/server.ts",
+        "start": 70,
+        "end": 86
+      },
+      "holder": "example.com/acme/mono::svc-b-ui/src/server.ts::router"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b-ui/src/server.ts::router.get#0",
+      "caller": "example.com/acme/mono::svc-b-ui/src/server.ts",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-b-ui/src/server.ts",
+        "start": 88,
+        "end": 147
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/main.go::main::(type)Routes#0",
+      "caller": "example.com/acme/mono::svc-b/main.go::main",
+      "target": "example.com/acme/mono::svc-b/routes.go::Routes",
+      "level": "exact",
+      "span": {
+        "path": "svc-b/main.go",
+        "start": 95,
+        "end": 101
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/main.go::main::gin.Default#0",
+      "caller": "example.com/acme/mono::svc-b/main.go::main",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-b/main.go",
+        "start": 69,
+        "end": 82
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/main.go::main::r.Group#0",
+      "caller": "example.com/acme/mono::svc-b/main.go::main",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-b/main.go",
+        "start": 121,
+        "end": 133
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/main.go::main::r.Run#0",
+      "caller": "example.com/acme/mono::svc-b/main.go::main",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-b/main.go",
+        "start": 136,
+        "end": 150
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/main.go::main::routes.Register#0",
+      "caller": "example.com/acme/mono::svc-b/main.go::main",
+      "target": "example.com/acme/mono::svc-b/routes.go::Routes.Register",
+      "level": "exact",
+      "span": {
+        "path": "svc-b/main.go",
+        "start": 105,
+        "end": 134
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/router_test.go::TestRun::http.NewRequest#0",
+      "caller": "example.com/acme/mono::svc-b/router_test.go::TestRun",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-b/router_test.go",
+        "start": 89,
+        "end": 125
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/routes.go::Routes.Register::(type)Routes#0",
+      "caller": "example.com/acme/mono::svc-b/routes.go::Routes.Register",
+      "target": "example.com/acme/mono::svc-b/routes.go::Routes",
+      "level": "exact",
+      "span": {
+        "path": "svc-b/routes.go",
+        "start": 116,
+        "end": 122
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/routes.go::Routes.Register::g.POST#0",
+      "caller": "example.com/acme/mono::svc-b/routes.go::Routes.Register",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-b/routes.go",
+        "start": 177,
+        "end": 198
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/routes.go::Routes.Register::g.POST#1",
+      "caller": "example.com/acme/mono::svc-b/routes.go::Routes.Register",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-b/routes.go",
+        "start": 200,
+        "end": 225
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/routes.go::Routes.Register::g.POST#2",
+      "caller": "example.com/acme/mono::svc-b/routes.go::Routes.Register",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-b/routes.go",
+        "start": 227,
+        "end": 260
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/routes.go::Routes.Register::rg.Group#0",
+      "caller": "example.com/acme/mono::svc-b/routes.go::Routes.Register",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-b/routes.go",
+        "start": 162,
+        "end": 175
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/routes.go::Routes.cancel::(type)Routes#0",
+      "caller": "example.com/acme/mono::svc-b/routes.go::Routes.cancel",
+      "target": "example.com/acme/mono::svc-b/routes.go::Routes",
+      "level": "exact",
+      "span": {
+        "path": "svc-b/routes.go",
+        "start": 367,
+        "end": 373
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/routes.go::Routes.run::(type)Routes#0",
+      "caller": "example.com/acme/mono::svc-b/routes.go::Routes.run",
+      "target": "example.com/acme/mono::svc-b/routes.go::Routes",
+      "level": "exact",
+      "span": {
+        "path": "svc-b/routes.go",
+        "start": 273,
+        "end": 279
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/routes.go::Routes.run::(type)svc.RunRequest#0",
+      "caller": "example.com/acme/mono::svc-b/routes.go::Routes.run",
+      "target": "example.com/acme/mono::svc-b/svc/types.go::RunRequest",
+      "level": "exact",
+      "span": {
+        "path": "svc-b/routes.go",
+        "start": 312,
+        "end": 326
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/mono::svc-b/routes.go::Routes.run::c.ShouldBindJSON#0",
+      "caller": "example.com/acme/mono::svc-b/routes.go::Routes.run",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-b/routes.go",
+        "start": 332,
+        "end": 354
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-c/main.go::main::gin.Default#0",
+      "caller": "example.com/acme/mono::svc-c/main.go::main",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-c/main.go",
+        "start": 69,
+        "end": 82
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-c/main.go::main::r.POST#0",
+      "caller": "example.com/acme/mono::svc-c/main.go::main",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-c/main.go",
+        "start": 84,
+        "end": 103
+      }
+    },
+    {
+      "id": "example.com/acme/mono::svc-c/main.go::main::r.Run#0",
+      "caller": "example.com/acme/mono::svc-c/main.go::main",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc-c/main.go",
+        "start": 105,
+        "end": 119
+      }
+    },
+    {
+      "id": "example.com/acme/mono::web/src/api.ts::gatewayRun::fetch#0",
+      "caller": "example.com/acme/mono::web/src/api.ts::gatewayRun",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "web/src/api.ts",
+        "start": 229,
+        "end": 286
+      }
+    },
+    {
+      "id": "example.com/acme/mono::web/src/api.ts::literalHost::fetch#0",
+      "caller": "example.com/acme/mono::web/src/api.ts::literalHost",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "web/src/api.ts",
+        "start": 338,
+        "end": 392
+      }
+    },
+    {
+      "id": "example.com/acme/mono::web/src/api.ts::runJob::fetch#0",
+      "caller": "example.com/acme/mono::web/src/api.ts::runJob",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "web/src/api.ts",
+        "start": 42,
+        "end": 95
+      }
+    },
+    {
+      "id": "example.com/acme/mono::web/src/api.ts::status::fetch#0",
+      "caller": "example.com/acme/mono::web/src/api.ts::status",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "web/src/api.ts",
+        "start": 142,
+        "end": 178
+      }
+    },
+    {
+      "id": "example.com/acme/mono::web/src/client.ts::relativeRun::fetch#0",
+      "caller": "example.com/acme/mono::web/src/client.ts::relativeRun",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "web/src/client.ts",
+        "start": 47,
+        "end": 80
+      }
+    },
+    {
+      "id": "example.com/acme/mono::web/src/front.ts::viaProxy::fetch#0",
+      "caller": "example.com/acme/mono::web/src/front.ts::viaProxy",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "web/src/front.ts",
+        "start": 44,
+        "end": 89
+      }
+    }
+  ],
+  "providers": [
+    {
+      "contract": "http::GET::/status",
+      "site": "example.com/acme/mono::svc-b-ui/src/server.ts::GET /status",
+      "shape": {
+        "source": {
+          "literals": "svc-b-ui/src/server.ts"
+        },
+        "fields": [
+          "ok"
+        ],
+        "scalars": [
+          "ok"
+        ]
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "express",
+          "at": "example.com/acme/mono::svc-b-ui/src/server.ts::router.get#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "http::POST::/api/run",
+      "site": "example.com/acme/mono::svc-b/routes.go::Routes.run",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "github.com/gin-gonic/gin",
+          "at": "example.com/acme/mono::svc-b/routes.go::Routes.Register::g.POST#1"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "http::POST::/run",
+      "site": "example.com/acme/mono::svc-b/routes.go::Routes.run",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "github.com/gin-gonic/gin",
+          "at": "example.com/acme/mono::svc-b/routes.go::Routes.Register::g.POST#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "http::POST::/run",
+      "site": "example.com/acme/mono::svc-c/main.go::run",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "github.com/gin-gonic/gin",
+          "at": "example.com/acme/mono::svc-c/main.go::main::r.POST#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "http::POST::/w/{}/cancel",
+      "site": "example.com/acme/mono::svc-b/routes.go::Routes.cancel",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "github.com/gin-gonic/gin",
+          "at": "example.com/acme/mono::svc-b/routes.go::Routes.Register::g.POST#2"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "package::go::example.com/mono/svc-a",
+      "site": "example.com/acme/mono::svc-a/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/mono/svc-a",
+          "at": "example.com/acme/mono::svc-a/go.mod"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "package::go::example.com/mono/svc-b",
+      "site": "example.com/acme/mono::svc-b/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/mono/svc-b",
+          "at": "example.com/acme/mono::svc-b/go.mod"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "package::go::example.com/mono/svc-c",
+      "site": "example.com/acme/mono::svc-c/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/mono/svc-c",
+          "at": "example.com/acme/mono::svc-c/go.mod"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "package::npm::svc-b-ui",
+      "site": "example.com/acme/mono::svc-b-ui/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "svc-b-ui",
+          "at": "example.com/acme/mono::svc-b-ui/package.json"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "package::npm::web",
+      "site": "example.com/acme/mono::web/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "web",
+          "at": "example.com/acme/mono::web/package.json"
+        }
+      ],
+      "level": "exact"
+    }
+  ],
+  "consumers": [
+    {
+      "contract": "image::ghcr.io/acme/service-c",
+      "site": "example.com/acme/mono::charts/service/values.yaml::app.image.repository",
+      "via": "image: charts/service/values.yaml#app.image.repository (Helm value)",
+      "root": "charts/service",
+      "marks": [
+        {
+          "origin": "helm-value",
+          "variant": "undeclared",
+          "detail": "ghcr.io/acme/service-c",
+          "at": "charts/service/values.yaml#app.image.repository"
+        }
+      ],
+      "level": "inferred"
+    },
+    {
+      "contract": "image::ghcr.io/acme/web",
+      "site": "example.com/acme/mono::charts/web/values.yaml::app.image.repository",
+      "via": "image: charts/web/values.yaml#app.image.repository (Helm value)",
+      "root": "charts/web",
+      "marks": [
+        {
+          "origin": "helm-value",
+          "variant": "undeclared",
+          "detail": "ghcr.io/acme/web",
+          "at": "charts/web/values.yaml#app.image.repository"
+        }
+      ],
+      "level": "inferred"
+    },
+    {
+      "contract": "http::POST::/w/{}/cancel",
+      "site": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel::c.send#0",
+      "via": "env:B_BASE_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "c.send",
+          "at": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel::c.send#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "http::POST::/run",
+      "site": "example.com/acme/mono::svc-a/client/client.go::Client.Run::c.send#0",
+      "via": "env:B_BASE_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "c.send",
+          "at": "example.com/acme/mono::svc-a/client/client.go::Client.Run::c.send#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "http::POST::/run",
+      "site": "example.com/acme/mono::svc-b/router_test.go::TestRun::http.NewRequest#0",
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.NewRequest",
+          "at": "example.com/acme/mono::svc-b/router_test.go::TestRun::http.NewRequest#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "http::POST::/api/api/run",
+      "site": "example.com/acme/mono::web/src/api.ts::gatewayRun::fetch#0",
+      "via": "env:B_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/mono::web/src/api.ts::gatewayRun::fetch#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "http::POST::/api/run",
+      "site": "example.com/acme/mono::web/src/api.ts::gatewayRun::fetch#0",
+      "via": "env:B_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/mono::web/src/api.ts::gatewayRun::fetch#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "http::POST::/run",
+      "site": "example.com/acme/mono::web/src/api.ts::literalHost::fetch#0",
+      "via": "host:b.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/mono::web/src/api.ts::literalHost::fetch#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "http::POST::/run",
+      "site": "example.com/acme/mono::web/src/api.ts::runJob::fetch#0",
+      "via": "env:B_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/mono::web/src/api.ts::runJob::fetch#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "http::GET::/api/status",
+      "site": "example.com/acme/mono::web/src/api.ts::status::fetch#0",
+      "via": "env:B_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/mono::web/src/api.ts::status::fetch#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "http::GET::/status",
+      "site": "example.com/acme/mono::web/src/api.ts::status::fetch#0",
+      "via": "env:B_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/mono::web/src/api.ts::status::fetch#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "http::POST::/run",
+      "site": "example.com/acme/mono::web/src/client.ts::relativeRun::fetch#0",
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/mono::web/src/client.ts::relativeRun::fetch#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "http::POST::/run",
+      "site": "example.com/acme/mono::web/src/front.ts::viaProxy::fetch#0",
+      "via": "env:B_URL through proxy endpoint /b",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/mono::web/src/front.ts::viaProxy::fetch#0"
+        }
+      ],
+      "level": "exact"
+    }
+  ],
+  "packages": [
+    {
+      "name": "example.com/mono/svc-a",
+      "repository": "example.com/acme/mono",
+      "directory": "svc-a",
+      "ecosystem": "go"
+    },
+    {
+      "name": "example.com/mono/svc-b",
+      "repository": "example.com/acme/mono",
+      "directory": "svc-b",
+      "ecosystem": "go"
+    },
+    {
+      "name": "example.com/mono/svc-c",
+      "repository": "example.com/acme/mono",
+      "directory": "svc-c",
+      "ecosystem": "go"
+    },
+    {
+      "name": "svc-b-ui",
+      "version": "1.0.0",
+      "repository": "example.com/acme/mono",
+      "directory": "svc-b-ui"
+    },
+    {
+      "name": "web",
+      "version": "1.0.0",
+      "repository": "example.com/acme/mono",
+      "directory": "web"
+    }
+  ],
+  "communities": [
+    {
+      "name": "svc-a/client",
+      "members": [
+        "example.com/acme/mono::svc-a/client/client.go::Client",
+        "example.com/acme/mono::svc-a/client/client.go::Client.Cancel",
+        "example.com/acme/mono::svc-a/client/client.go::Client.Run",
+        "example.com/acme/mono::svc-a/client/client.go::Client.send",
+        "example.com/acme/mono::svc-a/client/client.go::New",
+        "example.com/acme/mono::svc-a/client/client.go::RunRequest",
+        "example.com/acme/mono::svc-a/main.go::main"
+      ]
+    },
+    {
+      "name": "svc-a/config",
+      "members": [
+        "example.com/acme/mono::svc-a/config/config.go::B",
+        "example.com/acme/mono::svc-a/config/config.go::Config",
+        "example.com/acme/mono::svc-a/config/config.go::Load"
+      ]
+    },
+    {
+      "name": "svc-b",
+      "members": [
+        "example.com/acme/mono::svc-b/main.go::main",
+        "example.com/acme/mono::svc-b/routes.go::Routes",
+        "example.com/acme/mono::svc-b/routes.go::Routes.Register",
+        "example.com/acme/mono::svc-b/routes.go::Routes.cancel",
+        "example.com/acme/mono::svc-b/routes.go::Routes.run",
+        "example.com/acme/mono::svc-b/svc/types.go::RunRequest"
+      ]
+    },
+    {
+      "name": "svc-b-ui/src",
+      "members": [
+        "example.com/acme/mono::svc-b-ui/src/server.ts::app"
+      ]
+    },
+    {
+      "name": "svc-b-ui/src#2",
+      "members": [
+        "example.com/acme/mono::svc-b-ui/src/server.ts::router"
+      ]
+    }
+  ],
+  "iac_nodes": [
+    {
+      "identity": "example.com/acme/mono::charts/service/values.yaml::app.image.repository",
+      "address": "app.image.repository",
+      "type": "HelmValues",
+      "root": "charts/service",
+      "path": "charts/service/values.yaml",
+      "line": 2,
+      "end_line": 2
+    },
+    {
+      "identity": "example.com/acme/mono::charts/web/values.yaml::app.image.repository",
+      "address": "app.image.repository",
+      "type": "HelmValues",
+      "root": "charts/web",
+      "path": "charts/web/values.yaml",
+      "line": 2,
+      "end_line": 2
+    },
+    {
+      "identity": "example.com/acme/mono::docker-compose.yml::services.svc-b",
+      "address": "services.svc-b",
+      "type": "service",
+      "root": ".",
+      "path": "docker-compose.yml",
+      "line": 10,
+      "end_line": 11
+    },
+    {
+      "identity": "example.com/acme/mono::docker-compose.yml::services.svc-c",
+      "address": "services.svc-c",
+      "type": "service",
+      "root": ".",
+      "path": "docker-compose.yml",
+      "line": 12,
+      "end_line": 13
+    },
+    {
+      "identity": "example.com/acme/mono::docker-compose.yml::services.web",
+      "address": "services.web",
+      "type": "service",
+      "root": ".",
+      "path": "docker-compose.yml",
+      "line": 2,
+      "end_line": 5
+    },
+    {
+      "identity": "example.com/acme/mono::docker-compose.yml::services.web-next",
+      "address": "services.web-next",
+      "type": "service",
+      "root": ".",
+      "path": "docker-compose.yml",
+      "line": 6,
+      "end_line": 9
+    }
+  ],
+  "executions": [
+    {
+      "workload": "example.com/acme/mono::docker-compose.yml::services.svc-b",
+      "root": ".",
+      "repository": "example.com/acme/mono",
+      "path": "svc-b",
+      "level": "inferred",
+      "reason": "Compose build docker-compose.yml#services[\"svc-b\"].build; Dockerfile svc-b/Dockerfile not read: missing"
+    },
+    {
+      "workload": "example.com/acme/mono::docker-compose.yml::services.svc-c",
+      "root": ".",
+      "repository": "example.com/acme/mono",
+      "path": "svc-c",
+      "level": "inferred",
+      "reason": "Compose build docker-compose.yml#services[\"svc-c\"].build; Dockerfile svc-c/Dockerfile not read: missing"
+    },
+    {
+      "workload": "example.com/acme/mono::docker-compose.yml::services.web",
+      "root": ".",
+      "repository": "example.com/acme/mono",
+      "path": "web",
+      "level": "inferred",
+      "reason": "Compose build docker-compose.yml#services.web.build; Dockerfile web/Dockerfile not read: missing"
+    },
+    {
+      "workload": "example.com/acme/mono::docker-compose.yml::services.web-next",
+      "root": ".",
+      "repository": "example.com/acme/mono",
+      "path": "web",
+      "level": "inferred",
+      "reason": "Compose build docker-compose.yml#services[\"web-next\"].build; Dockerfile web/Dockerfile not read: missing"
+    }
+  ],
+  "links": [
+    {
+      "consumer": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel::c.send#0",
+      "provider": "example.com/acme/mono::svc-b/routes.go::Routes.cancel",
+      "contract": "http::POST::/w/{}/cancel",
+      "level": "inferred",
+      "reason": "base URL from B_BASE_URL, no peer's base_url_env; the only repository serving it is example.com/acme/mono",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/w/{}/cancel",
+          "at": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel::c.send#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/w/{}/cancel",
+          "at": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel::c.send#0"
+        }
+      ]
+    },
+    {
+      "consumer": "example.com/acme/mono::svc-a/client/client.go::Client.Run::c.send#0",
+      "provider": "example.com/acme/mono::svc-b/routes.go::Routes.run",
+      "contract": "http::POST::/run",
+      "level": "ambiguous",
+      "reason": "2 providers fit; base URL from B_BASE_URL, no peer's base_url_env; the only repository serving it is example.com/acme/mono",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/run",
+          "at": "example.com/acme/mono::svc-a/client/client.go::Client.Run::c.send#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/run",
+          "at": "example.com/acme/mono::svc-a/client/client.go::Client.Run::c.send#0"
+        }
+      ]
+    },
+    {
+      "consumer": "example.com/acme/mono::svc-a/client/client.go::Client.Run::c.send#0",
+      "provider": "example.com/acme/mono::svc-c/main.go::run",
+      "contract": "http::POST::/run",
+      "level": "ambiguous",
+      "reason": "2 providers fit; base URL from B_BASE_URL, no peer's base_url_env; the only repository serving it is example.com/acme/mono",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/run",
+          "at": "example.com/acme/mono::svc-a/client/client.go::Client.Run::c.send#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/run",
+          "at": "example.com/acme/mono::svc-a/client/client.go::Client.Run::c.send#0"
+        }
+      ]
+    },
+    {
+      "consumer": "example.com/acme/mono::svc-b/router_test.go::TestRun::http.NewRequest#0",
+      "provider": "example.com/acme/mono::svc-b/routes.go::Routes.run",
+      "contract": "http::POST::/run",
+      "level": "inferred",
+      "reason": "host unresolved; the only repository serving it is example.com/acme/mono",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/run",
+          "at": "example.com/acme/mono::svc-b/router_test.go::TestRun::http.NewRequest#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/run",
+          "at": "example.com/acme/mono::svc-b/router_test.go::TestRun::http.NewRequest#0"
+        }
+      ]
+    },
+    {
+      "consumer": "example.com/acme/mono::web/src/api.ts::runJob::fetch#0",
+      "provider": "example.com/acme/mono::svc-b/routes.go::Routes.run",
+      "contract": "http::POST::/api/run",
+      "level": "ambiguous",
+      "reason": "Compose service example.com/acme/mono::docker-compose.yml::services.svc-b (root .); workload:example.com/acme/mono::docker-compose.yml::services.web-next (root .), env:B_URL",
+      "marks": [
+        {
+          "origin": "compose-service",
+          "variant": "literal",
+          "detail": "example.com/acme/mono::docker-compose.yml::services.svc-b",
+          "at": "example.com/acme/mono::web/src/api.ts::runJob::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/api/run",
+          "at": "example.com/acme/mono::web/src/api.ts::runJob::fetch#0"
+        }
+      ]
+    },
+    {
+      "consumer": "example.com/acme/mono::web/src/api.ts::runJob::fetch#0",
+      "provider": "example.com/acme/mono::svc-c/main.go::run",
+      "contract": "http::POST::/run",
+      "level": "ambiguous",
+      "reason": "Compose service example.com/acme/mono::docker-compose.yml::services.svc-c (root .); workload:example.com/acme/mono::docker-compose.yml::services.web (root .), env:B_URL",
+      "marks": [
+        {
+          "origin": "compose-service",
+          "variant": "literal",
+          "detail": "example.com/acme/mono::docker-compose.yml::services.svc-c",
+          "at": "example.com/acme/mono::web/src/api.ts::runJob::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/run",
+          "at": "example.com/acme/mono::web/src/api.ts::runJob::fetch#0"
+        }
+      ]
+    },
+    {
+      "consumer": "example.com/acme/mono::web/src/client.ts::relativeRun::fetch#0",
+      "provider": "example.com/acme/mono::svc-b/routes.go::Routes.run",
+      "contract": "http::POST::/run",
+      "level": "ambiguous",
+      "reason": "2 providers fit; host unresolved; the only repository serving it is example.com/acme/mono",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/run",
+          "at": "example.com/acme/mono::web/src/client.ts::relativeRun::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/run",
+          "at": "example.com/acme/mono::web/src/client.ts::relativeRun::fetch#0"
+        }
+      ]
+    },
+    {
+      "consumer": "example.com/acme/mono::web/src/client.ts::relativeRun::fetch#0",
+      "provider": "example.com/acme/mono::svc-c/main.go::run",
+      "contract": "http::POST::/run",
+      "level": "ambiguous",
+      "reason": "2 providers fit; host unresolved; the only repository serving it is example.com/acme/mono",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/run",
+          "at": "example.com/acme/mono::web/src/client.ts::relativeRun::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/run",
+          "at": "example.com/acme/mono::web/src/client.ts::relativeRun::fetch#0"
+        }
+      ]
+    },
+    {
+      "consumer": "example.com/acme/mono::web/src/front.ts::viaProxy::fetch#0",
+      "provider": "example.com/acme/mono::svc-b/routes.go::Routes.run",
+      "contract": "http::POST::/api/run",
+      "level": "ambiguous",
+      "reason": "Compose service example.com/acme/mono::docker-compose.yml::services.svc-b (root .); workload:example.com/acme/mono::docker-compose.yml::services.web-next (root .), env:B_URL",
+      "marks": [
+        {
+          "origin": "compose-service",
+          "variant": "literal",
+          "detail": "example.com/acme/mono::docker-compose.yml::services.svc-b",
+          "at": "example.com/acme/mono::web/src/front.ts::viaProxy::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/api/run",
+          "at": "example.com/acme/mono::web/src/front.ts::viaProxy::fetch#0"
+        }
+      ]
+    },
+    {
+      "consumer": "example.com/acme/mono::web/src/front.ts::viaProxy::fetch#0",
+      "provider": "example.com/acme/mono::svc-c/main.go::run",
+      "contract": "http::POST::/run",
+      "level": "ambiguous",
+      "reason": "Compose service example.com/acme/mono::docker-compose.yml::services.svc-c (root .); workload:example.com/acme/mono::docker-compose.yml::services.web (root .), env:B_URL",
+      "marks": [
+        {
+          "origin": "compose-service",
+          "variant": "literal",
+          "detail": "example.com/acme/mono::docker-compose.yml::services.svc-c",
+          "at": "example.com/acme/mono::web/src/front.ts::viaProxy::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/run",
+          "at": "example.com/acme/mono::web/src/front.ts::viaProxy::fetch#0"
+        }
+      ]
+    }
+  ],
+  "open_items": [
+    {
+      "call": "example.com/acme/mono::svc-a/client/client.go::Client.Run::c.send#0",
+      "kind": "ambiguous-link",
+      "candidates": [
+        "example.com/acme/mono::http::POST::/run"
+      ],
+      "candidate_sites": {
+        "example.com/acme/mono::http::POST::/run": [
+          "example.com/acme/mono::svc-b/routes.go::Routes.run",
+          "example.com/acme/mono::svc-c/main.go::run"
+        ]
+      }
+    },
+    {
+      "call": "example.com/acme/mono::web/src/api.ts::runJob::fetch#0",
+      "kind": "ambiguous-link",
+      "candidates": [
+        "example.com/acme/mono::http::POST::/api/run",
+        "example.com/acme/mono::http::POST::/run"
+      ]
+    },
+    {
+      "call": "example.com/acme/mono::web/src/client.ts::relativeRun::fetch#0",
+      "kind": "ambiguous-link",
+      "candidates": [
+        "example.com/acme/mono::http::POST::/run"
+      ],
+      "candidate_sites": {
+        "example.com/acme/mono::http::POST::/run": [
+          "example.com/acme/mono::svc-b/routes.go::Routes.run",
+          "example.com/acme/mono::svc-c/main.go::run"
+        ]
+      }
+    },
+    {
+      "call": "example.com/acme/mono::web/src/front.ts::viaProxy::fetch#0",
+      "kind": "ambiguous-link",
+      "candidates": [
+        "example.com/acme/mono::http::POST::/api/run",
+        "example.com/acme/mono::http::POST::/run"
+      ]
+    }
+  ]
+}

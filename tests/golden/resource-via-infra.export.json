@@ -340,63 +340,135 @@
       "provider": "example.com/resource-via/app::values.yaml#groups[1].rules[0].labels.support",
       "contract": "resource::routing::team-b",
       "level": "declared",
-      "reason": "resource::routing::team-b"
+      "reason": "resource::routing::team-b",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::routing::team-b",
+          "at": "example.com/resource-via/infra::compose.yaml::services.router"
+        }
+      ]
     },
     {
       "consumer": "example.com/resource-via/infra::crossplane.yaml::Bucket.s3.aws.upbound.io/archive",
       "provider": "example.com/resource-via/app::values.yaml#groups[1].rules[0].labels.support",
       "contract": "resource::routing::team-b",
       "level": "declared",
-      "reason": "resource::routing::team-b"
+      "reason": "resource::routing::team-b",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::routing::team-b",
+          "at": "example.com/resource-via/infra::crossplane.yaml::Bucket.s3.aws.upbound.io/archive"
+        }
+      ]
     },
     {
       "consumer": "example.com/resource-via/infra::kube.yaml::ConfigMap/shop/routing",
       "provider": "example.com/resource-via/app::values.yaml#groups[1].rules[0].labels.support",
       "contract": "resource::routing::team-b",
       "level": "declared",
-      "reason": "resource::routing::team-b"
+      "reason": "resource::routing::team-b",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::routing::team-b",
+          "at": "example.com/resource-via/infra::kube.yaml::ConfigMap/shop/routing"
+        }
+      ]
     },
     {
       "consumer": "example.com/resource-via/infra::main.tf::custom_rule.hashed[\"route#b\"]",
       "provider": "example.com/resource-via/app::values.yaml#groups[1].rules[0].labels.support",
       "contract": "resource::routing::team-b",
       "level": "declared",
-      "reason": "resource::routing::team-b"
+      "reason": "resource::routing::team-b",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::routing::team-b",
+          "at": "example.com/resource-via/infra::main.tf::custom_rule.hashed[\"route#b\"]"
+        }
+      ]
     },
     {
       "consumer": "example.com/resource-via/infra::main.tf::opsgenie_team_routing_rule.team_b",
       "provider": "example.com/resource-via/app::values.yaml#groups[1].rules[0].labels.support",
       "contract": "resource::routing::team-b",
       "level": "declared",
-      "reason": "resource::routing::team-b"
+      "reason": "resource::routing::team-b",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::routing::team-b",
+          "at": "example.com/resource-via/infra::main.tf::opsgenie_team_routing_rule.team_b"
+        }
+      ]
     },
     {
       "consumer": "example.com/resource-via/infra::open.tofu::custom_rule.open",
       "provider": "example.com/resource-via/app::values.yaml#groups[1].rules[0].labels.support",
       "contract": "resource::routing::team-b",
       "level": "declared",
-      "reason": "resource::routing::team-b"
+      "reason": "resource::routing::team-b",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::routing::team-b",
+          "at": "example.com/resource-via/infra::open.tofu::custom_rule.open"
+        }
+      ]
     },
     {
       "consumer": "example.com/resource-via/infra::sam.yaml::Routing",
       "provider": "example.com/resource-via/app::values.yaml#groups[1].rules[0].labels.support",
       "contract": "resource::routing::team-b",
       "level": "declared",
-      "reason": "resource::routing::team-b"
+      "reason": "resource::routing::team-b",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::routing::team-b",
+          "at": "example.com/resource-via/infra::sam.yaml::Routing"
+        }
+      ]
     },
     {
       "consumer": "example.com/resource-via/infra::serverless.yml::functions.route",
       "provider": "example.com/resource-via/app::values.yaml#groups[1].rules[0].labels.support",
       "contract": "resource::routing::team-b",
       "level": "declared",
-      "reason": "resource::routing::team-b"
+      "reason": "resource::routing::team-b",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::routing::team-b",
+          "at": "example.com/resource-via/infra::serverless.yml::functions.route"
+        }
+      ]
     },
     {
       "consumer": "example.com/resource-via/infra::stack.yaml::Routing",
       "provider": "example.com/resource-via/app::values.yaml#groups[1].rules[0].labels.support",
       "contract": "resource::routing::team-b",
       "level": "declared",
-      "reason": "resource::routing::team-b"
+      "reason": "resource::routing::team-b",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::routing::team-b",
+          "at": "example.com/resource-via/infra::stack.yaml::Routing"
+        }
+      ]
     }
   ]
 }

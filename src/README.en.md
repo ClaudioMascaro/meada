@@ -12,6 +12,8 @@ In server mode the engine opens existing indexes for reading. In local mode it r
 
 Each reader records the marks of how it read a provider or a consumer, always through a pair of the closed list. The index keeps the marks in the `marks` column of `contracts`, joins the marks of equal rows and writes the level of each named side from them. `[contract.rs:Found]` `[index.rs:side_level]`
 
+A linker assigns no level, and a side has no cap. Each link records the mark of the form it matched by and, where there is one, the mark of its target, hop or choice; a link a decision chose records the decision. Its level comes from those marks and the levels of its two ends. Once built, a link changes only by `add`, which can only lower its level, and by `contest`, which sets it to `ambiguous`. In debug builds the export checks every link's level against its marks and its ends. `[engine.rs:ends]` `[contract.rs:Link]`
+
 ## Side effects
 
 Indexing writes SQLite. The HTTP listener opens a socket and the stdio transport uses the process streams. `[index.rs:refresh]` `[mcp.rs:listen]` `[mcp.rs:serve]`

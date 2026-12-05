@@ -1313,49 +1313,147 @@
       "provider": "example.com/acme/mono::svc-b/routes.go::Routes.cancel",
       "contract": "http::POST::/w/{}/cancel",
       "level": "declared",
-      "reason": "base URL from B_BASE_URL, declared for svc-b/ in meada.toml; served by example.com/acme/mono"
+      "reason": "base URL from B_BASE_URL, declared for svc-b/ in meada.toml; served by example.com/acme/mono",
+      "marks": [
+        {
+          "origin": "base-url",
+          "variant": "literal",
+          "detail": "B_BASE_URL",
+          "at": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel::c.send#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/w/{}/cancel",
+          "at": "example.com/acme/mono::svc-a/client/client.go::Client.Cancel::c.send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/mono::svc-a/client/client.go::Client.Run::c.send#0",
       "provider": "example.com/acme/mono::svc-b/routes.go::Routes.run",
       "contract": "http::POST::/run",
       "level": "declared",
-      "reason": "base URL from B_BASE_URL, declared for svc-b/ in meada.toml; served by example.com/acme/mono"
+      "reason": "base URL from B_BASE_URL, declared for svc-b/ in meada.toml; served by example.com/acme/mono",
+      "marks": [
+        {
+          "origin": "base-url",
+          "variant": "literal",
+          "detail": "B_BASE_URL",
+          "at": "example.com/acme/mono::svc-a/client/client.go::Client.Run::c.send#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/run",
+          "at": "example.com/acme/mono::svc-a/client/client.go::Client.Run::c.send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/mono::svc-b/router_test.go::TestRun::http.NewRequest#0",
       "provider": "example.com/acme/mono::svc-b/routes.go::Routes.run",
       "contract": "http::POST::/run",
       "level": "inferred",
-      "reason": "host unresolved; the only repository serving it is example.com/acme/mono"
+      "reason": "host unresolved; the only repository serving it is example.com/acme/mono",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/run",
+          "at": "example.com/acme/mono::svc-b/router_test.go::TestRun::http.NewRequest#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/run",
+          "at": "example.com/acme/mono::svc-b/router_test.go::TestRun::http.NewRequest#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/mono::web/src/api.ts::runJob::fetch#0",
       "provider": "example.com/acme/mono::svc-b/routes.go::Routes.run",
       "contract": "http::POST::/run",
       "level": "declared",
-      "reason": "base URL from B_URL, declared for svc-b/ in meada.toml; served by example.com/acme/mono"
+      "reason": "base URL from B_URL, declared for svc-b/ in meada.toml; served by example.com/acme/mono",
+      "marks": [
+        {
+          "origin": "base-url",
+          "variant": "literal",
+          "detail": "B_URL",
+          "at": "example.com/acme/mono::web/src/api.ts::runJob::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/run",
+          "at": "example.com/acme/mono::web/src/api.ts::runJob::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/mono::web/src/client.ts::relativeRun::fetch#0",
       "provider": "example.com/acme/mono::svc-b/routes.go::Routes.run",
       "contract": "http::POST::/run",
       "level": "ambiguous",
-      "reason": "2 providers fit; host unresolved; the only repository serving it is example.com/acme/mono"
+      "reason": "2 providers fit; host unresolved; the only repository serving it is example.com/acme/mono",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/run",
+          "at": "example.com/acme/mono::web/src/client.ts::relativeRun::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/run",
+          "at": "example.com/acme/mono::web/src/client.ts::relativeRun::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/mono::web/src/client.ts::relativeRun::fetch#0",
       "provider": "example.com/acme/mono::svc-c/main.go::run",
       "contract": "http::POST::/run",
       "level": "ambiguous",
-      "reason": "2 providers fit; host unresolved; the only repository serving it is example.com/acme/mono"
+      "reason": "2 providers fit; host unresolved; the only repository serving it is example.com/acme/mono",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/run",
+          "at": "example.com/acme/mono::web/src/client.ts::relativeRun::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/run",
+          "at": "example.com/acme/mono::web/src/client.ts::relativeRun::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/mono::web/src/front.ts::viaProxy::fetch#0",
       "provider": "example.com/acme/mono::svc-b/routes.go::Routes.run",
       "contract": "http::POST::/run",
       "level": "declared",
-      "reason": "base URL from B_URL through the proxy endpoint /b, declared for svc-b/ in meada.toml; served by example.com/acme/mono"
+      "reason": "base URL from B_URL through the proxy endpoint /b, declared for svc-b/ in meada.toml; served by example.com/acme/mono",
+      "marks": [
+        {
+          "origin": "base-url",
+          "variant": "literal",
+          "detail": "B_URL",
+          "at": "example.com/acme/mono::web/src/front.ts::viaProxy::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/run",
+          "at": "example.com/acme/mono::web/src/front.ts::viaProxy::fetch#0"
+        }
+      ]
     }
   ],
   "open_items": [

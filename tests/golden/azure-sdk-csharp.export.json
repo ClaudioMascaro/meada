@@ -464,21 +464,45 @@
       "provider": "local/azure-sdk-csharp::Worker.cs::Worker.Write()::blob.UploadAsync#0",
       "contract": "resource::azureblob::uploads-csharp",
       "level": "exact",
-      "reason": "resource::azureblob::uploads-csharp"
+      "reason": "resource::azureblob::uploads-csharp",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::azureblob::uploads-csharp",
+          "at": "local/azure-sdk-csharp::Worker.cs::Worker.Read()::blob.DownloadToAsync#0"
+        }
+      ]
     },
     {
       "consumer": "local/azure-sdk-csharp::Worker.cs::Worker.Receive()",
       "provider": "local/azure-sdk-csharp::Worker.cs::Worker.Send()::sender.SendMessageAsync#0",
       "contract": "channel::servicebus::orders-csharp",
       "level": "exact",
-      "reason": "channel::servicebus::orders-csharp"
+      "reason": "channel::servicebus::orders-csharp",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::servicebus::orders-csharp",
+          "at": "local/azure-sdk-csharp::Worker.cs::Worker.Send()::sender.SendMessageAsync#0"
+        }
+      ]
     },
     {
       "consumer": "local/azure-sdk-csharp::Worker.cs::Worker.ReceiveEvents()",
       "provider": "local/azure-sdk-csharp::Worker.cs::Worker.SendEvents()::producer.SendAsync#0",
       "contract": "channel::eventhubs::events-csharp",
       "level": "exact",
-      "reason": "channel::eventhubs::events-csharp"
+      "reason": "channel::eventhubs::events-csharp",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::eventhubs::events-csharp",
+          "at": "local/azure-sdk-csharp::Worker.cs::Worker.SendEvents()::producer.SendAsync#0"
+        }
+      ]
     }
   ]
 }

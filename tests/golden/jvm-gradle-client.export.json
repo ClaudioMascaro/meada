@@ -201,28 +201,72 @@
       "provider": "example.com/jvm/gradle::tools/build.gradle",
       "contract": "package::maven::example:tools",
       "level": "exact",
-      "reason": "package::maven::example:tools 2.0 (local 2.0), range unchecked"
+      "reason": "package::maven::example:tools 2.0 (local 2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:tools",
+          "at": "example.com/jvm/gradle-client::build.gradle::implementation::example:tools"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/gradle-client::build.gradle::testImplementation::example:models",
       "provider": "example.com/jvm/maven::models/pom.xml",
       "contract": "package::maven::example:models",
       "level": "exact",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/gradle-client::build.gradle::testImplementation::example:models"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.count(Order)::order.total#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Order.java::example.models.Order.total()",
       "contract": "package::maven::example:models",
       "level": "exact",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.count(Order)::order.total#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.count(Order)::order.total#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.run(String)::Slug.of#0",
       "provider": "example.com/jvm/gradle::tools/src/core/java/example/tools/Slug.java::example.tools.Slug.of(String)",
       "contract": "package::maven::example:tools",
       "level": "exact",
-      "reason": "package::maven::example:tools 2.0 (local 2.0), range unchecked; import package"
+      "reason": "package::maven::example:tools 2.0 (local 2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.run(String)::Slug.of#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:tools",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.run(String)::Slug.of#0"
+        }
+      ]
     }
   ],
   "processes": [

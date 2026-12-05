@@ -1734,98 +1734,210 @@
       "provider": "local/gcp-sdk-env::Worker.cs::Worker.publishCsharp()::publisher.PublishAsync#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::Worker.cs::Worker.receiveCsharp()",
       "provider": "local/gcp-sdk-env::Worker.java::Worker.publishJava()::publisher.publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::Worker.cs::Worker.receiveCsharp()",
       "provider": "local/gcp-sdk-env::worker.go::publishGo::(call_expression).Publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::Worker.cs::Worker.receiveCsharp()",
       "provider": "local/gcp-sdk-env::worker.js::publishJs::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::Worker.cs::Worker.receiveCsharp()",
       "provider": "local/gcp-sdk-env::worker.py::publishPython::publisher.publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::Worker.cs::Worker.receiveCsharp()",
       "provider": "local/gcp-sdk-env::worker.ts::publishPlain::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::Worker.cs::Worker.receiveCsharp()",
       "provider": "local/gcp-sdk-env::worker.ts::publishTyped::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_TOPIC; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_TOPIC; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::Worker.java::Worker.receiveJava()",
       "provider": "local/gcp-sdk-env::Worker.cs::Worker.publishCsharp()::publisher.PublishAsync#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::Worker.java::Worker.receiveJava()",
       "provider": "local/gcp-sdk-env::Worker.java::Worker.publishJava()::publisher.publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::Worker.java::Worker.receiveJava()",
       "provider": "local/gcp-sdk-env::worker.go::publishGo::(call_expression).Publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::Worker.java::Worker.receiveJava()",
       "provider": "local/gcp-sdk-env::worker.js::publishJs::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::Worker.java::Worker.receiveJava()",
       "provider": "local/gcp-sdk-env::worker.py::publishPython::publisher.publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::Worker.java::Worker.receiveJava()",
       "provider": "local/gcp-sdk-env::worker.ts::publishPlain::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::Worker.java::Worker.receiveJava()",
       "provider": "local/gcp-sdk-env::worker.ts::publishTyped::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_TOPIC; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_TOPIC; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker",
@@ -1833,259 +1945,555 @@
       "contract": "image::ghcr.io/acme/gcp-sdk-worker",
       "level": "exact",
       "reason": "image::ghcr.io/acme/gcp-sdk-worker",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "image::ghcr.io/acme/gcp-sdk-worker",
+          "at": "local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.go::receiveGo",
       "provider": "local/gcp-sdk-env::Worker.cs::Worker.publishCsharp()::publisher.PublishAsync#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.go::receiveGo",
       "provider": "local/gcp-sdk-env::Worker.java::Worker.publishJava()::publisher.publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.go::receiveGo",
       "provider": "local/gcp-sdk-env::worker.go::publishGo::(call_expression).Publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.go::receiveGo",
       "provider": "local/gcp-sdk-env::worker.js::publishJs::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.go::receiveGo",
       "provider": "local/gcp-sdk-env::worker.py::publishPython::publisher.publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.go::receiveGo",
       "provider": "local/gcp-sdk-env::worker.ts::publishPlain::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.go::receiveGo",
       "provider": "local/gcp-sdk-env::worker.ts::publishTyped::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_TOPIC; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_TOPIC; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.js::receiveJs",
       "provider": "local/gcp-sdk-env::Worker.cs::Worker.publishCsharp()::publisher.PublishAsync#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.js::receiveJs",
       "provider": "local/gcp-sdk-env::Worker.java::Worker.publishJava()::publisher.publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.js::receiveJs",
       "provider": "local/gcp-sdk-env::worker.go::publishGo::(call_expression).Publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.js::receiveJs",
       "provider": "local/gcp-sdk-env::worker.js::publishJs::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.js::receiveJs",
       "provider": "local/gcp-sdk-env::worker.py::publishPython::publisher.publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.js::receiveJs",
       "provider": "local/gcp-sdk-env::worker.ts::publishPlain::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.js::receiveJs",
       "provider": "local/gcp-sdk-env::worker.ts::publishTyped::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_TOPIC; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_TOPIC; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.py::receivePython",
       "provider": "local/gcp-sdk-env::Worker.cs::Worker.publishCsharp()::publisher.PublishAsync#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.py::receivePython",
       "provider": "local/gcp-sdk-env::Worker.java::Worker.publishJava()::publisher.publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.py::receivePython",
       "provider": "local/gcp-sdk-env::worker.go::publishGo::(call_expression).Publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.py::receivePython",
       "provider": "local/gcp-sdk-env::worker.js::publishJs::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.py::receivePython",
       "provider": "local/gcp-sdk-env::worker.py::publishPython::publisher.publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.py::receivePython",
       "provider": "local/gcp-sdk-env::worker.ts::publishPlain::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.py::receivePython",
       "provider": "local/gcp-sdk-env::worker.ts::publishTyped::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_TOPIC; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_TOPIC; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.ts::receivePlain",
       "provider": "local/gcp-sdk-env::Worker.cs::Worker.publishCsharp()::publisher.PublishAsync#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.ts::receivePlain",
       "provider": "local/gcp-sdk-env::Worker.java::Worker.publishJava()::publisher.publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.ts::receivePlain",
       "provider": "local/gcp-sdk-env::worker.go::publishGo::(call_expression).Publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.ts::receivePlain",
       "provider": "local/gcp-sdk-env::worker.js::publishJs::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.ts::receivePlain",
       "provider": "local/gcp-sdk-env::worker.py::publishPython::publisher.publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.ts::receivePlain",
       "provider": "local/gcp-sdk-env::worker.ts::publishPlain::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.ts::receivePlain",
       "provider": "local/gcp-sdk-env::worker.ts::publishTyped::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_TOPIC; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_TOPIC; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_ID",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.ts::receiveStructured",
       "provider": "local/gcp-sdk-env::worker.ts::publishStructured::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-path",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-path subscription google_pubsub_subscription.path (root .); workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_PATH; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_PATH"
+      "reason": "channel::pubsub::subscriptions/orders-path subscription google_pubsub_subscription.path (root .); workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_PATH; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:SUB_PATH",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "literal",
+          "detail": "channel::pubsub::subscriptions/orders-path",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.path"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.ts::receiveTyped",
       "provider": "local/gcp-sdk-env::Worker.cs::Worker.publishCsharp()::publisher.PublishAsync#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_SUB"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_SUB",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.ts::receiveTyped",
       "provider": "local/gcp-sdk-env::Worker.java::Worker.publishJava()::publisher.publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_SUB"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_SUB",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.ts::receiveTyped",
       "provider": "local/gcp-sdk-env::worker.go::publishGo::(call_expression).Publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_SUB"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_SUB",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.ts::receiveTyped",
       "provider": "local/gcp-sdk-env::worker.js::publishJs::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_SUB"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_SUB",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.ts::receiveTyped",
       "provider": "local/gcp-sdk-env::worker.py::publishPython::publisher.publish#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_SUB"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_SUB",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.ts::receiveTyped",
       "provider": "local/gcp-sdk-env::worker.ts::publishPlain::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_SUB"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TOPIC_ID; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_SUB",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     },
     {
       "consumer": "local/gcp-sdk-env::worker.ts::receiveTyped",
       "provider": "local/gcp-sdk-env::worker.ts::publishTyped::(call_expression).publishMessage#0",
       "contract": "channel::pubsub::subscriptions/orders-env",
       "level": "inferred",
-      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_TOPIC; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_SUB"
+      "reason": "channel::pubsub::subscriptions/orders-env subscription google_pubsub_subscription.orders (root .); filter; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_TOPIC; workload:local/gcp-sdk-env::main.tf::google_cloud_run_v2_service.worker (root .), env:TYPED_SUB",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::pubsub::subscriptions/orders-env",
+          "at": "local/gcp-sdk-env::main.tf::google_pubsub_subscription.orders"
+        }
+      ]
     }
   ],
   "provisions": [

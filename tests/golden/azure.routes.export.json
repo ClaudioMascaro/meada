@@ -140,28 +140,60 @@
       "provider": "example.com/azure/app::asyncapi.yaml::eventhubs send events",
       "contract": "channel::eventhubs::events",
       "level": "exact",
-      "reason": "channel::eventhubs::events"
+      "reason": "channel::eventhubs::events",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::eventhubs::events",
+          "at": "example.com/azure/app::asyncapi.yaml::eventhubs send events"
+        }
+      ]
     },
     {
       "consumer": "example.com/azure/app::asyncapi.yaml::servicebus receive subscription:orders/audit",
       "provider": "example.com/azure/app::asyncapi.yaml::servicebus send orders",
       "contract": "channel::servicebus::subscription:orders/audit",
       "level": "exact",
-      "reason": "channel::servicebus::subscription:orders/audit subscription azurerm_servicebus_subscription.audit (root .)"
+      "reason": "channel::servicebus::subscription:orders/audit subscription azurerm_servicebus_subscription.audit (root .)",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "literal",
+          "detail": "channel::servicebus::subscription:orders/audit",
+          "at": "example.com/azure/infra::main.tf::azurerm_servicebus_subscription.audit"
+        }
+      ]
     },
     {
       "consumer": "example.com/azure/app::asyncapi.yaml::servicebus receive subscription:orders/orders",
       "provider": "example.com/azure/app::asyncapi.yaml::servicebus send orders",
       "contract": "channel::servicebus::subscription:orders/orders",
       "level": "inferred",
-      "reason": "channel::servicebus::subscription:orders/orders subscription azurerm_servicebus_subscription.same (root .) via azurerm_servicebus_subscription_rule.filter; filter"
+      "reason": "channel::servicebus::subscription:orders/orders subscription azurerm_servicebus_subscription.same (root .) via azurerm_servicebus_subscription_rule.filter; filter",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::servicebus::subscription:orders/orders",
+          "at": "example.com/azure/infra::main.tf::azurerm_servicebus_subscription.same"
+        }
+      ]
     },
     {
       "consumer": "example.com/azure/app::asyncapi.yaml::servicebus receive subscription:other/audit",
       "provider": "example.com/azure/app::asyncapi.yaml::servicebus send other",
       "contract": "channel::servicebus::subscription:other/audit",
       "level": "exact",
-      "reason": "channel::servicebus::subscription:other/audit subscription azurerm_servicebus_subscription.other (root .)"
+      "reason": "channel::servicebus::subscription:other/audit subscription azurerm_servicebus_subscription.other (root .)",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "literal",
+          "detail": "channel::servicebus::subscription:other/audit",
+          "at": "example.com/azure/infra::main.tf::azurerm_servicebus_subscription.other"
+        }
+      ]
     }
   ],
   "provisions": [

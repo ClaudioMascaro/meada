@@ -29,6 +29,8 @@ MVC/JAX-RS, Ktor, ASP.NET controllers, actix-web/Rocket and Vapor/Hummingbird.
 
 ## Invariants
 
+A linker assigns no level, and a side has no cap: the level of each side and each link comes from its marks, computed in `meada_core::marks`. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
+
 Identity uses the method and normalized path. Relative URLs use RFC 3986 reference resolution for
 clients that adopt it. Infrastructure links depend on evaluated routing information.
 [../http.rs:contract](../http.rs) [join.rs:resolve](./join.rs) [infrastructure.rs:prepare](./infrastructure.rs)
@@ -43,7 +45,7 @@ summary. For URLs supplied by a workload environment, preparation reapplies any 
 trailing-slash removal before concatenating the suffix written by the client.
 [iac.rs:IAC_HTTP_STORED_MAX](./iac.rs) [infrastructure.rs:workload_url](./infrastructure.rs)
 
-Each route reader records the mark `route`/`table`, and each client reader the mark `call`/`table`. An operation of an OpenAPI document marks the provider that serves it, and a route whose site is no handler gets `handler`/`absent`.
+Each route reader records the mark `route`/`table`, and each client reader the mark `call`/`table`. An operation of an OpenAPI document marks the provider that serves it, and a route whose site is no handler gets `handler`/`absent`. Each HTTP link records the mark of the target it found the provider through (`host`, `chart-pair`, `base-url`, `peer-env`, `match`, `kube-service`, `compose-service`, `ingress`) and the mark of its form: `name`/`equal`, or the gateway form and the place it came from (`serve-gateway`, `openapi-server`, `ingress-path`). Of two ways to one link, the stronger is kept whole.
 [../http.rs:provider](../http.rs) [../http.rs:absent_handlers](../http.rs)
 
 ## Side effects

@@ -1,5 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
+use super::Doubt;
 use super::{
     Ecosystem, Entry, Export, How, Manifest, Provided, Providers, Resolution, Resolved, Summary,
     bare_directory, holding, of, of_source, pattern_fits,
@@ -467,8 +468,8 @@ impl Ecosystem for Maven {
     fn fits(&self, wanted: &str, provided: &str) -> bool {
         pattern_fits(wanted, provided)
     }
-    fn uncertainty(&self, via: Option<&str>) -> Option<(&'static str, Level)> {
-        (via == Some("computed")).then_some(("computed coordinate", Level::Ambiguous))
+    fn uncertainty(&self, via: Option<&str>) -> Option<(&'static str, Doubt)> {
+        (via == Some("computed")).then_some(("computed coordinate", Doubt::Computed))
     }
     fn member_of(&self, target: &str, class: &str) -> bool {
         (target.strip_prefix(class))

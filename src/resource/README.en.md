@@ -10,11 +10,13 @@ Looking up a site shows the resources it provides or consumes, the matching read
 
 ## Invariants
 
+A linker assigns no level, and a side has no cap: the level of each side and each link comes from its marks, computed in `meada_core::marks`. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
+
 In JS/TS the client and command must come from the same expected SDK package for the operation. In Python the client factory must match the service. `[ts.rs:sides]` `[python.rs:sides]`
 
-When linking a reader to a writer, the link keeps the weaker evidence level of the two sides. A name obtained from the workload environment caps the link at `inferred` when the side carries no other cap. `[../resource.rs:link]` `[../contract.rs:environment_cap]`
+When linking a reader to a writer, the link takes the weakest level of its form mark and its two sides, each side by its marks. A name obtained from the workload environment reaches the side as the `workload-env` mark, which puts the link at `inferred`. `[../resource.rs:link]` `[../contract.rs:environment_link]`
 
-A side an SDK reader builds from a call records `sdk-call`, whatever arm of `Resource::use_level` it takes. A resource declared in `meada.toml` records `resource-declaration`. A side named through a workload's environment gets `workload-env`/`value`, whatever the chart's environments say. `[../resource.rs:declare]` `[../contract/sdk.rs:marked]`
+A side an SDK reader builds from a call records `sdk-call`, whatever resource kind the call takes. A resource declared in `meada.toml` records `resource-declaration`. A side named through a workload's environment gets `workload-env`/`value`, whatever the chart's environments say. `[../resource.rs:declare]` `[../contract/sdk.rs:marked]`
 
 ## Side Effects
 

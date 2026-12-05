@@ -745,126 +745,300 @@
       "provider": "example.com/pkg/pylib::pyproject.toml",
       "contract": "package::pypi::shared-lib",
       "level": "inferred",
-      "reason": "the name alone matched; package::pypi::shared-lib none (local 1.2.0), range unchecked"
+      "reason": "the name alone matched; package::pypi::shared-lib none (local 1.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::shared-lib",
+          "at": "example.com/pkg/pyweb::.github/workflows/ci.yml::jobs.build.steps[0]"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/pyweb::.github/workflows/ci.yml::jobs.build.steps[0]",
       "provider": "example.com/pkg/pylib::tools/pyproject.toml",
       "contract": "package::pypi::shared-tools",
       "level": "inferred",
-      "reason": "the name alone matched; package::pypi::shared-tools none (local 0.3.0), range unchecked"
+      "reason": "the name alone matched; package::pypi::shared-tools none (local 0.3.0), range unchecked",
+      "marks": [
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::shared-tools",
+          "at": "example.com/pkg/pyweb::.github/workflows/ci.yml::jobs.build.steps[0]"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/pyweb::.github/workflows/ci.yml::jobs.build.steps[1]",
       "provider": "example.com/pkg/pylib::pyproject.toml",
       "contract": "package::pypi::shared-lib",
       "level": "inferred",
-      "reason": "the name alone matched; package::pypi::shared-lib ==1.2.0 (local 1.2.0)"
+      "reason": "the name alone matched; package::pypi::shared-lib ==1.2.0 (local 1.2.0)",
+      "marks": [
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::shared-lib",
+          "at": "example.com/pkg/pyweb::.github/workflows/ci.yml::jobs.build.steps[1]"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/pyweb::.github/workflows/ci.yml::jobs.build.steps[6]",
       "provider": "example.com/pkg/pylib::pyproject.toml",
       "contract": "package::pypi::shared-*",
       "level": "ambiguous",
-      "reason": "2 providers fit; a pattern of the name; package::pypi::shared-* none (local 1.2.0), range unchecked"
+      "reason": "2 providers fit; a pattern of the name; package::pypi::shared-* none (local 1.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "dependency",
+          "variant": "pattern",
+          "detail": "package::pypi::shared-*",
+          "at": "example.com/pkg/pyweb::.github/workflows/ci.yml::jobs.build.steps[6]"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/pyweb::.github/workflows/ci.yml::jobs.build.steps[6]",
       "provider": "example.com/pkg/pylib::tools/pyproject.toml",
       "contract": "package::pypi::shared-*",
       "level": "ambiguous",
-      "reason": "2 providers fit; a pattern of the name; package::pypi::shared-* none (local 0.3.0), range unchecked"
+      "reason": "2 providers fit; a pattern of the name; package::pypi::shared-* none (local 0.3.0), range unchecked",
+      "marks": [
+        {
+          "origin": "dependency",
+          "variant": "pattern",
+          "detail": "package::pypi::shared-*",
+          "at": "example.com/pkg/pyweb::.github/workflows/ci.yml::jobs.build.steps[6]"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/pyweb::.github/workflows/ci.yml::jobs.build.steps[7]",
       "provider": "example.com/pkg/pylib::pyproject.toml",
       "contract": "package::pypi::*-lib",
       "level": "inferred",
-      "reason": "a pattern of the name; package::pypi::*-lib <2 (local 1.2.0)"
+      "reason": "a pattern of the name; package::pypi::*-lib <2 (local 1.2.0)",
+      "marks": [
+        {
+          "origin": "dependency",
+          "variant": "pattern",
+          "detail": "package::pypi::*-lib",
+          "at": "example.com/pkg/pyweb::.github/workflows/ci.yml::jobs.build.steps[7]"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/pyweb::.github/workflows/ci.yml::jobs.build.steps[9]",
       "provider": "example.com/pkg/pylib::pyproject.toml",
       "contract": "package::pypi::shared-lib",
       "level": "inferred",
-      "reason": "the name alone matched; package::pypi::shared-lib none (local 1.2.0), range unchecked"
+      "reason": "the name alone matched; package::pypi::shared-lib none (local 1.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::shared-lib",
+          "at": "example.com/pkg/pyweb::.github/workflows/ci.yml::jobs.build.steps[9]"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/pyweb::app/main.py::extra::sl_extras.boost#0",
       "provider": "example.com/pkg/pylib::src/sl_extras/__init__.py::boost",
       "contract": "package::pypi::shared-lib",
       "level": "ambiguous",
-      "reason": "package::pypi::shared-lib >=1.0,<2 (local 1.2.0); import top-level module"
+      "reason": "package::pypi::shared-lib >=1.0,<2 (local 1.2.0); import top-level module",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::pypi::shared-lib",
+          "at": "example.com/pkg/pyweb::app/main.py::extra::sl_extras.boost#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/pyweb::app/main.py::extra::sl_extras.boost#0",
       "provider": "example.com/pkg/pylib::tools/sl_extras/__init__.py::boost",
       "contract": "package::pypi::shared-tools",
       "level": "ambiguous",
-      "reason": "package::pypi::shared-tools ==0.3.0 (local 0.3.0); import top-level module"
+      "reason": "package::pypi::shared-tools ==0.3.0 (local 0.3.0); import top-level module",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::pypi::shared-tools",
+          "at": "example.com/pkg/pyweb::app/main.py::extra::sl_extras.boost#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/pyweb::app/main.py::lookup::shared_lib.api.fetch#0",
       "provider": "example.com/pkg/pylib::src/shared_lib/api.py::fetch",
       "contract": "package::pypi::shared-lib",
       "level": "exact",
-      "reason": "package::pypi::shared-lib >=1.0,<2 (local 1.2.0); import module name"
+      "reason": "package::pypi::shared-lib >=1.0,<2 (local 1.2.0); import module name",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module name",
+          "at": "example.com/pkg/pyweb::app/main.py::lookup::shared_lib.api.fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::pypi::shared-lib",
+          "at": "example.com/pkg/pyweb::app/main.py::lookup::shared_lib.api.fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/pyweb::app/main.py::make::Client.create#0",
       "provider": "example.com/pkg/pylib::src/shared_lib/api.py::Client.create",
       "contract": "package::pypi::shared-lib",
       "level": "exact",
-      "reason": "package::pypi::shared-lib >=1.0,<2 (local 1.2.0); import module name"
+      "reason": "package::pypi::shared-lib >=1.0,<2 (local 1.2.0); import module name",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module name",
+          "at": "example.com/pkg/pyweb::app/main.py::make::Client.create#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::pypi::shared-lib",
+          "at": "example.com/pkg/pyweb::app/main.py::make::Client.create#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/pyweb::app/main.py::welcome::greet#0",
       "provider": "example.com/pkg/pylib::src/shared_lib/core.py::greet",
       "contract": "package::pypi::shared-lib",
       "level": "exact",
-      "reason": "package::pypi::shared-lib >=1.0,<2 (local 1.2.0); import module name"
+      "reason": "package::pypi::shared-lib >=1.0,<2 (local 1.2.0); import module name",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module name",
+          "at": "example.com/pkg/pyweb::app/main.py::welcome::greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::pypi::shared-lib",
+          "at": "example.com/pkg/pyweb::app/main.py::welcome::greet#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/pyweb::pyproject.toml::project.dependencies::shared-lib",
       "provider": "example.com/pkg/pylib::pyproject.toml",
       "contract": "package::pypi::shared-lib",
       "level": "exact",
-      "reason": "package::pypi::shared-lib >=1.0,<2 (local 1.2.0)"
+      "reason": "package::pypi::shared-lib >=1.0,<2 (local 1.2.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::pypi::shared-lib",
+          "at": "example.com/pkg/pyweb::pyproject.toml::project.dependencies::shared-lib"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/pyweb::requirements-dev.txt::requirements::shared-lib",
       "provider": "example.com/pkg/pylib::pyproject.toml",
       "contract": "package::pypi::shared-lib",
       "level": "exact",
-      "reason": "package::pypi::shared-lib >=1.1 (local 1.2.0)"
+      "reason": "package::pypi::shared-lib >=1.1 (local 1.2.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::pypi::shared-lib",
+          "at": "example.com/pkg/pyweb::requirements-dev.txt::requirements::shared-lib"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/pyweb::requirements.txt::requirements::shared-tools",
       "provider": "example.com/pkg/pylib::tools/pyproject.toml",
       "contract": "package::pypi::shared-tools",
       "level": "exact",
-      "reason": "package::pypi::shared-tools ==0.3.0 (local 0.3.0)"
+      "reason": "package::pypi::shared-tools ==0.3.0 (local 0.3.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::pypi::shared-tools",
+          "at": "example.com/pkg/pyweb::requirements.txt::requirements::shared-tools"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/pyweb::tests/test_api.py::test_greet::greet#0",
       "provider": "example.com/pkg/pylib::src/shared_lib/core.py::greet",
       "contract": "package::pypi::shared-lib",
       "level": "exact",
-      "reason": "package::pypi::shared-lib >=1.0,<2 (local 1.2.0); import module name"
+      "reason": "package::pypi::shared-lib >=1.0,<2 (local 1.2.0); import module name",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module name",
+          "at": "example.com/pkg/pyweb::tests/test_api.py::test_greet::greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::pypi::shared-lib",
+          "at": "example.com/pkg/pyweb::tests/test_api.py::test_greet::greet#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/pyweb::worker/job.py::run::toolkit.polish#0",
       "provider": "example.com/pkg/pylib::tools/toolkit/__init__.py::polish",
       "contract": "package::pypi::shared-tools",
       "level": "inferred",
-      "reason": "package::pypi::shared-tools ^0.3 (local 0.3.0), range unchecked; import top-level module"
+      "reason": "package::pypi::shared-tools ^0.3 (local 0.3.0), range unchecked; import top-level module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "uncertain",
+          "detail": "import top-level module",
+          "at": "example.com/pkg/pyweb::worker/job.py::run::toolkit.polish#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::pypi::shared-tools",
+          "at": "example.com/pkg/pyweb::worker/job.py::run::toolkit.polish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/pyweb::worker/pyproject.toml::tool.poetry.dependencies::shared-tools",
       "provider": "example.com/pkg/pylib::tools/pyproject.toml",
       "contract": "package::pypi::shared-tools",
       "level": "exact",
-      "reason": "package::pypi::shared-tools ^0.3 (local 0.3.0), range unchecked"
+      "reason": "package::pypi::shared-tools ^0.3 (local 0.3.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::pypi::shared-tools",
+          "at": "example.com/pkg/pyweb::worker/pyproject.toml::tool.poetry.dependencies::shared-tools"
+        }
+      ]
     }
   ],
   "processes": [

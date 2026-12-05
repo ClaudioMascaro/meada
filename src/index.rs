@@ -70,8 +70,7 @@ CREATE INDEX candidates_call ON candidates (call);
 CREATE INDEX candidates_target ON candidates (target);
 CREATE TABLE contracts (
     role TEXT NOT NULL, contract TEXT, site TEXT NOT NULL, via TEXT, path TEXT NOT NULL,
-    method TEXT, fragments TEXT, shape TEXT, identity TEXT, lead TEXT, cap TEXT, client TEXT,
-    marks TEXT
+    method TEXT, fragments TEXT, shape TEXT, identity TEXT, lead TEXT, client TEXT, marks TEXT
 );
 CREATE INDEX contracts_path ON contracts (path);
 CREATE TABLE documents (
@@ -1462,7 +1461,11 @@ fn refresh_attempt(
             fragments.transpose()?,
             identity,
             lead,
-            f.cap.map(crate::contract::Level::name),
+            // The level the reader's marks give is part of the key, `exact` left out as no
+            // bound: two rows a reader read at different levels stay apart.
+            (meada_core::marks::level(&f.marks))
+                .filter(|&l| l != Level::Exact)
+                .map(Level::name),
             &f.client,
         );
         let marks = (f.marks.iter()).map(|m| {
@@ -1487,17 +1490,17 @@ fn refresh_attempt(
         joined.extend(marks);
     }
     for (key, (shape, mut marks)) in rows {
-        let (role, site, contract, via, path, method, fragments, identity, lead, cap, client) = key;
+        let (role, site, contract, via, path, method, fragments, identity, lead, _, client) = key;
         let shape = shape.as_ref().map(serde_json::to_string).transpose()?;
         meada_core::marks::settle(&mut marks);
         let marks = (!marks.is_empty())
             .then(|| serde_json::to_string(&marks))
             .transpose()?;
         tx.execute(
-            "INSERT INTO contracts VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+            "INSERT INTO contracts VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
             params![
-                role, contract, site, via, path, method, fragments, shape, identity, lead, cap,
-                client, marks
+                role, contract, site, via, path, method, fragments, shape, identity, lead, client,
+                marks
             ],
         )?;
     }
@@ -2864,8 +2867,7 @@ impl Export {
                 provider.at = p.at;
                 provider.gateway = p.gateway;
                 provider.shape = p.shape;
-                provider.level =
-                    side_level(Some(&provider.contract), &p.marks, p.cap, &provider.site);
+                provider.level = side_level(Some(&provider.contract), &p.marks, &provider.site);
                 provider.marks = p.marks;
                 provider
             })
@@ -2879,12 +2881,7 @@ impl Export {
                 consumer.via = c.via;
                 consumer.shape = c.shape;
                 consumer.root = c.root;
-                consumer.level = side_level(
-                    consumer.contract.as_deref(),
-                    &c.marks,
-                    c.cap,
-                    &consumer.site,
-                );
+                consumer.level = side_level(consumer.contract.as_deref(), &c.marks, &consumer.site);
                 consumer.marks = c.marks;
                 consumer
             })
@@ -3000,31 +2997,12 @@ impl Export {
 
 /// The level a side's marks give, `None` for a side with no name: no contract, or one its kind
 /// says is unresolved.
-fn side_level(
-    contract: Option<&str>,
-    marks: &[Reading],
-    cap: Option<crate::contract::Level>,
-    site: &str,
-) -> Option<crate::contract::Level> {
+fn side_level(contract: Option<&str>, marks: &[Reading], site: &str) -> Option<Level> {
     let named = contract.is_some_and(|c| !crate::contract::unresolved(c));
     let level = meada_core::marks::level(marks);
     debug_assert!(
         !named || level.is_some(),
         "the side {site} has a name and no mark"
-    );
-    // `helm-value`/`pattern` takes the place of `helm-value`/`declared`: a wildcard under a
-    // declared key reads `inferred` under its `declared` cap.
-    let declared_pattern = cap == Some(Level::Declared)
-        && level == Some(Level::Inferred)
-        && (marks.iter()).any(|m| {
-            matches!(
-                Pair::of(&m.origin, &m.variant),
-                Some(Pair::HelmValuePattern)
-            )
-        });
-    debug_assert!(
-        cap.is_none() || level == cap || declared_pattern,
-        "the side {site} has the cap {cap:?} and its marks give {level:?}"
     );
     level.filter(|_| named)
 }
@@ -3052,16 +3030,27 @@ pub(crate) struct Provider {
     pub(crate) hosts: Vec<(String, String)>,
     pub(crate) registrations: Vec<String>,
     pub(crate) version: Option<String>,
-    pub(crate) cap: Option<crate::contract::Level>,
     pub(crate) client: Option<String>,
     /// How the side was read (`meada_core::marks`).
     pub(crate) marks: Vec<Reading>,
 }
 
+/// A form a route is reached by through a gateway, and the place it comes from: `meada.toml`'s
+/// `serve`, a document's `servers`, or an Ingress prefix (`serve-gateway`, `openapi-server`,
+/// `ingress-path`).
 #[derive(Clone, PartialEq)]
 pub(crate) struct Gateway {
     pub(crate) path: String,
     pub(crate) reason: String,
+    pub(crate) origin: Pair,
+    pub(crate) at: String,
+}
+
+impl Gateway {
+    /// The `form` mark of a link that reaches the route through this form.
+    pub(crate) fn mark(&self) -> Reading {
+        self.origin.read(&self.path, &self.at)
+    }
 }
 
 #[derive(Clone)]
@@ -3076,7 +3065,6 @@ pub(crate) struct Consumer {
     pub(crate) lead: Option<crate::contract::Lead>,
     pub(crate) hops: Vec<Hop>,
     pub(crate) root: Option<String>,
-    pub(crate) cap: Option<crate::contract::Level>,
     pub(crate) client: Option<String>,
     /// How the side was read (`meada_core::marks`).
     pub(crate) marks: Vec<Reading>,
@@ -3097,16 +3085,15 @@ fn stored_shape(json: Option<String>) -> Option<Shape> {
     serde_json::from_str(&json?).ok()
 }
 
-fn stored_level(name: Option<String>) -> Option<crate::contract::Level> {
-    serde_json::from_value(serde_json::Value::String(name?)).ok()
-}
-
-fn stored_marks(json: Option<String>) -> Vec<Reading> {
-    // ponytail: written by `refresh` only, and nothing rebuilds the index on a bad value: it reads
-    // as no marks, which a debug build refuses on a named side and a release build writes as a
-    // side with no `level`.
-    json.and_then(|m| serde_json::from_str(&m).ok())
-        .unwrap_or_default()
+/// The marks of a stored side. A bad value fails the read: read as no marks, it would put no
+/// bound on the side's links and give them a stronger level than the side's marks.
+fn stored_marks(json: Option<String>, column: usize) -> rusqlite::Result<Vec<Reading>> {
+    let Some(json) = json else {
+        return Ok(Vec::new());
+    };
+    serde_json::from_str(&json).map_err(|e| {
+        rusqlite::Error::FromSqlConversionFailure(column, rusqlite::types::Type::Text, e.into())
+    })
 }
 
 fn stored_identity(json: Option<String>) -> Option<crate::contract::ReceiverIdentity> {
@@ -3178,7 +3165,7 @@ pub(crate) fn contracts(db: &Connection, identity: &str) -> Result<Export> {
         .collect();
     let providers = db
         .prepare(
-            "SELECT contract, site, shape, via, method, identity, cap, client, marks FROM contracts \
+            "SELECT contract, site, shape, via, method, identity, client, marks FROM contracts \
              WHERE role = 'provider' ORDER BY contract, site",
         )?
         .query_map([], |r| {
@@ -3189,16 +3176,15 @@ pub(crate) fn contracts(db: &Connection, identity: &str) -> Result<Export> {
                 via: r.get(3)?,
                 method: r.get(4)?,
                 identity: stored_identity(r.get(5)?),
-                cap: stored_level(r.get(6)?),
-                client: r.get(7)?,
-                marks: stored_marks(r.get(8)?),
+                client: r.get(6)?,
+                marks: stored_marks(r.get(7)?, 7)?,
                 ..Provider::default()
             })
         })?
         .collect::<rusqlite::Result<_>>()?;
     let consumers = db
         .prepare(
-            "SELECT contract, site, via, method, fragments, shape, identity, lead, cap, client, marks \
+            "SELECT contract, site, via, method, fragments, shape, identity, lead, client, marks \
              FROM contracts WHERE role = 'consumer' ORDER BY site, contract, via",
         )?
         .query_map([], |r| {
@@ -3219,9 +3205,8 @@ pub(crate) fn contracts(db: &Connection, identity: &str) -> Result<Export> {
                 lead: r
                     .get::<_, Option<String>>(7)?
                     .and_then(|l| serde_json::from_str(&l).ok()),
-                cap: stored_level(r.get(8)?),
-                client: r.get(9)?,
-                marks: stored_marks(r.get(10)?),
+                client: r.get(8)?,
+                marks: stored_marks(r.get(9)?, 9)?,
             })
         })?
         .collect::<rusqlite::Result<_>>()?;

@@ -257,91 +257,231 @@
       "provider": "example.com/cargo/lib::core/Cargo.toml",
       "contract": "package::cargo::shared-core",
       "level": "exact",
-      "reason": "package::cargo::shared-core 1.2 (local 1.2.0), range unchecked"
+      "reason": "package::cargo::shared-core 1.2 (local 1.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::cargo::shared-core",
+          "at": "example.com/cargo/lib::app/Cargo.toml::dependencies::shared-core"
+        }
+      ]
     },
     {
       "consumer": "example.com/cargo/lib::app/Cargo.toml::dependencies::shared-extras",
       "provider": "example.com/cargo/lib::extras/Cargo.toml",
       "contract": "package::cargo::shared-extras",
       "level": "exact",
-      "reason": "package::cargo::shared-extras none (local 0.3.0), range unchecked"
+      "reason": "package::cargo::shared-extras none (local 0.3.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::cargo::shared-extras",
+          "at": "example.com/cargo/lib::app/Cargo.toml::dependencies::shared-extras"
+        }
+      ]
     },
     {
       "consumer": "example.com/cargo/web::app/Cargo.toml::dependencies::away",
       "provider": "example.com/cargo/lib::extras/Cargo.toml",
       "contract": "package::cargo::shared-extras",
       "level": "exact",
-      "reason": "package::cargo::shared-extras none (local 0.3.0), range unchecked"
+      "reason": "package::cargo::shared-extras none (local 0.3.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::cargo::shared-extras",
+          "at": "example.com/cargo/web::app/Cargo.toml::dependencies::away"
+        }
+      ]
     },
     {
       "consumer": "example.com/cargo/web::app/Cargo.toml::dependencies::extras",
       "provider": "example.com/cargo/lib::extras/Cargo.toml",
       "contract": "package::cargo::shared-extras",
       "level": "exact",
-      "reason": "package::cargo::shared-extras none (local 0.3.0), range unchecked"
+      "reason": "package::cargo::shared-extras none (local 0.3.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::cargo::shared-extras",
+          "at": "example.com/cargo/web::app/Cargo.toml::dependencies::extras"
+        }
+      ]
     },
     {
       "consumer": "example.com/cargo/web::app/Cargo.toml::dependencies::shared-core",
       "provider": "example.com/cargo/lib::core/Cargo.toml",
       "contract": "package::cargo::shared-core",
       "level": "exact",
-      "reason": "package::cargo::shared-core ^1.1 (local 1.2.0), range unchecked"
+      "reason": "package::cargo::shared-core ^1.1 (local 1.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::cargo::shared-core",
+          "at": "example.com/cargo/web::app/Cargo.toml::dependencies::shared-core"
+        }
+      ]
     },
     {
       "consumer": "example.com/cargo/web::app/src/main.rs::connect::Client.create#0",
       "provider": "example.com/cargo/lib::core/src/api.rs::Client.create",
       "contract": "package::cargo::shared-core",
       "level": "exact",
-      "reason": "package::cargo::shared-core ^1.1 (local 1.2.0), range unchecked; import crate name"
+      "reason": "package::cargo::shared-core ^1.1 (local 1.2.0), range unchecked; import crate name",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import crate name",
+          "at": "example.com/cargo/web::app/src/main.rs::connect::Client.create#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::cargo::shared-core",
+          "at": "example.com/cargo/web::app/src/main.rs::connect::Client.create#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/cargo/web::app/src/main.rs::faraway::away.boost#0",
       "provider": "example.com/cargo/lib::extras/src/lib.rs::boost",
       "contract": "package::cargo::shared-extras",
       "level": "exact",
-      "reason": "package::cargo::shared-extras none (local 0.3.0), range unchecked; import crate name"
+      "reason": "package::cargo::shared-extras none (local 0.3.0), range unchecked; import crate name",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import crate name",
+          "at": "example.com/cargo/web::app/src/main.rs::faraway::away.boost#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::cargo::shared-extras",
+          "at": "example.com/cargo/web::app/src/main.rs::faraway::away.boost#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/cargo/web::app/src/main.rs::lift::boost#0",
       "provider": "example.com/cargo/lib::extras/src/lib.rs::boost",
       "contract": "package::cargo::shared-extras",
       "level": "exact",
-      "reason": "package::cargo::shared-extras none (local 0.3.0), range unchecked; import crate name"
+      "reason": "package::cargo::shared-extras none (local 0.3.0), range unchecked; import crate name",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import crate name",
+          "at": "example.com/cargo/web::app/src/main.rs::lift::boost#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::cargo::shared-extras",
+          "at": "example.com/cargo/web::app/src/main.rs::lift::boost#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/cargo/web::app/src/main.rs::welcome::greet#0",
       "provider": "example.com/cargo/lib::core/src/text.rs::greet",
       "contract": "package::cargo::shared-core",
       "level": "exact",
-      "reason": "package::cargo::shared-core ^1.1 (local 1.2.0), range unchecked; import crate name"
+      "reason": "package::cargo::shared-core ^1.1 (local 1.2.0), range unchecked; import crate name",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import crate name",
+          "at": "example.com/cargo/web::app/src/main.rs::welcome::greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::cargo::shared-core",
+          "at": "example.com/cargo/web::app/src/main.rs::welcome::greet#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/cargo/web::worker/Cargo.toml::dependencies::kit",
       "provider": "example.com/cargo/lib::core/Cargo.toml",
       "contract": "package::cargo::shared-core",
       "level": "exact",
-      "reason": "package::cargo::shared-core 1 (local 1.2.0), range unchecked"
+      "reason": "package::cargo::shared-core 1 (local 1.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::cargo::shared-core",
+          "at": "example.com/cargo/web::worker/Cargo.toml::dependencies::kit"
+        }
+      ]
     },
     {
       "consumer": "example.com/cargo/web::worker/Cargo.toml::dependencies::shared-core",
       "provider": "example.com/cargo/lib::core/Cargo.toml",
       "contract": "package::cargo::shared-core",
       "level": "exact",
-      "reason": "package::cargo::shared-core 1.0 (local 1.2.0), range unchecked"
+      "reason": "package::cargo::shared-core 1.0 (local 1.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::cargo::shared-core",
+          "at": "example.com/cargo/web::worker/Cargo.toml::dependencies::shared-core"
+        }
+      ]
     },
     {
       "consumer": "example.com/cargo/web::worker/src/lib.rs::loud::kit.shout#0",
       "provider": "example.com/cargo/lib::core/src/text.rs::shout",
       "contract": "package::cargo::shared-core",
       "level": "exact",
-      "reason": "package::cargo::shared-core 1 (local 1.2.0), range unchecked; import crate name"
+      "reason": "package::cargo::shared-core 1 (local 1.2.0), range unchecked; import crate name",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import crate name",
+          "at": "example.com/cargo/web::worker/src/lib.rs::loud::kit.shout#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::cargo::shared-core",
+          "at": "example.com/cargo/web::worker/src/lib.rs::loud::kit.shout#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/cargo/web::worker/src/lib.rs::run::shared_core.greet#0",
       "provider": "example.com/cargo/lib::core/src/text.rs::greet",
       "contract": "package::cargo::shared-core",
       "level": "exact",
-      "reason": "package::cargo::shared-core 1.0 (local 1.2.0), range unchecked; import crate name"
+      "reason": "package::cargo::shared-core 1.0 (local 1.2.0), range unchecked; import crate name",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import crate name",
+          "at": "example.com/cargo/web::worker/src/lib.rs::run::shared_core.greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::cargo::shared-core",
+          "at": "example.com/cargo/web::worker/src/lib.rs::run::shared_core.greet#0"
+        }
+      ]
     }
   ]
 }

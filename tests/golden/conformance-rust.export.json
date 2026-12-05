@@ -18242,147 +18242,315 @@
       "provider": "example.com/acme/conformance::crates/billing/Cargo.toml",
       "contract": "package::cargo::billing",
       "level": "exact",
-      "reason": "package::cargo::billing none (local 0.2.0), range unchecked"
+      "reason": "package::cargo::billing none (local 0.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::cargo::billing",
+          "at": "example.com/acme/conformance::api/Cargo.toml::dependencies::billing"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::api/Cargo.toml::dependencies::ledger-core",
       "provider": "example.com/acme/conformance::crates/ledger-core/Cargo.toml",
       "contract": "package::cargo::ledger-core",
       "level": "exact",
-      "reason": "package::cargo::ledger-core none (local 0.1.0), range unchecked"
+      "reason": "package::cargo::ledger-core none (local 0.1.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::cargo::ledger-core",
+          "at": "example.com/acme/conformance::api/Cargo.toml::dependencies::ledger-core"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/billing/Cargo.toml::dependencies::ledger-core",
       "provider": "example.com/acme/conformance::crates/ledger-core/Cargo.toml",
       "contract": "package::cargo::ledger-core",
       "level": "exact",
-      "reason": "package::cargo::ledger-core none (local 0.1.0), range unchecked"
+      "reason": "package::cargo::ledger-core none (local 0.1.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::cargo::ledger-core",
+          "at": "example.com/acme/conformance::crates/billing/Cargo.toml::dependencies::ledger-core"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_orders",
       "provider": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#0",
       "contract": "channel::kafka::orders",
       "level": "exact",
-      "reason": "channel::kafka::orders"
+      "reason": "channel::kafka::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_orders",
       "provider": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#1",
       "contract": "channel::kafka::payments",
       "level": "exact",
-      "reason": "channel::kafka::payments"
+      "reason": "channel::kafka::payments",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::payments",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_refunds",
       "provider": "example.com/acme/conformance::crates/worker/src/kafka.rs::base_produce::BaseRecord.to#0",
       "contract": "channel::kafka::audits",
       "level": "exact",
-      "reason": "channel::kafka::audits"
+      "reason": "channel::kafka::audits",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::audits",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::base_produce::BaseRecord.to#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_refunds",
       "provider": "example.com/acme/conformance::crates/worker/src/kafka.rs::emit_refund::emit#0",
       "contract": "channel::kafka::retries",
       "level": "exact",
-      "reason": "channel::kafka::retries"
+      "reason": "channel::kafka::retries",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::retries",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::emit_refund::emit#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_refunds",
       "provider": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#2",
       "contract": "channel::kafka::refunds.eu",
       "level": "exact",
-      "reason": "channel::kafka::refunds.eu"
+      "reason": "channel::kafka::refunds.eu",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::refunds.eu",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#2"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_refunds",
       "provider": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#3",
       "contract": "channel::kafka::invoices",
       "level": "exact",
-      "reason": "channel::kafka::invoices"
+      "reason": "channel::kafka::invoices",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::invoices",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#3"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/worker/src/queues.rs::receive_jobs",
       "provider": "example.com/acme/conformance::crates/worker/src/queues.rs::send_all::(call_expression).queue_url#0",
       "contract": "channel::sqs::jobs",
       "level": "exact",
-      "reason": "channel::sqs::jobs"
+      "reason": "channel::sqs::jobs",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::sqs::jobs",
+          "at": "example.com/acme/conformance::crates/worker/src/queues.rs::send_all::(call_expression).queue_url#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/worker/src/queues.rs::receive_many",
       "provider": "example.com/acme/conformance::crates/worker/src/queues.rs::send_all::(call_expression).queue_url#1",
       "contract": "channel::sqs::billing",
       "level": "exact",
-      "reason": "channel::sqs::billing"
+      "reason": "channel::sqs::billing",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::sqs::billing",
+          "at": "example.com/acme/conformance::crates/worker/src/queues.rs::send_all::(call_expression).queue_url#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/worker/src/rabbit.rs::audit",
       "provider": "example.com/acme/conformance::crates/worker/src/rabbit.rs::publish_all::channel.basic_publish#1",
       "contract": "channel::amqp::audit",
       "level": "inferred",
-      "reason": "channel::amqp::audit binding events order.#"
+      "reason": "channel::amqp::audit binding events order.#",
+      "marks": [
+        {
+          "origin": "amqp-binding",
+          "variant": "pattern",
+          "detail": "events order.#",
+          "at": "example.com/acme/conformance::crates/worker/src/rabbit.rs::bind_all::channel.queue_bind#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/worker/src/rabbit.rs::work_jobs",
       "provider": "example.com/acme/conformance::crates/worker/src/rabbit.rs::publish_all::channel.basic_publish#0",
       "contract": "channel::amqp::jobs",
       "level": "exact",
-      "reason": "channel::amqp::jobs"
+      "reason": "channel::amqp::jobs",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::amqp::jobs",
+          "at": "example.com/acme/conformance::crates/worker/src/rabbit.rs::publish_all::channel.basic_publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/worker/src/streams.rs::read_group",
       "provider": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#0",
       "contract": "channel::redis::orders",
       "level": "exact",
-      "reason": "channel::redis::orders"
+      "reason": "channel::redis::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::redis::orders",
+          "at": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/worker/src/streams.rs::read_group",
       "provider": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#1",
       "contract": "channel::redis::shipments",
       "level": "exact",
-      "reason": "channel::redis::shipments"
+      "reason": "channel::redis::shipments",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::redis::shipments",
+          "at": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/worker/src/streams.rs::read_inline",
       "provider": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#2",
       "contract": "channel::redis::events.audit",
       "level": "exact",
-      "reason": "channel::redis::events.audit"
+      "reason": "channel::redis::events.audit",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::redis::events.audit",
+          "at": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#2"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/worker/src/subjects.rs::listen_orders",
       "provider": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_all::client.publish#0",
       "contract": "channel::nats::orders.*",
       "level": "inferred",
-      "reason": "channel::nats::orders.created wildcard orders.*"
+      "reason": "channel::nats::orders.created wildcard orders.*",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "orders.*",
+          "at": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_all::client.publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/worker/src/subjects.rs::listen_orders",
       "provider": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_all::client.publish#0",
       "contract": "channel::nats::orders.created",
       "level": "exact",
-      "reason": "channel::nats::orders.created"
+      "reason": "channel::nats::orders.created",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::nats::orders.created",
+          "at": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_all::client.publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/worker/src/subjects.rs::listen_orders",
       "provider": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_all::client.publish#1",
       "contract": "channel::nats::orders.*",
       "level": "inferred",
-      "reason": "channel::nats::orders.shipped wildcard orders.*"
+      "reason": "channel::nats::orders.shipped wildcard orders.*",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "orders.*",
+          "at": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_all::client.publish#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/worker/src/subjects.rs::listen_queue",
       "provider": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_all::client.publish#2",
       "contract": "channel::nats::audit.>",
       "level": "inferred",
-      "reason": "channel::nats::audit.login wildcard audit.>"
+      "reason": "channel::nats::audit.login wildcard audit.>",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "audit.>",
+          "at": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_all::client.publish#2"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::crates/worker/src/subjects.rs::listen_queue",
       "provider": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_with_options::client.publish#0",
       "contract": "channel::nats::mail.sent",
       "level": "exact",
-      "reason": "channel::nats::mail.sent"
+      "reason": "channel::nats::mail.sent",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::nats::mail.sent",
+          "at": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_with_options::client.publish#0"
+        }
+      ]
     }
   ],
   "processes": [
