@@ -3096,6 +3096,18 @@ fn stored_marks(json: Option<String>, column: usize) -> rusqlite::Result<Vec<Rea
     })
 }
 
+/// A stored side this version cannot read: nothing reads the index again, so the person removes
+/// it, and it is rebuilt.
+fn unreadable_side(db: &Connection, e: rusqlite::Error) -> Box<dyn std::error::Error> {
+    match e {
+        rusqlite::Error::FromSqlConversionFailure(..) => {
+            let index = db.path().unwrap_or_default();
+            Msg::IndexValue { index }.text().into()
+        }
+        e => e.into(),
+    }
+}
+
 fn stored_identity(json: Option<String>) -> Option<crate::contract::ReceiverIdentity> {
     serde_json::from_str(&json?).ok()
 }
@@ -3181,7 +3193,8 @@ pub(crate) fn contracts(db: &Connection, identity: &str) -> Result<Export> {
                 ..Provider::default()
             })
         })?
-        .collect::<rusqlite::Result<_>>()?;
+        .collect::<rusqlite::Result<_>>()
+        .map_err(|e| unreadable_side(db, e))?;
     let consumers = db
         .prepare(
             "SELECT contract, site, via, method, fragments, shape, identity, lead, client, marks \
@@ -3209,7 +3222,8 @@ pub(crate) fn contracts(db: &Connection, identity: &str) -> Result<Export> {
                 marks: stored_marks(r.get(9)?, 9)?,
             })
         })?
-        .collect::<rusqlite::Result<_>>()?;
+        .collect::<rusqlite::Result<_>>()
+        .map_err(|e| unreadable_side(db, e))?;
     let bindings = db
         .prepare(
             "SELECT contract, via, method, site FROM contracts \

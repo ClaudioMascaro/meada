@@ -632,21 +632,27 @@ fn reaching<'p>(
             }
             Candidate::new((mark, reason), meada_core::marks::level(&p.marks))
         };
-        if let Some(matched) = fits(&p.contract, contract, &p.site) {
-            strongest(&mut found, &p.site, side(matched));
-        }
+        let mut own = fits(&p.contract, contract, &p.site).map(side);
         if let Some((matched, others)) = subscribed(&p.contract, contract, routes) {
             let mut candidate = side(matched);
             candidate.marks.extend(others);
-            strongest(&mut found, &p.site, candidate);
+            own = Some(join(own, candidate));
+        }
+        if let Some(own) = own {
+            strongest(&mut found, &p.site, own);
         }
     }
-    for b in routes.bindings.iter().filter(|b| b.contract == contract) {
-        for p in routes.publishes.iter().copied() {
-            if let Some(matched) = routed(p, b) {
-                // A publish is no record: it puts no bound.
-                strongest(&mut found, &p.site, Candidate::new(matched, None));
-            }
+    let bindings: Vec<_> = (routes.bindings.iter())
+        .filter(|b| b.contract == contract)
+        .collect();
+    for p in routes.publishes.iter().copied() {
+        // A publish is no record: it puts no bound.
+        let own = (bindings.iter()).filter_map(|b| routed(p, b));
+        if let Some(own) = own
+            .map(|m| Candidate::new(m, None))
+            .reduce(|a, b| join(Some(a), b))
+        {
+            strongest(&mut found, &p.site, own);
         }
     }
     found
@@ -683,19 +689,34 @@ fn subscribed(source: &str, target: &str, routes: &Routes<'_>) -> Option<(Met, V
     ))
 }
 
-fn strongest<'k>(found: &mut BTreeMap<&'k str, Candidate>, key: &'k str, mut matched: Candidate) {
-    let rank = |c: &Candidate| (c.level, c.reason.clone());
-    let Some(known) = found.get_mut(key) else {
-        found.insert(key, matched);
-        return;
+fn rank(c: &Candidate) -> (Level, &str) {
+    (c.level, &c.reason)
+}
+
+/// Two matches of one provider record are two marks of one link, for the same fact (form): the
+/// stronger keeps its level and reason, and the link holds both marks. One record puts one bound
+/// on both, so the joined marks give the level of the stronger.
+fn join(known: Option<Candidate>, mut matched: Candidate) -> Candidate {
+    let Some(mut known) = known else {
+        return matched;
     };
-    // Two matches of one provider are two marks of one link, for the same fact (form): the
-    // stronger keeps its level and reason, and the link holds both marks.
-    if rank(&matched) < rank(known) {
+    if rank(&matched) < rank(&known) {
         matched.marks.append(&mut known.marks);
-        *known = matched;
+        matched
     } else {
         known.marks.append(&mut matched.marks);
+        known
+    }
+}
+
+/// Of two provider records at one site, the stronger candidate is kept whole: each has its own
+/// bound, so the marks of one would not hold the level of the other.
+fn strongest<'k>(found: &mut BTreeMap<&'k str, Candidate>, key: &'k str, matched: Candidate) {
+    if found
+        .get(key)
+        .is_none_or(|known| rank(&matched) < rank(known))
+    {
+        found.insert(key, matched);
     }
 }
 
@@ -805,11 +826,9 @@ mod tests {
             super::Candidate::new((mark, "filtered".into()), None)
         };
         for order in [[equal(), filtered()], [filtered(), equal()]] {
-            let mut found = std::collections::BTreeMap::new();
-            for matched in order {
-                super::strongest(&mut found, "p", matched);
-            }
-            let kept = &found["p"];
+            let kept = (order.into_iter())
+                .fold(None, |known, matched| Some(super::join(known, matched)))
+                .unwrap();
             assert_eq!((kept.level, kept.reason.as_str()), (Level::Exact, "equal"));
             let mut pairs: Vec<_> = (kept.marks.iter()).map(|m| m.variant.clone()).collect();
             pairs.sort();
