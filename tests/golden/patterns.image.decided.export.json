@@ -42,7 +42,21 @@
       "level": "decided",
       "reason": "decided by human",
       "by": "human",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "decision",
+          "variant": "person",
+          "detail": "human",
+          "at": "example.com/pattern/infra::compose.yaml::services.west"
+        },
+        {
+          "origin": "name",
+          "variant": "pattern",
+          "detail": "image::ghcr.io/pattern/orders-*",
+          "at": "example.com/pattern/infra::compose.yaml::services.west"
+        }
+      ]
     }
   ]
 }

@@ -494,42 +494,126 @@
       "provider": "example.com/xlang-swift/web::app/api/audit/route.ts::POST",
       "contract": "http::POST::/api/audit",
       "level": "inferred",
-      "reason": "base URL from WEB_URL, a base_url_env of peer example.com/xlang-swift/web"
+      "reason": "base URL from WEB_URL, a base_url_env of peer example.com/xlang-swift/web",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/api/audit",
+          "at": "example.com/xlang-swift/api::Sources/Audit.swift::audit()::URLSession.shared.data#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "WEB_URL",
+          "at": "example.com/xlang-swift/api::Sources/Audit.swift::audit()::URLSession.shared.data#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-swift/api::Sources/Orders.swift::status(_:)::priceOf#0",
       "provider": "example.com/xlang-swift/web::app/api/prices/[sku]/route.ts::GET",
       "contract": "http::GET::/api/prices/{}",
       "level": "inferred",
-      "reason": "base URL from WEB_URL, a base_url_env of peer example.com/xlang-swift/web"
+      "reason": "base URL from WEB_URL, a base_url_env of peer example.com/xlang-swift/web",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/prices/{}",
+          "at": "example.com/xlang-swift/api::Sources/Orders.swift::status(_:)::priceOf#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "WEB_URL",
+          "at": "example.com/xlang-swift/api::Sources/Orders.swift::status(_:)::priceOf#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-swift/api::Sources/Pricing.swift::promotions()::URLSession.shared.data#0",
       "provider": "example.com/xlang-swift/web::app/api/promotions/route.ts::GET",
       "contract": "http::GET::/api/promotions",
       "level": "exact",
-      "reason": "host web.example.com is served by example.com/xlang-swift/web"
+      "reason": "host web.example.com is served by example.com/xlang-swift/web",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "web.example.com",
+          "at": "example.com/xlang-swift/api::Sources/Pricing.swift::promotions()::URLSession.shared.data#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/promotions",
+          "at": "example.com/xlang-swift/api::Sources/Pricing.swift::promotions()::URLSession.shared.data#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-swift/api::Sources/Stock.swift::stock()::AF.request#0",
       "provider": "example.com/xlang-swift/web::app/api/stock/route.ts::GET",
       "contract": "http::GET::/api/stock",
       "level": "inferred",
-      "reason": "base URL from STOCK_URL, a base_url_env of peer example.com/xlang-swift/web"
+      "reason": "base URL from STOCK_URL, a base_url_env of peer example.com/xlang-swift/web",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/stock",
+          "at": "example.com/xlang-swift/api::Sources/Stock.swift::stock()::AF.request#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "STOCK_URL",
+          "at": "example.com/xlang-swift/api::Sources/Stock.swift::stock()::AF.request#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-swift/web::src/orders.ts::reserveOrder::fetch#0",
       "provider": "example.com/xlang-swift/api::Sources/Orders.swift::reserve(_:)",
       "contract": "http::POST::/orders/reserve",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/xlang-swift/api"
+      "reason": "host api.example.com is served by example.com/xlang-swift/api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/xlang-swift/web::src/orders.ts::reserveOrder::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/orders/reserve",
+          "at": "example.com/xlang-swift/web::src/orders.ts::reserveOrder::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-swift/web::src/sync.ts::syncOrders::orderStatus#0",
       "provider": "example.com/xlang-swift/api::Sources/Orders.swift::status(_:)",
       "contract": "http::GET::/orders/{}",
       "level": "inferred",
-      "reason": "base URL from API_URL, a base_url_env of peer example.com/xlang-swift/api"
+      "reason": "base URL from API_URL, a base_url_env of peer example.com/xlang-swift/api",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/orders/{}",
+          "at": "example.com/xlang-swift/web::src/sync.ts::syncOrders::orderStatus#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "API_URL",
+          "at": "example.com/xlang-swift/web::src/sync.ts::syncOrders::orderStatus#0"
+        }
+      ]
     }
   ]
 }

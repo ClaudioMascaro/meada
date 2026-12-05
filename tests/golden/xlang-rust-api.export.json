@@ -626,42 +626,120 @@
       "provider": "example.com/xlang-rust/web::app/api/audit/route.ts::POST",
       "contract": "http::POST::/api/audit",
       "level": "inferred",
-      "reason": "base URL from WEB_URL, a base_url_env of peer example.com/xlang-rust/web"
+      "reason": "base URL from WEB_URL, a base_url_env of peer example.com/xlang-rust/web",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/api/audit",
+          "at": "example.com/xlang-rust/api::src/audit.rs::audit::(call_expression).post#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "WEB_URL",
+          "at": "example.com/xlang-rust/api::src/audit.rs::audit::(call_expression).post#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-rust/api::src/events.rs::consume_shipments",
       "provider": "example.com/xlang-rust/web::src/events.ts::announceShipment::producer.send#0",
       "contract": "channel::kafka::orders.shipped",
       "level": "exact",
-      "reason": "channel::kafka::orders.shipped"
+      "reason": "channel::kafka::orders.shipped",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders.shipped",
+          "at": "example.com/xlang-rust/web::src/events.ts::announceShipment::producer.send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-rust/api::src/orders.rs::status::pricing.price_of#0",
       "provider": "example.com/xlang-rust/web::app/api/prices/[sku]/route.ts::GET",
       "contract": "http::GET::/api/prices/{}",
       "level": "inferred",
-      "reason": "base URL from WEB_URL, a base_url_env of peer example.com/xlang-rust/web"
+      "reason": "base URL from WEB_URL, a base_url_env of peer example.com/xlang-rust/web",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/prices/{}",
+          "at": "example.com/xlang-rust/api::src/orders.rs::status::pricing.price_of#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "WEB_URL",
+          "at": "example.com/xlang-rust/api::src/orders.rs::status::pricing.price_of#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-rust/api::src/pricing.rs::promotions::reqwest.get#0",
       "provider": "example.com/xlang-rust/web::app/api/promotions/route.ts::GET",
       "contract": "http::GET::/api/promotions",
       "level": "exact",
-      "reason": "host web.example.com is served by example.com/xlang-rust/web"
+      "reason": "host web.example.com is served by example.com/xlang-rust/web",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "web.example.com",
+          "at": "example.com/xlang-rust/api::src/pricing.rs::promotions::reqwest.get#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/promotions",
+          "at": "example.com/xlang-rust/api::src/pricing.rs::promotions::reqwest.get#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-rust/web::src/orders.ts::reserveOrder::fetch#0",
       "provider": "example.com/xlang-rust/api::src/orders.rs::reserve",
       "contract": "http::POST::/orders/reserve",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/xlang-rust/api"
+      "reason": "host api.example.com is served by example.com/xlang-rust/api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/xlang-rust/web::src/orders.ts::reserveOrder::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/orders/reserve",
+          "at": "example.com/xlang-rust/web::src/orders.ts::reserveOrder::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-rust/web::src/sync.ts::syncOrders::orderStatus#0",
       "provider": "example.com/xlang-rust/api::src/orders.rs::status",
       "contract": "http::GET::/orders/{}",
       "level": "inferred",
-      "reason": "base URL from API_URL, a base_url_env of peer example.com/xlang-rust/api"
+      "reason": "base URL from API_URL, a base_url_env of peer example.com/xlang-rust/api",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/orders/{}",
+          "at": "example.com/xlang-rust/web::src/sync.ts::syncOrders::orderStatus#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "API_URL",
+          "at": "example.com/xlang-rust/web::src/sync.ts::syncOrders::orderStatus#0"
+        }
+      ]
     }
   ]
 }

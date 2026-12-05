@@ -1,1 +1,613 @@
-{"placeholder": "written from the red run"}
+{
+  "format": 1,
+  "repository": "example.com/aws/app",
+  "files": [
+    {
+      "path": "app.py",
+      "hash": "022b19588d9b30a64f9794415fadb70bb83e06f42e231b2d27c0b704f5f072c0"
+    }
+  ],
+  "symbols": [
+    {
+      "id": "example.com/aws/app::app.py::bus_receive",
+      "span": {
+        "path": "app.py",
+        "start": 295,
+        "end": 416
+      },
+      "hash": "a4036910abf45940ac47ce74341f82469e78805f7dac4f8ec189b762cda71a79"
+    },
+    {
+      "id": "example.com/aws/app::app.py::filtered_receive",
+      "span": {
+        "path": "app.py",
+        "start": 163,
+        "end": 294
+      },
+      "hash": "333dbf96c64b338d4b05e8db728e899397db49d756f503367435a77357b00cf1"
+    },
+    {
+      "id": "example.com/aws/app::app.py::pattern_receive",
+      "span": {
+        "path": "app.py",
+        "start": 417,
+        "end": 546
+      },
+      "hash": "ccc56ef1af0dae9e19527f8473beeab2258acb47fc01ef01ca33d71e5b053180"
+    },
+    {
+      "id": "example.com/aws/app::app.py::sns_receive",
+      "span": {
+        "path": "app.py",
+        "start": 41,
+        "end": 162
+      },
+      "hash": "92f386c33fd58e68abdfab0b4e24b64734f118096a48928c4a0e5d0c7392966b"
+    }
+  ],
+  "calls": [
+    {
+      "id": "example.com/aws/app::app.py::boto3.client#0",
+      "caller": "example.com/aws/app::app.py",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "app.py",
+        "start": 21,
+        "end": 40
+      }
+    },
+    {
+      "id": "example.com/aws/app::app.py::bus_receive::queue.receive_message#0",
+      "caller": "example.com/aws/app::app.py::bus_receive",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "app.py",
+        "start": 325,
+        "end": 416
+      }
+    },
+    {
+      "id": "example.com/aws/app::app.py::filtered_receive::queue.receive_message#0",
+      "caller": "example.com/aws/app::app.py::filtered_receive",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "app.py",
+        "start": 198,
+        "end": 294
+      }
+    },
+    {
+      "id": "example.com/aws/app::app.py::pattern_receive::queue.receive_message#0",
+      "caller": "example.com/aws/app::app.py::pattern_receive",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "app.py",
+        "start": 451,
+        "end": 546
+      }
+    },
+    {
+      "id": "example.com/aws/app::app.py::sns_receive::queue.receive_message#0",
+      "caller": "example.com/aws/app::app.py::sns_receive",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "app.py",
+        "start": 71,
+        "end": 162
+      }
+    }
+  ],
+  "providers": [
+    {
+      "contract": "channel::eventbridge::events",
+      "site": "example.com/aws/app::asyncapi.yaml::eventbridge send events",
+      "shape": {
+        "source": {
+          "document": "asyncapi.yaml"
+        },
+        "fields": [],
+        "open": [
+          ""
+        ]
+      },
+      "marks": [
+        {
+          "origin": "asyncapi-channel",
+          "variant": "literal",
+          "detail": "eventbridge send events",
+          "at": "example.com/aws/app::asyncapi.yaml::eventbridge send events"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "channel::kinesis::records",
+      "site": "example.com/aws/app::asyncapi.yaml::kinesis send records",
+      "shape": {
+        "source": {
+          "document": "asyncapi.yaml"
+        },
+        "fields": [],
+        "open": [
+          ""
+        ]
+      },
+      "marks": [
+        {
+          "origin": "asyncapi-channel",
+          "variant": "literal",
+          "detail": "kinesis send records",
+          "at": "example.com/aws/app::asyncapi.yaml::kinesis send records"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "channel::sns::alerts",
+      "site": "example.com/aws/app::asyncapi.yaml::sns send alerts",
+      "shape": {
+        "source": {
+          "document": "asyncapi.yaml"
+        },
+        "fields": [],
+        "open": [
+          ""
+        ]
+      },
+      "marks": [
+        {
+          "origin": "asyncapi-channel",
+          "variant": "literal",
+          "detail": "sns send alerts",
+          "at": "example.com/aws/app::asyncapi.yaml::sns send alerts"
+        }
+      ],
+      "level": "exact"
+    }
+  ],
+  "consumers": [
+    {
+      "contract": "resource::dynamodb::orders",
+      "site": "example.com/aws/app",
+      "via": null,
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "orders",
+          "at": "example.com/aws/app"
+        }
+      ],
+      "level": "declared"
+    },
+    {
+      "contract": "resource::elasticache::orders-cache",
+      "site": "example.com/aws/app",
+      "via": null,
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "orders-cache",
+          "at": "example.com/aws/app"
+        }
+      ],
+      "level": "declared"
+    },
+    {
+      "contract": "resource::elasticache::orders-group",
+      "site": "example.com/aws/app",
+      "via": null,
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "orders-group",
+          "at": "example.com/aws/app"
+        }
+      ],
+      "level": "declared"
+    },
+    {
+      "contract": "resource::rds::orders-cluster",
+      "site": "example.com/aws/app",
+      "via": null,
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "orders-cluster",
+          "at": "example.com/aws/app"
+        }
+      ],
+      "level": "declared"
+    },
+    {
+      "contract": "resource::rds::orders-db",
+      "site": "example.com/aws/app",
+      "via": null,
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "orders-db",
+          "at": "example.com/aws/app"
+        }
+      ],
+      "level": "declared"
+    },
+    {
+      "contract": "resource::secretsmanager::orders/token",
+      "site": "example.com/aws/app",
+      "via": null,
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "orders/token",
+          "at": "example.com/aws/app"
+        }
+      ],
+      "level": "declared"
+    },
+    {
+      "contract": "resource::ssm::/orders/token",
+      "site": "example.com/aws/app",
+      "via": null,
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "/orders/token",
+          "at": "example.com/aws/app"
+        }
+      ],
+      "level": "declared"
+    },
+    {
+      "contract": "channel::sqs::bus-jobs",
+      "site": "example.com/aws/app::app.py::bus_receive",
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "queue.receive_message",
+          "at": "example.com/aws/app::app.py::bus_receive::queue.receive_message#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "channel::sqs::filtered-jobs",
+      "site": "example.com/aws/app::app.py::filtered_receive",
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "queue.receive_message",
+          "at": "example.com/aws/app::app.py::filtered_receive::queue.receive_message#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "channel::sqs::pattern-jobs",
+      "site": "example.com/aws/app::app.py::pattern_receive",
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "queue.receive_message",
+          "at": "example.com/aws/app::app.py::pattern_receive::queue.receive_message#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "channel::sqs::sns-jobs",
+      "site": "example.com/aws/app::app.py::sns_receive",
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "queue.receive_message",
+          "at": "example.com/aws/app::app.py::sns_receive::queue.receive_message#0"
+        }
+      ],
+      "level": "exact"
+    }
+  ],
+  "documents": [
+    {
+      "path": "asyncapi.yaml",
+      "format": "asyncapi",
+      "version": "2.6.0",
+      "contracts": [
+        "channel::eventbridge::events",
+        "channel::kinesis::records",
+        "channel::sns::alerts"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "consumer": "example.com/aws/app::app.py::bus_receive",
+      "provider": "example.com/aws/app::asyncapi.yaml::eventbridge send events",
+      "contract": "channel::sqs::bus-jobs",
+      "level": "exact",
+      "reason": "channel::sqs::bus-jobs subscription aws_cloudwatch_event_target.plain (root routes) via aws_cloudwatch_event_rule.plain",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "literal",
+          "detail": "channel::sqs::bus-jobs",
+          "at": "example.com/aws/infra::routes/main.tf::aws_cloudwatch_event_target.plain"
+        }
+      ]
+    },
+    {
+      "consumer": "example.com/aws/app::app.py::filtered_receive",
+      "provider": "example.com/aws/app::asyncapi.yaml::sns send alerts",
+      "contract": "channel::sqs::filtered-jobs",
+      "level": "inferred",
+      "reason": "channel::sqs::filtered-jobs subscription aws_sns_topic_subscription.filtered (root routes); filter",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::sqs::filtered-jobs",
+          "at": "example.com/aws/infra::routes/main.tf::aws_sns_topic_subscription.filtered"
+        }
+      ]
+    },
+    {
+      "consumer": "example.com/aws/app::app.py::pattern_receive",
+      "provider": "example.com/aws/app::asyncapi.yaml::eventbridge send events",
+      "contract": "channel::sqs::pattern-jobs",
+      "level": "inferred",
+      "reason": "channel::sqs::pattern-jobs subscription aws_cloudwatch_event_target.pattern (root routes) via aws_cloudwatch_event_rule.pattern; filter",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::sqs::pattern-jobs",
+          "at": "example.com/aws/infra::routes/main.tf::aws_cloudwatch_event_target.pattern"
+        }
+      ]
+    },
+    {
+      "consumer": "example.com/aws/app::app.py::sns_receive",
+      "provider": "example.com/aws/app::asyncapi.yaml::sns send alerts",
+      "contract": "channel::sqs::sns-jobs",
+      "level": "inferred",
+      "reason": "channel::sqs::sns-jobs subscription aws_sns_topic_subscription.plain (root routes); overridable: routes/main.tf:1 var.topic (default)",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "overridable",
+          "detail": "channel::sqs::sns-jobs",
+          "at": "example.com/aws/infra::routes/main.tf::aws_sns_topic_subscription.plain"
+        }
+      ]
+    }
+  ],
+  "provisions": [
+    {
+      "side": "example.com/aws/app",
+      "provisioner": "example.com/aws/infra::arn/main.tf::aws_db_instance.database",
+      "root": "arn",
+      "contract": "resource::rds::orders-db",
+      "level": "declared",
+      "reason": "resource::rds::orders-db"
+    },
+    {
+      "side": "example.com/aws/app",
+      "provisioner": "example.com/aws/infra::arn/main.tf::aws_dynamodb_table.table",
+      "root": "arn",
+      "contract": "resource::dynamodb::orders",
+      "level": "declared",
+      "reason": "resource::dynamodb::orders"
+    },
+    {
+      "side": "example.com/aws/app",
+      "provisioner": "example.com/aws/infra::arn/main.tf::aws_elasticache_cluster.cache",
+      "root": "arn",
+      "contract": "resource::elasticache::orders-cache",
+      "level": "declared",
+      "reason": "resource::elasticache::orders-cache"
+    },
+    {
+      "side": "example.com/aws/app",
+      "provisioner": "example.com/aws/infra::arn/main.tf::aws_elasticache_replication_group.cache_group",
+      "root": "arn",
+      "contract": "resource::elasticache::orders-group",
+      "level": "declared",
+      "reason": "resource::elasticache::orders-group"
+    },
+    {
+      "side": "example.com/aws/app",
+      "provisioner": "example.com/aws/infra::arn/main.tf::aws_rds_cluster.database_cluster",
+      "root": "arn",
+      "contract": "resource::rds::orders-cluster",
+      "level": "declared",
+      "reason": "resource::rds::orders-cluster"
+    },
+    {
+      "side": "example.com/aws/app",
+      "provisioner": "example.com/aws/infra::arn/main.tf::aws_secretsmanager_secret.secret",
+      "root": "arn",
+      "contract": "resource::secretsmanager::orders/token",
+      "level": "declared",
+      "reason": "resource::secretsmanager::orders/token"
+    },
+    {
+      "side": "example.com/aws/app",
+      "provisioner": "example.com/aws/infra::arn/main.tf::aws_ssm_parameter.parameter",
+      "root": "arn",
+      "contract": "resource::ssm::/orders/token",
+      "level": "declared",
+      "reason": "resource::ssm::/orders/token"
+    },
+    {
+      "side": "example.com/aws/app",
+      "provisioner": "example.com/aws/infra::literal/main.tf::aws_db_instance.database",
+      "root": "literal",
+      "contract": "resource::rds::orders-db",
+      "level": "declared",
+      "reason": "resource::rds::orders-db"
+    },
+    {
+      "side": "example.com/aws/app",
+      "provisioner": "example.com/aws/infra::literal/main.tf::aws_dynamodb_table.table",
+      "root": "literal",
+      "contract": "resource::dynamodb::orders",
+      "level": "declared",
+      "reason": "resource::dynamodb::orders"
+    },
+    {
+      "side": "example.com/aws/app",
+      "provisioner": "example.com/aws/infra::literal/main.tf::aws_elasticache_cluster.cache",
+      "root": "literal",
+      "contract": "resource::elasticache::orders-cache",
+      "level": "declared",
+      "reason": "resource::elasticache::orders-cache"
+    },
+    {
+      "side": "example.com/aws/app",
+      "provisioner": "example.com/aws/infra::literal/main.tf::aws_elasticache_replication_group.cache_group",
+      "root": "literal",
+      "contract": "resource::elasticache::orders-group",
+      "level": "declared",
+      "reason": "resource::elasticache::orders-group"
+    },
+    {
+      "side": "example.com/aws/app",
+      "provisioner": "example.com/aws/infra::literal/main.tf::aws_rds_cluster.database_cluster",
+      "root": "literal",
+      "contract": "resource::rds::orders-cluster",
+      "level": "declared",
+      "reason": "resource::rds::orders-cluster"
+    },
+    {
+      "side": "example.com/aws/app",
+      "provisioner": "example.com/aws/infra::literal/main.tf::aws_secretsmanager_secret.secret",
+      "root": "literal",
+      "contract": "resource::secretsmanager::orders/token",
+      "level": "declared",
+      "reason": "resource::secretsmanager::orders/token"
+    },
+    {
+      "side": "example.com/aws/app",
+      "provisioner": "example.com/aws/infra::literal/main.tf::aws_ssm_parameter.parameter",
+      "root": "literal",
+      "contract": "resource::ssm::/orders/token",
+      "level": "declared",
+      "reason": "resource::ssm::/orders/token"
+    },
+    {
+      "side": "example.com/aws/app::app.py::bus_receive",
+      "provisioner": "example.com/aws/infra::routes/main.tf::aws_sqs_queue.bus",
+      "root": "routes",
+      "contract": "channel::sqs::bus-jobs",
+      "level": "exact",
+      "reason": "channel::sqs::bus-jobs"
+    },
+    {
+      "side": "example.com/aws/app::app.py::filtered_receive",
+      "provisioner": "example.com/aws/infra::routes/main.tf::aws_sqs_queue.filtered",
+      "root": "routes",
+      "contract": "channel::sqs::filtered-jobs",
+      "level": "exact",
+      "reason": "channel::sqs::filtered-jobs"
+    },
+    {
+      "side": "example.com/aws/app::app.py::pattern_receive",
+      "provisioner": "example.com/aws/infra::routes/main.tf::aws_sqs_queue.pattern",
+      "root": "routes",
+      "contract": "channel::sqs::pattern-jobs",
+      "level": "exact",
+      "reason": "channel::sqs::pattern-jobs"
+    },
+    {
+      "side": "example.com/aws/app::app.py::sns_receive",
+      "provisioner": "example.com/aws/infra::routes/main.tf::aws_sqs_queue.sns",
+      "root": "routes",
+      "contract": "channel::sqs::sns-jobs",
+      "level": "exact",
+      "reason": "channel::sqs::sns-jobs"
+    },
+    {
+      "side": "example.com/aws/app::asyncapi.yaml::eventbridge send events",
+      "provisioner": "example.com/aws/infra::arn/main.tf::aws_cloudwatch_event_bus.bus",
+      "root": "arn",
+      "contract": "channel::eventbridge::events",
+      "level": "exact",
+      "reason": "channel::eventbridge::events"
+    },
+    {
+      "side": "example.com/aws/app::asyncapi.yaml::eventbridge send events",
+      "provisioner": "example.com/aws/infra::literal/main.tf::aws_cloudwatch_event_bus.bus",
+      "root": "literal",
+      "contract": "channel::eventbridge::events",
+      "level": "exact",
+      "reason": "channel::eventbridge::events"
+    },
+    {
+      "side": "example.com/aws/app::asyncapi.yaml::eventbridge send events",
+      "provisioner": "example.com/aws/infra::routes/main.tf::aws_cloudwatch_event_bus.events",
+      "root": "routes",
+      "contract": "channel::eventbridge::events",
+      "level": "exact",
+      "reason": "channel::eventbridge::events"
+    },
+    {
+      "side": "example.com/aws/app::asyncapi.yaml::kinesis send records",
+      "provisioner": "example.com/aws/infra::arn/main.tf::aws_kinesis_stream.stream",
+      "root": "arn",
+      "contract": "channel::kinesis::records",
+      "level": "exact",
+      "reason": "channel::kinesis::records"
+    },
+    {
+      "side": "example.com/aws/app::asyncapi.yaml::kinesis send records",
+      "provisioner": "example.com/aws/infra::literal/main.tf::aws_kinesis_stream.stream",
+      "root": "literal",
+      "contract": "channel::kinesis::records",
+      "level": "exact",
+      "reason": "channel::kinesis::records"
+    },
+    {
+      "side": "example.com/aws/app::asyncapi.yaml::sns send alerts",
+      "provisioner": "example.com/aws/infra::arn/main.tf::aws_sns_topic.topic",
+      "root": "arn",
+      "contract": "channel::sns::alerts",
+      "level": "exact",
+      "reason": "channel::sns::alerts"
+    },
+    {
+      "side": "example.com/aws/app::asyncapi.yaml::sns send alerts",
+      "provisioner": "example.com/aws/infra::literal/main.tf::aws_sns_topic.topic",
+      "root": "literal",
+      "contract": "channel::sns::alerts",
+      "level": "exact",
+      "reason": "channel::sns::alerts"
+    },
+    {
+      "side": "example.com/aws/app::asyncapi.yaml::sns send alerts",
+      "provisioner": "example.com/aws/infra::routes/main.tf::aws_sns_topic.alerts",
+      "root": "routes",
+      "contract": "channel::sns::alerts",
+      "level": "inferred",
+      "reason": "channel::sns::alerts; overridable: example.com/aws/infra routes/main.tf:1 var.topic (default)"
+    }
+  ]
+}

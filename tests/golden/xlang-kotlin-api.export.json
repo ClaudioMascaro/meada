@@ -965,70 +965,204 @@
       "provider": "example.com/xlang-kotlin/web::app/api/audit/route.ts::POST",
       "contract": "http::POST::/api/audit",
       "level": "exact",
-      "reason": "host web.example.com is served by example.com/xlang-kotlin/web"
+      "reason": "host web.example.com is served by example.com/xlang-kotlin/web",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "web.example.com",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/AuditClient.kt::com.example.api.AuditClient.record()::client.post#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/api/audit",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/AuditClient.kt::com.example.api.AuditClient.record()::client.post#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Ledger.kt::com.example.api.LedgerApi.entry(String)",
       "provider": "example.com/xlang-kotlin/web::app/api/ledger/[id]/route.ts::GET",
       "contract": "http::GET::/api/ledger/{}",
       "level": "exact",
-      "reason": "host web.example.com is served by example.com/xlang-kotlin/web"
+      "reason": "host web.example.com is served by example.com/xlang-kotlin/web",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "web.example.com",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Ledger.kt::com.example.api.LedgerApi.entry(String)"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/ledger/{}",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Ledger.kt::com.example.api.LedgerApi.entry(String)"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/PromotionClient.kt::com.example.api.PromotionClient.current()::client.get#0",
       "provider": "example.com/xlang-kotlin/web::app/api/promotions/route.ts::GET",
       "contract": "http::GET::/api/promotions",
       "level": "inferred",
-      "reason": "base URL from PROMO_URL, a base_url_env of peer example.com/xlang-kotlin/web"
+      "reason": "base URL from PROMO_URL, a base_url_env of peer example.com/xlang-kotlin/web",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/promotions",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/PromotionClient.kt::com.example.api.PromotionClient.current()::client.get#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "PROMO_URL",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/PromotionClient.kt::com.example.api.PromotionClient.current()::client.get#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/ReportClient.kt::com.example.api.ReportClient.send()::client.get#0",
       "provider": "example.com/xlang-kotlin/web::app/api/reports/route.ts::GET",
       "contract": "http::GET::/api/reports",
       "level": "inferred",
-      "reason": "base URL from WEB_URL, a base_url_env of peer example.com/xlang-kotlin/web"
+      "reason": "base URL from WEB_URL, a base_url_env of peer example.com/xlang-kotlin/web",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/reports",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/ReportClient.kt::com.example.api.ReportClient.send()::client.get#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "WEB_URL",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/ReportClient.kt::com.example.api.ReportClient.send()::client.get#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Server.kt::com.example.api.Application.module(PriceClient,StockClient,AuditClient,PromotionClient,ReportClient,InventoryClient,LedgerApi).GET /orders/{}::prices.priceOf#0",
       "provider": "example.com/xlang-kotlin/web::app/api/prices/[sku]/route.ts::GET",
       "contract": "http::GET::/api/prices/{}",
       "level": "inferred",
-      "reason": "base URL from WEB_URL, a base_url_env of peer example.com/xlang-kotlin/web"
+      "reason": "base URL from WEB_URL, a base_url_env of peer example.com/xlang-kotlin/web",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/prices/{}",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Server.kt::com.example.api.Application.module(PriceClient,StockClient,AuditClient,PromotionClient,ReportClient,InventoryClient,LedgerApi).GET /orders/{}::prices.priceOf#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "WEB_URL",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Server.kt::com.example.api.Application.module(PriceClient,StockClient,AuditClient,PromotionClient,ReportClient,InventoryClient,LedgerApi).GET /orders/{}::prices.priceOf#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Server.kt::com.example.api.Application.module(PriceClient,StockClient,AuditClient,PromotionClient,ReportClient,InventoryClient,LedgerApi).POST /orders/reserve::inventory.left#0",
       "provider": "example.com/xlang-kotlin/web::app/api/inventory/[sku]/route.ts::GET",
       "contract": "http::GET::/api/inventory/{}",
       "level": "inferred",
-      "reason": "base URL from WEB_URL, a base_url_env of peer example.com/xlang-kotlin/web"
+      "reason": "base URL from WEB_URL, a base_url_env of peer example.com/xlang-kotlin/web",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/inventory/{}",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Server.kt::com.example.api.Application.module(PriceClient,StockClient,AuditClient,PromotionClient,ReportClient,InventoryClient,LedgerApi).POST /orders/reserve::inventory.left#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "WEB_URL",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Server.kt::com.example.api.Application.module(PriceClient,StockClient,AuditClient,PromotionClient,ReportClient,InventoryClient,LedgerApi).POST /orders/reserve::inventory.left#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/ShipmentListener.kt::com.example.api.ShipmentListener.onShipment(String)",
       "provider": "example.com/xlang-kotlin/web::src/events.ts::announceShipment::producer.send#0",
       "contract": "channel::kafka::orders.shipped",
       "level": "exact",
-      "reason": "channel::kafka::orders.shipped"
+      "reason": "channel::kafka::orders.shipped",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders.shipped",
+          "at": "example.com/xlang-kotlin/web::src/events.ts::announceShipment::producer.send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/StockClient.kt::com.example.api.StockClient.level()::client.get#0",
       "provider": "example.com/xlang-kotlin/web::app/api/stock/route.ts::GET",
       "contract": "http::GET::/api/stock",
       "level": "exact",
-      "reason": "host web.example.com is served by example.com/xlang-kotlin/web"
+      "reason": "host web.example.com is served by example.com/xlang-kotlin/web",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "web.example.com",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/StockClient.kt::com.example.api.StockClient.level()::client.get#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/stock",
+          "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/StockClient.kt::com.example.api.StockClient.level()::client.get#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-kotlin/web::src/orders.ts::reserveOrder::fetch#0",
       "provider": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Server.kt::com.example.api.Application.module(PriceClient,StockClient,AuditClient,PromotionClient,ReportClient,InventoryClient,LedgerApi).POST /orders/reserve",
       "contract": "http::POST::/orders/reserve",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/xlang-kotlin/api"
+      "reason": "host api.example.com is served by example.com/xlang-kotlin/api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/xlang-kotlin/web::src/orders.ts::reserveOrder::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/orders/reserve",
+          "at": "example.com/xlang-kotlin/web::src/orders.ts::reserveOrder::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-kotlin/web::src/sync.ts::syncOrders::orderStatus#0",
       "provider": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/Server.kt::com.example.api.Application.module(PriceClient,StockClient,AuditClient,PromotionClient,ReportClient,InventoryClient,LedgerApi).GET /orders/{}",
       "contract": "http::GET::/orders/{}",
       "level": "inferred",
-      "reason": "base URL from API_URL, a base_url_env of peer example.com/xlang-kotlin/api"
+      "reason": "base URL from API_URL, a base_url_env of peer example.com/xlang-kotlin/api",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/orders/{}",
+          "at": "example.com/xlang-kotlin/web::src/sync.ts::syncOrders::orderStatus#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "API_URL",
+          "at": "example.com/xlang-kotlin/web::src/sync.ts::syncOrders::orderStatus#0"
+        }
+      ]
     }
   ],
   "open_items": [
