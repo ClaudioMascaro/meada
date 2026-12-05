@@ -1,5 +1,6 @@
 //! The reach of the marks: every pair is in an export golden, and each place that calls
 //! `Link::contest` has a golden named for it. Goldens alone count, so this runs with no network.
+//! Every JSON golden is read: some exports are kept under another suffix (`*.computed.json`).
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -12,7 +13,7 @@ fn goldens() -> Vec<(String, Value)> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden");
     let mut names: Vec<String> = (fs::read_dir(&dir).unwrap())
         .map(|e| e.unwrap().file_name().into_string().unwrap())
-        .filter(|n| n.ends_with(".export.json"))
+        .filter(|n| n.ends_with(".json"))
         .collect();
     names.sort();
     (names.into_iter())
@@ -63,53 +64,69 @@ fn every_pair_is_in_an_export_golden() {
 /// Each place that calls `Link::contest`, the golden that reaches it, and what its reason says
 /// there: the golden holds a link at `ambiguous` of that kind whose reason has those words.
 const CONTESTED: &[(&str, &str, &str, &str)] = &[
-    ("match_routes", "chain-catalog", "http::", "providers fit"),
-    ("settle", "http-iac.second-ingress", "http::", "Ingress"),
+    (
+        "match_routes",
+        "chain-catalog.export",
+        "http::",
+        "providers fit",
+    ),
+    (
+        "settle",
+        "http-iac.second-ingress.export",
+        "http::",
+        "Ingress",
+    ),
     (
         "collapse",
-        "base-url.declared-and-compose",
+        "base-url.declared-and-compose.export",
         "http::",
         "Compose service",
     ),
     (
         "compare",
-        "base-url.two-workloads",
+        "base-url.two-workloads.export",
         "http::",
         "Compose service",
     ),
     (
         "an image runner with no builder chosen",
-        "patterns.image.open",
+        "patterns.image.open.export",
         "image::",
         "multiple literal runner names",
     ),
     (
         "an image with several builder repositories",
-        "images.two-builders",
+        "images.two-builders.export",
         "image::",
         "multiple builder repositories",
     ),
     (
         "a dependency several providers fit",
-        "pkg-uv-sources",
+        "pkg-uv-sources.export",
         "package::",
         "providers fit",
     ),
     (
         "a computed coordinate",
-        "swift-pkg-app",
+        "swift-pkg-app.export",
         "package::",
         "computed dependency",
     ),
     (
+        "a computed Maven coordinate",
+        "jvm-client.computed",
+        "package::maven::",
+        "computed coordinate",
+    ),
+    (
         "an import with several targets",
-        "pkg-shared",
+        "pkg-shared.export",
         "package::",
         "; import main",
     ),
     (
         "a console script several packages declare",
-        "ci-programs.workflows",
+        "ci-programs.workflows.export",
         "package::",
         "packages declare it",
     ),
@@ -119,7 +136,7 @@ const CONTESTED: &[(&str, &str, &str, &str)] = &[
 fn every_place_that_contests_a_link_has_a_golden() {
     let goldens: std::collections::BTreeMap<String, Value> = goldens().into_iter().collect();
     for (place, golden, kind, words) in CONTESTED {
-        let export = &goldens[&format!("{golden}.export.json")];
+        let export = &goldens[&format!("{golden}.json")];
         let reached = (export["links"].as_array().into_iter().flatten()).any(|l| {
             l["level"] == "ambiguous"
                 && l["contract"].as_str().is_some_and(|c| c.starts_with(kind))
