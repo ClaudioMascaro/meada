@@ -56,7 +56,9 @@ fn a_template_over_two_literal_names_keeps_each_link_inferred() {
     let engine = || -> Value {
         serde_json::from_str(&Engine::open(&dir).unwrap().export().unwrap()).unwrap()
     };
-    let export = engine();
+    let text = Engine::open(&dir).unwrap().export().unwrap();
+    crate::common::assert_golden("builders.template-two-names.export.json", &text);
+    let export: Value = serde_json::from_str(&text).unwrap();
     let links: Vec<_> = export["links"]
         .as_array()
         .unwrap()
