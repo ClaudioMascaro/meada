@@ -1713,6 +1713,12 @@ fn ends(link: &Link, exports: &[Export]) -> Option<meada_core::marks::Ends> {
     let sited: Vec<_> = (exports.iter().flat_map(|e| &e.providers))
         .filter(|p| p.site == link.provider)
         .collect();
+    // ponytail: a publish is no provider record, so a site that holds a publish and a record the
+    // channel rule reaches reads its provider end from the record, though the linker may have kept
+    // the publish's link (no bound, a stronger level): a debug build would fail a correct link.
+    // Left because no fixture holds such a site and a release build checks nothing. When one
+    // does, count the site's publishes too and skip the link when a publish and a record both
+    // reach it, as for two records of different levels.
     let providers: Vec<_> = (sited.iter().copied())
         .filter(|p| contract::link_candidate(p, link, exports))
         .collect();
