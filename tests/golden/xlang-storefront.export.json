@@ -299,7 +299,16 @@
   "providers": [
     {
       "contract": "channel::kafka::stock.restocked",
-      "site": "example.com/xlang/storefront::src/events.ts::announceRestock::producer.send#0"
+      "site": "example.com/xlang/storefront::src/events.ts::announceRestock::producer.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.send",
+          "at": "example.com/xlang/storefront::src/events.ts::announceRestock::producer.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/health",
@@ -314,7 +323,16 @@
         "scalars": [
           "ok"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/xlang/storefront::app/api/health/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/prices/{}",
@@ -333,7 +351,16 @@
         "scalars": [
           "price"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/xlang/storefront::app/api/prices/[sku]/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/promotions",
@@ -348,7 +375,16 @@
         "open": [
           "[]"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/xlang/storefront::app/api/promotions/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/audit",
@@ -363,19 +399,46 @@
         "scalars": [
           "ok"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/xlang/storefront::app/api/audit/route.ts::POST"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "http::POST::/stock/reserve",
       "site": "example.com/xlang/storefront::src/inventory.ts::reserveStock::fetch#0",
-      "via": "host:inventory.example.com"
+      "via": "host:inventory.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/xlang/storefront::src/inventory.ts::reserveStock::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/stock/{}",
       "site": "example.com/xlang/storefront::src/sync.ts::syncInventory::stockLevel#0",
-      "via": "env:INVENTORY_URL"
+      "via": "env:INVENTORY_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "stockLevel",
+          "at": "example.com/xlang/storefront::src/sync.ts::syncInventory::stockLevel#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "communities": [

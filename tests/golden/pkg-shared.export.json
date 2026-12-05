@@ -497,43 +497,133 @@
   "providers": [
     {
       "contract": "package::npm::@example/bare",
-      "site": "example.com/pkg/shared::bare/package.json"
+      "site": "example.com/pkg/shared::bare/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@example/bare",
+          "at": "example.com/pkg/shared::bare/package.json"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/dts",
-      "site": "example.com/pkg/shared::dts/package.json"
+      "site": "example.com/pkg/shared::dts/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@example/dts",
+          "at": "example.com/pkg/shared::dts/package.json"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/esm",
-      "site": "example.com/pkg/shared::esm/package.json"
+      "site": "example.com/pkg/shared::esm/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@example/esm",
+          "at": "example.com/pkg/shared::esm/package.json"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/kit",
-      "site": "example.com/pkg/shared::kit/package.json"
+      "site": "example.com/pkg/shared::kit/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@example/kit",
+          "at": "example.com/pkg/shared::kit/package.json"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/nest",
-      "site": "example.com/pkg/shared::nest/package.json"
+      "site": "example.com/pkg/shared::nest/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@example/nest",
+          "at": "example.com/pkg/shared::nest/package.json"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/plain",
-      "site": "example.com/pkg/shared::plain/package.json"
+      "site": "example.com/pkg/shared::plain/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@example/plain",
+          "at": "example.com/pkg/shared::plain/package.json"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/prec",
-      "site": "example.com/pkg/shared::prec/package.json"
+      "site": "example.com/pkg/shared::prec/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@example/prec",
+          "at": "example.com/pkg/shared::prec/package.json"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/sealed",
-      "site": "example.com/pkg/shared::sealed/package.json"
+      "site": "example.com/pkg/shared::sealed/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@example/sealed",
+          "at": "example.com/pkg/shared::sealed/package.json"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/shared",
-      "site": "example.com/pkg/shared::package.json"
+      "site": "example.com/pkg/shared::package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@example/shared",
+          "at": "example.com/pkg/shared::package.json"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@example/typed",
-      "site": "example.com/pkg/shared::typed/package.json"
+      "site": "example.com/pkg/shared::typed/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@example/typed",
+          "at": "example.com/pkg/shared::typed/package.json"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

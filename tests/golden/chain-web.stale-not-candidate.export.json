@@ -282,27 +282,71 @@
     {
       "contract": "http::DELETE::/api/orders/{}",
       "site": "example.com/chain/web::src/dashboard.ts::cancel::cancelOrder#0",
-      "via": "env:GATEWAY_URL"
+      "via": "env:GATEWAY_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "cancelOrder",
+          "at": "example.com/chain/web::src/dashboard.ts::cancel::cancelOrder#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/api/orders/{}",
       "site": "example.com/chain/web::src/orders.ts::createOrder::request#0",
-      "via": "env:GATEWAY_URL"
+      "via": "env:GATEWAY_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "request",
+          "at": "example.com/chain/web::src/orders.ts::createOrder::request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders",
       "site": "example.com/chain/web::src/orders.ts::listOrders::request#0",
-      "via": "env:GATEWAY_URL"
+      "via": "env:GATEWAY_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "request",
+          "at": "example.com/chain/web::src/orders.ts::listOrders::request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/health",
       "site": "example.com/chain/web::src/status.ts::health::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/status.ts::health::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/chain/web::src/status.ts::track::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/status.ts::track::fetch#0"
+        }
+      ]
     }
   ],
   "communities": [

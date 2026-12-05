@@ -554,42 +554,113 @@
     {
       "contract": "channel::kafka::orders.created",
       "site": "example.com/channels/worker::src/consumer.ts::handleOrder",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/channels/worker::src/consumer.ts::start::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka",
       "site": "example.com/channels/worker::src/pattern.ts::seen",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/channels/worker::src/pattern.ts::watchOrders::consumer.subscribe#0"
+        }
+      ]
     },
     {
       "contract": "channel::amqp::events",
       "site": "example.com/channels/worker::src/queues.ts::lookalikes",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.consume",
+          "at": "example.com/channels/worker::src/queues.ts::lookalikes::channel.consume#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::order.refunded",
       "site": "example.com/channels/worker::src/queues.ts::lookalikes",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.consume",
+          "at": "example.com/channels/worker::src/queues.ts::lookalikes::channel.consume#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::audit",
       "site": "example.com/channels/worker::src/queues.ts::onAudit",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.consume",
+          "at": "example.com/channels/worker::src/queues.ts::work::channel.consume#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::jobs",
       "site": "example.com/channels/worker::src/queues.ts::onJob",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.consume",
+          "at": "example.com/channels/worker::src/queues.ts::work::channel.consume#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::orders",
       "site": "example.com/channels/worker::src/queues.ts::onOrder",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.consume",
+          "at": "example.com/channels/worker::src/queues.ts::work::channel.consume#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::shipments",
       "site": "example.com/channels/worker::src/queues.ts::onShipment",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.consume",
+          "at": "example.com/channels/worker::src/queues.ts::work::channel.consume#3"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "bindings": [

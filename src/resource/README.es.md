@@ -14,6 +14,8 @@ En JS/TS el cliente y el comando deben proceder del mismo paquete del SDK previs
 
 Al vincular un lector y un escritor, el vínculo conserva el nivel de evidencia más débil de los dos lados. Un nombre obtenido del entorno de ejecución limita el vínculo a `inferred` si el lado no registra otro límite. `[../resource.rs:link]` `[../contract.rs:environment_cap]`
 
+Un lado que un lector de SDK arma a partir de una llamada registra `sdk-call`, cualquiera que sea la rama de `Resource::use_level` que sigue. Un recurso declarado en `meada.toml` registra `resource-declaration`. Un lado nombrado por el entorno de una carga recibe `workload-env`/`value`, digan lo que digan los entornos del chart. `[../resource.rs:declare]` `[../contract/sdk.rs:marked]`
+
 ## Efectos secundarios
 
 La resolución de declaraciones consulta SQLite y añade los sitios encontrados a la exportación en memoria. El análisis del SDK usa hechos extraídos previamente. `[via.rs:read]` `[aws.rs:extract]`

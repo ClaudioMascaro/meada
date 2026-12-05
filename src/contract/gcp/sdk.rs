@@ -1,3 +1,4 @@
+use crate::contract::sdk::marked;
 use crate::contract::sdk::origins::{Evidence, Policy};
 use crate::contract::{Found, Role, Site};
 use crate::lang::{Value, property};
@@ -282,29 +283,34 @@ pub(crate) fn extract(code: &Code, channels: bool) -> Vec<Found> {
                 Some(name) => format!("{prefix}::{kind}::{name}"),
                 None => format!("{prefix}::{kind}"),
             });
-            found.push(Found {
-                identity: None,
-                role,
-                site: if role == Role::Consumer && channels {
-                    Site::Def {
-                        path: path.into(),
-                        name: stored.scope.clone(),
-                    }
-                } else {
-                    Site::Call {
-                        path: path.into(),
-                        index,
-                    }
+            found.push(marked(
+                Found {
+                    identity: None,
+                    role,
+                    site: if role == Role::Consumer && channels {
+                        Site::Def {
+                            path: path.into(),
+                            name: stored.scope.clone(),
+                        }
+                    } else {
+                        Site::Call {
+                            path: path.into(),
+                            index,
+                        }
+                    },
+                    contract,
+                    via,
+                    method: Some(method.into()),
+                    fragments: Vec::new(),
+                    shape: None,
+                    lead: None,
+                    cap: None,
+                    client: None,
+                    marks: Vec::new(),
+                    registered: None,
                 },
-                contract,
-                via,
-                method: Some(method.into()),
-                fragments: Vec::new(),
-                shape: None,
-                lead: None,
-                cap: None,
-                client: None,
-            });
+                "gcp",
+            ));
         }
     }
     found

@@ -24,7 +24,8 @@ CREATE INDEX candidates_call ON candidates (call);
 CREATE INDEX candidates_target ON candidates (target);
 CREATE TABLE contracts (
     role TEXT NOT NULL, contract TEXT, site TEXT NOT NULL, via TEXT, path TEXT NOT NULL,
-    method TEXT, fragments TEXT, shape TEXT, identity TEXT, lead TEXT, cap TEXT, client TEXT
+    method TEXT, fragments TEXT, shape TEXT, identity TEXT, lead TEXT, cap TEXT, client TEXT,
+    marks TEXT
 );
 CREATE INDEX contracts_path ON contracts (path);
 CREATE TABLE documents (
@@ -143,6 +144,22 @@ lead
   {
     "limit": "Other",
     "path": "/"
+  }
+]
+
+marks
+[
+  {
+    "origin": "route",
+    "variant": "table",
+    "detail": "express",
+    "at": "example.com/acme/shop::src/app.ts::list"
+  },
+  {
+    "origin": "handler",
+    "variant": "absent",
+    "detail": "",
+    "at": "example.com/acme/shop::src/app.ts::list"
   }
 ]
 

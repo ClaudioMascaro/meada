@@ -993,7 +993,7 @@ fn overlays_of_one_workload_keep_both_runners_of_the_same_image() {
     let raw = engine.export().unwrap();
     let export: serde_json::Value = serde_json::from_str(&raw).unwrap();
     assert_eq!(
-        export["providers"],
+        crate::common::without_marks(&export["providers"]),
         serde_json::json!([{
             "contract": "image::ghcr.io/independent/root-review",
             "site": "independent.invalid/azure/roots::.github/workflows/image.yml::jobs.build.steps[0]",
@@ -1002,7 +1002,7 @@ fn overlays_of_one_workload_keep_both_runners_of_the_same_image() {
         "{raw}"
     );
     assert_eq!(
-        export["consumers"],
+        crate::common::without_marks(&export["consumers"]),
         serde_json::json!([
             {
                 "contract": "image::ghcr.io/independent/root-review",
@@ -1052,7 +1052,7 @@ fn overlays_of_one_workload_keep_both_runners_of_the_same_image() {
     let control: serde_json::Value = serde_json::from_str(&raw).unwrap();
     assert_eq!(control["providers"], export["providers"], "{raw}");
     assert_eq!(
-        control["consumers"],
+        crate::common::without_marks(&control["consumers"]),
         serde_json::json!([{
             "contract": "image::ghcr.io/independent/root-review",
             "site": "independent.invalid/azure/roots::base/pod.yaml::Pod/common",

@@ -9,44 +9,125 @@
   "providers": [
     {
       "contract": "alert::alertname::ApiDown",
-      "site": "example.com/acme/forwarding::rules.yaml::groups[0].rules[0]"
+      "site": "example.com/acme/forwarding::rules.yaml::groups[0].rules[0]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "ApiDown",
+          "at": "rules.yaml:4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::alertname::NoForward",
-      "site": "example.com/acme/forwarding::rules.yaml::groups[0].rules[1]"
+      "site": "example.com/acme/forwarding::rules.yaml::groups[0].rules[1]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "NoForward",
+          "at": "rules.yaml:7"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::owner::team-c",
-      "site": "example.com/acme/forwarding::rules.yaml::groups[0].rules[0]"
+      "site": "example.com/acme/forwarding::rules.yaml::groups[0].rules[0]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "ApiDown",
+          "at": "rules.yaml:4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::owner::team-c",
-      "site": "example.com/acme/forwarding::rules.yaml::groups[0].rules[1]"
+      "site": "example.com/acme/forwarding::rules.yaml::groups[0].rules[1]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "NoForward",
+          "at": "rules.yaml:7"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::support::team-a",
-      "site": "example.com/acme/forwarding::rules.yaml::groups[0].rules[1]"
+      "site": "example.com/acme/forwarding::rules.yaml::groups[0].rules[1]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "NoForward",
+          "at": "rules.yaml:7"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::support::team-b",
-      "site": "example.com/acme/forwarding::rules.yaml::groups[0].rules[0]"
+      "site": "example.com/acme/forwarding::rules.yaml::groups[0].rules[0]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "ApiDown",
+          "at": "rules.yaml:4"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "alert::support::team-b",
       "site": "example.com/acme/forwarding::alertmanager.yaml::route.routes[0]",
-      "via": "alert matcher ="
+      "via": "alert matcher =",
+      "marks": [
+        {
+          "origin": "alert-route",
+          "variant": "literal",
+          "detail": "incidents",
+          "at": "alertmanager.yaml:5"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::target::team-c",
       "site": "example.com/acme/forwarding::main.tf::opsgenie_team_routing_rule.transformed",
-      "via": "alert matcher ="
+      "via": "alert matcher =",
+      "marks": [
+        {
+          "origin": "alert-route",
+          "variant": "literal",
+          "detail": "team-c-id",
+          "at": "main.tf:1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::support::team-b",
       "site": "example.com/acme/forwarding::main.tf::pagerduty_event_orchestration_service.checkout.set[0].rule[0]",
-      "via": "alert matcher ="
+      "via": "alert matcher =",
+      "marks": [
+        {
+          "origin": "alert-route",
+          "variant": "literal",
+          "detail": "checkout-id",
+          "at": "main.tf:17"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "iac_nodes": [

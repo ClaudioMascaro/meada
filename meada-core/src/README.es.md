@@ -8,9 +8,13 @@ Valida entradas TOML, compara versiones, autoriza cambios e interpreta exportaci
 
 El manifiesto también describe la base HTTP por variable de entorno (`[[base_url]]`), la ruta del entorno del contenedor en los valores de Helm (`[[helm_env]]`) y la llamada del cliente de canal que indica el tópico (`[[channel_client]]`). `[manifest.rs:BaseUrl]` `[manifest.rs:HelmEnv]` `[manifest.rs:ChannelClient]`
 
+Una marca (`Reading`) registra un modo en que se leyó un proveedor o un consumidor: el origen, la variante, el detalle y dónde comprobarlo. La lista cerrada de pares de origen y variante, con el hecho y el nivel de cada par, y la función que da el nivel de un elemento a partir de sus marcas están en `marks.rs`. `[export.rs:Reading]` `[marks.rs:Pair]` `[marks.rs:level]` `[marks.rs:link_level]`
+
 ## Invariantes
 
 El navegador usa la validación de importación, que admite otras secciones del manifiesto al validar las entradas. El campo `owner` admite hasta 256 caracteres. La autorización recibe el rol, la concesión y las entradas como datos. `[wasm.rs:validate]` `[manifest.rs:validate_import]` `[manifest.rs:OWNER_MAX]` `[authorize.rs:authorize_entries]`
+
+Una sola función da el nivel de un elemento a partir de sus marcas: la marca más fuerte de cada hecho, luego la más débil de esas. Cada par es una fila de `Pair`, así que un par sin fila no compila. Un par que la lista no conoce vale `inferred`, en un hecho propio. `[marks.rs:level]` `[marks.rs:Pair]`
 
 ## Efectos secundarios
 

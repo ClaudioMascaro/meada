@@ -45,6 +45,9 @@ inteiro. Nas URLs vindas do ambiente de uma carga, a preparação reaplica a rem
 barras antes de concatenar o sufixo escrito pelo cliente.
 [iac.rs:IAC_HTTP_STORED_MAX](./iac.rs) [infrastructure.rs:workload_url](./infrastructure.rs)
 
+Cada leitor de rota registra a marca `route`/`table`, e cada leitor de cliente a marca `call`/`table`. Uma operação de documento OpenAPI marca o provedor que a serve, e uma rota cujo local não é um handler recebe `handler`/`absent`.
+[../http.rs:provider](../http.rs) [../http.rs:absent_handlers](../http.rs)
+
 ## Efeitos colaterais
 
 A preparação constrói os vínculos e suas explicações em memória para a consulta.

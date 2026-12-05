@@ -151,7 +151,8 @@ pub(super) fn consumers(code: &Code) -> Vec<Found> {
                 ..
             } in code.expand(Expand::Chain(path, n), &read)
             {
-                (reads.into_iter()).for_each(|read| found.push(consumer(site, at, read, None)));
+                (reads.into_iter())
+                    .for_each(|read| found.push(consumer(code, site, at, read, None)));
             }
         }
     }

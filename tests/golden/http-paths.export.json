@@ -231,17 +231,44 @@
     {
       "contract": "http::GET::/api/users",
       "site": "example.com/acme/paths::src/users.ts::firstPage::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/paths::src/users.ts::firstPage::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/users/{}",
       "site": "example.com/acme/paths::src/users.ts::getUser::fetch#0",
-      "via": "env:API_URL"
+      "via": "env:API_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/paths::src/users.ts::getUser::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/users",
       "site": "example.com/acme/paths::src/users.ts::listUsers::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/paths::src/users.ts::listUsers::fetch#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "communities": [

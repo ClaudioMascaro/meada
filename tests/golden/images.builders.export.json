@@ -25,42 +25,114 @@
     {
       "contract": "image::ghcr.io/*/unknown",
       "site": "example.com/acme/app::.github/workflows/build.yml::jobs.publish.steps[2]",
-      "at": ".github/workflows/build.yml#jobs.publish.steps[2].with.tags"
+      "at": ".github/workflows/build.yml#jobs.publish.steps[2].with.tags",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "pattern",
+          "detail": "ghcr.io/*/unknown",
+          "at": ".github/workflows/build.yml#jobs.publish.steps[2].with.tags"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "image::ghcr.io/acme/dynamic-tag",
       "site": "example.com/acme/app::.github/workflows/build.yml::jobs.publish.steps[2]",
-      "at": ".github/workflows/build.yml#jobs.publish.steps[2].with.tags"
+      "at": ".github/workflows/build.yml#jobs.publish.steps[2].with.tags",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/dynamic-tag",
+          "at": ".github/workflows/build.yml#jobs.publish.steps[2].with.tags"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "image::ghcr.io/acme/gradle-orders",
       "site": "example.com/acme/app",
-      "at": "build.gradle.kts#jib.to.image"
+      "at": "build.gradle.kts#jib.to.image",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/gradle-orders",
+          "at": "build.gradle.kts#jib.to.image"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "image::ghcr.io/acme/ko-orders",
       "site": "example.com/acme/app::.github/workflows/build.yml::jobs.publish.steps[1]",
-      "at": ".github/workflows/build.yml#jobs.publish.steps[1].run"
+      "at": ".github/workflows/build.yml#jobs.publish.steps[1].run",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/ko-orders",
+          "at": ".github/workflows/build.yml#jobs.publish.steps[1].run"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "image::ghcr.io/acme/maven-orders",
       "site": "example.com/acme/app",
-      "at": "pom.xml#project.build.plugins.jib.configuration.to.image"
+      "at": "pom.xml#project.build.plugins.jib.configuration.to.image",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/maven-orders",
+          "at": "pom.xml#project.build.plugins.jib.configuration.to.image"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "image::ghcr.io/acme/meta-orders",
       "site": "example.com/acme/app::.github/workflows/build.yml::jobs.publish.steps[0]",
-      "at": ".github/workflows/build.yml#jobs.publish.steps[0].with.images"
+      "at": ".github/workflows/build.yml#jobs.publish.steps[0].with.images",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/meta-orders",
+          "at": ".github/workflows/build.yml#jobs.publish.steps[0].with.images"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "image::ghcr.io/acme/skaffold-orders",
       "site": "example.com/acme/app",
-      "at": "skaffold.yaml#[0].build.artifacts[0].image"
+      "at": "skaffold.yaml#[0].build.artifacts[0].image",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/skaffold-orders",
+          "at": "skaffold.yaml#[0].build.artifacts[0].image"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "image::ghcr.io/acme/skaffold-worker",
       "site": "example.com/acme/app",
-      "at": "skaffold.yaml#[1].build.artifacts[0].image"
+      "at": "skaffold.yaml#[1].build.artifacts[0].image",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/skaffold-worker",
+          "at": "skaffold.yaml#[1].build.artifacts[0].image"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

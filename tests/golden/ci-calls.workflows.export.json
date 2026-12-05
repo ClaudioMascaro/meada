@@ -9,63 +9,178 @@
   "providers": [
     {
       "contract": "ci::github.com/acme/workflows",
-      "site": "github.com/acme/workflows::action.yml::."
+      "site": "github.com/acme/workflows::action.yml::.",
+      "marks": [
+        {
+          "origin": "ci-callable",
+          "variant": "literal",
+          "detail": "",
+          "at": "action.yml:1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "ci::github.com/acme/workflows/.github/workflows/forms.yml",
-      "site": "github.com/acme/workflows::.github/workflows/forms.yml::."
+      "site": "github.com/acme/workflows::.github/workflows/forms.yml::.",
+      "marks": [
+        {
+          "origin": "ci-callable",
+          "variant": "literal",
+          "detail": ".github/workflows/forms.yml",
+          "at": ".github/workflows/forms.yml:1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "ci::github.com/acme/workflows/.github/workflows/lint.yml",
-      "site": "github.com/acme/workflows::.github/workflows/lint.yml::."
+      "site": "github.com/acme/workflows::.github/workflows/lint.yml::.",
+      "marks": [
+        {
+          "origin": "ci-callable",
+          "variant": "literal",
+          "detail": ".github/workflows/lint.yml",
+          "at": ".github/workflows/lint.yml:1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "ci::github.com/acme/workflows/.github/workflows/publish.yml",
-      "site": "github.com/acme/workflows::.github/workflows/publish.yml::."
+      "site": "github.com/acme/workflows::.github/workflows/publish.yml::.",
+      "marks": [
+        {
+          "origin": "ci-callable",
+          "variant": "literal",
+          "detail": ".github/workflows/publish.yml",
+          "at": ".github/workflows/publish.yml:1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "ci::github.com/acme/workflows/.github/workflows/scan.yml",
-      "site": "github.com/acme/workflows::.github/workflows/scan.yml::."
+      "site": "github.com/acme/workflows::.github/workflows/scan.yml::.",
+      "marks": [
+        {
+          "origin": "ci-callable",
+          "variant": "literal",
+          "detail": ".github/workflows/scan.yml",
+          "at": ".github/workflows/scan.yml:1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "ci::github.com/acme/workflows/tools/login",
-      "site": "github.com/acme/workflows::tools/login/action.yml::."
+      "site": "github.com/acme/workflows::tools/login/action.yml::.",
+      "marks": [
+        {
+          "origin": "ci-callable",
+          "variant": "literal",
+          "detail": "tools/login",
+          "at": "tools/login/action.yml:1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "ci::github.com/acme/workflows/tools/setup",
-      "site": "github.com/acme/workflows::tools/setup/action.yml::."
+      "site": "github.com/acme/workflows::tools/setup/action.yml::.",
+      "marks": [
+        {
+          "origin": "ci-callable",
+          "variant": "literal",
+          "detail": "tools/setup",
+          "at": "tools/setup/action.yml:1"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "ci::github.com/acme/workflows/.github/workflows/lint.yml",
       "site": "github.com/acme/workflows::.github/workflows/forms.yml::jobs.local",
-      "via": "./.github/workflows/lint.yml"
+      "via": "./.github/workflows/lint.yml",
+      "marks": [
+        {
+          "origin": "ci-uses",
+          "variant": "literal",
+          "detail": "./.github/workflows/lint.yml",
+          "at": ".github/workflows/forms.yml:6"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "ci::github.com/acme/workflows/.github/workflows/scan.yml",
       "site": "github.com/acme/workflows::.github/workflows/forms.yml::jobs.rooted",
-      "via": "$/.github/workflows/scan.yml"
+      "via": "$/.github/workflows/scan.yml",
+      "marks": [
+        {
+          "origin": "ci-uses",
+          "variant": "literal",
+          "detail": "$/.github/workflows/scan.yml",
+          "at": ".github/workflows/forms.yml:8"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "github.com/acme/workflows::.github/workflows/forms.yml::jobs.steps.steps[1]",
-      "via": "./tools/setup"
+      "via": "./tools/setup",
+      "marks": [
+        {
+          "origin": "ci-uses",
+          "variant": "literal",
+          "detail": "./tools/setup",
+          "at": ".github/workflows/forms.yml:14"
+        }
+      ]
     },
     {
       "contract": "ci::github.com/acme/workflows/tools/setup",
       "site": "github.com/acme/workflows::.github/workflows/forms.yml::jobs.steps.steps[2]",
-      "via": "$/tools/setup"
+      "via": "$/tools/setup",
+      "marks": [
+        {
+          "origin": "ci-uses",
+          "variant": "literal",
+          "detail": "$/tools/setup",
+          "at": ".github/workflows/forms.yml:15"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "ci::github.com/acme/workflows/tools/setup",
       "site": "github.com/acme/workflows::action.yml::runs.steps[0]",
-      "via": "$/tools/setup"
+      "via": "$/tools/setup",
+      "marks": [
+        {
+          "origin": "ci-uses",
+          "variant": "literal",
+          "detail": "$/tools/setup",
+          "at": "action.yml:6"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "github.com/acme/workflows::action.yml::runs.steps[1]",
-      "via": "./tools/setup"
+      "via": "./tools/setup",
+      "marks": [
+        {
+          "origin": "ci-uses",
+          "variant": "literal",
+          "detail": "./tools/setup",
+          "at": "action.yml:7"
+        }
+      ]
     },
     {
       "contract": "ci::github.com/acme/workflows/tools/login",
@@ -74,7 +189,16 @@
       "ref": "v1",
       "with": [
         "registry"
-      ]
+      ],
+      "marks": [
+        {
+          "origin": "ci-uses",
+          "variant": "literal",
+          "detail": "acme/workflows/tools/login@v1",
+          "at": "tools/setup/action.yml:6"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "iac_nodes": [

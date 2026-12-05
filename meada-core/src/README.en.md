@@ -8,9 +8,13 @@ Validates TOML entries, compares versions, authorizes changes and parses index e
 
 The manifest also models an HTTP base selected by environment variable (`[[base_url]]`), the container environment path in Helm values (`[[helm_env]]`) and the channel client call that supplies the topic (`[[channel_client]]`). `[manifest.rs:BaseUrl]` `[manifest.rs:HelmEnv]` `[manifest.rs:ChannelClient]`
 
+A mark (`Reading`) records one way a provider or a consumer was read: the origin, the variant, the detail and where to check it. The closed list of origin and variant pairs, with each pair's fact and level, and the function that gives an item's level from its marks live in `marks.rs`. `[export.rs:Reading]` `[marks.rs:Pair]` `[marks.rs:level]` `[marks.rs:link_level]`
+
 ## Invariants
 
 The browser uses import validation, which accepts other manifest sections when validating entries. The `owner` field accepts up to 256 characters. Authorization takes the role, grant and entries as inputs. `[wasm.rs:validate]` `[manifest.rs:validate_import]` `[manifest.rs:OWNER_MAX]` `[authorize.rs:authorize_entries]`
+
+One function gives an item's level from its marks: the strongest mark of each fact, then the weakest of those. Each pair is a row of `Pair`, so a pair with no row does not compile. A pair the list does not know reads `inferred`, in a fact of its own. `[marks.rs:level]` `[marks.rs:Pair]`
 
 ## Side effects
 

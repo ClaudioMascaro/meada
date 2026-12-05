@@ -78,18 +78,45 @@
   "providers": [
     {
       "contract": "package::swiftpm::Examples",
-      "site": "example.com/swift/lib::Examples/Package.swift"
+      "site": "example.com/swift/lib::Examples/Package.swift",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "Examples",
+          "at": "example.com/swift/lib::Examples/Package.swift"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::swiftpm::Shared",
-      "site": "example.com/swift/lib::Package.swift"
+      "site": "example.com/swift/lib::Package.swift",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "Shared",
+          "at": "example.com/swift/lib::Package.swift"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "package::swiftpm::Shared",
       "site": "example.com/swift/lib::Examples/Package.swift::dependencies::Shared",
-      "via": "path Package.swift"
+      "via": "path Package.swift",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "Shared",
+          "at": "example.com/swift/lib::Examples/Package.swift::dependencies::Shared"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

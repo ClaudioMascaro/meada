@@ -35,6 +35,16 @@ enum Framework {
     Rocket,
 }
 
+impl Framework {
+    /// The crate, as an attribute's path names it.
+    fn name(self) -> &'static str {
+        match self {
+            Framework::Actix => "actix_web",
+            Framework::Rocket => "rocket",
+        }
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Place<'a> {
     Made(CallAt<'a>),
@@ -44,11 +54,13 @@ enum Place<'a> {
 
 struct Handler {
     framework: Framework,
-    routes: Vec<(String, String)>,
+    /// Each route an attribute gives: its method, its path and the attribute's call index.
+    routes: Vec<(String, String, usize)>,
 }
 
 struct Route<'a> {
     path: &'a str,
+    n: usize,
     scope: &'a str,
     parents: Vec<Place<'a>>,
     route: String,
@@ -364,7 +376,7 @@ impl<'c, 'a> Web<'c, 'a> {
                 }
                 handler
                     .routes
-                    .extend(methods.into_iter().map(|m| (m, route.clone())));
+                    .extend(methods.into_iter().map(|m| (m, route.clone(), n)));
             }
         }
     }
@@ -427,7 +439,7 @@ impl<'c, 'a> Web<'c, 'a> {
                 let parents = self.places(path, &call.scope, receiver);
                 match member {
                     "service" => self.service(path, call, &parents),
-                    "route" => self.route(path, call, &parents),
+                    "route" => self.route(path, n, call, &parents),
                     "configure" => self.configure(path, call, &parents),
                     _ => self.rocket(path, call, &parents),
                 }
@@ -511,7 +523,7 @@ impl<'c, 'a> Web<'c, 'a> {
         }
     }
 
-    fn route(&mut self, path: &'a str, call: &'a Call, parents: &[Place<'a>]) {
+    fn route(&mut self, path: &'a str, n: usize, call: &'a Call, parents: &[Place<'a>]) {
         let code = self.code;
         let scope = call.scope.as_str();
         let (route, value, kinds) = match call.args.as_slice() {
@@ -534,6 +546,7 @@ impl<'c, 'a> Web<'c, 'a> {
         };
         self.routes.push(Route {
             path,
+            n,
             scope: to.scope.as_str(),
             parents,
             route,
@@ -629,18 +642,26 @@ impl<'c, 'a> Web<'c, 'a> {
                     &route.method,
                     &full,
                 );
-                found.push(provider(site, format!("http::{}::{full}", route.method)));
+                // A route built by a chain is Actix's: Rocket mounts attributed handlers alone.
+                found.push(provider(
+                    site,
+                    format!("http::{}::{full}", route.method),
+                    Framework::Actix.name(),
+                    Some((route.path, route.n)),
+                ));
             }
         }
         for (&(path, name), handler) in &self.handlers {
             for prefix in served(&[Place::Handler(path, name)]) {
-                for (method, route) in &handler.routes {
+                for (method, route, n) in &handler.routes {
                     let full = normalize_path(&join(&prefix, route));
                     let site = Site::Def {
                         path: path.into(),
                         name: name.into(),
                     };
-                    found.push(provider(site, format!("http::{method}::{full}")));
+                    let contract = format!("http::{method}::{full}");
+                    let framework = handler.framework.name();
+                    found.push(provider(site, contract, framework, Some((path, *n))));
                 }
             }
         }

@@ -10,6 +10,8 @@ The engine provides search, context, trace and export. The server exposes the th
 
 In server mode the engine opens existing indexes for reading. In local mode it refreshes peers before the primary repository. `[engine.rs:open_manifest]` `[engine.rs:refresh]`
 
+Each reader records the marks of how it read a provider or a consumer, always through a pair of the closed list. The index keeps the marks in the `marks` column of `contracts`, joins the marks of equal rows and writes the level of each named side from them. `[contract.rs:Found]` `[index.rs:side_level]`
+
 ## Side effects
 
 Indexing writes SQLite. The HTTP listener opens a socket and the stdio transport uses the process streams. `[index.rs:refresh]` `[mcp.rs:listen]` `[mcp.rs:serve]`

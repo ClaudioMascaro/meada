@@ -497,51 +497,138 @@
     {
       "contract": "channel::eventbridge",
       "site": "local/aws-sdk-batches::Batches.java::Batches.send()::events.putEvents#0",
-      "via": "env:BUS"
+      "via": "env:BUS",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-batches::Batches.java::Batches.send()::events.putEvents#0"
+        }
+      ]
     },
     {
       "contract": "channel::eventbridge::orders",
-      "site": "local/aws-sdk-batches::Batches.java::Batches.send()::events.putEvents#0"
+      "site": "local/aws-sdk-batches::Batches.java::Batches.send()::events.putEvents#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-batches::Batches.java::Batches.send()::events.putEvents#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::dynamodb::customers",
-      "site": "local/aws-sdk-batches::batches.go::writeTables::db.BatchWriteItem#0"
+      "site": "local/aws-sdk-batches::batches.go::writeTables::db.BatchWriteItem#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-batches::batches.go::writeTables::db.BatchWriteItem#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::dynamodb::orders",
-      "site": "local/aws-sdk-batches::batches.go::writeTables::db.BatchWriteItem#0"
+      "site": "local/aws-sdk-batches::batches.go::writeTables::db.BatchWriteItem#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-batches::batches.go::writeTables::db.BatchWriteItem#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "resource::ssm",
       "site": "local/aws-sdk-batches::Batches.cs::Batches.Read()",
-      "via": "env:PARAM"
+      "via": "env:PARAM",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-batches::Batches.cs::Batches.Read()"
+        }
+      ]
     },
     {
       "contract": "resource::ssm::/orders/key",
       "site": "local/aws-sdk-batches::Batches.cs::Batches.Read()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-batches::Batches.cs::Batches.Read()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::dynamodb::customers",
       "site": "local/aws-sdk-batches::JavaCollections.java::JavaCollections.read()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-batches::JavaCollections.java::JavaCollections.read()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::dynamodb::orders",
       "site": "local/aws-sdk-batches::JavaCollections.java::JavaCollections.read()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-batches::JavaCollections.java::JavaCollections.read()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::ssm",
       "site": "local/aws-sdk-batches::JavaCollections.java::JavaCollections.read()",
-      "via": "env:JAVA_PARAMETER"
+      "via": "env:JAVA_PARAMETER",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-batches::JavaCollections.java::JavaCollections.read()"
+        }
+      ]
     },
     {
       "contract": "resource::ssm::/java/one",
       "site": "local/aws-sdk-batches::JavaCollections.java::JavaCollections.read()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-batches::JavaCollections.java::JavaCollections.read()"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "links": [

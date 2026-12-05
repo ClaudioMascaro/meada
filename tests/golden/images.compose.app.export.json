@@ -25,12 +25,30 @@
     {
       "contract": "image::ghcr.io/acme/orders",
       "site": "example.com/acme/app",
-      "at": "compose.yaml#services.orders.image"
+      "at": "compose.yaml#services.orders.image",
+      "marks": [
+        {
+          "origin": "compose-build",
+          "variant": "overridable",
+          "detail": "ghcr.io/acme/orders",
+          "at": "compose.yaml#services.orders.image"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "image::ghcr.io/acme/orders",
       "site": "example.com/acme/app::.github/workflows/build.yml::jobs.image.steps[0]",
-      "at": ".github/workflows/build.yml#jobs.image.steps[0].with.tags"
+      "at": ".github/workflows/build.yml#jobs.image.steps[0].with.tags",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/orders",
+          "at": ".github/workflows/build.yml#jobs.image.steps[0].with.tags"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
@@ -38,13 +56,31 @@
       "contract": "image::docker.io/library/redis",
       "site": "example.com/acme/app::compose.yaml::services.external",
       "via": null,
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "literal",
+          "detail": "docker.io/library/redis",
+          "at": "example.com/acme/app::compose.yaml::services.external"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "image::ghcr.io/acme/orders",
       "site": "example.com/acme/app::compose.yaml::services.orders",
       "via": "image: compose.yaml#services.orders.image (Compose default)",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "through-value",
+          "detail": "ghcr.io/acme/orders",
+          "at": "example.com/acme/app::compose.yaml::services.orders"
+        }
+      ],
+      "level": "inferred"
     }
   ],
   "iac_nodes": [

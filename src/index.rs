@@ -13,11 +13,13 @@ use rusqlite::{
 };
 use serde::Serialize;
 
+use meada_core::export::Reading;
+
 use crate::Result;
 use crate::community::{self, Community};
 use crate::config::Serve;
 use crate::config_values;
-use crate::contract::{self, Found, Level, Link, Names, Role, Site};
+use crate::contract::{self, Found, Level, Link, Names, Pair, Role, Site};
 use crate::decisions::Stale;
 use crate::document::{self, Summary};
 use crate::entry::{self, EntryKind, EntryPoint};
@@ -68,7 +70,8 @@ CREATE INDEX candidates_call ON candidates (call);
 CREATE INDEX candidates_target ON candidates (target);
 CREATE TABLE contracts (
     role TEXT NOT NULL, contract TEXT, site TEXT NOT NULL, via TEXT, path TEXT NOT NULL,
-    method TEXT, fragments TEXT, shape TEXT, identity TEXT, lead TEXT, cap TEXT, client TEXT
+    method TEXT, fragments TEXT, shape TEXT, identity TEXT, lead TEXT, cap TEXT, client TEXT,
+    marks TEXT
 );
 CREATE INDEX contracts_path ON contracts (path);
 CREATE TABLE documents (
@@ -1385,7 +1388,7 @@ fn refresh_attempt(
     }
     let mut calls: HashMap<&str, Vec<(String, String)>> = HashMap::new();
     let mut references: HashMap<&str, Vec<(String, String)>> = HashMap::new();
-    let mut rows: BTreeMap<_, Option<Shape>> = BTreeMap::new();
+    let mut rows: BTreeMap<_, (Option<Shape>, Vec<Reading>)> = BTreeMap::new();
     for f in &found {
         let (path, site) = match &f.site {
             Site::Def { path, name }
@@ -1417,6 +1420,22 @@ fn refresh_attempt(
                 (path, id.clone())
             }
         };
+        // A reader's mark gives no `at`: the call that registers the side where the mark is
+        // about that statement and the reader holds it, else the side's own site.
+        let registered = f.registered.as_ref().and_then(|(path, index)| {
+            let id = match all.get(path.as_str()) {
+                Some(file) => (calls.entry(path))
+                    .or_insert_with(|| call_ids(identity, path, file, &names))
+                    .get(*index)
+                    .map(|(_, id)| id.clone()),
+                None => None,
+            };
+            debug_assert!(
+                id.is_some(),
+                "the side {site} is registered by call {index} of {path}, and no such call is indexed"
+            );
+            id
+        });
         let role = f.role.name();
         if let (Role::Provider, Some(contract)) = (f.role, &f.contract) {
             providers.push(entry::Side {
@@ -1446,21 +1465,39 @@ fn refresh_attempt(
             f.cap.map(crate::contract::Level::name),
             &f.client,
         );
-        let shape = rows.entry(key).or_default();
+        let marks = (f.marks.iter()).map(|m| {
+            let about_registration = matches!(
+                Pair::of(&m.origin, &m.variant),
+                Some(Pair::RouteTable | Pair::ChannelReceiveTable)
+            );
+            let at = match (m.at.is_empty(), &registered) {
+                (false, _) => return m.clone(),
+                (true, Some(call)) if about_registration => call.clone(),
+                (true, _) => key.1.clone(),
+            };
+            Reading { at, ..m.clone() }
+        });
+        let marks: Vec<_> = marks.collect();
+        let (shape, joined) = rows.entry(key).or_default();
         match (shape.as_mut(), &f.shape) {
             (Some(shape), Some(more)) => shape.merge(more),
             (None, more) => *shape = more.clone(),
             (_, None) => {}
         }
+        joined.extend(marks);
     }
-    for (key, shape) in rows {
+    for (key, (shape, mut marks)) in rows {
         let (role, site, contract, via, path, method, fragments, identity, lead, cap, client) = key;
         let shape = shape.as_ref().map(serde_json::to_string).transpose()?;
+        meada_core::marks::settle(&mut marks);
+        let marks = (!marks.is_empty())
+            .then(|| serde_json::to_string(&marks))
+            .transpose()?;
         tx.execute(
-            "INSERT INTO contracts VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+            "INSERT INTO contracts VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
             params![
                 role, contract, site, via, path, method, fragments, shape, identity, lead, cap,
-                client
+                client, marks
             ],
         )?;
     }
@@ -2815,8 +2852,11 @@ impl Export {
         out.files = self.files;
         out.symbols = self.symbols;
         out.calls = self.calls;
+        // A pass after the fold (a route's absent handler, an IaC route, an OpenAPI operation)
+        // adds marks, so the written order is settled here.
         out.providers = (self.providers.into_iter())
-            .map(|p| {
+            .map(|mut p| {
+                meada_core::marks::settle(&mut p.marks);
                 let mut provider = written::Provider::default();
                 provider.contract = p.contract;
                 provider.site = p.site;
@@ -2824,17 +2864,28 @@ impl Export {
                 provider.at = p.at;
                 provider.gateway = p.gateway;
                 provider.shape = p.shape;
+                provider.level =
+                    side_level(Some(&provider.contract), &p.marks, p.cap, &provider.site);
+                provider.marks = p.marks;
                 provider
             })
             .collect();
         out.consumers = (self.consumers.into_iter())
-            .map(|c| {
+            .map(|mut c| {
+                meada_core::marks::settle(&mut c.marks);
                 let mut consumer = written::Consumer::default();
                 consumer.contract = c.contract;
                 consumer.site = c.site;
                 consumer.via = c.via;
                 consumer.shape = c.shape;
                 consumer.root = c.root;
+                consumer.level = side_level(
+                    consumer.contract.as_deref(),
+                    &c.marks,
+                    c.cap,
+                    &consumer.site,
+                );
+                consumer.marks = c.marks;
                 consumer
             })
             .collect();
@@ -2947,6 +2998,37 @@ impl Export {
     }
 }
 
+/// The level a side's marks give, `None` for a side with no name: no contract, or one its kind
+/// says is unresolved.
+fn side_level(
+    contract: Option<&str>,
+    marks: &[Reading],
+    cap: Option<crate::contract::Level>,
+    site: &str,
+) -> Option<crate::contract::Level> {
+    let named = contract.is_some_and(|c| !crate::contract::unresolved(c));
+    let level = meada_core::marks::level(marks);
+    debug_assert!(
+        !named || level.is_some(),
+        "the side {site} has a name and no mark"
+    );
+    // `helm-value`/`pattern` takes the place of `helm-value`/`declared`: a wildcard under a
+    // declared key reads `inferred` under its `declared` cap.
+    let declared_pattern = cap == Some(Level::Declared)
+        && level == Some(Level::Inferred)
+        && (marks.iter()).any(|m| {
+            matches!(
+                Pair::of(&m.origin, &m.variant),
+                Some(Pair::HelmValuePattern)
+            )
+        });
+    debug_assert!(
+        cap.is_none() || level == cap || declared_pattern,
+        "the side {site} has the cap {cap:?} and its marks give {level:?}"
+    );
+    level.filter(|_| named)
+}
+
 pub(crate) struct Document {
     pub(crate) path: String,
     pub(crate) summary: Summary,
@@ -2972,6 +3054,8 @@ pub(crate) struct Provider {
     pub(crate) version: Option<String>,
     pub(crate) cap: Option<crate::contract::Level>,
     pub(crate) client: Option<String>,
+    /// How the side was read (`meada_core::marks`).
+    pub(crate) marks: Vec<Reading>,
 }
 
 #[derive(Clone, PartialEq)]
@@ -2994,6 +3078,8 @@ pub(crate) struct Consumer {
     pub(crate) root: Option<String>,
     pub(crate) cap: Option<crate::contract::Level>,
     pub(crate) client: Option<String>,
+    /// How the side was read (`meada_core::marks`).
+    pub(crate) marks: Vec<Reading>,
 }
 
 impl Consumer {
@@ -3013,6 +3099,14 @@ fn stored_shape(json: Option<String>) -> Option<Shape> {
 
 fn stored_level(name: Option<String>) -> Option<crate::contract::Level> {
     serde_json::from_value(serde_json::Value::String(name?)).ok()
+}
+
+fn stored_marks(json: Option<String>) -> Vec<Reading> {
+    // ponytail: written by `refresh` only, and nothing rebuilds the index on a bad value: it reads
+    // as no marks, which a debug build refuses on a named side and a release build writes as a
+    // side with no `level`.
+    json.and_then(|m| serde_json::from_str(&m).ok())
+        .unwrap_or_default()
 }
 
 fn stored_identity(json: Option<String>) -> Option<crate::contract::ReceiverIdentity> {
@@ -3084,7 +3178,7 @@ pub(crate) fn contracts(db: &Connection, identity: &str) -> Result<Export> {
         .collect();
     let providers = db
         .prepare(
-            "SELECT contract, site, shape, via, method, identity, cap, client FROM contracts \
+            "SELECT contract, site, shape, via, method, identity, cap, client, marks FROM contracts \
              WHERE role = 'provider' ORDER BY contract, site",
         )?
         .query_map([], |r| {
@@ -3097,13 +3191,14 @@ pub(crate) fn contracts(db: &Connection, identity: &str) -> Result<Export> {
                 identity: stored_identity(r.get(5)?),
                 cap: stored_level(r.get(6)?),
                 client: r.get(7)?,
+                marks: stored_marks(r.get(8)?),
                 ..Provider::default()
             })
         })?
         .collect::<rusqlite::Result<_>>()?;
     let consumers = db
         .prepare(
-            "SELECT contract, site, via, method, fragments, shape, identity, lead, cap, client \
+            "SELECT contract, site, via, method, fragments, shape, identity, lead, cap, client, marks \
              FROM contracts WHERE role = 'consumer' ORDER BY site, contract, via",
         )?
         .query_map([], |r| {
@@ -3126,6 +3221,7 @@ pub(crate) fn contracts(db: &Connection, identity: &str) -> Result<Export> {
                     .and_then(|l| serde_json::from_str(&l).ok()),
                 cap: stored_level(r.get(8)?),
                 client: r.get(9)?,
+                marks: stored_marks(r.get(10)?),
             })
         })?
         .collect::<rusqlite::Result<_>>()?;
@@ -4560,6 +4656,16 @@ mod tests {
         actual += &format!(
             "\nlead\n{}\n",
             serde_json::to_string_pretty(&leads).unwrap()
+        );
+        // A side with two marks, as the `marks` column of `contracts` stores it.
+        let site = "example.com/acme/shop::src/app.ts::list";
+        let marks = [
+            crate::contract::Pair::RouteTable.read("express", site),
+            crate::contract::Pair::HandlerAbsent.read("", site),
+        ];
+        actual += &format!(
+            "\nmarks\n{}\n",
+            serde_json::to_string_pretty(&marks).unwrap()
         );
         for pack in lang::packs() {
             let name = format!("sample.{}", pack.extensions()[0]);

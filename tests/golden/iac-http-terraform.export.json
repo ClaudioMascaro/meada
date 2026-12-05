@@ -37,7 +37,16 @@
   "providers": [
     {
       "contract": "http::GET::/orbits/{}",
-      "site": "example.com/route-oracle/terraform::runtime/index.ts::handleOrbits"
+      "site": "example.com/route-oracle/terraform::runtime/index.ts::handleOrbits",
+      "marks": [
+        {
+          "origin": "iac-route",
+          "variant": "literal",
+          "detail": "",
+          "at": "main.tf"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

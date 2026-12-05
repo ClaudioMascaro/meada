@@ -705,6 +705,14 @@ def cmd_run(a):
 ADDED = {"providers": ("marks", "level", "unread", "test"), "consumers": ("marks", "level", "unread", "test"),
          "links": ("marks",)}
 ADDED_TOP = ("excluded",)
+
+
+def before_added(section, rows):
+    """`rows` of `section` as a key written before the fields `ADDED` lists reads them: those fields
+    out, every other field kept, so an unknown field or a changed one still differs."""
+    return [{k: v for k, v in row.items() if k not in ADDED.get(section, ())} for row in rows]
+
+
 # The step summary shows this many failures or moved fields of one golden; rebless.md holds them all.
 SHOWN = 20
 
@@ -1023,6 +1031,13 @@ def cmd_selftest(_):
         assert failures, broken
     lines, failures = added_only(new, old)
     assert failures == [] and {v for v, _ in lines} == {"removed"} and "marks removed" in str(lines), lines
+    # A key's comparison: only the added fields leave a side; an unknown or changed field still differs.
+    key = [{"contract": "c", "site": "s", "via": None}]
+    gained = dict(key[0], marks=mark, level="exact", unread={"cause": "dynamic"}, test=True)
+    assert before_added("providers", [gained]) == key and before_added("consumers", [gained]) == key
+    for other in ({"root": ""}, {"contract": "d"}, {"site": "t"}, {"via": "env:X"}):
+        assert before_added("consumers", [dict(gained, **other)]) != key, other
+    assert before_added("processes", [gained]) == [gained] and gained["marks"] == mark
     # The command over a repository: what it compares, its exit code, and what its summary names.
     import contextlib
     import io

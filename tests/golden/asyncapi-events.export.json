@@ -224,7 +224,16 @@
           "number",
           "reason"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "asyncapi-channel",
+          "variant": "literal",
+          "detail": "amqp send invoices.issued",
+          "at": "example.com/asyncapi/events::billing.asyncapi.yaml::amqp send invoices.issued"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.created",
@@ -244,7 +253,16 @@
           "id",
           "total"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "asyncapi-channel",
+          "variant": "literal",
+          "detail": "kafka send orders.created",
+          "at": "example.com/asyncapi/events::asyncapi.yaml::kafka send orders.created"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.updated",
@@ -261,7 +279,16 @@
           "id",
           "status"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.send",
+          "at": "example.com/asyncapi/events::src/emit.ts::announceUpdate::producer.send#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
@@ -283,7 +310,16 @@
           "currency",
           "orderId"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "asyncapi-channel",
+          "variant": "literal",
+          "detail": "kafka receive payments.requested",
+          "at": "example.com/asyncapi/events::asyncapi.yaml::kafka receive payments.requested"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::shipments.requested",
@@ -299,7 +335,16 @@
         "scalars": [
           "parcel"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "asyncapi-channel",
+          "variant": "literal",
+          "detail": "amqp receive shipments.requested",
+          "at": "example.com/asyncapi/events::billing.asyncapi.yaml::amqp receive shipments.requested"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::shipments.cancelled",
@@ -317,7 +362,16 @@
           "parcel",
           "reason"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.consume",
+          "at": "example.com/asyncapi/events::src/emit.ts::work::channel.consume#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "documents": [

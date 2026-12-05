@@ -4,7 +4,7 @@ use super::message::{
     Handler, Message, Side, bind, channel_name as name, env_of, publish, queue_name,
 };
 use crate::config::ChannelClient;
-use crate::contract::Level;
+use crate::contract::{Pair, Reading};
 use crate::http::AppConfig;
 use crate::index::Indexed;
 use crate::lang::{Part, Value, literal, property};
@@ -146,6 +146,7 @@ pub(super) fn messages(code: &Code, indexed: &Indexed) -> Vec<Message> {
                             role: Side::Consumer(handler.clone()),
                             client: None,
                             cap: None,
+                            marks: Vec::new(),
                         })
                     },
                 )
@@ -251,10 +252,11 @@ pub(super) fn messages(code: &Code, indexed: &Indexed) -> Vec<Message> {
         let read = |a: &[Value], _: &_| topics(&config, a, &["topics", "topic"]);
         for Expanded {
             site: (site, at),
-            found: (names, environment, cap),
+            found: (names, environment, mark),
             ..
         } in code.expand(Expand::Call(path, n), &read)
         {
+            let (cap, marks) = super::message::configured(mark);
             // ponytail: a handler passed through a wrapper's parameter is not followed.
             let handler = binding.and_then(|b| handlers.get(&b)).cloned();
             let handler = handler.unwrap_or_else(|| enclosing(code, site, at));
@@ -267,6 +269,7 @@ pub(super) fn messages(code: &Code, indexed: &Indexed) -> Vec<Message> {
                 role: Side::Consumer(handler.clone()),
                 client: None,
                 cap,
+                marks: marks.clone(),
             }));
         }
     }
@@ -275,7 +278,7 @@ pub(super) fn messages(code: &Code, indexed: &Indexed) -> Vec<Message> {
 
 type Found<'a> = Vec<Expanded<'a, Named>>;
 
-type Named = (Vec<Option<String>>, Option<String>, Option<Level>);
+type Named = (Vec<Option<String>>, Option<String>, Option<Reading>);
 
 fn declared_sides<'a>(
     code: &Code<'a>,
@@ -319,9 +322,10 @@ fn producers(broker: &'static str, found: Found) -> Vec<Message> {
         .flat_map(
             |Expanded {
                  site: (site, at),
-                 found: (names, environment, cap),
+                 found: (names, environment, mark),
                  ..
              }| {
+                let (cap, marks) = super::message::configured(mark);
                 names.into_iter().map(move |name| Message {
                     environment: environment.clone(),
                     broker,
@@ -331,6 +335,7 @@ fn producers(broker: &'static str, found: Found) -> Vec<Message> {
                     role: Side::Producer,
                     client: None,
                     cap,
+                    marks: marks.clone(),
                 })
             },
         )
@@ -436,11 +441,12 @@ fn configured_topic(
     if names.is_empty() {
         names.push(None);
     }
-    (
-        names,
-        environment,
-        (values.len() > 1 || !config.whole()).then_some(Level::Inferred),
-    )
+    let pair = match (values.len() > 1, config.whole()) {
+        (true, _) => Pair::AppConfigSeveral,
+        (false, false) => Pair::AppConfigPartial,
+        (false, true) => Pair::AppConfigLiteral,
+    };
+    (names, environment, Some(pair.read(key, "")))
 }
 
 fn config_key(value: &Value) -> Option<&str> {
@@ -547,6 +553,7 @@ fn sqs<'a>(
             role: role.clone(),
             client: None,
             cap: None,
+            marks: Vec::new(),
         })
     })
     .collect()
@@ -555,6 +562,7 @@ fn sqs<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::contract::Level;
     use crate::lang::LanguagePack;
     use crate::lang::ts::TsJs;
     use crate::resolve::Resolver;

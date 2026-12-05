@@ -1,5 +1,5 @@
-use crate::contract::Level;
 use crate::contract::{EnvironmentScope, EnvironmentValue, ReceiverIdentity};
+use crate::contract::{Level, Pair, Reading};
 use crate::iac::environment::Entry;
 use crate::index::Export;
 use crate::workspace::Repository;
@@ -462,6 +462,8 @@ pub(super) fn resolve(
                     .into_iter()
                     .map(|(contract, via, cap)| {
                         let mut p = p.clone();
+                        let resource = contract.starts_with("resource::");
+                        p.marks = environment_marks(&p.marks, cap, resource, &via, &p.site);
                         p.contract = contract;
                         p.via = Some(via);
                         p.cap = cap;
@@ -479,6 +481,8 @@ pub(super) fn resolve(
                     .into_iter()
                     .map(|(contract, via, cap)| {
                         let mut c = c.clone();
+                        let resource = contract.starts_with("resource::");
+                        c.marks = environment_marks(&c.marks, cap, resource, &via, &c.site);
                         c.contract = Some(contract);
                         c.via = Some(via);
                         c.cap = cap;
@@ -490,6 +494,36 @@ pub(super) fn resolve(
         crate::index::sort_providers(&mut export.providers);
     }
     clear_pending(exports);
+}
+
+/// A side's marks once a workload's environment names it: its marks for `value` are replaced, as
+/// its cap is, by one `workload-env` mark whose variant follows `cap`. `cap` is the strongest of
+/// the sources that give the name (`resolve`), each the weaker of what the chart's environments
+/// say and the image link the value came through. A resource side gets `value` whatever they say.
+fn environment_marks(
+    marks: &[Reading],
+    cap: Option<Level>,
+    resource: bool,
+    via: &str,
+    site: &str,
+) -> Vec<Reading> {
+    let value = |m: &Reading| {
+        Pair::of(&m.origin, &m.variant).is_some_and(|p| p.fact() == meada_core::marks::Fact::Value)
+    };
+    debug_assert!(
+        !marks.iter().any(value),
+        "the side {site} has a mark for `value` before the workload's environment names it"
+    );
+    // A resource side is `inferred` whatever the environments say (`Resource::use_level`).
+    let pair = match cap {
+        _ if resource => Some(Pair::WorkloadEnvValue),
+        Some(Level::Exact | Level::Declared) => Some(Pair::WorkloadEnvAgreed),
+        Some(Level::Decided) => Some(Pair::WorkloadEnvDecidedImage),
+        Some(Level::Inferred | Level::Ambiguous) => Some(Pair::WorkloadEnvValue),
+        None => crate::contract::environment_reason(Some(via)).map(|_| Pair::WorkloadEnvValue),
+    };
+    let kept = marks.iter().filter(|m| !value(m)).cloned();
+    kept.chain(pair.map(|p| p.read(via, site))).collect()
 }
 
 fn clear_pending(exports: &mut [Export]) {

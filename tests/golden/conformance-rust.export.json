@@ -15009,907 +15009,2685 @@
   "providers": [
     {
       "contract": "channel::amqp",
-      "site": "example.com/acme/conformance::crates/worker/src/rabbit.rs::publish_unknown::channel.basic_publish#0"
+      "site": "example.com/acme/conformance::crates/worker/src/rabbit.rs::publish_unknown::channel.basic_publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "channel.basic_publish",
+          "at": "example.com/acme/conformance::crates/worker/src/rabbit.rs::publish_unknown::channel.basic_publish#0"
+        }
+      ]
     },
     {
       "contract": "channel::amqp::jobs",
-      "site": "example.com/acme/conformance::crates/worker/src/rabbit.rs::publish_all::channel.basic_publish#0"
+      "site": "example.com/acme/conformance::crates/worker/src/rabbit.rs::publish_all::channel.basic_publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "channel.basic_publish",
+          "at": "example.com/acme/conformance::crates/worker/src/rabbit.rs::publish_all::channel.basic_publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka",
-      "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_unknown::FutureRecord.to#0"
+      "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_unknown::FutureRecord.to#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "FutureRecord.to",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_unknown::FutureRecord.to#0"
+        }
+      ]
     },
     {
       "contract": "channel::kafka::audits",
-      "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::base_produce::BaseRecord.to#0"
+      "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::base_produce::BaseRecord.to#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "BaseRecord.to",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::base_produce::BaseRecord.to#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::invoices",
-      "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#3"
+      "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#3",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "FutureRecord.to",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders",
-      "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#0"
+      "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "FutureRecord.to",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::payments",
-      "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#1"
+      "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "FutureRecord.to",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::refunds.eu",
-      "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#2"
+      "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#2",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "FutureRecord.to",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_all::FutureRecord.to#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::retries",
-      "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::emit_refund::emit#0"
+      "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::emit_refund::emit#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "emit",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::emit_refund::emit#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats",
-      "site": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_with_options::client.publish#1"
+      "site": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_with_options::client.publish#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "client.publish",
+          "at": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_with_options::client.publish#1"
+        }
+      ]
     },
     {
       "contract": "channel::nats::audit.login",
-      "site": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_all::client.publish#2"
+      "site": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_all::client.publish#2",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "client.publish",
+          "at": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_all::client.publish#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::mail.sent",
-      "site": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_with_options::client.publish#0"
+      "site": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_with_options::client.publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "client.publish",
+          "at": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_with_options::client.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::orders.created",
-      "site": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_all::client.publish#0"
+      "site": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_all::client.publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "client.publish",
+          "at": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_all::client.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::orders.shipped",
-      "site": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_all::client.publish#1"
+      "site": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_all::client.publish#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "client.publish",
+          "at": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_all::client.publish#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis",
-      "site": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#3"
+      "site": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#3",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "con.xadd",
+          "at": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#3"
+        }
+      ]
     },
     {
       "contract": "channel::redis::events.audit",
-      "site": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#2"
+      "site": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#2",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "con.xadd",
+          "at": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::kept",
-      "site": "example.com/acme/conformance::crates/worker/src/streams.rs::hidden_names::con.xadd#2"
+      "site": "example.com/acme/conformance::crates/worker/src/streams.rs::hidden_names::con.xadd#2",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "con.xadd",
+          "at": "example.com/acme/conformance::crates/worker/src/streams.rs::hidden_names::con.xadd#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::orders",
-      "site": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#0"
+      "site": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "con.xadd",
+          "at": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::shipments",
-      "site": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#1"
+      "site": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "con.xadd",
+          "at": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs",
-      "site": "example.com/acme/conformance::crates/worker/src/queues.rs::send_unknown::(call_expression).queue_url#0"
+      "site": "example.com/acme/conformance::crates/worker/src/queues.rs::send_unknown::(call_expression).queue_url#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "(call_expression).queue_url",
+          "at": "example.com/acme/conformance::crates/worker/src/queues.rs::send_unknown::(call_expression).queue_url#0"
+        }
+      ]
     },
     {
       "contract": "channel::sqs::audit",
-      "site": "example.com/acme/conformance::crates/worker/src/queues.rs::enqueue_audit::enqueue#0"
+      "site": "example.com/acme/conformance::crates/worker/src/queues.rs::enqueue_audit::enqueue#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "enqueue",
+          "at": "example.com/acme/conformance::crates/worker/src/queues.rs::enqueue_audit::enqueue#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::billing",
-      "site": "example.com/acme/conformance::crates/worker/src/queues.rs::send_all::(call_expression).queue_url#1"
+      "site": "example.com/acme/conformance::crates/worker/src/queues.rs::send_all::(call_expression).queue_url#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "(call_expression).queue_url",
+          "at": "example.com/acme/conformance::crates/worker/src/queues.rs::send_all::(call_expression).queue_url#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::jobs",
-      "site": "example.com/acme/conformance::crates/worker/src/queues.rs::send_all::(call_expression).queue_url#0"
+      "site": "example.com/acme/conformance::crates/worker/src/queues.rs::send_all::(call_expression).queue_url#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "(call_expression).queue_url",
+          "at": "example.com/acme/conformance::crates/worker/src/queues.rs::send_all::(call_expression).queue_url#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::mail",
-      "site": "example.com/acme/conformance::crates/worker/src/queues.rs::send_all::(call_expression).queue_url#2"
+      "site": "example.com/acme/conformance::crates/worker/src/queues.rs::send_all::(call_expression).queue_url#2",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "(call_expression).queue_url",
+          "at": "example.com/acme/conformance::crates/worker/src/queues.rs::send_all::(call_expression).queue_url#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::prefixed",
-      "site": "example.com/acme/conformance::crates/worker/src/queues.rs::send_prefixed::(call_expression).queue_url#0"
+      "site": "example.com/acme/conformance::crates/worker/src/queues.rs::send_prefixed::(call_expression).queue_url#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "(call_expression).queue_url",
+          "at": "example.com/acme/conformance::crates/worker/src/queues.rs::send_prefixed::(call_expression).queue_url#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/alias/renamed-any",
-      "site": "example.com/acme/conformance::crates/web/src/health.rs::echo"
+      "site": "example.com/acme/conformance::crates/web/src/health.rs::echo",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/lib.rs::renamed.router::(call_expression).route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/echo",
-      "site": "example.com/acme/conformance::crates/actix/src/orders.rs::echo"
+      "site": "example.com/acme/conformance::crates/actix/src/orders.rs::echo",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog::(call_expression).route#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/echo",
-      "site": "example.com/acme/conformance::crates/web/src/health.rs::echo"
+      "site": "example.com/acme/conformance::crates/web/src/health.rs::echo",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/lib.rs::app::(call_expression).route#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/accounts/{}",
-      "site": "example.com/acme/conformance::crates/actix/src/accounts.rs::remove"
+      "site": "example.com/acme/conformance::crates/actix/src/accounts.rs::remove",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/accounts.rs::actix_web.delete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/api/v1/items/{}",
-      "site": "example.com/acme/conformance::crates/web/src/items.rs::remove"
+      "site": "example.com/acme/conformance::crates/web/src/items.rs::remove",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/items.rs::router::(call_expression).route#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/api/v2/items/{}",
-      "site": "example.com/acme/conformance::crates/web/src/items.rs::remove"
+      "site": "example.com/acme/conformance::crates/web/src/items.rs::remove",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/items.rs::router::(call_expression).route#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/orders/{}",
-      "site": "example.com/acme/conformance::crates/actix/src/orders.rs::item.DELETE /orders/{}"
+      "site": "example.com/acme/conformance::crates/actix/src/orders.rs::item.DELETE /orders/{}",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/orders.rs::item::(call_expression).route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/",
-      "site": "example.com/acme/conformance::crates/rocket/src/pages.rs::index"
+      "site": "example.com/acme/conformance::crates/rocket/src/pages.rs::index",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "rocket",
+          "at": "example.com/acme/conformance::crates/rocket/src/pages.rs::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/about",
-      "site": "example.com/acme/conformance::crates/rocket/src/pages.rs::about"
+      "site": "example.com/acme/conformance::crates/rocket/src/pages.rs::about",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "rocket",
+          "at": "example.com/acme/conformance::crates/rocket/src/pages.rs::get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/accounts",
-      "site": "example.com/acme/conformance::crates/actix/src/accounts.rs::list"
+      "site": "example.com/acme/conformance::crates/actix/src/accounts.rs::list",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/accounts.rs::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/admin/dashboard",
-      "site": "example.com/acme/conformance::crates/actix/src/admin.rs::dashboard"
+      "site": "example.com/acme/conformance::crates/actix/src/admin.rs::dashboard",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/admin.rs::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/admin/stats",
-      "site": "example.com/acme/conformance::crates/web/src/admin.rs::stats"
+      "site": "example.com/acme/conformance::crates/web/src/admin.rs::stats",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/admin.rs::mount::base.route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/alias/renamed",
-      "site": "example.com/acme/conformance::crates/web/src/health.rs::check"
+      "site": "example.com/acme/conformance::crates/web/src/health.rs::check",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/lib.rs::renamed.router::(call_expression).route#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/files/{}",
-      "site": "example.com/acme/conformance::crates/actix/src/accounts.rs::files"
+      "site": "example.com/acme/conformance::crates/actix/src/accounts.rs::files",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/accounts.rs::get#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/ping",
-      "site": "example.com/acme/conformance::crates/web/src/lib.rs::app.GET /api/ping"
+      "site": "example.com/acme/conformance::crates/web/src/lib.rs::app.GET /api/ping",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/lib.rs::app::(call_expression).route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/items",
-      "site": "example.com/acme/conformance::crates/web/src/items.rs::list"
+      "site": "example.com/acme/conformance::crates/web/src/items.rs::list",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/items.rs::router::(call_expression).route#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/items/{}",
-      "site": "example.com/acme/conformance::crates/web/src/items.rs::show"
+      "site": "example.com/acme/conformance::crates/web/src/items.rs::show",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/items.rs::router::(call_expression).route#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v2/items",
-      "site": "example.com/acme/conformance::crates/web/src/items.rs::list"
+      "site": "example.com/acme/conformance::crates/web/src/items.rs::list",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/items.rs::router::(call_expression).route#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v2/items/{}",
-      "site": "example.com/acme/conformance::crates/web/src/items.rs::show"
+      "site": "example.com/acme/conformance::crates/web/src/items.rs::show",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/items.rs::router::(call_expression).route#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/blobs/{}",
-      "site": "example.com/acme/conformance::crates/web/src/files.rs::read"
+      "site": "example.com/acme/conformance::crates/web/src/files.rs::read",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/files.rs::router::(call_expression).route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/bound",
-      "site": "example.com/acme/conformance::crates/actix/src/stray.rs::bound"
+      "site": "example.com/acme/conformance::crates/actix/src/stray.rs::bound",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/stray.rs::get#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/files/{}",
-      "site": "example.com/acme/conformance::crates/web/src/files.rs::read"
+      "site": "example.com/acme/conformance::crates/web/src/files.rs::read",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/files.rs::router::(call_expression).route#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/flat/page",
-      "site": "example.com/acme/conformance::crates/flat/pages.rs::page"
+      "site": "example.com/acme/conformance::crates/flat/pages.rs::page",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "rocket",
+          "at": "example.com/acme/conformance::crates/flat/pages.rs::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/health",
-      "site": "example.com/acme/conformance::crates/web/src/health.rs::check"
+      "site": "example.com/acme/conformance::crates/web/src/health.rs::check",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/lib.rs::app::(call_expression).route#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/hello",
-      "site": "example.com/acme/conformance::crates/greeter/src/main.rs::index"
+      "site": "example.com/acme/conformance::crates/greeter/src/main.rs::index",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "rocket",
+          "at": "example.com/acme/conformance::crates/greeter/src/main.rs::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/hello/{}",
-      "site": "example.com/acme/conformance::crates/greeter/src/names.rs::named"
+      "site": "example.com/acme/conformance::crates/greeter/src/names.rs::named",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "rocket",
+          "at": "example.com/acme/conformance::crates/greeter/src/names.rs::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/legacy/old",
-      "site": "example.com/acme/conformance::crates/web/src/health.rs::check"
+      "site": "example.com/acme/conformance::crates/web/src/health.rs::check",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/lib.rs::legacy.router::(call_expression).route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/legacy/old/{}",
-      "site": "example.com/acme/conformance::crates/rocket/src/posts.rs::old"
+      "site": "example.com/acme/conformance::crates/rocket/src/posts.rs::old",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "rocket",
+          "at": "example.com/acme/conformance::crates/rocket/src/posts.rs::get#4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/more/extras",
-      "site": "example.com/acme/conformance::crates/actix/src/admin.rs::extra"
+      "site": "example.com/acme/conformance::crates/actix/src/admin.rs::extra",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/admin.rs::extras::cfg.route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders",
-      "site": "example.com/acme/conformance::crates/actix/src/orders.rs::list"
+      "site": "example.com/acme/conformance::crates/actix/src/orders.rs::list",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/orders.rs::collection::(call_expression).route#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/ping",
-      "site": "example.com/acme/conformance::crates/actix/src/orders.rs::ping"
+      "site": "example.com/acme/conformance::crates/actix/src/orders.rs::ping",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog::(call_expression).route#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/posts",
-      "site": "example.com/acme/conformance::crates/rocket/src/posts.rs::list"
+      "site": "example.com/acme/conformance::crates/rocket/src/posts.rs::list",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "rocket",
+          "at": "example.com/acme/conformance::crates/rocket/src/posts.rs::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/posts/files/{}",
-      "site": "example.com/acme/conformance::crates/rocket/src/posts.rs::files"
+      "site": "example.com/acme/conformance::crates/rocket/src/posts.rs::files",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "rocket",
+          "at": "example.com/acme/conformance::crates/rocket/src/posts.rs::get#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/posts/search",
-      "site": "example.com/acme/conformance::crates/rocket/src/posts.rs::search"
+      "site": "example.com/acme/conformance::crates/rocket/src/posts.rs::search",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "rocket",
+          "at": "example.com/acme/conformance::crates/rocket/src/posts.rs::get#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/posts/{}",
-      "site": "example.com/acme/conformance::crates/rocket/src/posts.rs::show"
+      "site": "example.com/acme/conformance::crates/rocket/src/posts.rs::show",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "rocket",
+          "at": "example.com/acme/conformance::crates/rocket/src/posts.rs::get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/shadowed",
-      "site": "example.com/acme/conformance::crates/actix/src/stray.rs::shadowed"
+      "site": "example.com/acme/conformance::crates/actix/src/stray.rs::shadowed",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/stray.rs::get#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/status",
-      "site": "example.com/acme/conformance::crates/actix/src/admin.rs::status"
+      "site": "example.com/acme/conformance::crates/actix/src/admin.rs::status",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/admin.rs::routes::(call_expression).route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/stray",
-      "site": "example.com/acme/conformance::crates/rocket/src/stray.rs::lonely"
+      "site": "example.com/acme/conformance::crates/rocket/src/stray.rs::lonely",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "rocket",
+          "at": "example.com/acme/conformance::crates/rocket/src/stray.rs::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/stray/{}",
-      "site": "example.com/acme/conformance::crates/actix/src/stray.rs::lonely"
+      "site": "example.com/acme/conformance::crates/actix/src/stray.rs::lonely",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/stray.rs::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/tools/audit",
-      "site": "example.com/acme/conformance::crates/actix/src/admin.rs::audit"
+      "site": "example.com/acme/conformance::crates/actix/src/admin.rs::audit",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/admin.rs::get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v1/admin/accounts/{}",
-      "site": "example.com/acme/conformance::crates/actix/src/accounts.rs::show"
+      "site": "example.com/acme/conformance::crates/actix/src/accounts.rs::show",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/accounts.rs::get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/{raw}",
-      "site": "example.com/acme/conformance::crates/web/src/health.rs::check"
+      "site": "example.com/acme/conformance::crates/web/src/health.rs::check",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/lib.rs::app::(call_expression).route#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/api/v1/items/{}/tags",
-      "site": "example.com/acme/conformance::crates/web/src/items.rs::show"
+      "site": "example.com/acme/conformance::crates/web/src/items.rs::show",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/items.rs::router::(call_expression).route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/api/v2/items/{}/tags",
-      "site": "example.com/acme/conformance::crates/web/src/items.rs::show"
+      "site": "example.com/acme/conformance::crates/web/src/items.rs::show",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/items.rs::router::(call_expression).route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/orders/{}",
-      "site": "example.com/acme/conformance::crates/actix/src/orders.rs::show"
+      "site": "example.com/acme/conformance::crates/actix/src/orders.rs::show",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/orders.rs::item::(call_expression).route#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::OPTIONS::/api/v1/items/{}/tags",
-      "site": "example.com/acme/conformance::crates/web/src/items.rs::show"
+      "site": "example.com/acme/conformance::crates/web/src/items.rs::show",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/items.rs::router::(call_expression).route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::OPTIONS::/api/v2/items/{}/tags",
-      "site": "example.com/acme/conformance::crates/web/src/items.rs::show"
+      "site": "example.com/acme/conformance::crates/web/src/items.rs::show",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/items.rs::router::(call_expression).route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/api/accounts/{}/sync",
-      "site": "example.com/acme/conformance::crates/actix/src/accounts.rs::sync"
+      "site": "example.com/acme/conformance::crates/actix/src/accounts.rs::sync",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/accounts.rs::route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/api/v1/items/{}",
-      "site": "example.com/acme/conformance::crates/web/src/items.rs::update"
+      "site": "example.com/acme/conformance::crates/web/src/items.rs::update",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/items.rs::router::(call_expression).route#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/api/v2/items/{}",
-      "site": "example.com/acme/conformance::crates/web/src/items.rs::update"
+      "site": "example.com/acme/conformance::crates/web/src/items.rs::update",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/items.rs::router::(call_expression).route#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/orders/{}",
-      "site": "example.com/acme/conformance::crates/actix/src/orders.rs::update"
+      "site": "example.com/acme/conformance::crates/actix/src/orders.rs::update",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/orders.rs::item::(call_expression).route#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/accounts",
-      "site": "example.com/acme/conformance::crates/actix/src/accounts.rs::create"
+      "site": "example.com/acme/conformance::crates/actix/src/accounts.rs::create",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/accounts.rs::post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/admin/reset",
-      "site": "example.com/acme/conformance::crates/web/src/admin.rs::reset"
+      "site": "example.com/acme/conformance::crates/web/src/admin.rs::reset",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/admin.rs::mount::(call_expression).route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/v1/items",
-      "site": "example.com/acme/conformance::crates/web/src/items.rs::create"
+      "site": "example.com/acme/conformance::crates/web/src/items.rs::create",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/items.rs::router::(call_expression).route#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/v1/items/{}/tags",
-      "site": "example.com/acme/conformance::crates/web/src/items.rs::create"
+      "site": "example.com/acme/conformance::crates/web/src/items.rs::create",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/items.rs::router::(call_expression).route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/v2/items",
-      "site": "example.com/acme/conformance::crates/web/src/items.rs::create"
+      "site": "example.com/acme/conformance::crates/web/src/items.rs::create",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/items.rs::router::(call_expression).route#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/v2/items/{}/tags",
-      "site": "example.com/acme/conformance::crates/web/src/items.rs::create"
+      "site": "example.com/acme/conformance::crates/web/src/items.rs::create",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/items.rs::router::(call_expression).route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/orders",
-      "site": "example.com/acme/conformance::crates/actix/src/orders.rs::create"
+      "site": "example.com/acme/conformance::crates/actix/src/orders.rs::create",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/orders.rs::collection::(call_expression).route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/posts",
-      "site": "example.com/acme/conformance::crates/rocket/src/posts.rs::create"
+      "site": "example.com/acme/conformance::crates/rocket/src/posts.rs::create",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "rocket",
+          "at": "example.com/acme/conformance::crates/rocket/src/posts.rs::post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/api/accounts/{}/sync",
-      "site": "example.com/acme/conformance::crates/actix/src/accounts.rs::sync"
+      "site": "example.com/acme/conformance::crates/actix/src/accounts.rs::sync",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/accounts.rs::route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/api/v1/items/{}",
-      "site": "example.com/acme/conformance::crates/web/src/items.rs::update"
+      "site": "example.com/acme/conformance::crates/web/src/items.rs::update",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/items.rs::router::(call_expression).route#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/api/v2/items/{}",
-      "site": "example.com/acme/conformance::crates/web/src/items.rs::update"
+      "site": "example.com/acme/conformance::crates/web/src/items.rs::update",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "axum",
+          "at": "example.com/acme/conformance::crates/web/src/items.rs::router::(call_expression).route#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/inline",
-      "site": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog.PUT /inline"
+      "site": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog.PUT /inline",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "actix_web",
+          "at": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog::(call_expression).route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::cargo::api",
-      "site": "example.com/acme/conformance::api/Cargo.toml"
+      "site": "example.com/acme/conformance::api/Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "api",
+          "at": "example.com/acme/conformance::api/Cargo.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::cargo::billing",
-      "site": "example.com/acme/conformance::crates/billing/Cargo.toml"
+      "site": "example.com/acme/conformance::crates/billing/Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "billing",
+          "at": "example.com/acme/conformance::crates/billing/Cargo.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::cargo::board",
-      "site": "example.com/acme/conformance::crates/rocket/Cargo.toml"
+      "site": "example.com/acme/conformance::crates/rocket/Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "board",
+          "at": "example.com/acme/conformance::crates/rocket/Cargo.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::cargo::catalog",
-      "site": "example.com/acme/conformance::crates/actix/Cargo.toml"
+      "site": "example.com/acme/conformance::crates/actix/Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "catalog",
+          "at": "example.com/acme/conformance::crates/actix/Cargo.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::cargo::flat",
-      "site": "example.com/acme/conformance::crates/flat/Cargo.toml"
+      "site": "example.com/acme/conformance::crates/flat/Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "flat",
+          "at": "example.com/acme/conformance::crates/flat/Cargo.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::cargo::greeter",
-      "site": "example.com/acme/conformance::crates/greeter/Cargo.toml"
+      "site": "example.com/acme/conformance::crates/greeter/Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "greeter",
+          "at": "example.com/acme/conformance::crates/greeter/Cargo.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::cargo::ledger-core",
-      "site": "example.com/acme/conformance::crates/ledger-core/Cargo.toml"
+      "site": "example.com/acme/conformance::crates/ledger-core/Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "ledger-core",
+          "at": "example.com/acme/conformance::crates/ledger-core/Cargo.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::cargo::scratch",
-      "site": "example.com/acme/conformance::crates/scratch/Cargo.toml"
+      "site": "example.com/acme/conformance::crates/scratch/Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "scratch",
+          "at": "example.com/acme/conformance::crates/scratch/Cargo.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::cargo::web",
-      "site": "example.com/acme/conformance::crates/web/Cargo.toml"
+      "site": "example.com/acme/conformance::crates/web/Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "web",
+          "at": "example.com/acme/conformance::crates/web/Cargo.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::cargo::worker",
-      "site": "example.com/acme/conformance::crates/worker/Cargo.toml"
+      "site": "example.com/acme/conformance::crates/worker/Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "worker",
+          "at": "example.com/acme/conformance::crates/worker/Cargo.toml"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "package::cargo::billing",
       "site": "example.com/acme/conformance::api/Cargo.toml::dependencies::billing",
-      "via": "path crates/billing/Cargo.toml"
+      "via": "path crates/billing/Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "billing",
+          "at": "example.com/acme/conformance::api/Cargo.toml::dependencies::billing"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::cargo::ledger-core",
       "site": "example.com/acme/conformance::api/Cargo.toml::dependencies::ledger-core",
-      "via": "path crates/ledger-core/Cargo.toml"
+      "via": "path crates/ledger-core/Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "ledger-core",
+          "at": "example.com/acme/conformance::api/Cargo.toml::dependencies::ledger-core"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::cargo::ledger-core",
       "site": "example.com/acme/conformance::crates/billing/Cargo.toml::dependencies::ledger-core",
-      "via": "path crates/ledger-core/Cargo.toml"
+      "via": "path crates/ledger-core/Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "ledger-core",
+          "at": "example.com/acme/conformance::crates/billing/Cargo.toml::dependencies::ledger-core"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/agent/get",
       "site": "example.com/acme/conformance::crates/worker/src/agents.rs::agents::agent.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "agent.get",
+          "at": "example.com/acme/conformance::crates/worker/src/agents.rs::agents::agent.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/agent/request",
       "site": "example.com/acme/conformance::crates/worker/src/agents.rs::agents::agent.request#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "agent.request",
+          "at": "example.com/acme/conformance::crates/worker/src/agents.rs::agents::agent.request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/agent/built",
       "site": "example.com/acme/conformance::crates/worker/src/agents.rs::agents::built.post#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "built.post",
+          "at": "example.com/acme/conformance::crates/worker/src/agents.rs::agents::built.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/agent/new",
       "site": "example.com/acme/conformance::crates/worker/src/agents.rs::agents::named.put#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "named.put",
+          "at": "example.com/acme/conformance::crates/worker/src/agents.rs::agents::named.put#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/u/delete",
       "site": "example.com/acme/conformance::crates/worker/src/agents.rs::module_functions::ureq.delete#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "ureq.delete",
+          "at": "example.com/acme/conformance::crates/worker/src/agents.rs::module_functions::ureq.delete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/u/get",
       "site": "example.com/acme/conformance::crates/worker/src/agents.rs::module_functions::ureq.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "ureq.get",
+          "at": "example.com/acme/conformance::crates/worker/src/agents.rs::module_functions::ureq.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/u/head",
       "site": "example.com/acme/conformance::crates/worker/src/agents.rs::module_functions::ureq.head#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "ureq.head",
+          "at": "example.com/acme/conformance::crates/worker/src/agents.rs::module_functions::ureq.head#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/u/patch",
       "site": "example.com/acme/conformance::crates/worker/src/agents.rs::module_functions::ureq.patch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "ureq.patch",
+          "at": "example.com/acme/conformance::crates/worker/src/agents.rs::module_functions::ureq.patch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/u/post",
       "site": "example.com/acme/conformance::crates/worker/src/agents.rs::module_functions::ureq.post#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "ureq.post",
+          "at": "example.com/acme/conformance::crates/worker/src/agents.rs::module_functions::ureq.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/u/put",
       "site": "example.com/acme/conformance::crates/worker/src/agents.rs::module_functions::ureq.put#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "ureq.put",
+          "at": "example.com/acme/conformance::crates/worker/src/agents.rs::module_functions::ureq.put#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::OPTIONS::/u/request",
       "site": "example.com/acme/conformance::crates/worker/src/agents.rs::module_functions::ureq.request#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "ureq.request",
+          "at": "example.com/acme/conformance::crates/worker/src/agents.rs::module_functions::ureq.request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/blocking/built",
       "site": "example.com/acme/conformance::crates/worker/src/clients.rs::blocking::(try_expression).delete#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(try_expression).delete",
+          "at": "example.com/acme/conformance::crates/worker/src/clients.rs::blocking::(try_expression).delete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/blocking/get",
       "site": "example.com/acme/conformance::crates/worker/src/clients.rs::blocking::client.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.get",
+          "at": "example.com/acme/conformance::crates/worker/src/clients.rs::blocking::client.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/blocking/request",
       "site": "example.com/acme/conformance::crates/worker/src/clients.rs::blocking::client.request#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.request",
+          "at": "example.com/acme/conformance::crates/worker/src/clients.rs::blocking::client.request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/built",
       "site": "example.com/acme/conformance::crates/worker/src/clients.rs::built::client.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.get",
+          "at": "example.com/acme/conformance::crates/worker/src/clients.rs::built::client.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/inline",
       "site": "example.com/acme/conformance::crates/worker/src/clients.rs::inline::(call_expression).get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).get",
+          "at": "example.com/acme/conformance::crates/worker/src/clients.rs::inline::(call_expression).get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/inline/path",
       "site": "example.com/acme/conformance::crates/worker/src/clients.rs::inline::(call_expression).post#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).post",
+          "at": "example.com/acme/conformance::crates/worker/src/clients.rs::inline::(call_expression).post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/requested/put",
       "site": "example.com/acme/conformance::crates/worker/src/clients.rs::requested::client.request#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.request",
+          "at": "example.com/acme/conformance::crates/worker/src/clients.rs::requested::client.request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/requested/delete",
       "site": "example.com/acme/conformance::crates/worker/src/clients.rs::requested::client.request#1",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.request",
+          "at": "example.com/acme/conformance::crates/worker/src/clients.rs::requested::client.request#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/requested/patch",
       "site": "example.com/acme/conformance::crates/worker/src/clients.rs::requested::client.request#2",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.request",
+          "at": "example.com/acme/conformance::crates/worker/src/clients.rs::requested::client.request#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/verbs/delete",
       "site": "example.com/acme/conformance::crates/worker/src/clients.rs::verbs::client.delete#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.delete",
+          "at": "example.com/acme/conformance::crates/worker/src/clients.rs::verbs::client.delete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/verbs/get",
       "site": "example.com/acme/conformance::crates/worker/src/clients.rs::verbs::client.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.get",
+          "at": "example.com/acme/conformance::crates/worker/src/clients.rs::verbs::client.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/verbs/head",
       "site": "example.com/acme/conformance::crates/worker/src/clients.rs::verbs::client.head#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.head",
+          "at": "example.com/acme/conformance::crates/worker/src/clients.rs::verbs::client.head#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/verbs/patch",
       "site": "example.com/acme/conformance::crates/worker/src/clients.rs::verbs::client.patch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.patch",
+          "at": "example.com/acme/conformance::crates/worker/src/clients.rs::verbs::client.patch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/verbs/post",
       "site": "example.com/acme/conformance::crates/worker/src/clients.rs::verbs::client.post#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.post",
+          "at": "example.com/acme/conformance::crates/worker/src/clients.rs::verbs::client.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/verbs/put",
       "site": "example.com/acme/conformance::crates/worker/src/clients.rs::verbs::client.put#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.put",
+          "at": "example.com/acme/conformance::crates/worker/src/clients.rs::verbs::client.put#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/derived/real",
       "site": "example.com/acme/conformance::crates/worker/src/derived.rs::derived::client.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.get",
+          "at": "example.com/acme/conformance::crates/worker/src/derived.rs::derived::client.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/by-name/{}",
       "site": "example.com/acme/conformance::crates/worker/src/derived.rs::send_named::reqwest.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/derived.rs::send_named::reqwest.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::crates/worker/src/derived.rs::shadowed::reqwest.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/derived.rs::shadowed::reqwest.get#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::crates/worker/src/derived.rs::shadowed::reqwest.get#1",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/derived.rs::shadowed::reqwest.get#1"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::crates/worker/src/derived.rs::shadowed::reqwest.get#2",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/derived.rs::shadowed::reqwest.get#2"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::crates/worker/src/dynamic.rs::looped::reqwest.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/dynamic.rs::looped::reqwest.get#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/spec/{}",
       "site": "example.com/acme/conformance::crates/worker/src/dynamic.rs::spec::reqwest.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/dynamic.rs::spec::reqwest.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::crates/worker/src/dynamic.rs::unresolved::reqwest.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/dynamic.rs::unresolved::reqwest.get#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/dotenv",
       "site": "example.com/acme/conformance::crates/worker/src/env.rs::dotenv::reqwest.get#0",
-      "via": "env:DOTENV_URL"
+      "via": "env:DOTENV_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/env.rs::dotenv::reqwest.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/or",
       "site": "example.com/acme/conformance::crates/worker/src/env.rs::fallbacks::reqwest.get#0",
-      "via": "env:OR_URL"
+      "via": "env:OR_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/env.rs::fallbacks::reqwest.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/else",
       "site": "example.com/acme/conformance::crates/worker/src/env.rs::fallbacks::reqwest.get#1",
-      "via": "env:ELSE_URL"
+      "via": "env:ELSE_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/env.rs::fallbacks::reqwest.get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/trim",
       "site": "example.com/acme/conformance::crates/worker/src/env.rs::fallbacks::reqwest.get#2",
-      "via": "env:TRIM_URL"
+      "via": "env:TRIM_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/env.rs::fallbacks::reqwest.get#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/std",
       "site": "example.com/acme/conformance::crates/worker/src/env.rs::full_path::reqwest.get#0",
-      "via": "env:STD_URL"
+      "via": "env:STD_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/env.rs::full_path::reqwest.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/function",
       "site": "example.com/acme/conformance::crates/worker/src/env.rs::function_import::reqwest.get#0",
-      "via": "env:FUNCTION_URL"
+      "via": "env:FUNCTION_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/env.rs::function_import::reqwest.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/imported",
       "site": "example.com/acme/conformance::crates/worker/src/env.rs::imported::reqwest.get#0",
-      "via": "env:IMPORTED_URL"
+      "via": "env:IMPORTED_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/env.rs::imported::reqwest.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/macro",
       "site": "example.com/acme/conformance::crates/worker/src/env.rs::macros::reqwest.get#0",
-      "via": "env:MACRO_URL"
+      "via": "env:MACRO_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/env.rs::macros::reqwest.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/concat",
       "site": "example.com/acme/conformance::crates/worker/src/env.rs::macros::reqwest.get#1",
-      "via": "env:CONCAT_URL"
+      "via": "env:CONCAT_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/env.rs::macros::reqwest.get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/{}/mid",
       "site": "example.com/acme/conformance::crates/worker/src/env.rs::mid_url::reqwest.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/env.rs::mid_url::reqwest.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::crates/worker/src/env.rs::optional::reqwest.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/env.rs::optional::reqwest.get#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::crates/worker/src/env.rs::two_reads::reqwest.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/env.rs::two_reads::reqwest.get#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::crates/worker/src/env.rs::two_reads::reqwest.get#1",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/env.rs::two_reads::reqwest.get#1"
+        }
+      ]
     },
     {
       "contract": "channel::kafka::orders",
       "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_orders",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_orders::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::payments",
       "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_orders",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_orders::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka",
       "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_pattern",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_pattern::consumer.subscribe#0"
+        }
+      ]
     },
     {
       "contract": "channel::kafka::audits",
       "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_refunds",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_refunds::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::invoices",
       "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_refunds",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_refunds::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::refunds.eu",
       "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_refunds",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_refunds::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::retries",
       "site": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_refunds",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_refunds::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/blocking/health",
       "site": "example.com/acme/conformance::crates/worker/src/modules.rs::blocking_health::blocking.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "blocking.get",
+          "at": "example.com/acme/conformance::crates/worker/src/modules.rs::blocking_health::blocking.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/blocking/ping",
       "site": "example.com/acme/conformance::crates/worker/src/modules.rs::blocking_health::reqwest.blocking.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.blocking.get",
+          "at": "example.com/acme/conformance::crates/worker/src/modules.rs::blocking_health::reqwest.blocking.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/health",
       "site": "example.com/acme/conformance::crates/worker/src/modules.rs::health::reqwest.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/modules.rs::health::reqwest.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/items",
       "site": "example.com/acme/conformance::crates/worker/src/modules.rs::items::client.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.get",
+          "at": "example.com/acme/conformance::crates/worker/src/modules.rs::items::client.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::crates/worker/src/not_env.rs::foreign.read::reqwest.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/not_env.rs::foreign.read::reqwest.get#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::crates/worker/src/not_env.rs::foreign.read::reqwest.get#1",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/not_env.rs::foreign.read::reqwest.get#1"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::crates/worker/src/not_env.rs::foreign.read::reqwest.get#2",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/not_env.rs::foreign.read::reqwest.get#2"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::crates/worker/src/not_env.rs::hidden.closure::reqwest.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/not_env.rs::hidden.closure::reqwest.get#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::crates/worker/src/not_env.rs::hidden.parameter::reqwest.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/not_env.rs::hidden.parameter::reqwest.get#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::crates/worker/src/not_env.rs::other.bare::reqwest.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/not_env.rs::other.bare::reqwest.get#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/OWN_URL/own",
       "site": "example.com/acme/conformance::crates/worker/src/not_env.rs::own_module::reqwest.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/not_env.rs::own_module::reqwest.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::jobs",
       "site": "example.com/acme/conformance::crates/worker/src/queues.rs::receive_jobs",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "(call_expression).queue_url",
+          "at": "example.com/acme/conformance::crates/worker/src/queues.rs::receive_jobs::(call_expression).queue_url#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::billing",
       "site": "example.com/acme/conformance::crates/worker/src/queues.rs::receive_many",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "(call_expression).queue_url",
+          "at": "example.com/acme/conformance::crates/worker/src/queues.rs::receive_many::(call_expression).queue_url#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp",
       "site": "example.com/acme/conformance::crates/worker/src/rabbit.rs::audit",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.basic_consume",
+          "at": "example.com/acme/conformance::crates/worker/src/rabbit.rs::audit::channel.basic_consume#1"
+        }
+      ]
     },
     {
       "contract": "channel::amqp::audit",
       "site": "example.com/acme/conformance::crates/worker/src/rabbit.rs::audit",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.basic_consume",
+          "at": "example.com/acme/conformance::crates/worker/src/rabbit.rs::audit::channel.basic_consume#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::jobs",
       "site": "example.com/acme/conformance::crates/worker/src/rabbit.rs::work_jobs",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.basic_consume",
+          "at": "example.com/acme/conformance::crates/worker/src/rabbit.rs::work_jobs::channel.basic_consume#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::orders",
       "site": "example.com/acme/conformance::crates/worker/src/streams.rs::read_group",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "con.xread_options",
+          "at": "example.com/acme/conformance::crates/worker/src/streams.rs::read_group::con.xread_options#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::shipments",
       "site": "example.com/acme/conformance::crates/worker/src/streams.rs::read_group",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "con.xread_options",
+          "at": "example.com/acme/conformance::crates/worker/src/streams.rs::read_group::con.xread_options#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::events.audit",
       "site": "example.com/acme/conformance::crates/worker/src/streams.rs::read_inline",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "con.xread_options",
+          "at": "example.com/acme/conformance::crates/worker/src/streams.rs::read_inline::con.xread_options#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis",
       "site": "example.com/acme/conformance::crates/worker/src/streams.rs::read_unknown",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "con.xread_options",
+          "at": "example.com/acme/conformance::crates/worker/src/streams.rs::read_unknown::con.xread_options#0"
+        }
+      ]
     },
     {
       "contract": "channel::nats::orders.*",
       "site": "example.com/acme/conformance::crates/worker/src/subjects.rs::listen_orders",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "client.subscribe",
+          "at": "example.com/acme/conformance::crates/worker/src/subjects.rs::listen_orders::client.subscribe#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::orders.created",
       "site": "example.com/acme/conformance::crates/worker/src/subjects.rs::listen_orders",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "client.subscribe",
+          "at": "example.com/acme/conformance::crates/worker/src/subjects.rs::listen_orders::client.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::audit.>",
       "site": "example.com/acme/conformance::crates/worker/src/subjects.rs::listen_queue",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "client.queue_subscribe",
+          "at": "example.com/acme/conformance::crates/worker/src/subjects.rs::listen_queue::client.queue_subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::mail.sent",
       "site": "example.com/acme/conformance::crates/worker/src/subjects.rs::listen_queue",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "client.subscribe",
+          "at": "example.com/acme/conformance::crates/worker/src/subjects.rs::listen_queue::client.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/local",
       "site": "example.com/acme/conformance::crates/worker/src/urls.rs::consts::reqwest.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/urls.rs::consts::reqwest.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/users",
       "site": "example.com/acme/conformance::crates/worker/src/urls.rs::consts::reqwest.get#1",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/urls.rs::consts::reqwest.get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/",
       "site": "example.com/acme/conformance::crates/worker/src/urls.rs::consts::reqwest.get#2",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/urls.rs::consts::reqwest.get#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/tags",
       "site": "example.com/acme/conformance::crates/worker/src/urls.rs::consts::reqwest.get#3",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/urls.rs::consts::reqwest.get#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/base/items",
       "site": "example.com/acme/conformance::crates/worker/src/urls.rs::consts::reqwest.get#4",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/urls.rs::consts::reqwest.get#4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/fmt/inline",
       "site": "example.com/acme/conformance::crates/worker/src/urls.rs::formats::reqwest.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/urls.rs::formats::reqwest.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/fmt/positional/1",
       "site": "example.com/acme/conformance::crates/worker/src/urls.rs::formats::reqwest.get#1",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/urls.rs::formats::reqwest.get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/fmt/index",
       "site": "example.com/acme/conformance::crates/worker/src/urls.rs::formats::reqwest.get#2",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/urls.rs::formats::reqwest.get#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/fmt/named",
       "site": "example.com/acme/conformance::crates/worker/src/urls.rs::formats::reqwest.get#3",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/urls.rs::formats::reqwest.get#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/fmt/escaped/{}",
       "site": "example.com/acme/conformance::crates/worker/src/urls.rs::formats::reqwest.get#4",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/urls.rs::formats::reqwest.get#4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/concat/7",
       "site": "example.com/acme/conformance::crates/worker/src/urls.rs::formats::reqwest.get#5",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/urls.rs::formats::reqwest.get#5"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/strings/push/tail",
       "site": "example.com/acme/conformance::crates/worker/src/urls.rs::strings::reqwest.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/urls.rs::strings::reqwest.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/strings/sum/chain",
       "site": "example.com/acme/conformance::crates/worker/src/urls.rs::strings::reqwest.get#1",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/urls.rs::strings::reqwest.get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/early",
       "site": "example.com/acme/conformance::crates/worker/src/urls.rs::strings::reqwest.get#2",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/urls.rs::strings::reqwest.get#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/early/late",
       "site": "example.com/acme/conformance::crates/worker/src/urls.rs::strings::reqwest.get#3",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/urls.rs::strings::reqwest.get#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/open/{}",
       "site": "example.com/acme/conformance::crates/worker/src/wrappers.rs::open_ended::reqwest.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "reqwest.get",
+          "at": "example.com/acme/conformance::crates/worker/src/wrappers.rs::open_ended::reqwest.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/recursive/one",
       "site": "example.com/acme/conformance::crates/worker/src/wrappers.rs::recursive::recurse#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "recurse",
+          "at": "example.com/acme/conformance::crates/worker/src/wrappers.rs::recursive::recurse#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/param/one",
       "site": "example.com/acme/conformance::crates/worker/src/wrappers.rs::through_a_parameter::send#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "send",
+          "at": "example.com/acme/conformance::crates/worker/src/wrappers.rs::through_a_parameter::send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/wrapped/one",
       "site": "example.com/acme/conformance::crates/worker/src/wrappers.rs::wrapped::api_get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "api_get",
+          "at": "example.com/acme/conformance::crates/worker/src/wrappers.rs::wrapped::api_get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/resources/tags",
       "site": "example.com/acme/conformance::crates/worker/src/wrappers.rs::wrapped::resource#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "resource",
+          "at": "example.com/acme/conformance::crates/worker/src/wrappers.rs::wrapped::resource#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/resources/users",
       "site": "example.com/acme/conformance::crates/worker/src/wrappers.rs::wrapped::resource#1",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "resource",
+          "at": "example.com/acme/conformance::crates/worker/src/wrappers.rs::wrapped::resource#1"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "bindings": [

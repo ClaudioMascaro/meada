@@ -8,6 +8,7 @@ All notable changes to Meada are recorded here. The format follows
 
 ### Added
 
+- Every provider and consumer of the export records how it was read, in `marks`: an origin, a variant, a detail and the place to check it. A provider or consumer with a name also writes `level`, the level its marks give. The export stays format 1, no link changes, and the first index after the upgrade rebuilds. The stability page lists every pair and how a reader treats a pair it does not know (#985).
 - HTTP decisions can select a documented OpenAPI operation by its file, method and path. Replay retains this distinction when a source handler appears (#978).
 - HTTP decisions distinguish handlers on the same route, retain caller and routing evidence, and support consumer-scoped handler moves. Existing choices inside returned Express handlers keep their handler and original author after upgrading. Inspect affected choices before committing with `meada decide --list --changes uncommitted` (#975).
 - Upgrade all workspace readers before committing extended decisions. An older reader can reject a required member or omit a discovered consumer. Exports add `candidate_sites` to an open item when multiple sites share a target (#975).

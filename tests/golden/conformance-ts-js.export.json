@@ -4657,259 +4657,760 @@
   "providers": [
     {
       "contract": "channel::amqp::invoices",
-      "site": "example.com/acme/conformance::src/messages/queues.ts::enqueue::confirming.sendToQueue#0"
+      "site": "example.com/acme/conformance::src/messages/queues.ts::enqueue::confirming.sendToQueue#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "confirming.sendToQueue",
+          "at": "example.com/acme/conformance::src/messages/queues.ts::enqueue::confirming.sendToQueue#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::reports",
-      "site": "example.com/acme/conformance::src/messages/queues.ts::enqueueReports::queue#0"
+      "site": "example.com/acme/conformance::src/messages/queues.ts::enqueueReports::queue#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "queue",
+          "at": "example.com/acme/conformance::src/messages/queues.ts::enqueueReports::queue#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::tasks",
-      "site": "example.com/acme/conformance::src/messages/exchanges.ts::announce::channel.publish#2"
+      "site": "example.com/acme/conformance::src/messages/exchanges.ts::announce::channel.publish#2",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "channel.publish",
+          "at": "example.com/acme/conformance::src/messages/exchanges.ts::announce::channel.publish#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::tasks",
-      "site": "example.com/acme/conformance::src/messages/queues.ts::enqueue::channel.sendToQueue#0"
+      "site": "example.com/acme/conformance::src/messages/queues.ts::enqueue::channel.sendToQueue#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "channel.sendToQueue",
+          "at": "example.com/acme/conformance::src/messages/queues.ts::enqueue::channel.sendToQueue#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::bullmq",
-      "site": "example.com/acme/conformance::src/messages/bullmq.ts::enqueueAll::dynamic.add#0"
+      "site": "example.com/acme/conformance::src/messages/bullmq.ts::enqueueAll::dynamic.add#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "dynamic.add",
+          "at": "example.com/acme/conformance::src/messages/bullmq.ts::enqueueAll::dynamic.add#0"
+        }
+      ]
     },
     {
       "contract": "channel::bullmq::jobs",
-      "site": "example.com/acme/conformance::src/messages/bullmq.ts::enqueue::jobs.add#0"
+      "site": "example.com/acme/conformance::src/messages/bullmq.ts::enqueue::jobs.add#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "jobs.add",
+          "at": "example.com/acme/conformance::src/messages/bullmq.ts::enqueue::jobs.add#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::bullmq::jobs",
-      "site": "example.com/acme/conformance::src/messages/bullmq.ts::enqueueAll::jobs.add#0"
+      "site": "example.com/acme/conformance::src/messages/bullmq.ts::enqueueAll::jobs.add#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "jobs.add",
+          "at": "example.com/acme/conformance::src/messages/bullmq.ts::enqueueAll::jobs.add#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::bullmq::mail-eu",
-      "site": "example.com/acme/conformance::src/messages/bullmq.ts::enqueueAll::mail.add#0"
+      "site": "example.com/acme/conformance::src/messages/bullmq.ts::enqueueAll::mail.add#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "mail.add",
+          "at": "example.com/acme/conformance::src/messages/bullmq.ts::enqueueAll::mail.add#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.created",
-      "site": "example.com/acme/conformance::src/messages/produce.ts::produceAll::producer.send#1"
+      "site": "example.com/acme/conformance::src/messages/produce.ts::produceAll::producer.send#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.send",
+          "at": "example.com/acme/conformance::src/messages/produce.ts::produceAll::producer.send#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.shipped",
-      "site": "example.com/acme/conformance::src/messages/produce.ts::produceAll::producer.send#2"
+      "site": "example.com/acme/conformance::src/messages/produce.ts::produceAll::producer.send#2",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.send",
+          "at": "example.com/acme/conformance::src/messages/produce.ts::produceAll::producer.send#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::payments",
-      "site": "example.com/acme/conformance::src/messages/produce.ts::produceAll::producer.send#0"
+      "site": "example.com/acme/conformance::src/messages/produce.ts::produceAll::producer.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.send",
+          "at": "example.com/acme/conformance::src/messages/produce.ts::produceAll::producer.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::refunds",
-      "site": "example.com/acme/conformance::src/messages/produce.ts::emitRefund::emit#0"
+      "site": "example.com/acme/conformance::src/messages/produce.ts::emitRefund::emit#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "emit",
+          "at": "example.com/acme/conformance::src/messages/produce.ts::emitRefund::emit#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::retries",
-      "site": "example.com/acme/conformance::src/messages/produce.ts::retry::relay#0"
+      "site": "example.com/acme/conformance::src/messages/produce.ts::retry::relay#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "relay",
+          "at": "example.com/acme/conformance::src/messages/produce.ts::retry::relay#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::jobs.audit.created",
-      "site": "example.com/acme/conformance::src/messages/nats.ts::publishAll::other.publish#0"
+      "site": "example.com/acme/conformance::src/messages/nats.ts::publishAll::other.publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "other.publish",
+          "at": "example.com/acme/conformance::src/messages/nats.ts::publishAll::other.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::jobs.created",
-      "site": "example.com/acme/conformance::src/messages/nats.ts::publishAll::nc.publish#0"
+      "site": "example.com/acme/conformance::src/messages/nats.ts::publishAll::nc.publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "nc.publish",
+          "at": "example.com/acme/conformance::src/messages/nats.ts::publishAll::nc.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::jobs.eu.created",
-      "site": "example.com/acme/conformance::src/messages/nats.ts::publishAll::nc.publish#1"
+      "site": "example.com/acme/conformance::src/messages/nats.ts::publishAll::nc.publish#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "nc.publish",
+          "at": "example.com/acme/conformance::src/messages/nats.ts::publishAll::nc.publish#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis",
-      "site": "example.com/acme/conformance::src/messages/redis.ts::appendDynamic::ioredis.xadd#0"
+      "site": "example.com/acme/conformance::src/messages/redis.ts::appendDynamic::ioredis.xadd#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "ioredis.xadd",
+          "at": "example.com/acme/conformance::src/messages/redis.ts::appendDynamic::ioredis.xadd#0"
+        }
+      ]
     },
     {
       "contract": "channel::redis::billing",
-      "site": "example.com/acme/conformance::src/messages/redis.ts::appendBilling::append#0"
+      "site": "example.com/acme/conformance::src/messages/redis.ts::appendBilling::append#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "append",
+          "at": "example.com/acme/conformance::src/messages/redis.ts::appendBilling::append#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::events.audit",
-      "site": "example.com/acme/conformance::src/messages/redis.ts::appendIoredis::named.xadd#0"
+      "site": "example.com/acme/conformance::src/messages/redis.ts::appendIoredis::named.xadd#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "named.xadd",
+          "at": "example.com/acme/conformance::src/messages/redis.ts::appendIoredis::named.xadd#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::orders",
-      "site": "example.com/acme/conformance::src/messages/redis.ts::appendIoredis::ioredis.xadd#0"
+      "site": "example.com/acme/conformance::src/messages/redis.ts::appendIoredis::ioredis.xadd#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "ioredis.xadd",
+          "at": "example.com/acme/conformance::src/messages/redis.ts::appendIoredis::ioredis.xadd#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::returns",
-      "site": "example.com/acme/conformance::src/messages/redis.ts::appendNodeRedis::other.xAdd#0"
+      "site": "example.com/acme/conformance::src/messages/redis.ts::appendNodeRedis::other.xAdd#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "other.xAdd",
+          "at": "example.com/acme/conformance::src/messages/redis.ts::appendNodeRedis::other.xAdd#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::shipments",
-      "site": "example.com/acme/conformance::src/messages/redis.ts::appendNodeRedis::client.xAdd#0"
+      "site": "example.com/acme/conformance::src/messages/redis.ts::appendNodeRedis::client.xAdd#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "client.xAdd",
+          "at": "example.com/acme/conformance::src/messages/redis.ts::appendNodeRedis::client.xAdd#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::audit",
-      "site": "example.com/acme/conformance::src/messages/sqs.ts::sendThroughNamespace::aws.SendMessageCommand#0"
+      "site": "example.com/acme/conformance::src/messages/sqs.ts::sendThroughNamespace::aws.SendMessageCommand#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "aws.SendMessageCommand",
+          "at": "example.com/acme/conformance::src/messages/sqs.ts::sendThroughNamespace::aws.SendMessageCommand#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::billing",
-      "site": "example.com/acme/conformance::src/messages/sqs.ts::enqueueBilling::enqueue#0"
+      "site": "example.com/acme/conformance::src/messages/sqs.ts::enqueueBilling::enqueue#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "enqueue",
+          "at": "example.com/acme/conformance::src/messages/sqs.ts::enqueueBilling::enqueue#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::jobs",
-      "site": "example.com/acme/conformance::src/messages/sqs.ts::sendJob::SendMessageCommand#0"
+      "site": "example.com/acme/conformance::src/messages/sqs.ts::sendJob::SendMessageCommand#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "SendMessageCommand",
+          "at": "example.com/acme/conformance::src/messages/sqs.ts::sendJob::SendMessageCommand#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::mail",
-      "site": "example.com/acme/conformance::src/messages/sqs.ts::sendJob::SendMessageCommand#1"
+      "site": "example.com/acme/conformance::src/messages/sqs.ts::sendJob::SendMessageCommand#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "SendMessageCommand",
+          "at": "example.com/acme/conformance::src/messages/sqs.ts::sendJob::SendMessageCommand#1"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "channel::bullmq",
       "site": "example.com/acme/conformance::src/messages/bullmq.ts::runJob",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "Worker",
+          "at": "example.com/acme/conformance::src/messages/bullmq.ts::startDynamic::Worker#0"
+        }
+      ]
     },
     {
       "contract": "channel::bullmq::jobs",
       "site": "example.com/acme/conformance::src/messages/bullmq.ts::runJob",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "Worker",
+          "at": "example.com/acme/conformance::src/messages/bullmq.ts::startJobs::Worker#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::bullmq::mail-eu",
       "site": "example.com/acme/conformance::src/messages/bullmq.ts::startMail.bullmq mail-eu",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "bull.Worker",
+          "at": "example.com/acme/conformance::src/messages/bullmq.ts::startMail::bull.Worker#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.created",
       "site": "example.com/acme/conformance::src/messages/consume.ts::consumeOrders.kafka orders.created orders.shipped",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/acme/conformance::src/messages/consume.ts::consumeOrders::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.shipped",
       "site": "example.com/acme/conformance::src/messages/consume.ts::consumeOrders.kafka orders.created orders.shipped",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/acme/conformance::src/messages/consume.ts::consumeOrders::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::refunds",
       "site": "example.com/acme/conformance::src/messages/consume.ts::consumeRefunds.kafka refunds",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "auditor.subscribe",
+          "at": "example.com/acme/conformance::src/messages/consume.ts::consumeRefunds::auditor.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::retries",
       "site": "example.com/acme/conformance::src/messages/consume.ts::listenRetries",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "listen",
+          "at": "example.com/acme/conformance::src/messages/consume.ts::listenRetries::listen#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::alerts",
       "site": "example.com/acme/conformance::src/messages/exchanges.ts::onAlert",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.consume",
+          "at": "example.com/acme/conformance::src/messages/exchanges.ts::listen::channel.consume#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::audit",
       "site": "example.com/acme/conformance::src/messages/exchanges.ts::onAudit",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.consume",
+          "at": "example.com/acme/conformance::src/messages/exchanges.ts::listen::channel.consume#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::shipments",
       "site": "example.com/acme/conformance::src/messages/exchanges.ts::onShipment",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.consume",
+          "at": "example.com/acme/conformance::src/messages/exchanges.ts::listen::channel.consume#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::invoices",
       "site": "example.com/acme/conformance::src/messages/handlers.ts::onPayment",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "confirming.consume",
+          "at": "example.com/acme/conformance::src/messages/queues.ts::work::confirming.consume#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::payments",
       "site": "example.com/acme/conformance::src/messages/handlers.ts::onPayment",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "payments.subscribe",
+          "at": "example.com/acme/conformance::src/messages/consume.ts::consumePayments::payments.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::jobs.audit.>",
       "site": "example.com/acme/conformance::src/messages/nats.ts::onAudit",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "nc.subscribe",
+          "at": "example.com/acme/conformance::src/messages/nats.ts::subscribeRest::nc.subscribe#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::jobs.*.created",
       "site": "example.com/acme/conformance::src/messages/nats.ts::subscribeMiddle",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "nc.subscribe",
+          "at": "example.com/acme/conformance::src/messages/nats.ts::subscribeMiddle::nc.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::jobs.created",
       "site": "example.com/acme/conformance::src/messages/nats.ts::subscribeMiddle",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "nc.subscribe",
+          "at": "example.com/acme/conformance::src/messages/nats.ts::subscribeMiddle::nc.subscribe#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::jobs.*",
       "site": "example.com/acme/conformance::src/messages/nats.ts::subscribeOne",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "nc.subscribe",
+          "at": "example.com/acme/conformance::src/messages/nats.ts::subscribeOne::nc.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::jobs.>",
       "site": "example.com/acme/conformance::src/messages/nats.ts::subscribeRest.nats jobs.>",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "nc.subscribe",
+          "at": "example.com/acme/conformance::src/messages/nats.ts::subscribeRest::nc.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::tasks",
       "site": "example.com/acme/conformance::src/messages/queues.ts::work.amqp tasks",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.consume",
+          "at": "example.com/acme/conformance::src/messages/queues.ts::work::channel.consume#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::reports",
       "site": "example.com/acme/conformance::src/messages/queues.ts::workReports",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.consume",
+          "at": "example.com/acme/conformance::src/messages/queues.ts::workReports::channel.consume#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::billing",
       "site": "example.com/acme/conformance::src/messages/redis.ts::readBilling",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "read",
+          "at": "example.com/acme/conformance::src/messages/redis.ts::readBilling::read#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::events.audit",
       "site": "example.com/acme/conformance::src/messages/redis.ts::readIoredis",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "ioredis.xreadgroup",
+          "at": "example.com/acme/conformance::src/messages/redis.ts::readIoredis::ioredis.xreadgroup#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::orders",
       "site": "example.com/acme/conformance::src/messages/redis.ts::readIoredis",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "ioredis.xreadgroup",
+          "at": "example.com/acme/conformance::src/messages/redis.ts::readIoredis::ioredis.xreadgroup#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::orders",
       "site": "example.com/acme/conformance::src/messages/redis.ts::readMany",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "other.xReadGroup",
+          "at": "example.com/acme/conformance::src/messages/redis.ts::readMany::other.xReadGroup#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::returns",
       "site": "example.com/acme/conformance::src/messages/redis.ts::readMany",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "other.xReadGroup",
+          "at": "example.com/acme/conformance::src/messages/redis.ts::readMany::other.xReadGroup#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::billing",
       "site": "example.com/acme/conformance::src/messages/redis.ts::readNamed",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "named.xreadgroup",
+          "at": "example.com/acme/conformance::src/messages/redis.ts::readNamed::named.xreadgroup#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::shipments",
       "site": "example.com/acme/conformance::src/messages/redis.ts::readNodeRedis",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "client.xReadGroup",
+          "at": "example.com/acme/conformance::src/messages/redis.ts::readNodeRedis::client.xReadGroup#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::mail",
       "site": "example.com/acme/conformance::src/messages/sqs.ts::consumeMail.sqs mail",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "Consumer.create",
+          "at": "example.com/acme/conformance::src/messages/sqs.ts::consumeMail::Consumer.create#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::audit",
       "site": "example.com/acme/conformance::src/messages/sqs.ts::onAudit",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "Consumer.create",
+          "at": "example.com/acme/conformance::src/messages/sqs.ts::consumeAudit::Consumer.create#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::billing",
       "site": "example.com/acme/conformance::src/messages/sqs.ts::receiveBilling",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "ReceiveMessageCommand",
+          "at": "example.com/acme/conformance::src/messages/sqs.ts::receiveBilling::ReceiveMessageCommand#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::jobs",
       "site": "example.com/acme/conformance::src/messages/sqs.ts::receiveJobs",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "ReceiveMessageCommand",
+          "at": "example.com/acme/conformance::src/messages/sqs.ts::receiveJobs::ReceiveMessageCommand#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "bindings": [

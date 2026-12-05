@@ -304,38 +304,101 @@
   "providers": [
     {
       "contract": "package::go::example.com/acme/web",
-      "site": "example.com/gopkg/web::go.mod"
+      "site": "example.com/gopkg/web::go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/acme/web",
+          "at": "example.com/gopkg/web::go.mod"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/acme/web/worker",
-      "site": "example.com/gopkg/web::worker/go.mod"
+      "site": "example.com/gopkg/web::worker/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/acme/web/worker",
+          "at": "example.com/gopkg/web::worker/go.mod"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "package::go::example.com/shared/kit",
       "site": "example.com/gopkg/web::go.mod::require::example.com/shared/kit",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "example.com/shared/kit",
+          "at": "example.com/gopkg/web::go.mod::require::example.com/shared/kit"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/shared/kit",
       "site": "example.com/gopkg/web::main.go::connect::api.NewClient#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/shared/kit",
+          "at": "example.com/gopkg/web::main.go::connect::api.NewClient#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/shared/kit",
       "site": "example.com/gopkg/web::main.go::welcome::k.Greet#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/shared/kit",
+          "at": "example.com/gopkg/web::main.go::welcome::k.Greet#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/shared/extras",
       "site": "example.com/gopkg/web::worker/go.mod::require::example.com/shared/extras",
-      "via": "path ../gopkg-lib/extras/go.mod"
+      "via": "path ../gopkg-lib/extras/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "example.com/shared/extras",
+          "at": "example.com/gopkg/web::worker/go.mod::require::example.com/shared/extras"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/shared/extras",
       "site": "example.com/gopkg/web::worker/worker.go::Run::extras.Boost#0",
-      "via": "path ../gopkg-lib/extras/go.mod"
+      "via": "path ../gopkg-lib/extras/go.mod",
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "example.com/shared/extras",
+          "at": "example.com/gopkg/web::worker/worker.go::Run::extras.Boost#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

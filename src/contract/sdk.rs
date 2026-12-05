@@ -1,7 +1,14 @@
-use super::{Found, Role, Site};
+use super::{Found, Pair, Role, Site};
 use crate::lang::{Part, Value, literal};
 use crate::resolve::{Code, Expand, Frame};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
+
+/// `found` with its statement mark, `sdk-call`: an SDK reader builds a side from a call, whatever
+/// arm of `Resource::use_level` it takes. `sdk` names the SDK.
+pub(crate) fn marked(mut found: Found, sdk: &str) -> Found {
+    found.marks.push(Pair::SdkCallTable.read(sdk, ""));
+    found
+}
 
 mod csharp;
 mod go;
@@ -275,29 +282,34 @@ pub(crate) fn extract<'a>(
                                 Some(name) => format!("{prefix}::{}::{name}", service.kind),
                                 None => format!("{prefix}::{}", service.kind),
                             };
-                            found.push(Found {
-                                identity: None,
-                                role: operation.role,
-                                site: if operation.role == Role::Consumer {
-                                    Site::Def {
-                                        path: at.into(),
-                                        name: code.files()[at].calls[index].scope.clone(),
-                                    }
-                                } else {
-                                    Site::Call {
-                                        path: at.into(),
-                                        index,
-                                    }
+                            found.push(marked(
+                                Found {
+                                    identity: None,
+                                    role: operation.role,
+                                    site: if operation.role == Role::Consumer {
+                                        Site::Def {
+                                            path: at.into(),
+                                            name: code.files()[at].calls[index].scope.clone(),
+                                        }
+                                    } else {
+                                        Site::Call {
+                                            path: at.into(),
+                                            index,
+                                        }
+                                    },
+                                    contract: Some(contract),
+                                    via: name.env.map(|v| format!("env:{v}")),
+                                    method: Some(operation.method.into()),
+                                    fragments: Vec::new(),
+                                    shape: None,
+                                    lead: None,
+                                    cap: None,
+                                    client: None,
+                                    marks: Vec::new(),
+                                    registered: None,
                                 },
-                                contract: Some(contract),
-                                via: name.env.map(|v| format!("env:{v}")),
-                                method: Some(operation.method.into()),
-                                fragments: Vec::new(),
-                                shape: None,
-                                lead: None,
-                                cap: None,
-                                client: None,
-                            });
+                                "aws",
+                            ));
                         }
                     }
                 };

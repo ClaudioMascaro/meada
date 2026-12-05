@@ -9,11 +9,29 @@
   "providers": [
     {
       "contract": "alert::service::app",
-      "site": "example.com/acme/monitors::main.tf::datadog_monitor.app"
+      "site": "example.com/acme/monitors::main.tf::datadog_monitor.app",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "[app] health check failing",
+          "at": "main.tf:1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::support::team-b",
-      "site": "example.com/acme/monitors::main.tf::datadog_monitor.app"
+      "site": "example.com/acme/monitors::main.tf::datadog_monitor.app",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "[app] health check failing",
+          "at": "main.tf:1"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

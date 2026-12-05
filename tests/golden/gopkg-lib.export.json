@@ -198,11 +198,29 @@
   "providers": [
     {
       "contract": "package::go::example.com/shared/extras",
-      "site": "example.com/gopkg/lib::extras/go.mod"
+      "site": "example.com/gopkg/lib::extras/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/shared/extras",
+          "at": "example.com/gopkg/lib::extras/go.mod"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/shared/kit",
-      "site": "example.com/gopkg/lib::go.mod"
+      "site": "example.com/gopkg/lib::go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/shared/kit",
+          "at": "example.com/gopkg/lib::go.mod"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

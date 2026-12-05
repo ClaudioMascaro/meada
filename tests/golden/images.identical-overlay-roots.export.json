@@ -10,7 +10,16 @@
     {
       "contract": "image::ghcr.io/independent/root-review",
       "site": "independent.invalid/azure/roots::.github/workflows/image.yml::jobs.build.steps[0]",
-      "at": ".github/workflows/image.yml#jobs.build.steps[0].with.tags"
+      "at": ".github/workflows/image.yml#jobs.build.steps[0].with.tags",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "literal",
+          "detail": "ghcr.io/independent/root-review",
+          "at": ".github/workflows/image.yml#jobs.build.steps[0].with.tags"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
@@ -18,13 +27,31 @@
       "contract": "image::ghcr.io/independent/root-review",
       "site": "independent.invalid/azure/roots::base/pod.yaml::Pod/common",
       "via": null,
-      "root": "overlays/left"
+      "root": "overlays/left",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "literal",
+          "detail": "ghcr.io/independent/root-review",
+          "at": "independent.invalid/azure/roots::base/pod.yaml::Pod/common"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "image::ghcr.io/independent/root-review",
       "site": "independent.invalid/azure/roots::base/pod.yaml::Pod/common",
       "via": null,
-      "root": "overlays/right"
+      "root": "overlays/right",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "literal",
+          "detail": "ghcr.io/independent/root-review",
+          "at": "independent.invalid/azure/roots::base/pod.yaml::Pod/common"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "iac_nodes": [

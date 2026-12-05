@@ -111,15 +111,42 @@
   "providers": [
     {
       "contract": "package::maven::example:kit",
-      "site": "example.com/jvm/gradle::build.gradle.kts"
+      "site": "example.com/jvm/gradle::build.gradle.kts",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example:kit",
+          "at": "example.com/jvm/gradle::build.gradle.kts"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:nested",
-      "site": "example.com/jvm/gradle::extras/nested/build.gradle.kts"
+      "site": "example.com/jvm/gradle::extras/nested/build.gradle.kts",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example:nested",
+          "at": "example.com/jvm/gradle::extras/nested/build.gradle.kts"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:tools",
-      "site": "example.com/jvm/gradle::tools/build.gradle"
+      "site": "example.com/jvm/gradle::tools/build.gradle",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example:tools",
+          "at": "example.com/jvm/gradle::tools/build.gradle"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

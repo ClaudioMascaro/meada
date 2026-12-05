@@ -326,72 +326,196 @@
     {
       "contract": null,
       "site": "example.com/acme/web::src/unlinked.ts::anyMethod::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/web::src/unlinked.ts::anyMethod::fetch#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/web::src/unlinked.ts::dynamic::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/web::src/unlinked.ts::dynamic::fetch#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/invoices",
       "site": "example.com/acme/web::src/unlinked.ts::invoices::fetch#0",
-      "via": "env:BILLING_URL"
+      "via": "env:BILLING_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/web::src/unlinked.ts::invoices::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/users",
       "site": "example.com/acme/web::src/unlinked.ts::local::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/web::src/unlinked.ts::local::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/assets/logo.png",
       "site": "example.com/acme/web::src/unlinked.ts::logo::fetch#0",
-      "via": "host:cdn.example.com"
+      "via": "host:cdn.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/web::src/unlinked.ts::logo::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/teams",
       "site": "example.com/acme/web::src/unlinked.ts::missingRoute::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/web::src/unlinked.ts::missingRoute::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/users",
       "site": "example.com/acme/web::src/unlinked.ts::other::fetch#0",
-      "via": "env:OTHER_URL"
+      "via": "env:OTHER_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/web::src/unlinked.ts::other::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/users",
       "site": "example.com/acme/web::src/users.ts::createUser::fetch#0",
-      "via": "env:NEXT_PUBLIC_API_URL"
+      "via": "env:NEXT_PUBLIC_API_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/web::src/users.ts::createUser::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/users/{}",
       "site": "example.com/acme/web::src/users.ts::getUser::fetch#0",
-      "via": "env:API_URL"
+      "via": "env:API_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/web::src/users.ts::getUser::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/health",
       "site": "example.com/acme/web::src/users.ts::health::fetch#0",
-      "via": "env:API_URL"
+      "via": "env:API_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/web::src/users.ts::health::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/health",
       "site": "example.com/acme/web::src/users.ts::health::fetch#1",
-      "via": "env:API_URL"
+      "via": "env:API_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/web::src/users.ts::health::fetch#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/users",
       "site": "example.com/acme/web::src/users.ts::listUsers::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/web::src/users.ts::listUsers::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/api/users/{}",
       "site": "example.com/acme/web::src/users.ts::removeUser::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/web::src/users.ts::removeUser::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/reports/{}",
       "site": "example.com/acme/web::src/users.ts::report::fetch#0",
-      "via": "env:API_URL"
+      "via": "env:API_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/web::src/users.ts::report::fetch#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "links": [

@@ -2092,177 +2092,463 @@
     {
       "contract": "channel::servicebus::unaffected-csharp",
       "site": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralQueue()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralQueue()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralSub()",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralSub()"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralTopic()",
-      "via": "env:SUB"
+      "via": "env:SUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralTopic()"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::Worker.cs::EnvWorker.Queue()",
-      "via": "env:QUEUE"
+      "via": "env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.Queue()"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::Worker.cs::EnvWorker.Receive()",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.Receive()"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::Worker.cs::EnvWorker.Unread()",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.cs::EnvWorker.Unread()"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::unaffected-java",
       "site": "local/azure-sdk-env::Worker.java::EnvWorker.literalQueue()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.literalQueue()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::Worker.java::EnvWorker.literalSub()",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.literalSub()"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::Worker.java::EnvWorker.literalTopic()",
-      "via": "env:SUB"
+      "via": "env:SUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.literalTopic()"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::Worker.java::EnvWorker.queue()",
-      "via": "env:QUEUE"
+      "via": "env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.queue()"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::Worker.java::EnvWorker.receive()",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.receive()"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::Worker.java::EnvWorker.unread()",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::Worker.java::EnvWorker.unread()"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::unaffected-go",
       "site": "local/azure-sdk-env::worker.go::literalQueue",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.go::literalQueue"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.go::literalSub",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.go::literalSub"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.go::literalTopic",
-      "via": "env:SUB"
+      "via": "env:SUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.go::literalTopic"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.go::queue",
-      "via": "env:QUEUE"
+      "via": "env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.go::queue"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.go::receive",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.go::receive"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.go::unread",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.go::unread"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::unaffected-javascript",
       "site": "local/azure-sdk-env::worker.js::literalQueue",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::literalQueue"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.js::literalSub",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::literalSub"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.js::literalTopic",
-      "via": "env:SUB"
+      "via": "env:SUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::literalTopic"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.js::mutablePair",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::mutablePair"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.js::queue",
-      "via": "env:QUEUE"
+      "via": "env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::queue"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.js::receive",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::receive"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.js::unread",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.js::unread"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::unaffected-python",
       "site": "local/azure-sdk-env::worker.py::literal_queue",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.py::literal_queue"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.py::literal_sub",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.py::literal_sub"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.py::literal_topic",
-      "via": "env:SUB"
+      "via": "env:SUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.py::literal_topic"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.py::queue",
-      "via": "env:QUEUE"
+      "via": "env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.py::queue"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.py::receive",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.py::receive"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.py::unread",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.py::unread"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.ts::invalidName",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.ts::invalidName"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::unaffected-typescript",
       "site": "local/azure-sdk-env::worker.ts::literalQueue",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.ts::literalQueue"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.ts::queue",
-      "via": "env:QUEUE"
+      "via": "env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.ts::queue"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-env::worker.ts::receive",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-env::worker.ts::receive"
+        }
+      ]
     }
   ],
   "communities": [

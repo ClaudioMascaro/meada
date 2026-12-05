@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use crate::config;
-use crate::contract::{ContractKind, Found, Level, Link};
+use crate::contract::{ContractKind, Found, Level, Link, Pair};
 use crate::index::{Consumer, Export, Indexed, Provider};
 use crate::msg::Msg;
 use crate::resolve::Code;
@@ -208,10 +208,12 @@ impl ContractKind for Resource {
         for resource in &repo.config.resources {
             let contract = contract(resource);
             for site in sites(repo, export, resource) {
+                let read = Pair::ResourceDeclarationLiteral.read(&resource.id, &site);
                 if resource.role.writes() {
                     export.providers.push(Provider {
                         contract: contract.clone(),
                         site: site.clone(),
+                        marks: vec![read.clone()],
                         ..Provider::default()
                     });
                 }
@@ -229,6 +231,7 @@ impl ContractKind for Resource {
                         lead: None,
                         cap: None,
                         client: None,
+                        marks: vec![read],
                     });
                 }
             }

@@ -4440,196 +4440,550 @@
     {
       "contract": "channel::pubsub",
       "site": "local/gcp-sdk-controls::Control.cs::Control.EnvSend()::client.PublishAsync#0",
-      "via": "env:TOPIC_CSHARP"
+      "via": "env:TOPIC_CSHARP",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::Control.cs::Control.EnvSend()::client.PublishAsync#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
       "site": "local/gcp-sdk-controls::Control.java::Control.envSend()::client.publish#0",
-      "via": "env:TOPIC_JAVA"
+      "via": "env:TOPIC_JAVA",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::Control.java::Control.envSend()::client.publish#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
       "site": "local/gcp-sdk-controls::control.go::envSend::(call_expression).Publish#0",
-      "via": "env:TOPIC_GO"
+      "via": "env:TOPIC_GO",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.go::envSend::(call_expression).Publish#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
       "site": "local/gcp-sdk-controls::control.js::envSend::(call_expression).publishMessage#0",
-      "via": "env:TOPIC_JS"
+      "via": "env:TOPIC_JS",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.js::envSend::(call_expression).publishMessage#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
       "site": "local/gcp-sdk-controls::control.py::env_send::publisher.publish#0",
-      "via": "env:TOPIC_PYTHON"
+      "via": "env:TOPIC_PYTHON",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.py::env_send::publisher.publish#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
       "site": "local/gcp-sdk-controls::control.ts::envSend::(call_expression).publishMessage#0",
-      "via": "env:TOPIC_TS"
+      "via": "env:TOPIC_TS",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.ts::envSend::(call_expression).publishMessage#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub::factory-csharp-a",
-      "site": "local/gcp-sdk-controls::Control.cs::Control.First()::client.PublishAsync#0"
+      "site": "local/gcp-sdk-controls::Control.cs::Control.First()::client.PublishAsync#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::Control.cs::Control.First()::client.PublishAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::factory-csharp-b",
-      "site": "local/gcp-sdk-controls::Control.cs::Control.Second()::client.PublishAsync#0"
+      "site": "local/gcp-sdk-controls::Control.cs::Control.Second()::client.PublishAsync#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::Control.cs::Control.Second()::client.PublishAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::factory-go-a",
-      "site": "local/gcp-sdk-controls::control.go::first::client.Publish#0"
+      "site": "local/gcp-sdk-controls::control.go::first::client.Publish#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.go::first::client.Publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::factory-go-b",
-      "site": "local/gcp-sdk-controls::control.go::second::client.Publish#0"
+      "site": "local/gcp-sdk-controls::control.go::second::client.Publish#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.go::second::client.Publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::factory-java-a",
-      "site": "local/gcp-sdk-controls::Control.java::Control.first()::client.publish#0"
+      "site": "local/gcp-sdk-controls::Control.java::Control.first()::client.publish#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::Control.java::Control.first()::client.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::factory-java-b",
-      "site": "local/gcp-sdk-controls::Control.java::Control.second()::client.publish#0"
+      "site": "local/gcp-sdk-controls::Control.java::Control.second()::client.publish#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::Control.java::Control.second()::client.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::factory-js-a",
-      "site": "local/gcp-sdk-controls::control.js::first::a.publishMessage#0"
+      "site": "local/gcp-sdk-controls::control.js::first::a.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.js::first::a.publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::factory-js-b",
-      "site": "local/gcp-sdk-controls::control.js::second::b.publishMessage#0"
+      "site": "local/gcp-sdk-controls::control.js::second::b.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.js::second::b.publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::factory-ts-a",
-      "site": "local/gcp-sdk-controls::control.ts::first::a.publishMessage#0"
+      "site": "local/gcp-sdk-controls::control.ts::first::a.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.ts::first::a.publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::factory-ts-b",
-      "site": "local/gcp-sdk-controls::control.ts::second::b.publishMessage#0"
+      "site": "local/gcp-sdk-controls::control.ts::second::b.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.ts::second::b.publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::inline-js",
-      "site": "local/gcp-sdk-controls::control.js::inline::(call_expression).publishMessage#0"
+      "site": "local/gcp-sdk-controls::control.js::inline::(call_expression).publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.js::inline::(call_expression).publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::inline-ts",
-      "site": "local/gcp-sdk-controls::control.ts::inline::(call_expression).publishMessage#0"
+      "site": "local/gcp-sdk-controls::control.ts::inline::(call_expression).publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.ts::inline::(call_expression).publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::structured-js-a",
-      "site": "local/gcp-sdk-controls::control.js::firstStructured::structuredA.publishMessage#0"
+      "site": "local/gcp-sdk-controls::control.js::firstStructured::structuredA.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.js::firstStructured::structuredA.publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::structured-js-b",
-      "site": "local/gcp-sdk-controls::control.js::secondStructured::structuredB.publishMessage#0"
+      "site": "local/gcp-sdk-controls::control.js::secondStructured::structuredB.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.js::secondStructured::structuredB.publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::structured-ts-a",
-      "site": "local/gcp-sdk-controls::control.ts::firstStructured::structuredA.publishMessage#0"
+      "site": "local/gcp-sdk-controls::control.ts::firstStructured::structuredA.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.ts::firstStructured::structuredA.publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::structured-ts-b",
-      "site": "local/gcp-sdk-controls::control.ts::secondStructured::structuredB.publishMessage#0"
+      "site": "local/gcp-sdk-controls::control.ts::secondStructured::structuredB.publishMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.ts::secondStructured::structuredB.publishMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcs::factory-python-a",
-      "site": "local/gcp-sdk-controls::control.py::first::a.upload_from_string#0"
+      "site": "local/gcp-sdk-controls::control.py::first::a.upload_from_string#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.py::first::a.upload_from_string#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcs::factory-python-b",
-      "site": "local/gcp-sdk-controls::control.py::second::b.upload_from_string#0"
+      "site": "local/gcp-sdk-controls::control.py::second::b.upload_from_string#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.py::second::b.upload_from_string#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "resource::gcs",
       "site": "local/gcp-sdk-controls::Control.cs::Control.EnvBucket()::client.DownloadObject#0",
-      "via": "env:BUCKET_CSHARP"
+      "via": "env:BUCKET_CSHARP",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::Control.cs::Control.EnvBucket()::client.DownloadObject#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
       "site": "local/gcp-sdk-controls::Control.cs::Control.EnvReceive()",
-      "via": "env:SUB_CSHARP"
+      "via": "env:SUB_CSHARP",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::Control.cs::Control.EnvReceive()"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-controls::Control.cs::Control.EnvSecret()::client.AccessSecretVersion#0",
-      "via": "env:SECRET_CSHARP"
+      "via": "env:SECRET_CSHARP",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::Control.cs::Control.EnvSecret()::client.AccessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcs",
       "site": "local/gcp-sdk-controls::Control.java::Control.envBucket()::client.readAllBytes#0",
-      "via": "env:BUCKET_JAVA"
+      "via": "env:BUCKET_JAVA",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::Control.java::Control.envBucket()::client.readAllBytes#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
       "site": "local/gcp-sdk-controls::Control.java::Control.envReceive()",
-      "via": "env:SUB_JAVA"
+      "via": "env:SUB_JAVA",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::Control.java::Control.envReceive()"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-controls::Control.java::Control.envSecret()::client.accessSecretVersion#0",
-      "via": "env:SECRET_JAVA"
+      "via": "env:SECRET_JAVA",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::Control.java::Control.envSecret()::client.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcs",
       "site": "local/gcp-sdk-controls::control.go::envBucket::(call_expression).NewReader#0",
-      "via": "env:BUCKET_GO"
+      "via": "env:BUCKET_GO",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.go::envBucket::(call_expression).NewReader#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
       "site": "local/gcp-sdk-controls::control.go::envReceive",
-      "via": "env:SUB_GO"
+      "via": "env:SUB_GO",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.go::envReceive"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-controls::control.go::envSecret::client.AccessSecretVersion#0",
-      "via": "env:SECRET_GO"
+      "via": "env:SECRET_GO",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.go::envSecret::client.AccessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcs",
       "site": "local/gcp-sdk-controls::control.js::envBucket::(call_expression).download#0",
-      "via": "env:BUCKET_JS"
+      "via": "env:BUCKET_JS",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.js::envBucket::(call_expression).download#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
       "site": "local/gcp-sdk-controls::control.js::envReceive",
-      "via": "env:SUB_JS"
+      "via": "env:SUB_JS",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.js::envReceive"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-controls::control.js::envSecret::secrets.accessSecretVersion#0",
-      "via": "env:SECRET_JS"
+      "via": "env:SECRET_JS",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.js::envSecret::secrets.accessSecretVersion#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcs",
       "site": "local/gcp-sdk-controls::control.py::env_bucket::(call).download_as_bytes#0",
-      "via": "env:BUCKET_PYTHON"
+      "via": "env:BUCKET_PYTHON",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.py::env_bucket::(call).download_as_bytes#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
       "site": "local/gcp-sdk-controls::control.py::env_receive",
-      "via": "env:SUB_PYTHON"
+      "via": "env:SUB_PYTHON",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.py::env_receive"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-controls::control.py::env_secret::secrets.access_secret_version#0",
-      "via": "env:SECRET_PYTHON"
+      "via": "env:SECRET_PYTHON",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.py::env_secret::secrets.access_secret_version#0"
+        }
+      ]
     },
     {
       "contract": "resource::gcs",
       "site": "local/gcp-sdk-controls::control.ts::envBucket::(call_expression).download#0",
-      "via": "env:BUCKET_TS"
+      "via": "env:BUCKET_TS",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.ts::envBucket::(call_expression).download#0"
+        }
+      ]
     },
     {
       "contract": "channel::pubsub",
       "site": "local/gcp-sdk-controls::control.ts::envReceive",
-      "via": "env:SUB_TS"
+      "via": "env:SUB_TS",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.ts::envReceive"
+        }
+      ]
     },
     {
       "contract": "resource::gcpsecretmanager",
       "site": "local/gcp-sdk-controls::control.ts::envSecret::secrets.accessSecretVersion#0",
-      "via": "env:SECRET_TS"
+      "via": "env:SECRET_TS",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-controls::control.ts::envSecret::secrets.accessSecretVersion#0"
+        }
+      ]
     }
   ],
   "communities": [

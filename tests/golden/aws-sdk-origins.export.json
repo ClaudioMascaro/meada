@@ -1397,27 +1397,81 @@
   "providers": [
     {
       "contract": "channel::sns::positive",
-      "site": "local/aws-sdk-origins::Origins.cs::Origins.Positive()::client.PublishAsync#0"
+      "site": "local/aws-sdk-origins::Origins.cs::Origins.Positive()::client.PublishAsync#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-origins::Origins.cs::Origins.Positive()::client.PublishAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sns::positive",
-      "site": "local/aws-sdk-origins::Origins.java::Origins.positive()::client.publish#0"
+      "site": "local/aws-sdk-origins::Origins.java::Origins.positive()::client.publish#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-origins::Origins.java::Origins.positive()::client.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sns::positive",
-      "site": "local/aws-sdk-origins::origins.go::positive::client.Publish#0"
+      "site": "local/aws-sdk-origins::origins.go::positive::client.Publish#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-origins::origins.go::positive::client.Publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::declared",
-      "site": "local/aws-sdk-origins::Origins.cs::Origins.Declared(IAmazonSQS)::client.SendMessageAsync#0"
+      "site": "local/aws-sdk-origins::Origins.cs::Origins.Declared(IAmazonSQS)::client.SendMessageAsync#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-origins::Origins.cs::Origins.Declared(IAmazonSQS)::client.SendMessageAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::declared",
-      "site": "local/aws-sdk-origins::Origins.java::Origins.declared(SqsClient)::client.sendMessage#0"
+      "site": "local/aws-sdk-origins::Origins.java::Origins.declared(SqsClient)::client.sendMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-origins::Origins.java::Origins.declared(SqsClient)::client.sendMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::declared",
-      "site": "local/aws-sdk-origins::origins.go::declared::client.SendMessage#0"
+      "site": "local/aws-sdk-origins::origins.go::declared::client.SendMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-origins::origins.go::declared::client.SendMessage#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

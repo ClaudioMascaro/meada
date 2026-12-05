@@ -5407,414 +5407,1226 @@
   "providers": [
     {
       "contract": "channel::amqp::j.repo",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Billing.java::example.channels.Billing.repoType(JOrder)::rabbit.convertAndSend#0"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Billing.java::example.channels.Billing.repoType(JOrder)::rabbit.convertAndSend#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "rabbit.convertAndSend",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Billing.java::example.channels.Billing.repoType(JOrder)::rabbit.convertAndSend#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::refunds",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Billing.java::example.channels.Billing.refund(String)::rabbit.convertAndSend#0"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Billing.java::example.channels.Billing.refund(String)::rabbit.convertAndSend#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "rabbit.convertAndSend",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Billing.java::example.channels.Billing.refund(String)::rabbit.convertAndSend#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::jms::notifications",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Delivery.java::example.channels.Delivery.notifyCustomer(String)::jms.convertAndSend#0"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Delivery.java::example.channels.Delivery.notifyCustomer(String)::jms.convertAndSend#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "jms.convertAndSend",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Delivery.java::example.channels.Delivery.notifyCustomer(String)::jms.convertAndSend#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Sales.java::example.channels.Sales.dynamic(String)::kafka.send#0"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Sales.java::example.channels.Sales.dynamic(String)::kafka.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "kafka.send",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Sales.java::example.channels.Sales.dynamic(String)::kafka.send#0"
+        }
+      ]
     },
     {
       "contract": "channel::kafka::orders.created",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Sales.java::example.channels.Sales.created(String)::kafka.send#0"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Sales.java::example.channels.Sales.created(String)::kafka.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "kafka.send",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Sales.java::example.channels.Sales.created(String)::kafka.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.paid",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Sales.java::example.channels.Sales.paid(String)::kafka.send#0"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Sales.java::example.channels.Sales.paid(String)::kafka.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "kafka.send",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Sales.java::example.channels.Sales.paid(String)::kafka.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::delivery.eu.tracked",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Delivery.java::example.channels.Delivery.track(String)::nats.publish#0"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Delivery.java::example.channels.Delivery.track(String)::nats.publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "nats.publish",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Delivery.java::example.channels.Delivery.track(String)::nats.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::audits",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Streams.java::example.channels.Streams.record(String)::lettuce.xadd#0"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Streams.java::example.channels.Streams.record(String)::lettuce.xadd#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "lettuce.xadd",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Streams.java::example.channels.Streams.record(String)::lettuce.xadd#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::events",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Streams.java::example.channels.Streams.record(String)::jedis.xadd#0"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Streams.java::example.channels.Streams.record(String)::jedis.xadd#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "jedis.xadd",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Streams.java::example.channels.Streams.record(String)::jedis.xadd#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::shipments",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Delivery.java::example.channels.Delivery.ship(String)::sqs.sendMessage#0"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Delivery.java::example.channels.Delivery.ship(String)::sqs.sendMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Delivery.java::example.channels.Delivery.ship(String)::sqs.sendMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/api/orders/any",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.any()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.any()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController::RequestMapping#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/shadow/ok",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/shadow/Shadowed.java::example.web.shadow.Shadowed.ok()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/shadow/Shadowed.java::example.web.shadow.Shadowed.ok()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/shadow/Shadowed.java::example.web.shadow.Shadowed::RequestMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/wildshadow/ok",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/shadow/Wild.java::example.web.shadow.Wild.ok()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/shadow/Wild.java::example.web.shadow.Wild.ok()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/shadow/Wild.java::example.web.shadow.Wild::RequestMapping#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/api/orders/{}",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.remove()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.remove()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController::DeleteMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/items/{}",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items.remove()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items.remove()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "jax-rs",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items::DELETE#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/v1/pages/nested",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/PageController.java::example.web.PageController.nested()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/PageController.java::example.web.PageController.nested()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/PageController.java::example.web.PageController::RequestMapping#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/wild/static",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/Wildcard.java::example.web.Wildcard.removed()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/Wildcard.java::example.web.Wildcard.removed()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/Wildcard.java::example.web.Wildcard::RequestMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/jakarta/{}",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Jakarta.java::example.web.jaxrs.Jakarta.get()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Jakarta.java::example.web.jaxrs.Jakarta.get()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "jax-rs",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Jakarta.java::example.web.jaxrs.Jakarta::GET#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.list()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.list()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController::GetMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders/multi",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.several()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.several()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController::RequestMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders/{}",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.get(String)"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.get(String)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController::GetMapping#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/app/alive",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/App.java::example.web.jaxrs.Ping.alive()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/App.java::example.web.jaxrs.Ping.alive()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "jax-rs",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/App.java::example.web.jaxrs.Ping::GET#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/inner/echo",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/PageController.java::example.web.PageController.Inner.echo()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/PageController.java::example.web.PageController.Inner.echo()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/PageController.java::example.web.PageController.Inner::GetMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/items",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items.list()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items.list()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "jax-rs",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items::GET#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/items/{}",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items.get(String)"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items.get(String)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "jax-rs",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items::GET#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/known",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/Plain.java::example.web.Unreadable.known()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/Plain.java::example.web.Unreadable.known()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/Plain.java::example.web.Unreadable::GetMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/s",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/QualifiedController.java::example.web.QualifiedController.s()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/QualifiedController.java::example.web.QualifiedController.s()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/QualifiedController.java::example.web.QualifiedController::org.springframework.web.bind.annotation.GetMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v1/pages/{}",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/PageController.java::example.web.PageController.page()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/PageController.java::example.web.PageController.page()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/PageController.java::example.web.PageController::GetMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/wild/card",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/Wildcard.java::example.web.Wildcard.card()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/Wildcard.java::example.web.Wildcard.card()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/Wildcard.java::example.web.Wildcard::GetMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/api/orders/multi",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.several()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.several()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController::RequestMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/items",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items.probe()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items.probe()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "jax-rs",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items::HEAD#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::OPTIONS::/items",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items.options()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items.options()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "jax-rs",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items::OPTIONS#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/api/orders/{}/flag",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.flag()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.flag()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController::PatchMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/items/{}/flag",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items.flag()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items.flag()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "jax-rs",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items::PATCH#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/jakarta",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Jakarta.java::example.web.jaxrs.Jakarta.create()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Jakarta.java::example.web.jaxrs.Jakarta.create()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "jax-rs",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Jakarta.java::example.web.jaxrs.Jakarta::POST#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/orders/new",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.create()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.create()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController::PostMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/orders/single",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.single()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.single()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController::RequestMapping#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/hidden",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/shadow/Hidden.java::example.web.jaxrs.shadow.Hidden.visible()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/shadow/Hidden.java::example.web.jaxrs.shadow.Hidden.visible()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "jax-rs",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/shadow/Hidden.java::example.web.jaxrs.shadow.Hidden::POST#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/items/new",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items.create()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items.create()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "jax-rs",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items::POST#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/api/orders/by-ref/{}",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.replace()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.replace()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController::PutMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/api/orders/{}",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.replace()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController.replace()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/OrderController.java::example.web.OrderController::PutMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/items/{}",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items.replace()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items.replace()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "jax-rs",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/jaxrs/Items.java::example.web.jaxrs.Items::PUT#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/v1/pages",
-      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/PageController.java::example.web.PageController.store()"
+      "site": "example.com/acme/conformance::maven/api/src/main/java/example/web/PageController.java::example.web.PageController.store()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/web/PageController.java::example.web.PageController::RequestMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:api",
-      "site": "example.com/acme/conformance::maven/api/pom.xml"
+      "site": "example.com/acme/conformance::maven/api/pom.xml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example:api",
+          "at": "example.com/acme/conformance::maven/api/pom.xml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:conformance",
-      "site": "example.com/acme/conformance::gradle/build.gradle"
+      "site": "example.com/acme/conformance::gradle/build.gradle",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example:conformance",
+          "at": "example.com/acme/conformance::gradle/build.gradle"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:conformance",
-      "site": "example.com/acme/conformance::maven/pom.xml"
+      "site": "example.com/acme/conformance::maven/pom.xml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example:conformance",
+          "at": "example.com/acme/conformance::maven/pom.xml"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "package::maven::example:api",
       "site": "example.com/acme/conformance::gradle/build.gradle::compileOnly::example:api",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "example:api",
+          "at": "example.com/acme/conformance::gradle/build.gradle::compileOnly::example:api"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:api",
       "site": "example.com/acme/conformance::gradle/build.gradle::implementation::example:api",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "example:api",
+          "at": "example.com/acme/conformance::gradle/build.gradle::implementation::example:api"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:api",
       "site": "example.com/acme/conformance::gradle/build.gradle::runtimeOnly::example:api",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "example:api",
+          "at": "example.com/acme/conformance::gradle/build.gradle::runtimeOnly::example:api"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::invoices",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Billing.java::example.channels.Billing.onInvoice(String)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "RabbitListener",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Billing.java::example.channels.Billing::RabbitListener#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::audit",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Billing.java::example.channels.Billing.onRefund(String)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "RabbitListener",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Billing.java::example.channels.Billing::RabbitListener#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::refunds",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Billing.java::example.channels.Billing.onRefund(String)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "RabbitListener",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Billing.java::example.channels.Billing::RabbitListener#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::j.repo",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Billing.java::example.channels.Billing.onRepo(JOrder)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "RabbitListener",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Billing.java::example.channels.Billing::RabbitListener#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::jms::notifications",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Delivery.java::example.channels.Delivery.onNotification(String)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "JmsListener",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Delivery.java::example.channels.Delivery::JmsListener#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::shipments",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Delivery.java::example.channels.Delivery.shipments()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Delivery.java::example.channels.Delivery.shipments()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::delivery.*.tracked",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Delivery.java::example.channels.Delivery.watch(Dispatcher)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "dispatcher.subscribe",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Delivery.java::example.channels.Delivery.watch(Dispatcher)::dispatcher.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Sales.java::example.channels.Sales.onMissing(String)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "KafkaListener",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Sales.java::example.channels.Sales::KafkaListener#1"
+        }
+      ]
     },
     {
       "contract": "channel::kafka::orders.created",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Sales.java::example.channels.Sales.onSale(String)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "KafkaListener",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Sales.java::example.channels.Sales::KafkaListener#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.paid",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Sales.java::example.channels.Sales.onSale(String)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "KafkaListener",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Sales.java::example.channels.Sales::KafkaListener#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::audits",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Streams.java::example.channels.Streams.consume()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "lettuce.xreadgroup",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Streams.java::example.channels.Streams.consume()::lettuce.xreadgroup#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::events",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Streams.java::example.channels.Streams.consume()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "jedis.xreadGroup",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Streams.java::example.channels.Streams.consume()::jedis.xreadGroup#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Assigned.java::example.clients.Assigned.send()::rest.getForObject#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.getForObject",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Assigned.java::example.clients.Assigned.send()::rest.getForObject#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/api/client",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Bases.java::example.clients.Bases.client()::(method_invocation).uri#0",
-      "via": "host:example.org"
+      "via": "host:example.org",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(method_invocation).uri",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Bases.java::example.clients.Bases.client()::(method_invocation).uri#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/local",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Bases.java::example.clients.Bases.local()::rest.getForObject#0",
-      "via": "env:WEB_URL"
+      "via": "env:WEB_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.getForObject",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Bases.java::example.clients.Bases.local()::rest.getForObject#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/a",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Injected.java::example.clients.Injected.send()::rest.getForObject#0",
-      "via": "host:literal.example.com"
+      "via": "host:literal.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.getForObject",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Injected.java::example.clients.Injected.send()::rest.getForObject#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/b",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Injected.java::example.clients.Injected.send()::rest.getForObject#1",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.getForObject",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Injected.java::example.clients.Injected.send()::rest.getForObject#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/c",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Injected.java::example.clients.Injected.send()::rest.getForObject#2",
-      "via": "env:BILLING_URL"
+      "via": "env:BILLING_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.getForObject",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Injected.java::example.clients.Injected.send()::rest.getForObject#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/orders/new",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Jdk.java::example.clients.Jdk.create()::(method_invocation).build#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(method_invocation).build",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Jdk.java::example.clients.Jdk.create()::(method_invocation).build#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Jdk.java::example.clients.Jdk.list()::(method_invocation).build#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(method_invocation).build",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Jdk.java::example.clients.Jdk.list()::(method_invocation).build#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/api/orders/1",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Jdk.java::example.clients.Jdk.replace()::(method_invocation).build#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(method_invocation).build",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Jdk.java::example.clients.Jdk.replace()::(method_invocation).build#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Ok.java::example.clients.Ok.list()::(method_invocation).build#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(method_invocation).build",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Ok.java::example.clients.Ok.list()::(method_invocation).build#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/api/orders/1",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Ok.java::example.clients.Ok.remove()::(method_invocation).build#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(method_invocation).build",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Ok.java::example.clients.Ok.remove()::(method_invocation).build#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/OwnEnum.java::example.clients.OwnEnum.get()::rest.exchange#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.exchange",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/OwnEnum.java::example.clients.OwnEnum.get()::rest.exchange#0"
+        }
+      ]
     },
     {
       "contract": "http::PATCH::/orders/1/flag",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Reactive.java::example.clients.Reactive.flag()::(method_invocation).uri#0",
-      "via": "host:built.example.com"
+      "via": "host:built.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(method_invocation).uri",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Reactive.java::example.clients.Reactive.flag()::(method_invocation).uri#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders/{}",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Reactive.java::example.clients.Reactive.get()::(method_invocation).uri#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(method_invocation).uri",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Reactive.java::example.clients.Reactive.get()::(method_invocation).uri#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Reassigned.java::example.clients.Reassigned.send(String)::rest.getForObject#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.getForObject",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Reassigned.java::example.clients.Reassigned.send(String)::rest.getForObject#0"
+        }
+      ]
     },
     {
       "contract": "http::POST::/api/orders/new",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Rest.java::example.clients.Rest.create()::rest.postForObject#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.postForObject",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Rest.java::example.clients.Rest.create()::rest.postForObject#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/api/orders/7",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Rest.java::example.clients.Rest.drop()::remove#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "remove",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Rest.java::example.clients.Rest.drop()::remove#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/api/orders/{}/flag",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Rest.java::example.clients.Rest.flag(int)::rest.patchForObject#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.patchForObject",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Rest.java::example.clients.Rest.flag(int)::rest.patchForObject#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Rest.java::example.clients.Rest.list()::rest.getForObject#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.getForObject",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Rest.java::example.clients.Rest.list()::rest.getForObject#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Rest.java::example.clients.Rest.lookup()::rest.getForObject#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.getForObject",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Rest.java::example.clients.Rest.lookup()::rest.getForObject#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/api/orders/{}",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Rest.java::example.clients.Rest.one(String)::rest.getForObject#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.getForObject",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Rest.java::example.clients.Rest.one(String)::rest.getForObject#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/orders/single",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Rest.java::example.clients.Rest.single()::rest.exchange#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.exchange",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Rest.java::example.clients.Rest.single()::rest.exchange#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/java/typed",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Typed.java::example.clients.Typed.typed()::(method_invocation).uri#0",
-      "via": "host:example.org"
+      "via": "host:example.org",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(method_invocation).uri",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Typed.java::example.clients.Typed.typed()::(method_invocation).uri#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/invoices/{}",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/declarative/BillingClient.java::example.declarative.BillingClient.invoice(String)",
-      "via": "client:Feign client billing"
+      "via": "client:Feign client billing",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "feign",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/declarative/BillingClient.java::example.declarative.BillingClient.invoice(String)"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/invoices",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/declarative/BillingClient.java::example.declarative.BillingClient.purge()",
-      "via": "client:Feign client billing"
+      "via": "client:Feign client billing",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "feign",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/declarative/BillingClient.java::example.declarative.BillingClient.purge()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v1/entries/{}",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/declarative/Ledger.java::example.declarative.Ledger.entry(String)",
-      "via": "host:ledger.example.com"
+      "via": "host:ledger.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retrofit",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/declarative/Ledger.java::example.declarative.Ledger.entry(String)"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/v1/entries",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/declarative/Ledger.java::example.declarative.Ledger.record()",
-      "via": "host:ledger.example.com"
+      "via": "host:ledger.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retrofit",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/declarative/Ledger.java::example.declarative.Ledger.record()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders/{}",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/declarative/OrdersClient.java::example.declarative.OrdersClient.find(String)",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "feign",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/declarative/OrdersClient.java::example.declarative.OrdersClient.find(String)"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/orders",
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/declarative/OrdersClient.java::example.declarative.OrdersClient.place(String)",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "feign",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/declarative/OrdersClient.java::example.declarative.OrdersClient.place(String)"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::maven/api/src/main/java/example/declarative/Qualified.java::example.declarative.Qualified.a()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retrofit",
+          "at": "example.com/acme/conformance::maven/api/src/main/java/example/declarative/Qualified.java::example.declarative.Qualified.a()"
+        }
+      ]
     }
   ],
   "bindings": [

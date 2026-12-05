@@ -137,27 +137,72 @@
   "providers": [
     {
       "contract": "package::cargo::inner-app",
-      "site": "example.com/cargo/lib::app/Cargo.toml"
+      "site": "example.com/cargo/lib::app/Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "inner-app",
+          "at": "example.com/cargo/lib::app/Cargo.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::cargo::shared-core",
-      "site": "example.com/cargo/lib::core/Cargo.toml"
+      "site": "example.com/cargo/lib::core/Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "shared-core",
+          "at": "example.com/cargo/lib::core/Cargo.toml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::cargo::shared-extras",
-      "site": "example.com/cargo/lib::extras/Cargo.toml"
+      "site": "example.com/cargo/lib::extras/Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "shared-extras",
+          "at": "example.com/cargo/lib::extras/Cargo.toml"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "package::cargo::shared-core",
       "site": "example.com/cargo/lib::app/Cargo.toml::dependencies::shared-core",
-      "via": "path core/Cargo.toml"
+      "via": "path core/Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "shared-core",
+          "at": "example.com/cargo/lib::app/Cargo.toml::dependencies::shared-core"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::cargo::shared-extras",
       "site": "example.com/cargo/lib::app/Cargo.toml::dependencies::shared-extras",
-      "via": "path extras/Cargo.toml"
+      "via": "path extras/Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "shared-extras",
+          "at": "example.com/cargo/lib::app/Cargo.toml::dependencies::shared-extras"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

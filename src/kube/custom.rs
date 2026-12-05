@@ -342,6 +342,7 @@ impl Name {
             node: address.into(),
             root: root.into(),
             inferred: self.filtered,
+            filtered: self.filtered,
             reason: format!(
                 "{} subscription {address}{}",
                 entry.kind,

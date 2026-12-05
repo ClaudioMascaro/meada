@@ -101,7 +101,16 @@
     {
       "contract": "image::ghcr.io/probe/azure-sdk-worker",
       "site": "local/azure-sdk-same-handler::.github/workflows/build.yml::jobs.publish.steps[0]",
-      "at": ".github/workflows/build.yml#jobs.publish.steps[0].with.tags"
+      "at": ".github/workflows/build.yml#jobs.publish.steps[0].with.tags",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "literal",
+          "detail": "ghcr.io/probe/azure-sdk-worker",
+          "at": ".github/workflows/build.yml#jobs.publish.steps[0].with.tags"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
@@ -109,17 +118,56 @@
       "contract": "image::ghcr.io/probe/azure-sdk-worker",
       "site": "local/azure-sdk-same-handler::pods.yaml::Pod/same-handler",
       "via": null,
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "literal",
+          "detail": "ghcr.io/probe/azure-sdk-worker",
+          "at": "local/azure-sdk-same-handler::pods.yaml::Pod/same-handler"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders",
       "site": "local/azure-sdk-same-handler::worker.go::run",
-      "via": "workload:local/azure-sdk-same-handler::pods.yaml::Pod/same-handler (root .), env:BUS"
+      "via": "workload:local/azure-sdk-same-handler::pods.yaml::Pod/same-handler (root .), env:BUS",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-same-handler::worker.go::run"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-same-handler::pods.yaml::Pod/same-handler (root .), env:BUS",
+          "at": "local/azure-sdk-same-handler::worker.go::run"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:orders/audit",
       "site": "local/azure-sdk-same-handler::worker.go::run",
-      "via": "workload:local/azure-sdk-same-handler::pods.yaml::Pod/same-handler (root .), env:BUS"
+      "via": "workload:local/azure-sdk-same-handler::pods.yaml::Pod/same-handler (root .), env:BUS",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-same-handler::worker.go::run"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-same-handler::pods.yaml::Pod/same-handler (root .), env:BUS",
+          "at": "local/azure-sdk-same-handler::worker.go::run"
+        }
+      ],
+      "level": "inferred"
     }
   ],
   "iac_nodes": [

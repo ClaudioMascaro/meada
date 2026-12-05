@@ -893,7 +893,7 @@ fn prometheus_alertname_is_an_emitter_even_without_labels_and_overrides_the_labe
     let text = engine.export().unwrap();
     let export: serde_json::Value = serde_json::from_str(&text).unwrap();
     assert_eq!(
-        export["providers"],
+        crate::common::without_marks(&export["providers"]),
         serde_json::json!([
             {"contract":"alert::alertname::ApiDown", "site":"example.com/acme/monitoring::rules.yaml::groups[0].rules[1]"},
             {"contract":"alert::alertname::HighCPU", "site":"example.com/acme/monitoring::rules.yaml::groups[0].rules[0]"}

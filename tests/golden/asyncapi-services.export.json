@@ -397,32 +397,86 @@
   "providers": [
     {
       "contract": "channel::amqp::shipments.cancelled",
-      "site": "example.com/asyncapi/services::src/queues.ts::cancel::channel.sendToQueue#0"
+      "site": "example.com/asyncapi/services::src/queues.ts::cancel::channel.sendToQueue#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "channel.sendToQueue",
+          "at": "example.com/asyncapi/services::src/queues.ts::cancel::channel.sendToQueue#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::shipments.requested",
-      "site": "example.com/asyncapi/services::src/queues.ts::ship::channel.sendToQueue#0"
+      "site": "example.com/asyncapi/services::src/queues.ts::ship::channel.sendToQueue#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "channel.sendToQueue",
+          "at": "example.com/asyncapi/services::src/queues.ts::ship::channel.sendToQueue#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::payments.requested",
-      "site": "example.com/asyncapi/services::src/kafka.ts::requestPayment::producer.send#0"
+      "site": "example.com/asyncapi/services::src/kafka.ts::requestPayment::producer.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.send",
+          "at": "example.com/asyncapi/services::src/kafka.ts::requestPayment::producer.send#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "channel::kafka::orders.created",
       "site": "example.com/asyncapi/services::src/kafka.ts::onOrder",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/asyncapi/services::src/kafka.ts::listen::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.updated",
       "site": "example.com/asyncapi/services::src/kafka.ts::onOrder",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/asyncapi/services::src/kafka.ts::listen::consumer.subscribe#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::invoices.issued",
       "site": "example.com/asyncapi/services::src/queues.ts::onInvoice",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.consume",
+          "at": "example.com/asyncapi/services::src/queues.ts::work::channel.consume#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "communities": [

@@ -200,6 +200,7 @@ impl<'c, 'a> Minimal<'c, 'a> {
 
 struct Route<'a> {
     path: &'a str,
+    n: usize,
     call: &'a Call,
     pattern: String,
     methods: Vec<String>,
@@ -263,6 +264,7 @@ pub(in crate::http) fn providers(code: &Code) -> Vec<Found> {
                 .collect();
             routes.push(Route {
                 path,
+                n,
                 call,
                 pattern,
                 methods,
@@ -302,7 +304,13 @@ pub(in crate::http) fn providers(code: &Code) -> Vec<Found> {
                     method,
                     &full,
                 );
-                found.push(provider(site, contract(method, &full)));
+                let registered = Some((route.path, route.n));
+                found.push(provider(
+                    site,
+                    contract(method, &full),
+                    "aspnetcore",
+                    registered,
+                ));
             }
         }
     }

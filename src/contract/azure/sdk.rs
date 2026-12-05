@@ -1,3 +1,4 @@
+use crate::contract::sdk::marked;
 use crate::contract::sdk::origins::{Evidence, Policy};
 use crate::contract::{EnvironmentScope, EnvironmentValue, Found, ReceiverIdentity, Role, Site};
 use crate::lang::Value;
@@ -308,36 +309,41 @@ pub(crate) fn extract(code: &Code, channels: bool) -> Vec<Found> {
                     Argument::Environment(env) => Some(format!("env:{env}")),
                     _ => None,
                 });
-            found.push(Found {
-                identity: matches!(
-                    handle.stage,
-                    Stage::Sender | Stage::Receiver | Stage::Subscription
-                )
-                .then(|| environment::identity(&handle.name, handle.subscription.as_ref())),
-                role,
-                site: if role == Role::Consumer && channels {
-                    Site::Def {
-                        path: path.into(),
-                        name: call.scope.clone(),
-                    }
-                } else {
-                    Site::Call {
-                        path: path.into(),
-                        index,
-                    }
+            found.push(marked(
+                Found {
+                    identity: matches!(
+                        handle.stage,
+                        Stage::Sender | Stage::Receiver | Stage::Subscription
+                    )
+                    .then(|| environment::identity(&handle.name, handle.subscription.as_ref())),
+                    role,
+                    site: if role == Role::Consumer && channels {
+                        Site::Def {
+                            path: path.into(),
+                            name: call.scope.clone(),
+                        }
+                    } else {
+                        Site::Call {
+                            path: path.into(),
+                            index,
+                        }
+                    },
+                    contract: Some(name.map_or_else(
+                        || format!("{prefix}::{kind}"),
+                        |n| format!("{prefix}::{kind}::{n}"),
+                    )),
+                    via,
+                    method: Some(method.into()),
+                    fragments: Vec::new(),
+                    shape: None,
+                    lead: None,
+                    cap: None,
+                    client: None,
+                    marks: Vec::new(),
+                    registered: None,
                 },
-                contract: Some(name.map_or_else(
-                    || format!("{prefix}::{kind}"),
-                    |n| format!("{prefix}::{kind}::{n}"),
-                )),
-                via,
-                method: Some(method.into()),
-                fragments: Vec::new(),
-                shape: None,
-                lead: None,
-                cap: None,
-                client: None,
-            });
+                "azure",
+            ));
         }
     }
     found

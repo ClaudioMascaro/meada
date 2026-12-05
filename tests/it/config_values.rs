@@ -199,14 +199,14 @@ fn values_stay_out_of_the_export_and_a_secret_out_of_the_index() {
     }
     let written: serde_json::Value = serde_json::from_str(&export).unwrap();
     assert_eq!(
-        written["providers"],
+        crate::common::without_marks(&written["providers"]),
         serde_json::json!([
             {"contract": "image::ghcr.io/acme/app", "site": "example.com/acme/app::.github/workflows/ci.yml::jobs.image.steps[0]", "at": ".github/workflows/ci.yml#jobs.image.steps[0].with.tags"},
             {"contract": "package::npm::app", "site": "example.com/acme/app::package.json"}
         ])
     );
     assert_eq!(
-        written["consumers"],
+        crate::common::without_marks(&written["consumers"]),
         serde_json::json!([
             {"contract": "image::ghcr.io/acme/app", "site": "example.com/acme/app::chart/values-prd.yaml::image.repository", "via": "image: chart/values-prd.yaml#image.repository (Helm value)", "root": "chart"},
             {"contract": "image::ghcr.io/acme/app", "site": "example.com/acme/app::deploy/app.yaml::Deployment.apps/shop/app", "via": null, "root": "deploy"}

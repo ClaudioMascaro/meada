@@ -427,57 +427,155 @@
     {
       "contract": "http::DELETE::/api/orders/{}",
       "site": "example.com/chain/web::src/dashboard.ts::cancel::cancelOrder#0",
-      "via": "env:GATEWAY_URL"
+      "via": "env:GATEWAY_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "cancelOrder",
+          "at": "example.com/chain/web::src/dashboard.ts::cancel::cancelOrder#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/api/orders/{}",
       "site": "example.com/chain/web::src/orders.ts::createOrder::request#0",
-      "via": "env:GATEWAY_URL"
+      "via": "env:GATEWAY_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "request",
+          "at": "example.com/chain/web::src/orders.ts::createOrder::request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders",
       "site": "example.com/chain/web::src/orders.ts::listOrders::request#0",
-      "via": "env:GATEWAY_URL"
+      "via": "env:GATEWAY_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "request",
+          "at": "example.com/chain/web::src/orders.ts::listOrders::request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/gw/api/shipments/{}",
       "site": "example.com/chain/web::src/shipments.ts::edgeShipment::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shipments.ts::edgeShipment::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v3/api/shipments/{}",
       "site": "example.com/chain/web::src/shipments.ts::euShipment::fetch#0",
-      "via": "host:eu.example.com"
+      "via": "host:eu.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shipments.ts::euShipment::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/shipments/{}",
       "site": "example.com/chain/web::src/shipments.ts::publicShipment::fetch#0",
-      "via": "host:gateway.example.com"
+      "via": "host:gateway.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shipments.ts::publicShipment::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/relative/base/api/shipments/{}",
       "site": "example.com/chain/web::src/shipments.ts::relativeShipment::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shipments.ts::relativeShipment::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/shipments/{}",
       "site": "example.com/chain/web::src/shipments.ts::shipment::fetch#0",
-      "via": "env:GATEWAY_URL"
+      "via": "env:GATEWAY_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shipments.ts::shipment::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v9/api/shipments/{}",
       "site": "example.com/chain/web::src/shipments.ts::unsetShipment::fetch#0",
-      "via": "host:qa.example.com"
+      "via": "host:qa.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shipments.ts::unsetShipment::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/health",
       "site": "example.com/chain/web::src/status.ts::health::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/status.ts::health::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/chain/web::src/status.ts::track::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/status.ts::track::fetch#0"
+        }
+      ]
     }
   ],
   "communities": [

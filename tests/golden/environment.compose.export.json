@@ -293,29 +293,97 @@
   "providers": [
     {
       "contract": "channel::sqs",
-      "site": "example.com/acme/app::send.ts::send::SendMessageCommand#0"
+      "site": "example.com/acme/app::send.ts::send::SendMessageCommand#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "SendMessageCommand",
+          "at": "example.com/acme/app::send.ts::send::SendMessageCommand#0"
+        }
+      ]
     },
     {
       "contract": "channel::sqs::jobs",
       "site": "example.com/acme/app::code/queue.py::publish::queue.send_message#0",
-      "via": "workload:example.com/acme/app::compose.yaml::services.worker (root .), env:QUEUE_URL"
+      "via": "workload:example.com/acme/app::compose.yaml::services.worker (root .), env:QUEUE_URL",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "queue.send_message",
+          "at": "example.com/acme/app::code/queue.py::publish::queue.send_message#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:example.com/acme/app::compose.yaml::services.worker (root .), env:QUEUE_URL",
+          "at": "example.com/acme/app::code/queue.py::publish::queue.send_message#0"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::sqs::jobs",
       "site": "example.com/acme/app::code/send.ts::send::SendMessageCommand#0",
-      "via": "workload:example.com/acme/app::compose.yaml::services.worker (root .), env:QUEUE_URL"
+      "via": "workload:example.com/acme/app::compose.yaml::services.worker (root .), env:QUEUE_URL",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "SendMessageCommand",
+          "at": "example.com/acme/app::code/send.ts::send::SendMessageCommand#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:example.com/acme/app::compose.yaml::services.worker (root .), env:QUEUE_URL",
+          "at": "example.com/acme/app::code/send.ts::send::SendMessageCommand#0"
+        }
+      ],
+      "level": "inferred"
     }
   ],
   "consumers": [
     {
       "contract": "resource::ssm::/app/key",
       "site": "example.com/acme/app::code/parameter.ts::parameter::client.send#0",
-      "via": "workload:example.com/acme/app::compose.yaml::services.worker (root .), env:PARAMETER"
+      "via": "workload:example.com/acme/app::compose.yaml::services.worker (root .), env:PARAMETER",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "example.com/acme/app::code/parameter.ts::parameter::client.send#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:example.com/acme/app::compose.yaml::services.worker (root .), env:PARAMETER",
+          "at": "example.com/acme/app::code/parameter.ts::parameter::client.send#0"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::sqs::jobs",
       "site": "example.com/acme/app::code/queue.py::receive",
-      "via": "workload:example.com/acme/app::compose.yaml::services.worker (root .), env:QUEUE_URL"
+      "via": "workload:example.com/acme/app::compose.yaml::services.worker (root .), env:QUEUE_URL",
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "queue.receive_message",
+          "at": "example.com/acme/app::code/queue.py::receive::queue.receive_message#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:example.com/acme/app::compose.yaml::services.worker (root .), env:QUEUE_URL",
+          "at": "example.com/acme/app::code/queue.py::receive"
+        }
+      ],
+      "level": "inferred"
     }
   ],
   "communities": [

@@ -9,7 +9,16 @@
   "providers": [
     {
       "contract": "package::npm::@example/a",
-      "site": "example.com/pkg/fork::packages/a/package.json"
+      "site": "example.com/pkg/fork::packages/a/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@example/a",
+          "at": "example.com/pkg/fork::packages/a/package.json"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

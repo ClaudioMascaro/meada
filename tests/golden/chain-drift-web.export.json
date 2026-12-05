@@ -3411,7 +3411,16 @@
     {
       "contract": "package::npm::@chain/contracts",
       "site": "example.com/chain/web::package.json::dependencies::@chain/contracts",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@chain/contracts",
+          "at": "example.com/chain/web::package.json::dependencies::@chain/contracts"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/batches",
@@ -3426,7 +3435,16 @@
           "items[]",
           "page"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/batches.ts::handed::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/batches",
@@ -3445,7 +3463,16 @@
           "items[].owner.name",
           "items[].weight"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/batches.ts::ids::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/batches",
@@ -3462,7 +3489,16 @@
           "page.number",
           "page.size"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/batches.ts::pageOf::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/batches",
@@ -3479,7 +3515,16 @@
           "items[].qty",
           "items[].sku"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/batches.ts::quantities::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/batches",
@@ -3492,7 +3537,16 @@
         "fields": [
           "items"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/batches.ts::rebound::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/batches",
@@ -3506,7 +3560,16 @@
           "items",
           "items[]"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/batches.ts::shadowed::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/comments",
@@ -3525,7 +3588,16 @@
           "[].title",
           "[].title.length"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/comments.ts::comments::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/comments",
@@ -3541,7 +3613,16 @@
           "id",
           "rating"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/comments.ts::submit::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/comments/summary",
@@ -3555,12 +3636,30 @@
           "count",
           "total"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/comments.ts::summary::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/api/orders/{}",
       "site": "example.com/chain/web::src/dashboard.ts::cancel::cancelOrder#0",
-      "via": "env:GATEWAY_URL"
+      "via": "env:GATEWAY_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "cancelOrder",
+          "at": "example.com/chain/web::src/dashboard.ts::cancel::cancelOrder#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/profiles",
@@ -3600,7 +3699,16 @@
           "cursor",
           "items[].phone"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/declared.ts::cast::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/profiles",
@@ -3618,12 +3726,30 @@
           "count",
           "total"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "getJson",
+          "at": "example.com/chain/web::src/declared.ts::counts::getJson#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/profiles",
       "site": "example.com/chain/web::src/declared.ts::foreign::fetch#0",
-      "via": "env:CATALOG_URL"
+      "via": "env:CATALOG_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/declared.ts::foreign::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/profiles",
@@ -3641,7 +3767,16 @@
           "pages",
           "total"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/declared.ts::pages::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/profiles",
@@ -3656,7 +3791,16 @@
           "items[]",
           "items[].nickname"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/declared.ts::plain::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/profiles",
@@ -3682,7 +3826,16 @@
           "items[].rank",
           "total"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/declared.ts::ranked::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/profiles",
@@ -3695,7 +3848,16 @@
         "fields": [
           "total"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "search",
+          "at": "example.com/chain/web::src/declared.ts::searched::search#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/profiles",
@@ -3713,7 +3875,16 @@
           "count",
           "total"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/declared.ts::typedJson::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/profiles",
@@ -3731,7 +3902,16 @@
           "count",
           "total"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetchAs",
+          "at": "example.com/chain/web::src/declared.ts::viaReturn::fetchAs#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/profiles",
@@ -3744,7 +3924,16 @@
         "fields": [
           "data"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "enveloped",
+          "at": "example.com/chain/web::src/declared.ts::wrapped::enveloped#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders",
@@ -3759,7 +3948,16 @@
           "[].customer",
           "[].customer.email"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "get",
+          "at": "example.com/chain/web::src/drift.ts::customerEmail::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders",
@@ -3773,7 +3971,16 @@
           "[]",
           "[].id"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/drift.ts::firstOrderId::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders",
@@ -3788,7 +3995,16 @@
           "[].id",
           "[].id.length"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "get",
+          "at": "example.com/chain/web::src/drift.ts::idLength::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders",
@@ -3802,7 +4018,16 @@
           "[]",
           "[].total"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/drift.ts::orderTotal::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders",
@@ -3816,7 +4041,16 @@
           "[]",
           "[].id"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "load",
+          "at": "example.com/chain/web::src/drift.ts::page::load#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/shipments/1",
@@ -3829,7 +4063,16 @@
         "fields": [
           "carrier"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "load",
+          "at": "example.com/chain/web::src/drift.ts::page::load#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders",
@@ -3844,7 +4087,16 @@
           "[].customer",
           "[].total"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "both",
+          "at": "example.com/chain/web::src/drift.ts::pair::both#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders",
@@ -3859,12 +4111,30 @@
           "[].product",
           "[].product.name"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/drift.ts::productName::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders",
       "site": "example.com/chain/web::src/drift.ts::rebound::get#0",
-      "via": "env:GATEWAY_URL"
+      "via": "env:GATEWAY_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "get",
+          "at": "example.com/chain/web::src/drift.ts::rebound::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/labels",
@@ -3881,7 +4151,16 @@
           "ok",
           "status"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/labels.ts::labels::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/ping",
@@ -3895,7 +4174,16 @@
           "ok",
           "uptime"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/open.ts::ping::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
@@ -3909,22 +4197,57 @@
           "stars",
           "votes"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/open.ts::rate::fetch#0"
+        }
+      ]
     },
     {
       "contract": "http::PUT::/api/orders/{}",
       "site": "example.com/chain/web::src/orders.ts::createOrder::request#0",
-      "via": "env:GATEWAY_URL"
+      "via": "env:GATEWAY_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "request",
+          "at": "example.com/chain/web::src/orders.ts::createOrder::request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders",
       "site": "example.com/chain/web::src/orders.ts::listOrders::request#0",
-      "via": "env:GATEWAY_URL"
+      "via": "env:GATEWAY_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "request",
+          "at": "example.com/chain/web::src/orders.ts::listOrders::request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@chain/contracts",
       "site": "example.com/chain/web::src/shared.ts::annotated::(type)Receipt#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@chain/contracts",
+          "at": "example.com/chain/web::src/shared.ts::annotated::(type)Receipt#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/receipts",
@@ -3944,12 +4267,30 @@
           "paidAt",
           "total"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shared.ts::annotated::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@chain/contracts",
       "site": "example.com/chain/web::src/shared.ts::argument::(type)Receipt#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@chain/contracts",
+          "at": "example.com/chain/web::src/shared.ts::argument::(type)Receipt#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/receipts",
@@ -3969,12 +4310,30 @@
           "paidAt",
           "total"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "getJson",
+          "at": "example.com/chain/web::src/shared.ts::argument::getJson#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@chain/contracts",
       "site": "example.com/chain/web::src/shared.ts::inferred::(type)Quote#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@chain/contracts",
+          "at": "example.com/chain/web::src/shared.ts::inferred::(type)Quote#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/receipts",
@@ -3992,7 +4351,16 @@
           "price",
           "sku"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shared.ts::inferred::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/offers",
@@ -4006,7 +4374,16 @@
           "discount",
           "sku"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shared.ts::offer::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/quotes",
@@ -4021,12 +4398,30 @@
           "price",
           "sku"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shared.ts::quote::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@chain/contracts",
       "site": "example.com/chain/web::src/shared.ts::receipt::(type)Receipt#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@chain/contracts",
+          "at": "example.com/chain/web::src/shared.ts::receipt::(type)Receipt#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/receipts",
@@ -4046,7 +4441,16 @@
           "paidAt",
           "total"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shared.ts::receipt::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/shelves/{}",
@@ -4061,7 +4465,16 @@
           "id",
           "warehouse"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shared.ts::shelf::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/shelves",
@@ -4075,12 +4488,30 @@
           "count",
           "max"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shared.ts::shelves::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@chain/contracts",
       "site": "example.com/chain/web::src/shared.ts::status::(type)Status#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@chain/contracts",
+          "at": "example.com/chain/web::src/shared.ts::status::(type)Status#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/receipts",
@@ -4093,7 +4524,16 @@
         "fields": [
           "id"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shared.ts::status::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/tags",
@@ -4109,7 +4549,16 @@
           "name",
           "title"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shared.ts::tags::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/tickets",
@@ -4123,47 +4572,127 @@
           "row",
           "seat"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shared.ts::ticket::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/gw/api/shipments/{}",
       "site": "example.com/chain/web::src/shipments.ts::edgeShipment::fetch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shipments.ts::edgeShipment::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v3/api/shipments/{}",
       "site": "example.com/chain/web::src/shipments.ts::euShipment::fetch#0",
-      "via": "host:eu.example.com"
+      "via": "host:eu.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shipments.ts::euShipment::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/shipments/{}",
       "site": "example.com/chain/web::src/shipments.ts::publicShipment::fetch#0",
-      "via": "host:gateway.example.com"
+      "via": "host:gateway.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shipments.ts::publicShipment::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/relative/base/api/shipments/{}",
       "site": "example.com/chain/web::src/shipments.ts::relativeShipment::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shipments.ts::relativeShipment::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/shipments/{}",
       "site": "example.com/chain/web::src/shipments.ts::shipment::fetch#0",
-      "via": "env:GATEWAY_URL"
+      "via": "env:GATEWAY_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shipments.ts::shipment::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v9/api/shipments/{}",
       "site": "example.com/chain/web::src/shipments.ts::unsetShipment::fetch#0",
-      "via": "host:qa.example.com"
+      "via": "host:qa.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/shipments.ts::unsetShipment::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/health",
       "site": "example.com/chain/web::src/status.ts::health::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/status.ts::health::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/chain/web::src/status.ts::track::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/status.ts::track::fetch#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/api/cached",
@@ -4178,7 +4707,16 @@
           "nothing",
           "user"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/stock.ts::cached::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/inventory/{}/image",
@@ -4192,7 +4730,16 @@
           "size",
           "url"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/stock.ts::image::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/inventory/{}",
@@ -4211,7 +4758,16 @@
           "sku.length",
           "warehouse"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/stock.ts::item::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/stock/{}",
@@ -4225,7 +4781,16 @@
           "count",
           "error"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/stock.ts::one::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/inventory/{}/price",
@@ -4239,7 +4804,16 @@
           "amount",
           "tax"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/stock.ts::price::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/stock",
@@ -4252,7 +4826,16 @@
         "fields": [
           "whatever"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/stock.ts::restock::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/reviews",
@@ -4266,7 +4849,16 @@
           "stars",
           "votes"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/stock.ts::reviews::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/inventory",
@@ -4279,7 +4871,16 @@
         "fields": [
           "anything"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/stock.ts::save::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/stock",
@@ -4300,7 +4901,16 @@
           "tags[].label",
           "weight"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/chain/web::src/stock.ts::stock::fetch#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "dependencies": [

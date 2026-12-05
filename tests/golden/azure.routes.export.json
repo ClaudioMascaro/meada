@@ -9,41 +9,113 @@
   "providers": [
     {
       "contract": "channel::eventhubs::events",
-      "site": "example.com/azure/app::asyncapi.yaml::eventhubs send events"
+      "site": "example.com/azure/app::asyncapi.yaml::eventhubs send events",
+      "marks": [
+        {
+          "origin": "asyncapi-channel",
+          "variant": "literal",
+          "detail": "eventhubs send events",
+          "at": "example.com/azure/app::asyncapi.yaml::eventhubs send events"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders",
-      "site": "example.com/azure/app::asyncapi.yaml::servicebus send orders"
+      "site": "example.com/azure/app::asyncapi.yaml::servicebus send orders",
+      "marks": [
+        {
+          "origin": "asyncapi-channel",
+          "variant": "literal",
+          "detail": "servicebus send orders",
+          "at": "example.com/azure/app::asyncapi.yaml::servicebus send orders"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders/subscriptions/audit",
-      "site": "example.com/azure/app::asyncapi.yaml::servicebus send orders/subscriptions/audit"
+      "site": "example.com/azure/app::asyncapi.yaml::servicebus send orders/subscriptions/audit",
+      "marks": [
+        {
+          "origin": "asyncapi-channel",
+          "variant": "literal",
+          "detail": "servicebus send orders/subscriptions/audit",
+          "at": "example.com/azure/app::asyncapi.yaml::servicebus send orders/subscriptions/audit"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::other",
-      "site": "example.com/azure/app::asyncapi.yaml::servicebus send other"
+      "site": "example.com/azure/app::asyncapi.yaml::servicebus send other",
+      "marks": [
+        {
+          "origin": "asyncapi-channel",
+          "variant": "literal",
+          "detail": "servicebus send other",
+          "at": "example.com/azure/app::asyncapi.yaml::servicebus send other"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "channel::eventhubs::events",
       "site": "example.com/azure/app::asyncapi.yaml::eventhubs receive events",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "asyncapi-channel",
+          "variant": "literal",
+          "detail": "eventhubs receive events",
+          "at": "example.com/azure/app::asyncapi.yaml::eventhubs receive events"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:orders/audit",
       "site": "example.com/azure/app::asyncapi.yaml::servicebus receive subscription:orders/audit",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "asyncapi-channel",
+          "variant": "literal",
+          "detail": "servicebus receive subscription:orders/audit",
+          "at": "example.com/azure/app::asyncapi.yaml::servicebus receive subscription:orders/audit"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:orders/orders",
       "site": "example.com/azure/app::asyncapi.yaml::servicebus receive subscription:orders/orders",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "asyncapi-channel",
+          "variant": "literal",
+          "detail": "servicebus receive subscription:orders/orders",
+          "at": "example.com/azure/app::asyncapi.yaml::servicebus receive subscription:orders/orders"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:other/audit",
       "site": "example.com/azure/app::asyncapi.yaml::servicebus receive subscription:other/audit",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "asyncapi-channel",
+          "variant": "literal",
+          "detail": "servicebus receive subscription:other/audit",
+          "at": "example.com/azure/app::asyncapi.yaml::servicebus receive subscription:other/audit"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "documents": [

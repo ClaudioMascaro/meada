@@ -249,7 +249,16 @@
   "providers": [
     {
       "contract": "package::cargo::items",
-      "site": "example.com/acme/conformance::Cargo.toml"
+      "site": "example.com/acme/conformance::Cargo.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "items",
+          "at": "example.com/acme/conformance::Cargo.toml"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

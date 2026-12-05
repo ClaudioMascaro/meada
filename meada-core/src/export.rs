@@ -49,6 +49,37 @@ impl Level {
     }
 }
 
+/// One way an item was read: the statement a fact came from (`origin`), how the reading came out
+/// (`variant`), what exactly (`detail`: a host, a variable, the table or function that recognised
+/// it) and where a person opens to check it (`at`). `origin` and `variant` stay strings, so an
+/// older reader parses a pair it does not know; `crate::marks` holds the list and the levels.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, Hash)]
+pub struct Reading {
+    pub origin: String,
+    pub variant: String,
+    pub detail: String,
+    pub at: String,
+}
+
+impl Reading {
+    fn key(&self) -> (&str, &str, &str, &str) {
+        (&self.origin, &self.variant, &self.at, &self.detail)
+    }
+}
+
+/// The order an item's marks are written in: origin, variant, `at`, then `detail`.
+impl Ord for Reading {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.key().cmp(&other.key())
+    }
+}
+
+impl PartialOrd for Reading {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
 /// The shape of the export `meada export` writes (#512). It rises when a reader of
 /// the previous shape would misread the new one (a field renamed or removed, a meaning
 /// changed), never for an added optional field.
@@ -253,6 +284,12 @@ pub struct Provider {
     /// path that gives one, else from the code.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub shape: Option<Shape>,
+    /// How the side was read, sorted, each mark once. An export older than the marks has none.
+    #[serde(default)]
+    pub marks: Vec<Reading>,
+    /// The level the marks give (`crate::marks::level`), left out for a side with no name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub level: Option<Level>,
 }
 
 /// The consumer side of a contract: a call site that uses it, or the symbol that reads a
@@ -290,6 +327,12 @@ pub struct Consumer {
     /// pipeline's. Left out when neither declares one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub permissions: Option<Permissions>,
+    /// How the side was read, sorted, each mark once. An export older than the marks has none.
+    #[serde(default)]
+    pub marks: Vec<Reading>,
+    /// The level the marks give (`crate::marks::level`), left out for a side with no name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub level: Option<Level>,
 }
 
 /// A `permissions` block as a pipeline file declares it: one of the words

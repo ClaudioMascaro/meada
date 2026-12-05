@@ -440,22 +440,69 @@
     {
       "contract": "channel::eventhubs",
       "site": "local/azure-sdk-values-env::worker.ts::wrongHub::(new_expression).sendBatch#0",
-      "via": "env:WRONG"
+      "via": "env:WRONG",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-values-env::worker.ts::wrongHub::(new_expression).sendBatch#0"
+        }
+      ]
     },
     {
       "contract": "channel::eventhubs::events-env",
       "site": "local/azure-sdk-values-env::worker.ts::send::(new_expression).sendBatch#0",
-      "via": "workload:local/azure-sdk-values-env::pods.yaml::Pod/sdk-values (root .), env:HUB"
+      "via": "workload:local/azure-sdk-values-env::pods.yaml::Pod/sdk-values (root .), env:HUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-values-env::worker.ts::send::(new_expression).sendBatch#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-values-env::pods.yaml::Pod/sdk-values (root .), env:HUB",
+          "at": "local/azure-sdk-values-env::worker.ts::send::(new_expression).sendBatch#0"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "image::ghcr.io/probe/azure-sdk-worker",
       "site": "local/azure-sdk-values-env::.github/workflows/build.yml::jobs.publish.steps[0]",
-      "at": ".github/workflows/build.yml#jobs.publish.steps[0].with.tags"
+      "at": ".github/workflows/build.yml#jobs.publish.steps[0].with.tags",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "literal",
+          "detail": "ghcr.io/probe/azure-sdk-worker",
+          "at": ".github/workflows/build.yml#jobs.publish.steps[0].with.tags"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-env",
       "site": "local/azure-sdk-values-env::worker.ts::write::(call_expression).uploadData#0",
-      "via": "workload:local/azure-sdk-values-env::pods.yaml::Pod/sdk-values (root .), env:CONTAINER"
+      "via": "workload:local/azure-sdk-values-env::pods.yaml::Pod/sdk-values (root .), env:CONTAINER",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-values-env::worker.ts::write::(call_expression).uploadData#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-values-env::pods.yaml::Pod/sdk-values (root .), env:CONTAINER",
+          "at": "local/azure-sdk-values-env::worker.ts::write::(call_expression).uploadData#0"
+        }
+      ],
+      "level": "inferred"
     }
   ],
   "consumers": [
@@ -463,42 +510,128 @@
       "contract": "image::ghcr.io/probe/azure-sdk-worker",
       "site": "local/azure-sdk-values-env::pods.yaml::Pod/sdk-values",
       "via": null,
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "literal",
+          "detail": "ghcr.io/probe/azure-sdk-worker",
+          "at": "local/azure-sdk-values-env::pods.yaml::Pod/sdk-values"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault",
       "site": "local/azure-sdk-values-env::worker.ts::missingSecret::secrets.getSecret#0",
-      "via": "env:MISSING"
+      "via": "env:MISSING",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-values-env::worker.ts::missingSecret::secrets.getSecret#0"
+        }
+      ]
     },
     {
       "contract": "resource::keyvault",
       "site": "local/azure-sdk-values-env::worker.ts::privateSecret::secrets.getSecret#0",
-      "via": "env:PRIVATE_SECRET"
+      "via": "env:PRIVATE_SECRET",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-values-env::worker.ts::privateSecret::secrets.getSecret#0"
+        }
+      ]
     },
     {
       "contract": "resource::azureblob::uploads-env",
       "site": "local/azure-sdk-values-env::worker.ts::read::(call_expression).download#0",
-      "via": "workload:local/azure-sdk-values-env::pods.yaml::Pod/sdk-values (root .), env:CONTAINER"
+      "via": "workload:local/azure-sdk-values-env::pods.yaml::Pod/sdk-values (root .), env:CONTAINER",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-values-env::worker.ts::read::(call_expression).download#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-values-env::pods.yaml::Pod/sdk-values (root .), env:CONTAINER",
+          "at": "local/azure-sdk-values-env::worker.ts::read::(call_expression).download#0"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::eventhubs::events-env",
       "site": "local/azure-sdk-values-env::worker.ts::receive",
-      "via": "workload:local/azure-sdk-values-env::pods.yaml::Pod/sdk-values (root .), env:HUB"
+      "via": "workload:local/azure-sdk-values-env::pods.yaml::Pod/sdk-values (root .), env:HUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-values-env::worker.ts::receive"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-values-env::pods.yaml::Pod/sdk-values (root .), env:HUB",
+          "at": "local/azure-sdk-values-env::worker.ts::receive"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "resource::keyvault::token-env",
       "site": "local/azure-sdk-values-env::worker.ts::secret::secrets.getSecret#0",
-      "via": "workload:local/azure-sdk-values-env::pods.yaml::Pod/sdk-values (root .), env:SECRET"
+      "via": "workload:local/azure-sdk-values-env::pods.yaml::Pod/sdk-values (root .), env:SECRET",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-values-env::worker.ts::secret::secrets.getSecret#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-values-env::pods.yaml::Pod/sdk-values (root .), env:SECRET",
+          "at": "local/azure-sdk-values-env::worker.ts::secret::secrets.getSecret#0"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "resource::azureblob",
       "site": "local/azure-sdk-values-env::worker.ts::wrongBlob::(call_expression).download#0",
-      "via": "env:WRONG"
+      "via": "env:WRONG",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-values-env::worker.ts::wrongBlob::(call_expression).download#0"
+        }
+      ]
     },
     {
       "contract": "resource::keyvault",
       "site": "local/azure-sdk-values-env::worker.ts::wrongSecret::secrets.getSecret#0",
-      "via": "env:WRONG"
+      "via": "env:WRONG",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-values-env::worker.ts::wrongSecret::secrets.getSecret#0"
+        }
+      ]
     }
   ],
   "communities": [

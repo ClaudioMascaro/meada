@@ -422,59 +422,179 @@
   "providers": [
     {
       "contract": "channel::sqs",
-      "site": "example.com/gcp/app::worker.ts::duplicate::SendMessageCommand#0"
+      "site": "example.com/gcp/app::worker.ts::duplicate::SendMessageCommand#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "SendMessageCommand",
+          "at": "example.com/gcp/app::worker.ts::duplicate::SendMessageCommand#0"
+        }
+      ]
     },
     {
       "contract": "channel::sqs",
-      "site": "example.com/gcp/app::worker.ts::secret::SendMessageCommand#0"
+      "site": "example.com/gcp/app::worker.ts::secret::SendMessageCommand#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "SendMessageCommand",
+          "at": "example.com/gcp/app::worker.ts::secret::SendMessageCommand#0"
+        }
+      ]
     },
     {
       "contract": "channel::sqs",
-      "site": "example.com/gcp/app::worker.ts::sidecar::SendMessageCommand#0"
+      "site": "example.com/gcp/app::worker.ts::sidecar::SendMessageCommand#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "SendMessageCommand",
+          "at": "example.com/gcp/app::worker.ts::sidecar::SendMessageCommand#0"
+        }
+      ]
     },
     {
       "contract": "channel::sqs",
-      "site": "example.com/gcp/app::worker.ts::unknown::SendMessageCommand#0"
+      "site": "example.com/gcp/app::worker.ts::unknown::SendMessageCommand#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "SendMessageCommand",
+          "at": "example.com/gcp/app::worker.ts::unknown::SendMessageCommand#0"
+        }
+      ]
     },
     {
       "contract": "channel::sqs",
-      "site": "example.com/gcp/app::worker.ts::v2secret::SendMessageCommand#0"
+      "site": "example.com/gcp/app::worker.ts::v2secret::SendMessageCommand#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "SendMessageCommand",
+          "at": "example.com/gcp/app::worker.ts::v2secret::SendMessageCommand#0"
+        }
+      ]
     },
     {
       "contract": "channel::sqs",
-      "site": "example.com/gcp/app::worker.ts::wrongKind::SendMessageCommand#0"
+      "site": "example.com/gcp/app::worker.ts::wrongKind::SendMessageCommand#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "SendMessageCommand",
+          "at": "example.com/gcp/app::worker.ts::wrongKind::SendMessageCommand#0"
+        }
+      ]
     },
     {
       "contract": "channel::sqs::tasks-job",
       "site": "example.com/gcp/app::worker.ts::batch::SendMessageCommand#0",
-      "via": "workload:example.com/gcp/infra::run.tf::google_cloud_run_v2_job.batch (root .), env:JOB_QUEUE"
+      "via": "workload:example.com/gcp/infra::run.tf::google_cloud_run_v2_job.batch (root .), env:JOB_QUEUE",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "SendMessageCommand",
+          "at": "example.com/gcp/app::worker.ts::batch::SendMessageCommand#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:example.com/gcp/infra::run.tf::google_cloud_run_v2_job.batch (root .), env:JOB_QUEUE",
+          "at": "example.com/gcp/app::worker.ts::batch::SendMessageCommand#0"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::sqs::tasks-v1",
       "site": "example.com/gcp/app::worker.ts::legacy::SendMessageCommand#0",
-      "via": "workload:example.com/gcp/infra::run.tf::google_cloud_run_service.v1 (root .), env:QUEUE_URL"
+      "via": "workload:example.com/gcp/infra::run.tf::google_cloud_run_service.v1 (root .), env:QUEUE_URL",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "SendMessageCommand",
+          "at": "example.com/gcp/app::worker.ts::legacy::SendMessageCommand#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:example.com/gcp/infra::run.tf::google_cloud_run_service.v1 (root .), env:QUEUE_URL",
+          "at": "example.com/gcp/app::worker.ts::legacy::SendMessageCommand#0"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::sqs::tasks-v2",
       "site": "example.com/gcp/app::worker.ts::current::SendMessageCommand#0",
-      "via": "workload:example.com/gcp/infra::run.tf::google_cloud_run_v2_service.v2 (root .), env:V2_QUEUE"
+      "via": "workload:example.com/gcp/infra::run.tf::google_cloud_run_v2_service.v2 (root .), env:V2_QUEUE",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "SendMessageCommand",
+          "at": "example.com/gcp/app::worker.ts::current::SendMessageCommand#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:example.com/gcp/infra::run.tf::google_cloud_run_v2_service.v2 (root .), env:V2_QUEUE",
+          "at": "example.com/gcp/app::worker.ts::current::SendMessageCommand#0"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "image::ghcr.io/acme/gcp-worker",
       "site": "example.com/gcp/app::.github/workflows/build.yml::jobs.image.steps[0]",
-      "at": ".github/workflows/build.yml#jobs.image.steps[0].with.tags"
+      "at": ".github/workflows/build.yml#jobs.image.steps[0].with.tags",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/gcp-worker",
+          "at": ".github/workflows/build.yml#jobs.image.steps[0].with.tags"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "resource::cloudsql::audit-db/orders",
       "site": "example.com/gcp/app",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "audit-db/orders",
+          "at": "example.com/gcp/app"
+        }
+      ],
+      "level": "declared"
     },
     {
       "contract": "resource::cloudsql::orders-db/orders",
       "site": "example.com/gcp/app",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "orders-db/orders",
+          "at": "example.com/gcp/app"
+        }
+      ],
+      "level": "declared"
     }
   ],
   "communities": [

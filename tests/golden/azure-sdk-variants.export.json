@@ -5536,544 +5536,1602 @@
   "providers": [
     {
       "contract": "channel::eventhubs",
-      "site": "local/azure-sdk-variants::worker.js::unknownHub::(new_expression).sendBatch#0"
+      "site": "local/azure-sdk-variants::worker.js::unknownHub::(new_expression).sendBatch#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::unknownHub::(new_expression).sendBatch#0"
+        }
+      ]
     },
     {
       "contract": "channel::eventhubs",
-      "site": "local/azure-sdk-variants::worker.ts::unknownHub::(new_expression).sendBatch#0"
+      "site": "local/azure-sdk-variants::worker.ts::unknownHub::(new_expression).sendBatch#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::unknownHub::(new_expression).sendBatch#0"
+        }
+      ]
     },
     {
       "contract": "channel::eventhubs::aio-hub-python",
-      "site": "local/azure-sdk-variants::worker.py::aio_produce::client.send_batch#0"
+      "site": "local/azure-sdk-variants::worker.py::aio_produce::client.send_batch#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::aio_produce::client.send_batch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::events-csharp",
-      "site": "local/azure-sdk-variants::Worker.cs::Worker.SendEvents()::producer.SendAsync#0"
+      "site": "local/azure-sdk-variants::Worker.cs::Worker.SendEvents()::producer.SendAsync#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.cs::Worker.SendEvents()::producer.SendAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::events-go",
-      "site": "local/azure-sdk-variants::worker.go::run::producer.SendEventDataBatch#0"
+      "site": "local/azure-sdk-variants::worker.go::run::producer.SendEventDataBatch#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.go::run::producer.SendEventDataBatch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::events-java",
-      "site": "local/azure-sdk-variants::Worker.java::Worker.sendEvents()::(method_invocation).send#0"
+      "site": "local/azure-sdk-variants::Worker.java::Worker.sendEvents()::(method_invocation).send#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.java::Worker.sendEvents()::(method_invocation).send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::events-javascript",
-      "site": "local/azure-sdk-variants::worker.js::sendEvents::producer.sendBatch#0"
+      "site": "local/azure-sdk-variants::worker.js::sendEvents::producer.sendBatch#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::sendEvents::producer.sendBatch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::events-python",
-      "site": "local/azure-sdk-variants::worker.py::send_events::producer.send_batch#0"
+      "site": "local/azure-sdk-variants::worker.py::send_events::producer.send_batch#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::send_events::producer.send_batch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::events-typescript",
-      "site": "local/azure-sdk-variants::worker.ts::sendEvents::producer.sendBatch#0"
+      "site": "local/azure-sdk-variants::worker.ts::sendEvents::producer.sendBatch#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::sendEvents::producer.sendBatch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::factory-hub-python",
-      "site": "local/azure-sdk-variants::worker.py::factory_hub::(call).send_batch#0"
+      "site": "local/azure-sdk-variants::worker.py::factory_hub::(call).send_batch#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::factory_hub::(call).send_batch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::variant-csharp",
-      "site": "local/azure-sdk-variants::Worker.cs::Worker.NamespaceProducer()::(expression).SendAsync#0"
+      "site": "local/azure-sdk-variants::Worker.cs::Worker.NamespaceProducer()::(expression).SendAsync#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.cs::Worker.NamespaceProducer()::(expression).SendAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::variant-go",
-      "site": "local/azure-sdk-variants::worker.go::variants::producer.SendEventDataBatch#0"
+      "site": "local/azure-sdk-variants::worker.go::variants::producer.SendEventDataBatch#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.go::variants::producer.SendEventDataBatch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::variant-java",
-      "site": "local/azure-sdk-variants::Worker.java::Worker.credentialHubSend()::(method_invocation).send#0"
+      "site": "local/azure-sdk-variants::Worker.java::Worker.credentialHubSend()::(method_invocation).send#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.java::Worker.credentialHubSend()::(method_invocation).send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
-      "site": "local/azure-sdk-variants::worker.js::wrongService::(call_expression).sendMessages#0"
+      "site": "local/azure-sdk-variants::worker.js::wrongService::(call_expression).sendMessages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::wrongService::(call_expression).sendMessages#0"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
-      "site": "local/azure-sdk-variants::worker.ts::wrongService::(call_expression).sendMessages#0"
+      "site": "local/azure-sdk-variants::worker.ts::wrongService::(call_expression).sendMessages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::wrongService::(call_expression).sendMessages#0"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::aio-python",
-      "site": "local/azure-sdk-variants::worker.py::aio_send::sender.send_messages#0"
+      "site": "local/azure-sdk-variants::worker.py::aio_send::sender.send_messages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::aio_send::sender.send_messages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::context-python",
-      "site": "local/azure-sdk-variants::worker.py::context_bus::queue.send_messages#0"
+      "site": "local/azure-sdk-variants::worker.py::context_bus::queue.send_messages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::context_bus::queue.send_messages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::factory-topic-python",
-      "site": "local/azure-sdk-variants::worker.py::topic_sender::(call).send_messages#0"
+      "site": "local/azure-sdk-variants::worker.py::topic_sender::(call).send_messages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::topic_sender::(call).send_messages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-csharp",
-      "site": "local/azure-sdk-variants::Worker.cs::Worker.Send()::sender.SendMessageAsync#0"
+      "site": "local/azure-sdk-variants::Worker.cs::Worker.Send()::sender.SendMessageAsync#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "sender.SendMessageAsync",
+          "at": "local/azure-sdk-variants::Worker.cs::Worker.Send()::sender.SendMessageAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-go",
-      "site": "local/azure-sdk-variants::worker.go::run::sender.SendMessage#0"
+      "site": "local/azure-sdk-variants::worker.go::run::sender.SendMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.go::run::sender.SendMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-java",
-      "site": "local/azure-sdk-variants::Worker.java::Worker.send()::(method_invocation).sendMessage#0"
+      "site": "local/azure-sdk-variants::Worker.java::Worker.send()::(method_invocation).sendMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.java::Worker.send()::(method_invocation).sendMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-javascript",
-      "site": "local/azure-sdk-variants::worker.js::send::sender.sendMessages#0"
+      "site": "local/azure-sdk-variants::worker.js::send::sender.sendMessages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::send::sender.sendMessages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-python",
-      "site": "local/azure-sdk-variants::worker.py::send::sender.send_messages#0"
+      "site": "local/azure-sdk-variants::worker.py::send::sender.send_messages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::send::sender.send_messages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-typescript",
-      "site": "local/azure-sdk-variants::worker.ts::send::sender.sendMessages#0"
+      "site": "local/azure-sdk-variants::worker.ts::send::sender.sendMessages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::send::sender.sendMessages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::structured",
-      "site": "local/azure-sdk-variants::worker.js::structuredQueue::(call_expression).sendMessages#0"
+      "site": "local/azure-sdk-variants::worker.js::structuredQueue::(call_expression).sendMessages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::structuredQueue::(call_expression).sendMessages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::structured",
-      "site": "local/azure-sdk-variants::worker.ts::structuredQueue::(call_expression).sendMessages#0"
+      "site": "local/azure-sdk-variants::worker.ts::structuredQueue::(call_expression).sendMessages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::structuredQueue::(call_expression).sendMessages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::variant-go",
-      "site": "local/azure-sdk-variants::worker.go::variants::sender.SendMessageBatch#0"
+      "site": "local/azure-sdk-variants::worker.go::variants::sender.SendMessageBatch#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.go::variants::sender.SendMessageBatch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::variant-java",
-      "site": "local/azure-sdk-variants::Worker.java::Worker.sendMany()::(method_invocation).sendMessages#0"
+      "site": "local/azure-sdk-variants::Worker.java::Worker.sendMany()::(method_invocation).sendMessages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.java::Worker.sendMany()::(method_invocation).sendMessages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::aio-container-python",
-      "site": "local/azure-sdk-variants::worker.py::aio_write::(call).upload_blob#0"
+      "site": "local/azure-sdk-variants::worker.py::aio_write::(call).upload_blob#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::aio_write::(call).upload_blob#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::factory-container-python",
-      "site": "local/azure-sdk-variants::worker.py::factory_blob::(call).upload_blob#0"
+      "site": "local/azure-sdk-variants::worker.py::factory_blob::(call).upload_blob#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::factory_blob::(call).upload_blob#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::factory-go",
-      "site": "local/azure-sdk-variants::worker.go::variants::third.UploadBuffer#0"
+      "site": "local/azure-sdk-variants::worker.go::variants::third.UploadBuffer#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.go::variants::third.UploadBuffer#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::factory-storage",
-      "site": "local/azure-sdk-variants::worker.js::staticStorage::(call_expression).uploadData#0"
+      "site": "local/azure-sdk-variants::worker.js::staticStorage::(call_expression).uploadData#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::staticStorage::(call_expression).uploadData#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::factory-storage",
-      "site": "local/azure-sdk-variants::worker.ts::staticStorage::(call_expression).uploadData#0"
+      "site": "local/azure-sdk-variants::worker.ts::staticStorage::(call_expression).uploadData#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::staticStorage::(call_expression).uploadData#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-csharp",
-      "site": "local/azure-sdk-variants::Worker.cs::Worker.Write()::blob.UploadAsync#0"
+      "site": "local/azure-sdk-variants::Worker.cs::Worker.Write()::blob.UploadAsync#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.cs::Worker.Write()::blob.UploadAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-go",
-      "site": "local/azure-sdk-variants::worker.go::run::storage.UploadBuffer#0"
+      "site": "local/azure-sdk-variants::worker.go::run::storage.UploadBuffer#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.go::run::storage.UploadBuffer#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-java",
-      "site": "local/azure-sdk-variants::Worker.java::Worker.write()::(method_invocation).upload#0"
+      "site": "local/azure-sdk-variants::Worker.java::Worker.write()::(method_invocation).upload#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.java::Worker.write()::(method_invocation).upload#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-javascript",
-      "site": "local/azure-sdk-variants::worker.js::write::blob.upload#0"
+      "site": "local/azure-sdk-variants::worker.js::write::blob.upload#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::write::blob.upload#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-javascript",
-      "site": "local/azure-sdk-variants::worker.js::writeData::blob.uploadData#0"
+      "site": "local/azure-sdk-variants::worker.js::writeData::blob.uploadData#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::writeData::blob.uploadData#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-javascript",
-      "site": "local/azure-sdk-variants::worker.js::writeFile::blob.uploadFile#0"
+      "site": "local/azure-sdk-variants::worker.js::writeFile::blob.uploadFile#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::writeFile::blob.uploadFile#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-javascript",
-      "site": "local/azure-sdk-variants::worker.js::writeStream::blob.uploadStream#0"
+      "site": "local/azure-sdk-variants::worker.js::writeStream::blob.uploadStream#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::writeStream::blob.uploadStream#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-python",
-      "site": "local/azure-sdk-variants::worker.py::write::blob.upload_blob#0"
+      "site": "local/azure-sdk-variants::worker.py::write::blob.upload_blob#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::write::blob.upload_blob#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-typescript",
-      "site": "local/azure-sdk-variants::worker.ts::write::blob.upload#0"
+      "site": "local/azure-sdk-variants::worker.ts::write::blob.upload#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::write::blob.upload#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-typescript",
-      "site": "local/azure-sdk-variants::worker.ts::writeData::blob.uploadData#0"
+      "site": "local/azure-sdk-variants::worker.ts::writeData::blob.uploadData#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::writeData::blob.uploadData#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-typescript",
-      "site": "local/azure-sdk-variants::worker.ts::writeFile::blob.uploadFile#0"
+      "site": "local/azure-sdk-variants::worker.ts::writeFile::blob.uploadFile#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::writeFile::blob.uploadFile#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-typescript",
-      "site": "local/azure-sdk-variants::worker.ts::writeStream::blob.uploadStream#0"
+      "site": "local/azure-sdk-variants::worker.ts::writeStream::blob.uploadStream#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::writeStream::blob.uploadStream#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::variant-csharp",
-      "site": "local/azure-sdk-variants::Worker.cs::Worker.ContainerWrite()::(invocation_expression).UploadBlob#0"
+      "site": "local/azure-sdk-variants::Worker.cs::Worker.ContainerWrite()::(invocation_expression).UploadBlob#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.cs::Worker.ContainerWrite()::(invocation_expression).UploadBlob#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::variant-csharp",
-      "site": "local/azure-sdk-variants::Worker.cs::Worker.ContainerWriteAsync()::(invocation_expression).UploadBlobAsync#0"
+      "site": "local/azure-sdk-variants::Worker.cs::Worker.ContainerWriteAsync()::(invocation_expression).UploadBlobAsync#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.cs::Worker.ContainerWriteAsync()::(invocation_expression).UploadBlobAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::variant-csharp",
-      "site": "local/azure-sdk-variants::Worker.cs::Worker.WriteSync()::(invocation_expression).Upload#0"
+      "site": "local/azure-sdk-variants::Worker.cs::Worker.WriteSync()::(invocation_expression).Upload#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.cs::Worker.WriteSync()::(invocation_expression).Upload#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::variant-go",
-      "site": "local/azure-sdk-variants::worker.go::variants::first.UploadFile#0"
+      "site": "local/azure-sdk-variants::worker.go::variants::first.UploadFile#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.go::variants::first.UploadFile#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::variant-go",
-      "site": "local/azure-sdk-variants::worker.go::variants::second.UploadStream#0"
+      "site": "local/azure-sdk-variants::worker.go::variants::second.UploadStream#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.go::variants::second.UploadStream#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::variant-java",
-      "site": "local/azure-sdk-variants::Worker.java::Worker.writeFile()::(method_invocation).uploadFromFile#0"
+      "site": "local/azure-sdk-variants::Worker.java::Worker.writeFile()::(method_invocation).uploadFromFile#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.java::Worker.writeFile()::(method_invocation).uploadFromFile#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "channel::servicebus::variant-csharp",
       "site": "local/azure-sdk-variants::Worker.cs::Worker.NamedQueue()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.cs::Worker.NamedQueue()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:variant-csharp/audit",
       "site": "local/azure-sdk-variants::Worker.cs::Worker.NamedReceiver()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.cs::Worker.NamedReceiver()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::variant-csharp",
       "site": "local/azure-sdk-variants::Worker.cs::Worker.NamespaceConsumer()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.cs::Worker.NamespaceConsumer()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-csharp",
       "site": "local/azure-sdk-variants::Worker.cs::Worker.Read()::blob.DownloadToAsync#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.cs::Worker.Read()::blob.DownloadToAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::variant-csharp",
       "site": "local/azure-sdk-variants::Worker.cs::Worker.ReadSync()::(invocation_expression).DownloadTo#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.cs::Worker.ReadSync()::(invocation_expression).DownloadTo#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-csharp",
       "site": "local/azure-sdk-variants::Worker.cs::Worker.Receive()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.cs::Worker.Receive()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::events-csharp",
       "site": "local/azure-sdk-variants::Worker.cs::Worker.ReceiveEvents()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.cs::Worker.ReceiveEvents()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault::token-csharp",
       "site": "local/azure-sdk-variants::Worker.cs::Worker.Secret()::secret.GetSecretAsync#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.cs::Worker.Secret()::secret.GetSecretAsync#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault::variant-csharp",
       "site": "local/azure-sdk-variants::Worker.cs::Worker.SecretSync()::(expression).GetSecret#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.cs::Worker.SecretSync()::(expression).GetSecret#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:orders-csharp/audit",
       "site": "local/azure-sdk-variants::Worker.cs::Worker.Subscribe()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.cs::Worker.Subscribe()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:variant-java/audit",
       "site": "local/azure-sdk-variants::Worker.java::Worker.alternateOrder()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.java::Worker.alternateOrder()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::variant-java",
       "site": "local/azure-sdk-variants::Worker.java::Worker.credentialHubReceive()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.java::Worker.credentialHubReceive()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-java",
       "site": "local/azure-sdk-variants::Worker.java::Worker.read()::(method_invocation).downloadContent#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.java::Worker.read()::(method_invocation).downloadContent#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::variant-java",
       "site": "local/azure-sdk-variants::Worker.java::Worker.readFile()::(method_invocation).downloadToFile#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.java::Worker.readFile()::(method_invocation).downloadToFile#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::variant-java",
       "site": "local/azure-sdk-variants::Worker.java::Worker.readStream()::(method_invocation).downloadStream#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.java::Worker.readStream()::(method_invocation).downloadStream#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-java",
       "site": "local/azure-sdk-variants::Worker.java::Worker.receive()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.java::Worker.receive()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::events-java",
       "site": "local/azure-sdk-variants::Worker.java::Worker.receiveEvents()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.java::Worker.receiveEvents()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault::token-java",
       "site": "local/azure-sdk-variants::Worker.java::Worker.secret()::(method_invocation).getSecret#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.java::Worker.secret()::(method_invocation).getSecret#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:orders-java/audit",
       "site": "local/azure-sdk-variants::Worker.java::Worker.subscribe()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::Worker.java::Worker.subscribe()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::events-go",
       "site": "local/azure-sdk-variants::worker.go::run",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.go::run"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-go",
       "site": "local/azure-sdk-variants::worker.go::run",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.go::run"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:orders-go/audit",
       "site": "local/azure-sdk-variants::worker.go::run",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.go::run"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault::token-go",
       "site": "local/azure-sdk-variants::worker.go::run::secret.GetSecret#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.go::run::secret.GetSecret#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-go",
       "site": "local/azure-sdk-variants::worker.go::run::storage.DownloadBuffer#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.go::run::storage.DownloadBuffer#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::variant-go",
       "site": "local/azure-sdk-variants::worker.go::variants",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.go::variants"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::variant-go",
       "site": "local/azure-sdk-variants::worker.go::variants::first.DownloadFile#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.go::variants::first.DownloadFile#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::variant-go",
       "site": "local/azure-sdk-variants::worker.go::variants::second.DownloadStream#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.go::variants::second.DownloadStream#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::factory-go",
       "site": "local/azure-sdk-variants::worker.go::variants::third.DownloadBuffer#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.go::variants::third.DownloadBuffer#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-javascript",
       "site": "local/azure-sdk-variants::worker.js::read::(call_expression).download#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::read::(call_expression).download#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-javascript",
       "site": "local/azure-sdk-variants::worker.js::readBuffer::blob.downloadToBuffer#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::readBuffer::blob.downloadToBuffer#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-javascript",
       "site": "local/azure-sdk-variants::worker.js::readFile::blob.downloadToFile#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::readFile::blob.downloadToFile#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-javascript",
       "site": "local/azure-sdk-variants::worker.js::receive",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::receive"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::events-javascript",
       "site": "local/azure-sdk-variants::worker.js::receiveEvents",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::receiveEvents"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-javascript",
       "site": "local/azure-sdk-variants::worker.js::repeatReads::blob.download#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::repeatReads::blob.download#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-javascript",
       "site": "local/azure-sdk-variants::worker.js::repeatReads::blob.download#1",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::repeatReads::blob.download#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault::repeat",
       "site": "local/azure-sdk-variants::worker.js::repeatReads::secrets.getSecret#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::repeatReads::secrets.getSecret#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault::repeat",
       "site": "local/azure-sdk-variants::worker.js::repeatReads::secrets.getSecret#1",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::repeatReads::secrets.getSecret#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault::token-javascript",
       "site": "local/azure-sdk-variants::worker.js::secret::secrets.getSecret#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::secret::secrets.getSecret#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::structured",
       "site": "local/azure-sdk-variants::worker.js::structuredBlob::(call_expression).download#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::structuredBlob::(call_expression).download#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault::structured",
       "site": "local/azure-sdk-variants::worker.js::structuredSecret::secrets.getSecret#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::structuredSecret::secrets.getSecret#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:structured/audit",
       "site": "local/azure-sdk-variants::worker.js::structuredSub",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::structuredSub"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:orders-javascript/audit",
       "site": "local/azure-sdk-variants::worker.js::subscribe",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.js::subscribe"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::aio-hub-python",
       "site": "local/azure-sdk-variants::worker.py::aio_consume",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::aio_consume"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::aio-container-python",
       "site": "local/azure-sdk-variants::worker.py::aio_read::(call).download_blob#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::aio_read::(call).download_blob#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::aio-python",
       "site": "local/azure-sdk-variants::worker.py::aio_receive",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::aio_receive"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault::aio-secret-python",
       "site": "local/azure-sdk-variants::worker.py::aio_secret::(call).get_secret#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::aio_secret::(call).get_secret#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::factory-container-python",
       "site": "local/azure-sdk-variants::worker.py::container_read::(call).download_blob#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::container_read::(call).download_blob#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::factory-hub-python",
       "site": "local/azure-sdk-variants::worker.py::factory_consumer",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::factory_consumer"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-python",
       "site": "local/azure-sdk-variants::worker.py::read::blob.download_blob#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::read::blob.download_blob#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-python",
       "site": "local/azure-sdk-variants::worker.py::receive",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::receive"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::events-python",
       "site": "local/azure-sdk-variants::worker.py::receive_events",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::receive_events"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault::token-python",
       "site": "local/azure-sdk-variants::worker.py::secret::secrets.get_secret#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::secret::secrets.get_secret#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:orders-python/audit",
       "site": "local/azure-sdk-variants::worker.py::subscribe",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.py::subscribe"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-typescript",
       "site": "local/azure-sdk-variants::worker.ts::read::(call_expression).download#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::read::(call_expression).download#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-typescript",
       "site": "local/azure-sdk-variants::worker.ts::readBuffer::blob.downloadToBuffer#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::readBuffer::blob.downloadToBuffer#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-typescript",
       "site": "local/azure-sdk-variants::worker.ts::readFile::blob.downloadToFile#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::readFile::blob.downloadToFile#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-typescript",
       "site": "local/azure-sdk-variants::worker.ts::receive",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::receive"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::eventhubs::events-typescript",
       "site": "local/azure-sdk-variants::worker.ts::receiveEvents",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::receiveEvents"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-typescript",
       "site": "local/azure-sdk-variants::worker.ts::repeatReads::blob.download#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::repeatReads::blob.download#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-typescript",
       "site": "local/azure-sdk-variants::worker.ts::repeatReads::blob.download#1",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::repeatReads::blob.download#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault::repeat",
       "site": "local/azure-sdk-variants::worker.ts::repeatReads::secrets.getSecret#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::repeatReads::secrets.getSecret#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault::repeat",
       "site": "local/azure-sdk-variants::worker.ts::repeatReads::secrets.getSecret#1",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::repeatReads::secrets.getSecret#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault::token-typescript",
       "site": "local/azure-sdk-variants::worker.ts::secret::secrets.getSecret#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::secret::secrets.getSecret#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::structured",
       "site": "local/azure-sdk-variants::worker.ts::structuredBlob::(call_expression).download#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::structuredBlob::(call_expression).download#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault::structured",
       "site": "local/azure-sdk-variants::worker.ts::structuredSecret::secrets.getSecret#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::structuredSecret::secrets.getSecret#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:structured/audit",
       "site": "local/azure-sdk-variants::worker.ts::structuredSub",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::structuredSub"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:orders-typescript/audit",
       "site": "local/azure-sdk-variants::worker.ts::subscribe",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-variants::worker.ts::subscribe"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "communities": [

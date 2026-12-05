@@ -563,37 +563,100 @@
   "providers": [
     {
       "contract": "channel::pubsub::orders-go",
-      "site": "local/gcp-sdk-go::worker.go::send::(call_expression).Publish#0"
+      "site": "local/gcp-sdk-go::worker.go::send::(call_expression).Publish#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-go::worker.go::send::(call_expression).Publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::orders-legacy",
-      "site": "local/gcp-sdk-go::worker.go::compatible::(call_expression).Publish#0"
+      "site": "local/gcp-sdk-go::worker.go::compatible::(call_expression).Publish#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-go::worker.go::compatible::(call_expression).Publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcs::uploads-go",
-      "site": "local/gcp-sdk-go::worker.go::objects::object.NewWriter#0"
+      "site": "local/gcp-sdk-go::worker.go::objects::object.NewWriter#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-go::worker.go::objects::object.NewWriter#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "channel::pubsub::subscriptions/orders-legacy",
       "site": "local/gcp-sdk-go::worker.go::compatible",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-go::worker.go::compatible"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcs::uploads-go",
       "site": "local/gcp-sdk-go::worker.go::objects::object.NewReader#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-go::worker.go::objects::object.NewReader#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::subscriptions/orders-go",
       "site": "local/gcp-sdk-go::worker.go::receive",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-go::worker.go::receive"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager::token-go",
       "site": "local/gcp-sdk-go::worker.go::token::client.AccessSecretVersion#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-go::worker.go::token::client.AccessSecretVersion#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "links": [

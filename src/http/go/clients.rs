@@ -448,7 +448,7 @@ pub(in crate::http) fn consumers<'a>(code: &Code<'a>) -> Vec<Found> {
                 ..
             } in code.expand(Expand::Call(path, n), &read)
             {
-                found.push(consumer(site, at, read, None));
+                found.push(consumer(code, site, at, read, None));
             }
         }
     }

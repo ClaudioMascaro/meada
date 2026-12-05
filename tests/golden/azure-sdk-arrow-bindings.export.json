@@ -662,73 +662,191 @@
   "providers": [
     {
       "contract": "channel::servicebus::shadowed-route-js",
-      "site": "local/azure-sdk-arrow-bindings::worker.js::send::(call_expression).sendMessages#0"
+      "site": "local/azure-sdk-arrow-bindings::worker.js::send::(call_expression).sendMessages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-arrow-bindings::worker.js::send::(call_expression).sendMessages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::shadowed-route-ts",
-      "site": "local/azure-sdk-arrow-bindings::worker.ts::send::(call_expression).sendMessages#0"
+      "site": "local/azure-sdk-arrow-bindings::worker.ts::send::(call_expression).sendMessages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-arrow-bindings::worker.ts::send::(call_expression).sendMessages#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-arrow-bindings::worker.js::asynchronous",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-arrow-bindings::worker.js::asynchronous"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-arrow-bindings::worker.js::bare",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-arrow-bindings::worker.js::bare"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::builtin-js",
       "site": "local/azure-sdk-arrow-bindings::worker.js::builtin",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-arrow-bindings::worker.js::builtin"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-arrow-bindings::worker.js::commented",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-arrow-bindings::worker.js::commented"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-arrow-bindings::worker.js::parenthesized",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-arrow-bindings::worker.js::parenthesized"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::shadowed-route-js",
       "site": "local/azure-sdk-arrow-bindings::worker.js::unaffected",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-arrow-bindings::worker.js::unaffected"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-arrow-bindings::worker.ts::asynchronous",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-arrow-bindings::worker.ts::asynchronous"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-arrow-bindings::worker.ts::bare",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-arrow-bindings::worker.ts::bare"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::builtin-ts",
       "site": "local/azure-sdk-arrow-bindings::worker.ts::builtin",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-arrow-bindings::worker.ts::builtin"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-arrow-bindings::worker.ts::commented",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-arrow-bindings::worker.ts::commented"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-arrow-bindings::worker.ts::parenthesized",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-arrow-bindings::worker.ts::parenthesized"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::shadowed-route-ts",
       "site": "local/azure-sdk-arrow-bindings::worker.ts::unaffected",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-arrow-bindings::worker.ts::unaffected"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "communities": [

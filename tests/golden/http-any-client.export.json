@@ -98,22 +98,57 @@
     {
       "contract": null,
       "site": "example.com/acme/client::src/client.ts::archived::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/client::src/client.ts::archived::fetch#0"
+        }
+      ]
     },
     {
       "contract": "http::DELETE::/shop/orders/{}",
       "site": "example.com/acme/client::src/client.ts::cancel::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/client::src/client.ts::cancel::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/health",
       "site": "example.com/acme/client::src/client.ts::ping::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/client::src/client.ts::ping::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/shop/items/{}/stock",
       "site": "example.com/acme/client::src/client.ts::restock::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/client::src/client.ts::restock::fetch#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "links": [

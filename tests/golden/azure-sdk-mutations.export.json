@@ -257,32 +257,83 @@
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-mutations::worker.ts::alias",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-mutations::worker.ts::alias"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-mutations::worker.ts::mapping",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-mutations::worker.ts::mapping"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-mutations::worker.ts::memo",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-mutations::worker.ts::memo"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus::subscription:memo/audit",
       "site": "local/azure-sdk-mutations::worker.ts::memo",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-mutations::worker.ts::memo"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:snapshot/audit",
       "site": "local/azure-sdk-mutations::worker.ts::snapshot",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-mutations::worker.ts::snapshot"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:sibling/audit",
       "site": "local/azure-sdk-mutations::worker.ts::unaffected",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-mutations::worker.ts::unaffected"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "communities": [

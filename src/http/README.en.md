@@ -43,6 +43,9 @@ summary. For URLs supplied by a workload environment, preparation reapplies any 
 trailing-slash removal before concatenating the suffix written by the client.
 [iac.rs:IAC_HTTP_STORED_MAX](./iac.rs) [infrastructure.rs:workload_url](./infrastructure.rs)
 
+Each route reader records the mark `route`/`table`, and each client reader the mark `call`/`table`. An operation of an OpenAPI document marks the provider that serves it, and a route whose site is no handler gets `handler`/`absent`.
+[../http.rs:provider](../http.rs) [../http.rs:absent_handlers](../http.rs)
+
 ## Side effects
 
 Preparation builds links and their explanations in memory for the query.

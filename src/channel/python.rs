@@ -279,6 +279,7 @@ fn sqs<'a>(code: &Code<'a>, path: &'a str, n: usize, consumer: bool) -> Vec<Mess
             role: role.clone(),
             client: None,
             cap: None,
+            marks: Vec::new(),
         })
     })
     .collect()

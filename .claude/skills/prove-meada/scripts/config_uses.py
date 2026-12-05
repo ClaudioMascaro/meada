@@ -17,7 +17,7 @@ import subprocess
 import time
 import traceback
 from proof_result import Comparisons, run_driver
-from prove import Http, Stdio, answer, free_port, git, status_before_855
+from prove import Http, Stdio, answer, before_added, free_port, git, status_before_855
 
 LOST = 'https://sqs.eu-west-2.amazonaws.com/123456789012/lost'
 UNPROVISIONED = ('channel::sqs::absent', 'channel::sqs::lost')
@@ -356,8 +356,9 @@ class Probe:
         exp=[tuple(p[k] for k in ['contract','side','at','provisioner','root','level']) for p in expected_links]
         self.check(name+' complete new provisioning set/levels/count',sorted(got,key=str)==sorted(exp,key=str),
                    {'expected':exp,'got':got})
-        self.check(name+' no directional graph changes',h['providers']==b['providers'] and
-                   h['consumers']==b['consumers'] and h['links']==b['links'])
+        self.check(name+' no directional graph changes',
+                   all(before_added(k,h[k])==before_added(k,b[k]) for k in ('providers','consumers'))
+                   and h['links']==b['links'])
 
     def run_checks(self):
         self.comparisons = Comparisons(self.run)

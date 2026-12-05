@@ -308,28 +308,73 @@
   "providers": [
     {
       "contract": "channel::pubsub::orders-python",
-      "site": "local/gcp-sdk-python::worker.py::send::publisher.publish#0"
+      "site": "local/gcp-sdk-python::worker.py::send::publisher.publish#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-python::worker.py::send::publisher.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcs::uploads-python",
-      "site": "local/gcp-sdk-python::worker.py::write::blob.upload_from_string#0"
+      "site": "local/gcp-sdk-python::worker.py::write::blob.upload_from_string#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-python::worker.py::write::blob.upload_from_string#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "resource::gcs::uploads-python",
       "site": "local/gcp-sdk-python::worker.py::read::blob.download_as_bytes#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-python::worker.py::read::blob.download_as_bytes#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::pubsub::subscriptions/orders-python",
       "site": "local/gcp-sdk-python::worker.py::receive",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-python::worker.py::receive"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::gcpsecretmanager::token-python",
       "site": "local/gcp-sdk-python::worker.py::token::secrets.access_secret_version#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "gcp",
+          "at": "local/gcp-sdk-python::worker.py::token::secrets.access_secret_version#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "links": [

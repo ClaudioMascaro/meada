@@ -144,19 +144,45 @@
   "providers": [
     {
       "contract": "resource::s3::uploads",
-      "site": "local/aws-sdk-go::main.go::useBucket::client.PutObject#0"
+      "site": "local/aws-sdk-go::main.go::useBucket::client.PutObject#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-go::main.go::useBucket::client.PutObject#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "resource::s3",
       "site": "local/aws-sdk-go::main.go::useBucket",
-      "via": "env:BUCKET"
+      "via": "env:BUCKET",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-go::main.go::useBucket"
+        }
+      ]
     },
     {
       "contract": "resource::s3::uploads",
       "site": "local/aws-sdk-go::main.go::useBucket",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-go::main.go::useBucket"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "links": [

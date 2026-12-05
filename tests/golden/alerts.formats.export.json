@@ -9,101 +9,299 @@
   "providers": [
     {
       "contract": "alert::alertname::Local",
-      "site": "example.com/acme/monitoring::rules.yaml::[0].groups[0].rules[0]"
+      "site": "example.com/acme/monitoring::rules.yaml::[0].groups[0].rules[0]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "Local",
+          "at": "rules.yaml:5"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::alertname::Logs",
-      "site": "example.com/acme/monitoring::loki.yaml::groups[0].rules[0]"
+      "site": "example.com/acme/monitoring::loki.yaml::groups[0].rules[0]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "Logs",
+          "at": "loki.yaml:4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::alertname::Pods",
-      "site": "example.com/acme/monitoring::rules.yaml::[1].spec.groups[0].rules[0]"
+      "site": "example.com/acme/monitoring::rules.yaml::[1].spec.groups[0].rules[0]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "Pods",
+          "at": "rules.yaml:22"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::alertname::RegexLookalike",
-      "site": "example.com/acme/monitoring::rules.yaml::[0].groups[0].rules[1]"
+      "site": "example.com/acme/monitoring::rules.yaml::[0].groups[0].rules[1]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "RegexLookalike",
+          "at": "rules.yaml:8"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::region::eu",
-      "site": "example.com/acme/monitoring::rules.yaml::[0].groups[0].rules[0]"
+      "site": "example.com/acme/monitoring::rules.yaml::[0].groups[0].rules[0]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "Local",
+          "at": "rules.yaml:5"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::region::eu",
-      "site": "example.com/acme/monitoring::rules.yaml::[0].groups[0].rules[1]"
+      "site": "example.com/acme/monitoring::rules.yaml::[0].groups[0].rules[1]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "RegexLookalike",
+          "at": "rules.yaml:8"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::severity::normal",
-      "site": "example.com/acme/monitoring::grafana.tf::resource.grafana_rule_group.infra.rule"
+      "site": "example.com/acme/monitoring::grafana.tf::resource.grafana_rule_group.infra.rule",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "Disk",
+          "at": "grafana.tf:5"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::severity::normal",
-      "site": "example.com/acme/monitoring::rules.yaml::[2].groups[0].rules[0]"
+      "site": "example.com/acme/monitoring::rules.yaml::[2].groups[0].rules[0]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "Cpu",
+          "at": "rules.yaml:31"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::support::team-b",
-      "site": "example.com/acme/monitoring::loki.yaml::groups[0].rules[0]"
+      "site": "example.com/acme/monitoring::loki.yaml::groups[0].rules[0]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "Logs",
+          "at": "loki.yaml:4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::support::team-b",
-      "site": "example.com/acme/monitoring::rules.yaml::[0].groups[0].rules[0]"
+      "site": "example.com/acme/monitoring::rules.yaml::[0].groups[0].rules[0]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "Local",
+          "at": "rules.yaml:5"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::support::team-b",
-      "site": "example.com/acme/monitoring::rules.yaml::[1].spec.groups[0].rules[0]"
+      "site": "example.com/acme/monitoring::rules.yaml::[1].spec.groups[0].rules[0]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "Pods",
+          "at": "rules.yaml:22"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::support::team-b-extra",
-      "site": "example.com/acme/monitoring::rules.yaml::[0].groups[0].rules[1]"
+      "site": "example.com/acme/monitoring::rules.yaml::[0].groups[0].rules[1]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "RegexLookalike",
+          "at": "rules.yaml:8"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::support::team-c",
-      "site": "example.com/acme/monitoring::grafana.tf::resource.grafana_rule_group.infra.rule"
+      "site": "example.com/acme/monitoring::grafana.tf::resource.grafana_rule_group.infra.rule",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "Disk",
+          "at": "grafana.tf:5"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::support::team-c",
-      "site": "example.com/acme/monitoring::rules.yaml::[2].groups[0].rules[0]"
+      "site": "example.com/acme/monitoring::rules.yaml::[2].groups[0].rules[0]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "Cpu",
+          "at": "rules.yaml:31"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "alert::support::team-b",
       "site": "example.com/acme/monitoring::alertmanager.yaml::[0].route.routes[0]",
-      "via": "alert matcher ="
+      "via": "alert matcher =",
+      "marks": [
+        {
+          "origin": "alert-route",
+          "variant": "literal",
+          "detail": "equality",
+          "at": "alertmanager.yaml:4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::support::team-(b|c)",
       "site": "example.com/acme/monitoring::alertmanager.yaml::[0].route.routes[1]",
-      "via": "alert matcher =~"
+      "via": "alert matcher =~",
+      "marks": [
+        {
+          "origin": "alert-route",
+          "variant": "literal",
+          "detail": "regex",
+          "at": "alertmanager.yaml:7"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::severity::critical",
       "site": "example.com/acme/monitoring::alertmanager.yaml::[0].route.routes[2]",
-      "via": "alert matcher ="
+      "via": "alert matcher =",
+      "marks": [
+        {
+          "origin": "alert-route",
+          "variant": "literal",
+          "detail": "conjunction",
+          "at": "alertmanager.yaml:10"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::support::team-b",
       "site": "example.com/acme/monitoring::alertmanager.yaml::[0].route.routes[2]",
-      "via": "alert matcher ="
+      "via": "alert matcher =",
+      "marks": [
+        {
+          "origin": "alert-route",
+          "variant": "literal",
+          "detail": "conjunction",
+          "at": "alertmanager.yaml:10"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::support::team-c",
       "site": "example.com/acme/monitoring::alertmanager.yaml::[1].spec.route",
-      "via": "alert matcher = (AlertmanagerConfig namespace)"
+      "via": "alert matcher = (AlertmanagerConfig namespace)",
+      "marks": [
+        {
+          "origin": "alert-route",
+          "variant": "literal",
+          "detail": "grafana-team",
+          "at": "alertmanager.yaml:23"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::severity::urgent",
       "site": "example.com/acme/monitoring::alertmanager.yaml::[1].spec.route.routes[0]",
-      "via": "alert matcher = (AlertmanagerConfig namespace)"
+      "via": "alert matcher = (AlertmanagerConfig namespace)",
+      "marks": [
+        {
+          "origin": "alert-route",
+          "variant": "literal",
+          "detail": "urgent",
+          "at": "alertmanager.yaml:27"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::support::team-c",
       "site": "example.com/acme/monitoring::alertmanager.yaml::[1].spec.route.routes[0]",
-      "via": "alert matcher = (AlertmanagerConfig namespace)"
+      "via": "alert matcher = (AlertmanagerConfig namespace)",
+      "marks": [
+        {
+          "origin": "alert-route",
+          "variant": "literal",
+          "detail": "urgent",
+          "at": "alertmanager.yaml:27"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::support::team-b",
       "site": "example.com/acme/monitoring::alertmanager.yaml::[2].spec.route",
-      "via": "alert matcher =~ (AlertmanagerConfig namespace)"
+      "via": "alert matcher =~ (AlertmanagerConfig namespace)",
+      "marks": [
+        {
+          "origin": "alert-route",
+          "variant": "literal",
+          "detail": "legacy-team",
+          "at": "alertmanager.yaml:37"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "iac_nodes": [

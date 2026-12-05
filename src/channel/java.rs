@@ -533,6 +533,7 @@ fn listen<'a>(
         role,
         client: None,
         cap: None,
+        marks: Vec::new(),
     };
     let handler = || {
         Side::Consumer(Handler::Def {

@@ -574,47 +574,128 @@
   "providers": [
     {
       "contract": "http::GET::/orders/{}",
-      "site": "example.com/xlang-go/api::orders.go::status"
+      "site": "example.com/xlang-go/api::orders.go::status",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "net/http",
+          "at": "example.com/xlang-go/api::orders.go::router::mux.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/orders/reserve",
-      "site": "example.com/xlang-go/api::orders.go::reserve"
+      "site": "example.com/xlang-go/api::orders.go::reserve",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "net/http",
+          "at": "example.com/xlang-go/api::orders.go::router::mux.HandleFunc#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::go::example.com/xlang-go/api",
-      "site": "example.com/xlang-go/api::go.mod"
+      "site": "example.com/xlang-go/api::go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/xlang-go/api",
+          "at": "example.com/xlang-go/api::go.mod"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "http::POST::/api/audit",
       "site": "example.com/xlang-go/api::audit.go::audit::http.Post#0",
-      "via": "env:WEB_URL"
+      "via": "env:WEB_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Post",
+          "at": "example.com/xlang-go/api::audit.go::audit::http.Post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.shipped",
       "site": "example.com/xlang-go/api::events.go::shipments.ConsumeClaim",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "group.Consume",
+          "at": "example.com/xlang-go/api::events.go::consumeShipments::group.Consume#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/prices/{}",
       "site": "example.com/xlang-go/api::orders.go::status::priceOf#0",
-      "via": "env:WEB_URL"
+      "via": "env:WEB_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "priceOf",
+          "at": "example.com/xlang-go/api::orders.go::status::priceOf#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/promotions",
       "site": "example.com/xlang-go/api::pricing.go::promotions::http.Get#0",
-      "via": "host:web.example.com"
+      "via": "host:web.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/xlang-go/api::pricing.go::promotions::http.Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/stock",
       "site": "example.com/xlang-go/api::stock.go::stock::(call_expression).Get#0",
-      "via": "env:STOCK_URL"
+      "via": "env:STOCK_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).Get",
+          "at": "example.com/xlang-go/api::stock.go::stock::(call_expression).Get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/stock",
       "site": "example.com/xlang-go/api::tags.go::stockByTag::http.Get#0",
-      "via": "env:STOCK_URL"
+      "via": "env:STOCK_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/xlang-go/api::tags.go::stockByTag::http.Get#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

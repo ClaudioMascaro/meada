@@ -3490,130 +3490,382 @@
   "providers": [
     {
       "contract": "channel::servicebus::factory-first-go",
-      "site": "local/azure-sdk-origins::worker.go::run::(call_expression).SendMessage#0"
+      "site": "local/azure-sdk-origins::worker.go::run::(call_expression).SendMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.go::run::(call_expression).SendMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::factory-first-java",
-      "site": "local/azure-sdk-origins::Worker.java::Worker.run()::(method_invocation).sendMessage#0"
+      "site": "local/azure-sdk-origins::Worker.java::Worker.run()::(method_invocation).sendMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::Worker.java::Worker.run()::(method_invocation).sendMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::factory-first-javascript",
-      "site": "local/azure-sdk-origins::worker.js::run::(call_expression).sendMessages#0"
+      "site": "local/azure-sdk-origins::worker.js::run::(call_expression).sendMessages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.js::run::(call_expression).sendMessages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::factory-first-python",
-      "site": "local/azure-sdk-origins::worker.py::run::(call).send_messages#0"
+      "site": "local/azure-sdk-origins::worker.py::run::(call).send_messages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.py::run::(call).send_messages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::factory-first-typescript",
-      "site": "local/azure-sdk-origins::worker.ts::run::(call_expression).sendMessages#0"
+      "site": "local/azure-sdk-origins::worker.ts::run::(call_expression).sendMessages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.ts::run::(call_expression).sendMessages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::factory-second-go",
-      "site": "local/azure-sdk-origins::worker.go::run::(call_expression).SendMessage#1"
+      "site": "local/azure-sdk-origins::worker.go::run::(call_expression).SendMessage#1",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.go::run::(call_expression).SendMessage#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::factory-second-java",
-      "site": "local/azure-sdk-origins::Worker.java::Worker.run()::(method_invocation).sendMessage#1"
+      "site": "local/azure-sdk-origins::Worker.java::Worker.run()::(method_invocation).sendMessage#1",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::Worker.java::Worker.run()::(method_invocation).sendMessage#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::factory-second-javascript",
-      "site": "local/azure-sdk-origins::worker.js::run::(call_expression).sendMessages#1"
+      "site": "local/azure-sdk-origins::worker.js::run::(call_expression).sendMessages#1",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.js::run::(call_expression).sendMessages#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::factory-second-python",
-      "site": "local/azure-sdk-origins::worker.py::run::(call).send_messages#1"
+      "site": "local/azure-sdk-origins::worker.py::run::(call).send_messages#1",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.py::run::(call).send_messages#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::factory-second-typescript",
-      "site": "local/azure-sdk-origins::worker.ts::run::(call_expression).sendMessages#1"
+      "site": "local/azure-sdk-origins::worker.ts::run::(call_expression).sendMessages#1",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.ts::run::(call_expression).sendMessages#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::unaffected-go",
-      "site": "local/azure-sdk-origins::worker.go::unaffected::result.SendMessage#0"
+      "site": "local/azure-sdk-origins::worker.go::unaffected::result.SendMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.go::unaffected::result.SendMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::unaffected-java",
-      "site": "local/azure-sdk-origins::Worker.java::Worker.unaffected()::(method_invocation).sendMessage#0"
+      "site": "local/azure-sdk-origins::Worker.java::Worker.unaffected()::(method_invocation).sendMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::Worker.java::Worker.unaffected()::(method_invocation).sendMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::unaffected-javascript",
-      "site": "local/azure-sdk-origins::worker.js::unaffected::(call_expression).sendMessages#0"
+      "site": "local/azure-sdk-origins::worker.js::unaffected::(call_expression).sendMessages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.js::unaffected::(call_expression).sendMessages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::unaffected-python",
-      "site": "local/azure-sdk-origins::worker.py::unaffected::(call).send_messages#0"
+      "site": "local/azure-sdk-origins::worker.py::unaffected::(call).send_messages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.py::unaffected::(call).send_messages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::unaffected-typescript",
-      "site": "local/azure-sdk-origins::worker.ts::unaffected::(call_expression).sendMessages#0"
+      "site": "local/azure-sdk-origins::worker.ts::unaffected::(call_expression).sendMessages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.ts::unaffected::(call_expression).sendMessages#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "channel::servicebus::subscription:topic-first-csharp/audit",
       "site": "local/azure-sdk-origins::Worker.cs::Worker.Run()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::Worker.cs::Worker.Run()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:topic-second-csharp/ops",
       "site": "local/azure-sdk-origins::Worker.cs::Worker.Run()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::Worker.cs::Worker.Run()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::unaffected-csharp",
       "site": "local/azure-sdk-origins::Worker.cs::Worker.Unaffected()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::Worker.cs::Worker.Unaffected()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:topic-first-java/audit",
       "site": "local/azure-sdk-origins::Worker.java::Worker.run()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::Worker.java::Worker.run()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:topic-second-java/ops",
       "site": "local/azure-sdk-origins::Worker.java::Worker.run()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::Worker.java::Worker.run()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:topic-first-go/audit",
       "site": "local/azure-sdk-origins::worker.go::run",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.go::run"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:topic-second-go/ops",
       "site": "local/azure-sdk-origins::worker.go::run",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.go::run"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:topic-first-javascript/audit",
       "site": "local/azure-sdk-origins::worker.js::run",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.js::run"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:topic-second-javascript/ops",
       "site": "local/azure-sdk-origins::worker.js::run",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.js::run"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:topic-first-python/audit",
       "site": "local/azure-sdk-origins::worker.py::run",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.py::run"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:topic-second-python/ops",
       "site": "local/azure-sdk-origins::worker.py::run",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.py::run"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:topic-first-typescript/audit",
       "site": "local/azure-sdk-origins::worker.ts::run",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.ts::run"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:topic-second-typescript/ops",
       "site": "local/azure-sdk-origins::worker.ts::run",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-origins::worker.ts::run"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "communities": [

@@ -210,42 +210,114 @@
   "providers": [
     {
       "contract": "channel::eventhubs::events-go",
-      "site": "local/azure-sdk-go::worker.go::run::producer.SendEventDataBatch#0"
+      "site": "local/azure-sdk-go::worker.go::run::producer.SendEventDataBatch#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-go::worker.go::run::producer.SendEventDataBatch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-go",
-      "site": "local/azure-sdk-go::worker.go::run::sender.SendMessage#0"
+      "site": "local/azure-sdk-go::worker.go::run::sender.SendMessage#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-go::worker.go::run::sender.SendMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-go",
-      "site": "local/azure-sdk-go::worker.go::run::storage.UploadBuffer#0"
+      "site": "local/azure-sdk-go::worker.go::run::storage.UploadBuffer#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-go::worker.go::run::storage.UploadBuffer#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "channel::eventhubs::events-go",
       "site": "local/azure-sdk-go::worker.go::run",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-go::worker.go::run"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders-go",
       "site": "local/azure-sdk-go::worker.go::run",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-go::worker.go::run"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::subscription:orders-go/audit",
       "site": "local/azure-sdk-go::worker.go::run",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-go::worker.go::run"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::keyvault::token-go",
       "site": "local/azure-sdk-go::worker.go::run::secret.GetSecret#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-go::worker.go::run::secret.GetSecret#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "resource::azureblob::uploads-go",
       "site": "local/azure-sdk-go::worker.go::run::storage.DownloadBuffer#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-go::worker.go::run::storage.DownloadBuffer#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "links": [

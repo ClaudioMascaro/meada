@@ -37,6 +37,9 @@ ambiente. Na avaliação do CloudFormation, uma função intrínseca além de 32
 do nome desconhecida.
 [provision.rs:directed_uses](./provision.rs) [../contract.rs:use_level](../contract.rs) [cloudformation.rs:INTRINSIC_DEPTH_MAX](./cloudformation.rs)
 
+Uma assinatura de nuvem diz se foi um filtro que a deixou `inferred`. Uma assinatura `inferred` sem filtro deve isso a um valor substituível.
+[subscription.rs:Subscription](./subscription.rs)
+
 ## Efeitos colaterais
 
 A atualização persiste os nós e as referências no índice via transação SQLite. Em Actions ela

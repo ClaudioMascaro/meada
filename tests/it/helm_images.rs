@@ -115,6 +115,37 @@ fn a_declared_image_links_declared_to_a_literal_builder() {
 }
 
 #[test]
+fn a_wildcard_under_a_declared_key_reads_inferred_and_its_link_keeps_its_level() {
+    let repo = fixture_repo("helm_declared_wildcard", "helm-scaffold", None);
+    fs::write(repo.join("meada.toml"), "[[helm_image]]\nkey='image'\n").unwrap();
+    let values = repo.join("deploy/web/values.yaml");
+    let text = fs::read_to_string(&values).unwrap();
+    let literal = "  repository: ghcr.io/acme/web\n";
+    assert!(text.contains(literal));
+    let templated = "  registry: \"{{ .Values.global.imageRegistry }}\"\n  repository: acme/web\n";
+    fs::write(values, text.replace(literal, templated)).unwrap();
+    let e = export(&repo);
+    let c = runner(&e, "deploy/web/values.yaml", "image.repository");
+    assert_eq!(c["contract"], "image::*/acme/web");
+    assert!(c["via"].as_str().unwrap().ends_with("(helm_image image)"));
+    let marks: Vec<_> = (c["marks"].as_array().unwrap().iter())
+        .map(|m| {
+            (
+                m["origin"].as_str().unwrap(),
+                m["variant"].as_str().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(marks, [("helm-value", "pattern")]);
+    assert_eq!(c["level"], "inferred");
+    let links: Vec<_> = (e["links"].as_array().unwrap().iter())
+        .filter(|l| l["consumer"] == c["site"])
+        .collect();
+    assert_eq!(links.len(), 1, "{links:?}");
+    assert_eq!(links[0]["level"], "inferred");
+}
+
+#[test]
 fn a_top_level_name_that_is_no_dependency_needs_an_absolute_key() {
     let repo = fixture_repo("helm_non_dependency", "helm-umbrella", None);
     let path = repo.join("charts/shop-stack/values.yaml");

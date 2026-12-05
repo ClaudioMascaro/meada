@@ -379,33 +379,87 @@
   "providers": [
     {
       "contract": "http::GET::/orders/{}",
-      "site": "example.com/xlang-swift/api::Sources/Orders.swift::status(_:)"
+      "site": "example.com/xlang-swift/api::Sources/Orders.swift::status(_:)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/xlang-swift/api::Sources/Routes.swift::routes(_:)::app.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/orders/reserve",
-      "site": "example.com/xlang-swift/api::Sources/Orders.swift::reserve(_:)"
+      "site": "example.com/xlang-swift/api::Sources/Orders.swift::reserve(_:)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "vapor",
+          "at": "example.com/xlang-swift/api::Sources/Routes.swift::routes(_:)::app.post#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "http::POST::/api/audit",
       "site": "example.com/xlang-swift/api::Sources/Audit.swift::audit()::URLSession.shared.data#0",
-      "via": "env:WEB_URL"
+      "via": "env:WEB_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "URLSession.shared.data",
+          "at": "example.com/xlang-swift/api::Sources/Audit.swift::audit()::URLSession.shared.data#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/prices/{}",
       "site": "example.com/xlang-swift/api::Sources/Orders.swift::status(_:)::priceOf#0",
-      "via": "env:WEB_URL"
+      "via": "env:WEB_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "priceOf",
+          "at": "example.com/xlang-swift/api::Sources/Orders.swift::status(_:)::priceOf#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/promotions",
       "site": "example.com/xlang-swift/api::Sources/Pricing.swift::promotions()::URLSession.shared.data#0",
-      "via": "host:web.example.com"
+      "via": "host:web.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "URLSession.shared.data",
+          "at": "example.com/xlang-swift/api::Sources/Pricing.swift::promotions()::URLSession.shared.data#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/stock",
       "site": "example.com/xlang-swift/api::Sources/Stock.swift::stock()::AF.request#0",
-      "via": "env:STOCK_URL"
+      "via": "env:STOCK_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "AF.request",
+          "at": "example.com/xlang-swift/api::Sources/Stock.swift::stock()::AF.request#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "communities": [

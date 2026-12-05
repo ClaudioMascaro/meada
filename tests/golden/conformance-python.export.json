@@ -9759,704 +9759,2076 @@
   "providers": [
     {
       "contract": "channel::amqp",
-      "site": "example.com/acme/conformance::messages/pika_amqp.py::enqueue_unknown::channel.basic_publish#0"
+      "site": "example.com/acme/conformance::messages/pika_amqp.py::enqueue_unknown::channel.basic_publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "channel.basic_publish",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::enqueue_unknown::channel.basic_publish#0"
+        }
+      ]
     },
     {
       "contract": "channel::amqp::chained",
-      "site": "example.com/acme/conformance::messages/pika_amqp.py::send_chained::sender.basic_publish#0"
+      "site": "example.com/acme/conformance::messages/pika_amqp.py::send_chained::sender.basic_publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "sender.basic_publish",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::send_chained::sender.basic_publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::inline",
-      "site": "example.com/acme/conformance::messages/pika_amqp.py::send_chained::(call).basic_publish#0"
+      "site": "example.com/acme/conformance::messages/pika_amqp.py::send_chained::(call).basic_publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "(call).basic_publish",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::send_chained::(call).basic_publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::invoices",
-      "site": "example.com/acme/conformance::messages/pika_amqp.py::enqueue::channel.basic_publish#1"
+      "site": "example.com/acme/conformance::messages/pika_amqp.py::enqueue::channel.basic_publish#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "channel.basic_publish",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::enqueue::channel.basic_publish#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::mail",
-      "site": "example.com/acme/conformance::messages/pika_amqp.py::send_mail::sender.basic_publish#0"
+      "site": "example.com/acme/conformance::messages/pika_amqp.py::send_mail::sender.basic_publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "sender.basic_publish",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::send_mail::sender.basic_publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::reports",
-      "site": "example.com/acme/conformance::messages/pika_amqp.py::Worker.enqueue::self.channel.basic_publish#0"
+      "site": "example.com/acme/conformance::messages/pika_amqp.py::Worker.enqueue::self.channel.basic_publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "self.channel.basic_publish",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::Worker.enqueue::self.channel.basic_publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::reports",
-      "site": "example.com/acme/conformance::messages/pika_amqp.py::enqueue_reports::queue#0"
+      "site": "example.com/acme/conformance::messages/pika_amqp.py::enqueue_reports::queue#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "queue",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::enqueue_reports::queue#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::tasks",
-      "site": "example.com/acme/conformance::messages/pika_amqp.py::enqueue::channel.basic_publish#0"
+      "site": "example.com/acme/conformance::messages/pika_amqp.py::enqueue::channel.basic_publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "channel.basic_publish",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::enqueue::channel.basic_publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka",
-      "site": "example.com/acme/conformance::messages/confluent.py::Bus.relay::producer.produce#0"
+      "site": "example.com/acme/conformance::messages/confluent.py::Bus.relay::producer.produce#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.produce",
+          "at": "example.com/acme/conformance::messages/confluent.py::Bus.relay::producer.produce#0"
+        }
+      ]
     },
     {
       "contract": "channel::kafka",
-      "site": "example.com/acme/conformance::messages/confluent.py::produce_unknown::producer.produce#0"
+      "site": "example.com/acme/conformance::messages/confluent.py::produce_unknown::producer.produce#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.produce",
+          "at": "example.com/acme/conformance::messages/confluent.py::produce_unknown::producer.produce#0"
+        }
+      ]
     },
     {
       "contract": "channel::kafka::audits",
-      "site": "example.com/acme/conformance::messages/kafka_python.py::Relay.forward::self.producer.send#0"
+      "site": "example.com/acme/conformance::messages/kafka_python.py::Relay.forward::self.producer.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "self.producer.send",
+          "at": "example.com/acme/conformance::messages/kafka_python.py::Relay.forward::self.producer.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::invoices",
-      "site": "example.com/acme/conformance::messages/kafka_python.py::send_invoice::producer.send#0"
+      "site": "example.com/acme/conformance::messages/kafka_python.py::send_invoice::producer.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.send",
+          "at": "example.com/acme/conformance::messages/kafka_python.py::send_invoice::producer.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders",
-      "site": "example.com/acme/conformance::messages/confluent.py::produce_all::producer.produce#0"
+      "site": "example.com/acme/conformance::messages/confluent.py::produce_all::producer.produce#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.produce",
+          "at": "example.com/acme/conformance::messages/confluent.py::produce_all::producer.produce#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::payments",
-      "site": "example.com/acme/conformance::messages/confluent.py::produce_all::producer.produce#1"
+      "site": "example.com/acme/conformance::messages/confluent.py::produce_all::producer.produce#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.produce",
+          "at": "example.com/acme/conformance::messages/confluent.py::produce_all::producer.produce#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::refunds",
-      "site": "example.com/acme/conformance::messages/confluent.py::emit_refund::emit#0"
+      "site": "example.com/acme/conformance::messages/confluent.py::emit_refund::emit#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "emit",
+          "at": "example.com/acme/conformance::messages/confluent.py::emit_refund::emit#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::refunds.eu",
-      "site": "example.com/acme/conformance::messages/confluent.py::produce_all::other.produce#0"
+      "site": "example.com/acme/conformance::messages/confluent.py::produce_all::other.produce#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "other.produce",
+          "at": "example.com/acme/conformance::messages/confluent.py::produce_all::other.produce#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::retries",
-      "site": "example.com/acme/conformance::messages/kafka_python.py::send_retry::producer.send#0"
+      "site": "example.com/acme/conformance::messages/kafka_python.py::send_retry::producer.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "producer.send",
+          "at": "example.com/acme/conformance::messages/kafka_python.py::send_retry::producer.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats",
-      "site": "example.com/acme/conformance::messages/nats_py.py::publish_unknown::nc.publish#0"
+      "site": "example.com/acme/conformance::messages/nats_py.py::publish_unknown::nc.publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "nc.publish",
+          "at": "example.com/acme/conformance::messages/nats_py.py::publish_unknown::nc.publish#0"
+        }
+      ]
     },
     {
       "contract": "channel::nats::jobs.announced",
-      "site": "example.com/acme/conformance::messages/nats_py.py::announce::nc.publish#0"
+      "site": "example.com/acme/conformance::messages/nats_py.py::announce::nc.publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "nc.publish",
+          "at": "example.com/acme/conformance::messages/nats_py.py::announce::nc.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::jobs.audit.created",
-      "site": "example.com/acme/conformance::messages/nats_py.py::publish_all::other.publish#0"
+      "site": "example.com/acme/conformance::messages/nats_py.py::publish_all::other.publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "other.publish",
+          "at": "example.com/acme/conformance::messages/nats_py.py::publish_all::other.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::jobs.created",
-      "site": "example.com/acme/conformance::messages/nats_py.py::publish_all::nc.publish#0"
+      "site": "example.com/acme/conformance::messages/nats_py.py::publish_all::nc.publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "nc.publish",
+          "at": "example.com/acme/conformance::messages/nats_py.py::publish_all::nc.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::jobs.eu.created",
-      "site": "example.com/acme/conformance::messages/nats_py.py::publish_all::nc.publish#1"
+      "site": "example.com/acme/conformance::messages/nats_py.py::publish_all::nc.publish#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "nc.publish",
+          "at": "example.com/acme/conformance::messages/nats_py.py::publish_all::nc.publish#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::jobs.legacy",
-      "site": "example.com/acme/conformance::messages/nats_py.py::publish_legacy::nc.publish#0"
+      "site": "example.com/acme/conformance::messages/nats_py.py::publish_legacy::nc.publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "nc.publish",
+          "at": "example.com/acme/conformance::messages/nats_py.py::publish_legacy::nc.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::refunds",
-      "site": "example.com/acme/conformance::messages/nats_py.py::publish_returned::nc.publish#0"
+      "site": "example.com/acme/conformance::messages/nats_py.py::publish_returned::nc.publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "nc.publish",
+          "at": "example.com/acme/conformance::messages/nats_py.py::publish_returned::nc.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis",
-      "site": "example.com/acme/conformance::messages/redis_streams.py::append_unknown::client.xadd#0"
+      "site": "example.com/acme/conformance::messages/redis_streams.py::append_unknown::client.xadd#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "client.xadd",
+          "at": "example.com/acme/conformance::messages/redis_streams.py::append_unknown::client.xadd#0"
+        }
+      ]
     },
     {
       "contract": "channel::redis::async-by-url",
-      "site": "example.com/acme/conformance::messages/redis_streams.py::append_more::async_by_url.xadd#0"
+      "site": "example.com/acme/conformance::messages/redis_streams.py::append_more::async_by_url.xadd#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "async_by_url.xadd",
+          "at": "example.com/acme/conformance::messages/redis_streams.py::append_more::async_by_url.xadd#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::by-url",
-      "site": "example.com/acme/conformance::messages/redis_streams.py::append_more::by_url.xadd#0"
+      "site": "example.com/acme/conformance::messages/redis_streams.py::append_more::by_url.xadd#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "by_url.xadd",
+          "at": "example.com/acme/conformance::messages/redis_streams.py::append_more::by_url.xadd#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::events.audit",
-      "site": "example.com/acme/conformance::messages/redis_streams.py::append_audit::append#0"
+      "site": "example.com/acme/conformance::messages/redis_streams.py::append_audit::append#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "append",
+          "at": "example.com/acme/conformance::messages/redis_streams.py::append_audit::append#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::legacy",
-      "site": "example.com/acme/conformance::messages/redis_streams.py::append_more::legacy.xadd#0"
+      "site": "example.com/acme/conformance::messages/redis_streams.py::append_more::legacy.xadd#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "legacy.xadd",
+          "at": "example.com/acme/conformance::messages/redis_streams.py::append_more::legacy.xadd#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::orders",
-      "site": "example.com/acme/conformance::messages/redis_streams.py::append_all::client.xadd#0"
+      "site": "example.com/acme/conformance::messages/redis_streams.py::append_all::client.xadd#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "client.xadd",
+          "at": "example.com/acme/conformance::messages/redis_streams.py::append_all::client.xadd#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::returns",
-      "site": "example.com/acme/conformance::messages/redis_streams.py::append_all::imported.xadd#0"
+      "site": "example.com/acme/conformance::messages/redis_streams.py::append_all::imported.xadd#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "imported.xadd",
+          "at": "example.com/acme/conformance::messages/redis_streams.py::append_all::imported.xadd#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::shipments",
-      "site": "example.com/acme/conformance::messages/redis_streams.py::append_all::client.xadd#1"
+      "site": "example.com/acme/conformance::messages/redis_streams.py::append_all::client.xadd#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "client.xadd",
+          "at": "example.com/acme/conformance::messages/redis_streams.py::append_all::client.xadd#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::shipments.eu",
-      "site": "example.com/acme/conformance::messages/redis_streams.py::append_all::pool.xadd#0"
+      "site": "example.com/acme/conformance::messages/redis_streams.py::append_all::pool.xadd#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "pool.xadd",
+          "at": "example.com/acme/conformance::messages/redis_streams.py::append_all::pool.xadd#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::audit",
-      "site": "example.com/acme/conformance::messages/sqs_boto.py::send_batch::sqs.send_message_batch#0"
+      "site": "example.com/acme/conformance::messages/sqs_boto.py::send_batch::sqs.send_message_batch#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "sqs.send_message_batch",
+          "at": "example.com/acme/conformance::messages/sqs_boto.py::send_batch::sqs.send_message_batch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::billing",
-      "site": "example.com/acme/conformance::messages/sqs_boto.py::enqueue_billing::enqueue#0"
+      "site": "example.com/acme/conformance::messages/sqs_boto.py::enqueue_billing::enqueue#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "enqueue",
+          "at": "example.com/acme/conformance::messages/sqs_boto.py::enqueue_billing::enqueue#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::chained",
-      "site": "example.com/acme/conformance::messages/sqs_boto.py::send_chained::chained.send_message#0"
+      "site": "example.com/acme/conformance::messages/sqs_boto.py::send_chained::chained.send_message#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "chained.send_message",
+          "at": "example.com/acme/conformance::messages/sqs_boto.py::send_chained::chained.send_message#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::inline",
-      "site": "example.com/acme/conformance::messages/sqs_boto.py::send_chained::(call).send_message#0"
+      "site": "example.com/acme/conformance::messages/sqs_boto.py::send_chained::(call).send_message#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "(call).send_message",
+          "at": "example.com/acme/conformance::messages/sqs_boto.py::send_chained::(call).send_message#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::jobs",
-      "site": "example.com/acme/conformance::messages/sqs_boto.py::send_job::sqs.send_message#0"
+      "site": "example.com/acme/conformance::messages/sqs_boto.py::send_job::sqs.send_message#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "sqs.send_message",
+          "at": "example.com/acme/conformance::messages/sqs_boto.py::send_job::sqs.send_message#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::jobs-dlq",
-      "site": "example.com/acme/conformance::messages/sqs_boto.py::send_joined::sqs.send_message#0"
+      "site": "example.com/acme/conformance::messages/sqs_boto.py::send_joined::sqs.send_message#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "sqs.send_message",
+          "at": "example.com/acme/conformance::messages/sqs_boto.py::send_joined::sqs.send_message#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::mail",
-      "site": "example.com/acme/conformance::messages/sqs_boto.py::send_job::sqs.send_message#1"
+      "site": "example.com/acme/conformance::messages/sqs_boto.py::send_job::sqs.send_message#1",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "sqs.send_message",
+          "at": "example.com/acme/conformance::messages/sqs_boto.py::send_job::sqs.send_message#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::session",
-      "site": "example.com/acme/conformance::messages/sqs_boto.py::send_session::queues.send_message#0"
+      "site": "example.com/acme/conformance::messages/sqs_boto.py::send_session::queues.send_message#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "queues.send_message",
+          "at": "example.com/acme/conformance::messages/sqs_boto.py::send_session::queues.send_message#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/about",
-      "site": "example.com/acme/conformance::shop/views.py::about"
+      "site": "example.com/acme/conformance::shop/views.py::about",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "django",
+          "at": "example.com/acme/conformance::shop/urls.py::path#4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/contact",
-      "site": "example.com/acme/conformance::shop/views.py::contact"
+      "site": "example.com/acme/conformance::shop/views.py::contact",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "django",
+          "at": "example.com/acme/conformance::shop/urls.py::path#5"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/health",
-      "site": "example.com/acme/conformance::shop/views.py::health"
+      "site": "example.com/acme/conformance::shop/views.py::health",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "django",
+          "at": "example.com/acme/conformance::shop/urls.py::path#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/vintage/{}",
-      "site": "example.com/acme/conformance::shop/views.py::vintage"
+      "site": "example.com/acme/conformance::shop/views.py::vintage",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "django",
+          "at": "example.com/acme/conformance::shop/urls.py::re_path#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/internal/admin/users/{}",
-      "site": "example.com/acme/conformance::web/factory.py::build_admin.remove_user"
+      "site": "example.com/acme/conformance::web/factory.py::build_admin.remove_user",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "fastapi",
+          "at": "example.com/acme/conformance::web/factory.py::build_admin::admin.delete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/orders/{}",
-      "site": "example.com/acme/conformance::web/pages.py::order"
+      "site": "example.com/acme/conformance::web/pages.py::order",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "flask",
+          "at": "example.com/acme/conformance::web/pages.py::app.route#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/shop/orders/{}",
-      "site": "example.com/acme/conformance::shop/orders/views.py::order"
+      "site": "example.com/acme/conformance::shop/orders/views.py::order",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "django",
+          "at": "example.com/acme/conformance::shop/orders/urls.py::path#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/",
-      "site": "example.com/acme/conformance::web/pages.py::index"
+      "site": "example.com/acme/conformance::web/pages.py::index",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "flask",
+          "at": "example.com/acme/conformance::web/pages.py::app.route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/items/catalog/{}",
-      "site": "example.com/acme/conformance::web/items.py::read_item"
+      "site": "example.com/acme/conformance::web/items.py::read_item",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "fastapi",
+          "at": "example.com/acme/conformance::web/items.py::router.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/catalog/products",
-      "site": "example.com/acme/conformance::shop/catalog/urls.py::products"
+      "site": "example.com/acme/conformance::shop/catalog/urls.py::products",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "django",
+          "at": "example.com/acme/conformance::shop/catalog/urls.py::path#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/echo",
-      "site": "example.com/acme/conformance::web/api.py::echo"
+      "site": "example.com/acme/conformance::web/api.py::echo",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "fastapi",
+          "at": "example.com/acme/conformance::web/api.py::app.api_route#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/health",
-      "site": "example.com/acme/conformance::web/api.py::health"
+      "site": "example.com/acme/conformance::web/api.py::health",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "fastapi",
+          "at": "example.com/acme/conformance::web/api.py::app.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/legacy/catalog/{}",
-      "site": "example.com/acme/conformance::web/items.py::read_item"
+      "site": "example.com/acme/conformance::web/items.py::read_item",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "fastapi",
+          "at": "example.com/acme/conformance::web/items.py::router.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders/{}",
-      "site": "example.com/acme/conformance::web/pages.py::order"
+      "site": "example.com/acme/conformance::web/pages.py::order",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "flask",
+          "at": "example.com/acme/conformance::web/pages.py::app.route#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/partial/{}",
-      "site": "example.com/acme/conformance::web/partial.py::read_part"
+      "site": "example.com/acme/conformance::web/partial.py::read_part",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "fastapi",
+          "at": "example.com/acme/conformance::web/partial.py::app.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/ping",
-      "site": "example.com/acme/conformance::web/api.py::ping"
+      "site": "example.com/acme/conformance::web/api.py::ping",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "fastapi",
+          "at": "example.com/acme/conformance::web/api.py::app.api_route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/relay/catalog/{}",
-      "site": "example.com/acme/conformance::web/items.py::read_item"
+      "site": "example.com/acme/conformance::web/items.py::read_item",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "fastapi",
+          "at": "example.com/acme/conformance::web/items.py::router.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/reports/daily/{}",
-      "site": "example.com/acme/conformance::web/pages.py::daily"
+      "site": "example.com/acme/conformance::web/pages.py::daily",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "flask",
+          "at": "example.com/acme/conformance::web/pages.py::reports.route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/shop/items/{}/stock",
-      "site": "example.com/acme/conformance::shop/orders/items.py::stock"
+      "site": "example.com/acme/conformance::shop/orders/items.py::stock",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "django",
+          "at": "example.com/acme/conformance::shop/orders/items.py::path#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/shop/orders",
-      "site": "example.com/acme/conformance::shop/orders/views.py::OrderList.get"
+      "site": "example.com/acme/conformance::shop/orders/views.py::OrderList.get",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "django",
+          "at": "example.com/acme/conformance::shop/orders/urls.py::path#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/shop/orders/{}",
-      "site": "example.com/acme/conformance::shop/orders/views.py::order"
+      "site": "example.com/acme/conformance::shop/orders/views.py::order",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "django",
+          "at": "example.com/acme/conformance::shop/orders/urls.py::path#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/shop/items/{}/stock",
-      "site": "example.com/acme/conformance::shop/orders/items.py::stock"
+      "site": "example.com/acme/conformance::shop/orders/items.py::stock",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "django",
+          "at": "example.com/acme/conformance::shop/orders/items.py::path#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/v1/items/catalog",
-      "site": "example.com/acme/conformance::web/items.py::create_item"
+      "site": "example.com/acme/conformance::web/items.py::create_item",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "fastapi",
+          "at": "example.com/acme/conformance::web/items.py::router.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/catalog/upload",
-      "site": "example.com/acme/conformance::shop/catalog/urls.py::upload"
+      "site": "example.com/acme/conformance::shop/catalog/urls.py::upload",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "django",
+          "at": "example.com/acme/conformance::shop/catalog/urls.py::path#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/legacy/catalog",
-      "site": "example.com/acme/conformance::web/items.py::create_item"
+      "site": "example.com/acme/conformance::web/items.py::create_item",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "fastapi",
+          "at": "example.com/acme/conformance::web/items.py::router.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/ping",
-      "site": "example.com/acme/conformance::web/api.py::ping"
+      "site": "example.com/acme/conformance::web/api.py::ping",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "fastapi",
+          "at": "example.com/acme/conformance::web/api.py::app.api_route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/relay/catalog",
-      "site": "example.com/acme/conformance::web/items.py::create_item"
+      "site": "example.com/acme/conformance::web/items.py::create_item",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "fastapi",
+          "at": "example.com/acme/conformance::web/items.py::router.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/shop/orders",
-      "site": "example.com/acme/conformance::shop/orders/views.py::OrderList.post"
+      "site": "example.com/acme/conformance::shop/orders/views.py::OrderList.post",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "django",
+          "at": "example.com/acme/conformance::shop/orders/urls.py::path#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/members/{}",
-      "site": "example.com/acme/conformance::web/accounts.py::update"
+      "site": "example.com/acme/conformance::web/accounts.py::update",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "flask",
+          "at": "example.com/acme/conformance::web/accounts.py::accounts.route#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::acme-conformance",
-      "site": "example.com/acme/conformance::pyproject.toml"
+      "site": "example.com/acme/conformance::pyproject.toml",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "acme-conformance",
+          "at": "example.com/acme/conformance::pyproject.toml"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "http::PUT::/kw-default",
       "site": "example.com/acme/conformance::clients/defaults.py::call_keyword_only::keyword_only#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "keyword_only",
+          "at": "example.com/acme/conformance::clients/defaults.py::call_keyword_only::keyword_only#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/splat",
       "site": "example.com/acme/conformance::clients/defaults.py::call_with_splats::with_splats#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "with_splats",
+          "at": "example.com/acme/conformance::clients/defaults.py::call_with_splats::with_splats#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/defaults",
       "site": "example.com/acme/conformance::clients/defaults.py::create_default::request#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "request",
+          "at": "example.com/acme/conformance::clients/defaults.py::create_default::request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/defaults",
       "site": "example.com/acme/conformance::clients/defaults.py::list_defaults::request#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "request",
+          "at": "example.com/acme/conformance::clients/defaults.py::list_defaults::request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/other",
       "site": "example.com/acme/conformance::clients/defaults.py::other_base::request#0",
-      "via": "host:other.example.com"
+      "via": "host:other.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "request",
+          "at": "example.com/acme/conformance::clients/defaults.py::other_base::request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/kw-override",
       "site": "example.com/acme/conformance::clients/defaults.py::override_keyword_only::keyword_only#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "keyword_only",
+          "at": "example.com/acme/conformance::clients/defaults.py::override_keyword_only::keyword_only#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/built",
       "site": "example.com/acme/conformance::clients/dynamic.py::computed::requests.post#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.post",
+          "at": "example.com/acme/conformance::clients/dynamic.py::computed::requests.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::clients/dynamic.py::formatted::requests.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/dynamic.py::formatted::requests.get#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::clients/dynamic.py::from_environment::requests.get#0",
-      "via": "env:ORDERS_URL"
+      "via": "env:ORDERS_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/dynamic.py::from_environment::requests.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::clients/dynamic.py::percent::requests.delete#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.delete",
+          "at": "example.com/acme/conformance::clients/dynamic.py::percent::requests.delete#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::clients/dynamic.py::unknown_method::requests.request#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.request",
+          "at": "example.com/acme/conformance::clients/dynamic.py::unknown_method::requests.request#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::clients/environment.py::client_base_url::client.get#0",
-      "via": "env:ORDERS_URL"
+      "via": "env:ORDERS_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.get",
+          "at": "example.com/acme/conformance::clients/environment.py::client_base_url::client.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::clients/environment.py::computed_name::requests.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/environment.py::computed_name::requests.get#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::clients/environment.py::default_argument::requests.get#0",
-      "via": "env:ORDERS_URL"
+      "via": "env:ORDERS_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/environment.py::default_argument::requests.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::clients/environment.py::default_in_environ_get::requests.get#0",
-      "via": "env:ORDERS_URL"
+      "via": "env:ORDERS_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/environment.py::default_in_environ_get::requests.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::clients/environment.py::default_reads_another::requests.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/environment.py::default_reads_another::requests.get#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::clients/environment.py::environ_get::requests.get#0",
-      "via": "env:ORDERS_URL"
+      "via": "env:ORDERS_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/environment.py::environ_get::requests.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::clients/environment.py::fallback::requests.get#0",
-      "via": "env:ORDERS_URL"
+      "via": "env:ORDERS_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/environment.py::fallback::requests.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::clients/environment.py::getenv_call::requests.get#0",
-      "via": "env:ORDERS_URL"
+      "via": "env:ORDERS_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/environment.py::getenv_call::requests.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::clients/environment.py::imported_getenv::requests.get#0",
-      "via": "env:ORDERS_URL"
+      "via": "env:ORDERS_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/environment.py::imported_getenv::requests.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::clients/environment.py::imported_subscript::requests.get#0",
-      "via": "env:ORDERS_URL"
+      "via": "env:ORDERS_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/environment.py::imported_subscript::requests.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::clients/environment.py::interpolated::requests.get#0",
-      "via": "env:ORDERS_URL"
+      "via": "env:ORDERS_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/environment.py::interpolated::requests.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::clients/environment.py::named::requests.get#0",
-      "via": "env:ORDERS_URL"
+      "via": "env:ORDERS_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/environment.py::named::requests.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::clients/environment.py::string_methods::requests.get#0",
-      "via": "env:ORDERS_URL"
+      "via": "env:ORDERS_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/environment.py::string_methods::requests.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::clients/environment.py::subscript::requests.get#0",
-      "via": "env:ORDERS_URL"
+      "via": "env:ORDERS_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/environment.py::subscript::requests.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::clients/environment.py::two_variables::requests.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/environment.py::two_variables::requests.get#0"
+        }
+      ]
     },
     {
       "contract": "http::POST::/users",
       "site": "example.com/acme/conformance::clients/modules.py::create_user::httpx.post#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "httpx.post",
+          "at": "example.com/acme/conformance::clients/modules.py::create_user::httpx.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::clients/modules.py::list_orders::requests.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/modules.py::list_orders::requests.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/users",
       "site": "example.com/acme/conformance::clients/modules.py::list_users::requests.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/modules.py::list_users::requests.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/cache/flags",
       "site": "example.com/acme/conformance::clients/modules.py::purge::httpx.request#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "httpx.request",
+          "at": "example.com/acme/conformance::clients/modules.py::purge::httpx.request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/cache",
       "site": "example.com/acme/conformance::clients/modules.py::purge::requests.request#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.request",
+          "at": "example.com/acme/conformance::clients/modules.py::purge::requests.request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders/{}",
       "site": "example.com/acme/conformance::clients/modules.py::read_order::requests.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.get",
+          "at": "example.com/acme/conformance::clients/modules.py::read_order::requests.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/users/{}/name",
       "site": "example.com/acme/conformance::clients/modules.py::rename_user::requests.put#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "requests.put",
+          "at": "example.com/acme/conformance::clients/modules.py::rename_user::requests.put#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/status",
       "site": "example.com/acme/conformance::clients/modules.py::status::fetch_page#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch_page",
+          "at": "example.com/acme/conformance::clients/modules.py::status::fetch_page#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/gateway/health",
       "site": "example.com/acme/conformance::clients/sessions.py::Gateway.health::self.http.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "self.http.get",
+          "at": "example.com/acme/conformance::clients/sessions.py::Gateway.health::self.http.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/items/9",
       "site": "example.com/acme/conformance::clients/sessions.py::bound_by_async_with::client.patch#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.patch",
+          "at": "example.com/acme/conformance::clients/sessions.py::bound_by_async_with::client.patch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/aio",
       "site": "example.com/acme/conformance::clients/sessions.py::bound_by_async_with::http.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.get",
+          "at": "example.com/acme/conformance::clients/sessions.py::bound_by_async_with::http.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/aio/head",
       "site": "example.com/acme/conformance::clients/sessions.py::bound_by_async_with::http.request#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.request",
+          "at": "example.com/acme/conformance::clients/sessions.py::bound_by_async_with::http.request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/items/7",
       "site": "example.com/acme/conformance::clients/sessions.py::bound_by_with::client.delete#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.delete",
+          "at": "example.com/acme/conformance::clients/sessions.py::bound_by_with::client.delete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/session",
       "site": "example.com/acme/conformance::clients/sessions.py::from_module::session.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "session.get",
+          "at": "example.com/acme/conformance::clients/sessions.py::from_module::session.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/orders",
       "site": "example.com/acme/conformance::clients/sessions.py::from_scope::s.post#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "s.post",
+          "at": "example.com/acme/conformance::clients/sessions.py::from_scope::s.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/ping",
       "site": "example.com/acme/conformance::clients/sessions.py::no_base::client.head#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.head",
+          "at": "example.com/acme/conformance::clients/sessions.py::no_base::client.head#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/handed/passed",
       "site": "example.com/acme/conformance::clients/sessions.py::passed::client.put#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.put",
+          "at": "example.com/acme/conformance::clients/sessions.py::passed::client.put#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v2/items",
       "site": "example.com/acme/conformance::clients/sessions.py::with_base::client.get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.get",
+          "at": "example.com/acme/conformance::clients/sessions.py::with_base::client.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::OPTIONS::/probe",
       "site": "example.com/acme/conformance::clients/sessions.py::with_base::client.options#0",
-      "via": "host:other.example.com"
+      "via": "host:other.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.options",
+          "at": "example.com/acme/conformance::clients/sessions.py::with_base::client.options#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/users/me",
       "site": "example.com/acme/conformance::clients/wrappers.py::Api.profile::self.user#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "self.user",
+          "at": "example.com/acme/conformance::clients/wrappers.py::Api.profile::self.user#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/shared",
       "site": "example.com/acme/conformance::clients/wrappers.py::class_method::Pages.load_shared#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "Pages.load_shared",
+          "at": "example.com/acme/conformance::clients/wrappers.py::class_method::Pages.load_shared#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/orders/{}",
       "site": "example.com/acme/conformance::clients/wrappers.py::drop_order::remove#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "remove",
+          "at": "example.com/acme/conformance::clients/wrappers.py::drop_order::remove#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/pages",
       "site": "example.com/acme/conformance::clients/wrappers.py::explicit_instance::Pages.load#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "Pages.load",
+          "at": "example.com/acme/conformance::clients/wrappers.py::explicit_instance::Pages.load#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders/kw",
       "site": "example.com/acme/conformance::clients/wrappers.py::list_by_keyword::get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "get",
+          "at": "example.com/acme/conformance::clients/wrappers.py::list_by_keyword::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::clients/wrappers.py::list_orders::get#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "get",
+          "at": "example.com/acme/conformance::clients/wrappers.py::list_orders::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders/slow",
       "site": "example.com/acme/conformance::clients/wrappers.py::list_patiently::retry#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retry",
+          "at": "example.com/acme/conformance::clients/wrappers.py::list_patiently::retry#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/stock",
       "site": "example.com/acme/conformance::clients/wrappers.py::stock::inventory.fetch_item#0",
-      "via": "host:api.example.com"
+      "via": "host:api.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "inventory.fetch_item",
+          "at": "example.com/acme/conformance::clients/wrappers.py::stock::inventory.fetch_item#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders",
       "site": "example.com/acme/conformance::messages/confluent.py::consume_orders",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/acme/conformance::messages/confluent.py::consume_orders::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::payments",
       "site": "example.com/acme/conformance::messages/confluent.py::consume_orders",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/acme/conformance::messages/confluent.py::consume_orders::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka",
       "site": "example.com/acme/conformance::messages/confluent.py::consume_pattern",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/acme/conformance::messages/confluent.py::consume_pattern::consumer.subscribe#0"
+        }
+      ]
     },
     {
       "contract": "channel::kafka::refunds",
       "site": "example.com/acme/conformance::messages/confluent.py::consume_refunds",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/acme/conformance::messages/confluent.py::consume_refunds::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::refunds.eu",
       "site": "example.com/acme/conformance::messages/confluent.py::consume_refunds",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/acme/conformance::messages/confluent.py::consume_refunds::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::alias",
       "site": "example.com/acme/conformance::messages/kafka_python.py::listen_alias",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "KC",
+          "at": "example.com/acme/conformance::messages/kafka_python.py::listen_alias::KC#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::audits",
       "site": "example.com/acme/conformance::messages/kafka_python.py::listen_invoices",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "KafkaConsumer",
+          "at": "example.com/acme/conformance::messages/kafka_python.py::listen_invoices::KafkaConsumer#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::invoices",
       "site": "example.com/acme/conformance::messages/kafka_python.py::listen_invoices",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "KafkaConsumer",
+          "at": "example.com/acme/conformance::messages/kafka_python.py::listen_invoices::KafkaConsumer#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::retries",
       "site": "example.com/acme/conformance::messages/kafka_python.py::listen_retries",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "consumer.subscribe",
+          "at": "example.com/acme/conformance::messages/kafka_python.py::listen_retries::consumer.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::jobs.>",
       "site": "example.com/acme/conformance::messages/nats_py.py::on_job",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "nc.subscribe",
+          "at": "example.com/acme/conformance::messages/nats_py.py::subscribe_rest::nc.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::jobs.*.created",
       "site": "example.com/acme/conformance::messages/nats_py.py::subscribe_middle",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "nc.subscribe",
+          "at": "example.com/acme/conformance::messages/nats_py.py::subscribe_middle::nc.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::jobs.created",
       "site": "example.com/acme/conformance::messages/nats_py.py::subscribe_middle",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "nc.subscribe",
+          "at": "example.com/acme/conformance::messages/nats_py.py::subscribe_middle::nc.subscribe#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::refunds",
       "site": "example.com/acme/conformance::messages/nats_py.py::subscribe_middle",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "nc.subscribe",
+          "at": "example.com/acme/conformance::messages/nats_py.py::subscribe_middle::nc.subscribe#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::jobs.*",
       "site": "example.com/acme/conformance::messages/nats_py.py::subscribe_one",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "nc.subscribe",
+          "at": "example.com/acme/conformance::messages/nats_py.py::subscribe_one::nc.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::jobs.audit.>",
       "site": "example.com/acme/conformance::messages/nats_py.py::subscribe_rest",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "nc.subscribe",
+          "at": "example.com/acme/conformance::messages/nats_py.py::subscribe_rest::nc.subscribe#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::reports",
       "site": "example.com/acme/conformance::messages/pika_amqp.py::Worker.on_report",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "self.channel.basic_consume",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::Worker.consume::self.channel.basic_consume#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::shipments",
       "site": "example.com/acme/conformance::messages/pika_amqp.py::listen",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.basic_consume",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::listen::channel.basic_consume#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::alerts",
       "site": "example.com/acme/conformance::messages/pika_amqp.py::on_alert",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.basic_consume",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::listen::channel.basic_consume#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::audit",
       "site": "example.com/acme/conformance::messages/pika_amqp.py::on_audit",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.basic_consume",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::listen::channel.basic_consume#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::mail",
       "site": "example.com/acme/conformance::messages/pika_amqp.py::on_mail",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.basic_consume",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::listen::channel.basic_consume#4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::tasks",
       "site": "example.com/acme/conformance::messages/pika_amqp.py::on_task",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "channel.basic_consume",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::listen::channel.basic_consume#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::orders",
       "site": "example.com/acme/conformance::messages/redis_streams.py::read_many",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "pool.xreadgroup",
+          "at": "example.com/acme/conformance::messages/redis_streams.py::read_many::pool.xreadgroup#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::shipments.eu",
       "site": "example.com/acme/conformance::messages/redis_streams.py::read_many",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "pool.xreadgroup",
+          "at": "example.com/acme/conformance::messages/redis_streams.py::read_many::pool.xreadgroup#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::orders",
       "site": "example.com/acme/conformance::messages/redis_streams.py::read_orders",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "client.xreadgroup",
+          "at": "example.com/acme/conformance::messages/redis_streams.py::read_orders::client.xreadgroup#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis",
       "site": "example.com/acme/conformance::messages/redis_streams.py::read_unknown",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "client.xreadgroup",
+          "at": "example.com/acme/conformance::messages/redis_streams.py::read_unknown::client.xreadgroup#0"
+        }
+      ]
     },
     {
       "contract": "channel::sqs::billing",
       "site": "example.com/acme/conformance::messages/sqs_boto.py::receive_billing",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "sqs.receive_message",
+          "at": "example.com/acme/conformance::messages/sqs_boto.py::receive_billing::sqs.receive_message#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::jobs",
       "site": "example.com/acme/conformance::messages/sqs_boto.py::receive_jobs",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "sqs.receive_message",
+          "at": "example.com/acme/conformance::messages/sqs_boto.py::receive_jobs::sqs.receive_message#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::mail",
       "site": "example.com/acme/conformance::messages/sqs_boto.py::receive_mail",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "sqs.receive_message",
+          "at": "example.com/acme/conformance::messages/sqs_boto.py::receive_mail::sqs.receive_message#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::session",
       "site": "example.com/acme/conformance::messages/sqs_boto.py::receive_session",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "queues.receive_message",
+          "at": "example.com/acme/conformance::messages/sqs_boto.py::receive_session::queues.receive_message#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs",
       "site": "example.com/acme/conformance::messages/sqs_boto.py::receive_unknown",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "sqs.receive_message",
+          "at": "example.com/acme/conformance::messages/sqs_boto.py::receive_unknown::sqs.receive_message#0"
+        }
+      ]
     }
   ],
   "bindings": [

@@ -94,7 +94,12 @@ pub(super) fn providers<'a>(code: &Code<'a>) -> Vec<Found> {
                             path: path.into(),
                             name: target.into(),
                         };
-                        found.push(provider(site, contract(method, &full)));
+                        found.push(provider(
+                            site,
+                            contract(method, &full),
+                            "spring",
+                            Some((path, *n)),
+                        ));
                     }
                 }
             }
@@ -127,7 +132,7 @@ fn jax_rs<'a>(code: &Code<'a>, found: &mut Vec<Found>) {
                     && (JAX_RS.iter()).any(|p| n.strip_prefix(p) == Some("Path"))
             })
         };
-        for (_, call, name) in &annotations {
+        for (n, call, name) in &annotations {
             let verb = (JAX_RS.iter())
                 .filter_map(|p| name.strip_prefix(p))
                 .find(|n| METHODS.contains(n));
@@ -162,7 +167,8 @@ fn jax_rs<'a>(code: &Code<'a>, found: &mut Vec<Found>) {
                         path: path.into(),
                         name: target.into(),
                     };
-                    found.push(provider(site, contract(verb, &full)));
+                    let registered = Some((path, *n));
+                    found.push(provider(site, contract(verb, &full), "jax-rs", registered));
                 }
             }
         }

@@ -143,11 +143,29 @@
   "providers": [
     {
       "contract": "package::nuget::Example.Kit",
-      "site": "example.com/dotnet/lib::src/Kit/Kit.csproj"
+      "site": "example.com/dotnet/lib::src/Kit/Kit.csproj",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "Example.Kit",
+          "at": "example.com/dotnet/lib::src/Kit/Kit.csproj"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::nuget::Example.Money",
-      "site": "example.com/dotnet/lib::src/Money/Money.csproj"
+      "site": "example.com/dotnet/lib::src/Money/Money.csproj",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "Example.Money",
+          "at": "example.com/dotnet/lib::src/Money/Money.csproj"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

@@ -119,6 +119,8 @@ impl Operation {
             lead: None,
             cap: None,
             client: None,
+            marks: vec![crate::contract::Pair::SdkCallTable.read("aws", "")],
+            registered: None,
         }
     }
 }
@@ -265,6 +267,7 @@ pub(super) fn test_messages(
                 role,
                 client: None,
                 cap: None,
+                marks: f.marks,
             })
         })
         .collect()

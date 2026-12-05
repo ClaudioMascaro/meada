@@ -1735,7 +1735,16 @@
           "items[].qty",
           "page.number"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/batches/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/cached",
@@ -1753,7 +1762,16 @@
         "scalars": [
           "cached"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/cached/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/comments",
@@ -1781,7 +1799,16 @@
           "[].tags[]",
           "[].title"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/comments/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/comments/summary",
@@ -1798,11 +1825,29 @@
           "average",
           "count"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/comments/summary/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/health",
-      "site": "example.com/chain/catalog::app/api/health/route.ts::GET"
+      "site": "example.com/chain/catalog::app/api/health/route.ts::GET",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/health/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/labels",
@@ -1823,7 +1868,16 @@
           "labels.title",
           "ok"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/labels/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/offers",
@@ -1840,7 +1894,16 @@
           "price",
           "sku"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/offers/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/ping",
@@ -1855,7 +1918,16 @@
         "scalars": [
           "ok"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/ping/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/products/{}",
@@ -1868,7 +1940,16 @@
         "open": [
           ""
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/products/[id]/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/profiles",
@@ -1892,7 +1973,16 @@
           "items[].name",
           "total"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/profiles/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/quotes",
@@ -1909,7 +1999,16 @@
           "price",
           "sku"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/quotes/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/receipts",
@@ -1926,7 +2025,16 @@
           "id",
           "total"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/receipts/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/reviews",
@@ -1943,7 +2051,16 @@
           "count",
           "stars"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/reviews/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/stock",
@@ -1970,7 +2087,16 @@
           "sku",
           "tags[].label"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/stock/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/stock/{}",
@@ -1989,7 +2115,16 @@
         "scalars": [
           "count"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/stock/[sku]/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/tags",
@@ -2010,7 +2145,16 @@
           "labels.color",
           "name"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/tags/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/tickets",
@@ -2027,7 +2171,16 @@
           "id",
           "seat"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/tickets/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/comments",
@@ -2054,11 +2207,29 @@
           "tags[]",
           "title"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/comments/route.ts::POST"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/events",
-      "site": "example.com/chain/catalog::app/api/events/route.ts::POST"
+      "site": "example.com/chain/catalog::app/api/events/route.ts::POST",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/events/route.ts::POST"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/stock",
@@ -2076,28 +2247,73 @@
         "scalars": [
           "ok"
         ]
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/chain/catalog::app/api/stock/route.ts::POST"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@chain/contracts",
-      "site": "example.com/chain/catalog::packages/contracts/package.json"
+      "site": "example.com/chain/catalog::packages/contracts/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@chain/contracts",
+          "at": "example.com/chain/catalog::packages/contracts/package.json"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "resource::postgres::orders",
       "site": "example.com/chain/catalog",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "resource-declaration",
+          "variant": "literal",
+          "detail": "orders",
+          "at": "example.com/chain/catalog"
+        }
+      ],
+      "level": "declared"
     },
     {
       "contract": "package::npm::@chain/contracts",
       "site": "example.com/chain/catalog::app/api/tags/route.ts::GET::(type)Tagged#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@chain/contracts",
+          "at": "example.com/chain/catalog::app/api/tags/route.ts::GET::(type)Tagged#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@chain/contracts",
       "site": "example.com/chain/catalog::package.json::dependencies::@chain/contracts",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@chain/contracts",
+          "at": "example.com/chain/catalog::package.json::dependencies::@chain/contracts"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

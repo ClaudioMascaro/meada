@@ -91,7 +91,16 @@
           "literals": "app/audit/route.ts"
         },
         "fields": []
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/acme/billing::app/audit/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/status",
@@ -102,7 +111,16 @@
           "literals": "app/status/route.ts"
         },
         "fields": []
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/acme/billing::app/status/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v1/invoices",
@@ -113,7 +131,16 @@
           "literals": "app/v1/invoices/route.ts"
         },
         "fields": []
-      }
+      },
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "next",
+          "at": "example.com/acme/billing::app/v1/invoices/route.ts::GET"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

@@ -37,11 +37,29 @@
   "providers": [
     {
       "contract": "http::GET::/orchards/{}",
-      "site": "example.com/route-oracle/sam::runtime/app.ts::orchard"
+      "site": "example.com/route-oracle/sam::runtime/app.ts::orchard",
+      "marks": [
+        {
+          "origin": "iac-route",
+          "variant": "literal",
+          "detail": "",
+          "at": "template.yaml"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/orchards",
-      "site": "example.com/route-oracle/sam::runtime/app.ts::orchard"
+      "site": "example.com/route-oracle/sam::runtime/app.ts::orchard",
+      "marks": [
+        {
+          "origin": "iac-route",
+          "variant": "literal",
+          "detail": "",
+          "at": "template.yaml"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [],

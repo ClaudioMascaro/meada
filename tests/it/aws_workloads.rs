@@ -35,7 +35,7 @@ fn terraform_lambda_runs_its_image_and_resolves_only_its_code_environment() {
     let exported = infra.export().unwrap();
     let export: Value = serde_json::from_str(&exported).unwrap();
     assert_eq!(
-        export["consumers"],
+        crate::common::without_marks(&export["consumers"]),
         json!([{
             "contract": "image::ghcr.io/acme/aws-worker",
             "site": "example.com/acme/deploy::main.tf::aws_lambda_function.worker",

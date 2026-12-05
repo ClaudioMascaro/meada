@@ -678,49 +678,121 @@
     {
       "contract": "resource::s3",
       "site": "local/aws-sdk-alias-env::Aliases.cs::Aliases.Use()::client.PutObjectAsync#0",
-      "via": "env:CS_BUCKET"
+      "via": "env:CS_BUCKET",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-alias-env::Aliases.cs::Aliases.Use()::client.PutObjectAsync#0"
+        }
+      ]
     },
     {
       "contract": "resource::s3",
       "site": "local/aws-sdk-alias-env::aliases.go::use::client.PutObject#0",
-      "via": "env:GO_BUCKET"
+      "via": "env:GO_BUCKET",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-alias-env::aliases.go::use::client.PutObject#0"
+        }
+      ]
     }
   ],
   "consumers": [
     {
       "contract": "resource::s3",
       "site": "local/aws-sdk-alias-env::Aliases.cs::Aliases.Use()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-alias-env::Aliases.cs::Aliases.Use()"
+        }
+      ]
     },
     {
       "contract": "resource::s3",
       "site": "local/aws-sdk-alias-env::Aliases.cs::Aliases.Use()",
-      "via": "env:CS_BUCKET"
+      "via": "env:CS_BUCKET",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-alias-env::Aliases.cs::Aliases.Use()"
+        }
+      ]
     },
     {
       "contract": "resource::dynamodb",
       "site": "local/aws-sdk-alias-env::ImportShadow.java::ImportShadow.read()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-alias-env::ImportShadow.java::ImportShadow.read()"
+        }
+      ]
     },
     {
       "contract": "resource::dynamodb",
       "site": "local/aws-sdk-alias-env::ParameterShadow.java::ParameterShadow.read(Root)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-alias-env::ParameterShadow.java::ParameterShadow.read(Root)"
+        }
+      ]
     },
     {
       "contract": "resource::dynamodb",
       "site": "local/aws-sdk-alias-env::TypeShadow.java::TypeShadow.read()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-alias-env::TypeShadow.java::TypeShadow.read()"
+        }
+      ]
     },
     {
       "contract": "resource::s3",
       "site": "local/aws-sdk-alias-env::aliases.go::use",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-alias-env::aliases.go::use"
+        }
+      ]
     },
     {
       "contract": "resource::s3",
       "site": "local/aws-sdk-alias-env::aliases.go::use",
-      "via": "env:GO_BUCKET"
+      "via": "env:GO_BUCKET",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "local/aws-sdk-alias-env::aliases.go::use"
+        }
+      ]
     }
   ],
   "links": []

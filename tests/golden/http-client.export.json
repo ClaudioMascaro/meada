@@ -98,22 +98,56 @@
     {
       "contract": null,
       "site": "example.com/acme/client::src/client.ts::dynamic::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/client::src/client.ts::dynamic::fetch#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/health",
       "site": "example.com/acme/client::src/client.ts::health::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/client::src/client.ts::health::fetch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/client::src/client.ts::origin::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/client::src/client.ts::origin::fetch#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/api/users",
       "site": "example.com/acme/client::src/client.ts::users::fetch#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "fetch",
+          "at": "example.com/acme/client::src/client.ts::users::fetch#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "links": [

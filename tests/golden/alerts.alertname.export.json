@@ -9,23 +9,59 @@
   "providers": [
     {
       "contract": "alert::alertname::ApiDown",
-      "site": "example.com/acme/monitoring::rules.yaml::groups[0].rules[1]"
+      "site": "example.com/acme/monitoring::rules.yaml::groups[0].rules[1]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "ApiDown",
+          "at": "rules.yaml:6"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::alertname::HighCPU",
-      "site": "example.com/acme/monitoring::rules.yaml::groups[0].rules[0]"
+      "site": "example.com/acme/monitoring::rules.yaml::groups[0].rules[0]",
+      "marks": [
+        {
+          "origin": "alert-rule",
+          "variant": "literal",
+          "detail": "HighCPU",
+          "at": "rules.yaml:4"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "alert::alertname::HighCPU",
       "site": "example.com/acme/monitoring::alertmanager.yaml::route.routes[0]",
-      "via": "alert matcher ="
+      "via": "alert matcher =",
+      "marks": [
+        {
+          "origin": "alert-route",
+          "variant": "literal",
+          "detail": "cpu",
+          "at": "alertmanager.yaml:4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "alert::alertname::ApiDown",
       "site": "example.com/acme/monitoring::alertmanager.yaml::route.routes[1]",
-      "via": "alert matcher ="
+      "via": "alert matcher =",
+      "marks": [
+        {
+          "origin": "alert-route",
+          "variant": "literal",
+          "detail": "api",
+          "at": "alertmanager.yaml:6"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "iac_nodes": [

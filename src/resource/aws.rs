@@ -384,7 +384,7 @@ impl Operation {
             Some(name) => format!("resource::{}::{name}", self.service),
             None => format!("resource::{}", self.service),
         };
-        Found {
+        let found = Found {
             identity: None,
             role,
             site: Site::Call {
@@ -399,7 +399,10 @@ impl Operation {
             lead: None,
             cap: None,
             client: None,
-        }
+            marks: Vec::new(),
+            registered: None,
+        };
+        crate::contract::sdk::marked(found, "aws")
     }
 }
 

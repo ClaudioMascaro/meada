@@ -91,7 +91,7 @@ pub(super) fn consumers<'a>(code: &Code<'a>, indexed: &Indexed) -> Vec<Found> {
                         path: key.0.into(),
                         name: endpoint.target.into(),
                     };
-                    found.push(consumer_at(site, read, None));
+                    found.push(consumer_at(site, read, None, "refit"));
                 }
             }
         }

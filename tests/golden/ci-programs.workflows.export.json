@@ -9,94 +9,256 @@
   "providers": [
     {
       "contract": "ci::github.com/acme/workflows/.github/workflows/publish.yml",
-      "site": "github.com/acme/workflows::.github/workflows/publish.yml::."
+      "site": "github.com/acme/workflows::.github/workflows/publish.yml::.",
+      "marks": [
+        {
+          "origin": "ci-callable",
+          "variant": "literal",
+          "detail": ".github/workflows/publish.yml",
+          "at": ".github/workflows/publish.yml:1"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "package::pypi::core-sdk",
       "site": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.by_package.steps[0]",
-      "via": "run uvx core-sdk status"
+      "via": "run uvx core-sdk status",
+      "marks": [
+        {
+          "origin": "script-command",
+          "variant": "table",
+          "detail": "core-sdk",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.by_package.steps[0]"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::core-sdk",
       "site": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.by_package.steps[1]",
-      "via": "run pipx run core-sdk status"
+      "via": "run pipx run core-sdk status",
+      "marks": [
+        {
+          "origin": "script-command",
+          "variant": "table",
+          "detail": "core-sdk",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.by_package.steps[1]"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::core-sdk",
       "site": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.declared_twice.steps[0]",
-      "via": "run core-health"
+      "via": "run core-health",
+      "marks": [
+        {
+          "origin": "script-command",
+          "variant": "table",
+          "detail": "core-health",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.declared_twice.steps[0]"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::core-tools",
       "site": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.declared_twice.steps[0]",
-      "via": "run core-health"
+      "via": "run core-health",
+      "marks": [
+        {
+          "origin": "script-command",
+          "variant": "table",
+          "detail": "core-health",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.declared_twice.steps[0]"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::core-sdk",
       "site": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.earlier_line.steps[0]",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "script-install",
+          "variant": "literal",
+          "detail": "core-sdk",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.earlier_line.steps[0]"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::core-sdk",
       "site": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.earlier_line.steps[0]",
-      "via": "run core-health --wait 5"
+      "via": "run core-health --wait 5",
+      "marks": [
+        {
+          "origin": "script-command",
+          "variant": "table",
+          "detail": "core-health",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.earlier_line.steps[0]"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::core-tools",
       "site": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.earlier_step.steps[0]",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "script-install",
+          "variant": "literal",
+          "detail": "core-tools",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.earlier_step.steps[0]"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::core-tools",
       "site": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.earlier_step.steps[1]",
-      "via": "run core-lint --strict"
+      "via": "run core-lint --strict",
+      "marks": [
+        {
+          "origin": "script-command",
+          "variant": "table",
+          "detail": "core-lint",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.earlier_step.steps[1]"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::core-tools",
       "site": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.elsewhere.steps[1]",
-      "via": "run core-lint"
+      "via": "run core-lint",
+      "marks": [
+        {
+          "origin": "script-command",
+          "variant": "table",
+          "detail": "core-lint",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.elsewhere.steps[1]"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::core-sdk",
       "site": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.later.steps[0]",
-      "via": "run core-publish early"
+      "via": "run core-publish early",
+      "marks": [
+        {
+          "origin": "script-command",
+          "variant": "table",
+          "detail": "core-publish",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.later.steps[0]"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::core-sdk",
       "site": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.later.steps[1]",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "script-install",
+          "variant": "literal",
+          "detail": "core-sdk",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.later.steps[1]"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::core-tools",
       "site": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.no_install.steps[0]",
-      "via": "run core-lint"
+      "via": "run core-lint",
+      "marks": [
+        {
+          "origin": "script-command",
+          "variant": "table",
+          "detail": "core-lint",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.no_install.steps[0]"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::core-tools",
       "site": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.no_script.steps[0]",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "script-command",
+          "variant": "table",
+          "detail": "core-tools",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.no_script.steps[0]"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::core-tools",
       "site": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.picked.steps[0]",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "script-install",
+          "variant": "literal",
+          "detail": "core-tools",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.picked.steps[0]"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::core-tools",
       "site": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.picked.steps[0]",
-      "via": "run core-health"
+      "via": "run core-health",
+      "marks": [
+        {
+          "origin": "script-command",
+          "variant": "table",
+          "detail": "core-health",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.picked.steps[0]"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::core-sdk",
       "site": "github.com/acme/workflows::.github/workflows/publish.yml::jobs.publish.steps[1]",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "script-install",
+          "variant": "literal",
+          "detail": "core-sdk",
+          "at": "github.com/acme/workflows::.github/workflows/publish.yml::jobs.publish.steps[1]"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::pypi::core-sdk",
       "site": "github.com/acme/workflows::.github/workflows/publish.yml::jobs.publish.steps[2]",
-      "via": "run core-publish ${{ inputs.package }}"
+      "via": "run core-publish ${{ inputs.package }}",
+      "marks": [
+        {
+          "origin": "script-command",
+          "variant": "table",
+          "detail": "core-publish",
+          "at": "github.com/acme/workflows::.github/workflows/publish.yml::jobs.publish.steps[2]"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "iac_nodes": [

@@ -293,12 +293,30 @@
   "providers": [
     {
       "contract": "channel::servicebus::orders",
-      "site": "local/azure-sdk-typed-env::worker.ts::publish::(call_expression).sendMessages#0"
+      "site": "local/azure-sdk-typed-env::worker.ts::publish::(call_expression).sendMessages#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-typed-env::worker.ts::publish::(call_expression).sendMessages#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "image::ghcr.io/probe/azure-sdk-worker",
       "site": "local/azure-sdk-typed-env::.github/workflows/build.yml::jobs.publish.steps[0]",
-      "at": ".github/workflows/build.yml#jobs.publish.steps[0].with.tags"
+      "at": ".github/workflows/build.yml#jobs.publish.steps[0].with.tags",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "literal",
+          "detail": "ghcr.io/probe/azure-sdk-worker",
+          "at": ".github/workflows/build.yml#jobs.publish.steps[0].with.tags"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
@@ -306,32 +324,95 @@
       "contract": "image::ghcr.io/probe/azure-sdk-worker",
       "site": "local/azure-sdk-typed-env::main.tf::azurerm_linux_function_app.worker",
       "via": null,
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "workload-image",
+          "variant": "literal",
+          "detail": "ghcr.io/probe/azure-sdk-worker",
+          "at": "local/azure-sdk-typed-env::main.tf::azurerm_linux_function_app.worker"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::servicebus::orders/subscriptions/audit",
       "site": "local/azure-sdk-typed-env::worker.ts::queue",
-      "via": "workload:local/azure-sdk-typed-env::main.tf::azurerm_linux_function_app.worker (root .), env:QUEUE"
+      "via": "workload:local/azure-sdk-typed-env::main.tf::azurerm_linux_function_app.worker (root .), env:QUEUE",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-typed-env::worker.ts::queue"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-typed-env::main.tf::azurerm_linux_function_app.worker (root .), env:QUEUE",
+          "at": "local/azure-sdk-typed-env::worker.ts::queue"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus::subscription:orders/audit",
       "site": "local/azure-sdk-typed-env::worker.ts::receive",
-      "via": "workload:local/azure-sdk-typed-env::main.tf::azurerm_linux_function_app.worker (root .), env:SUB; workload:local/azure-sdk-typed-env::main.tf::azurerm_linux_function_app.worker (root .), env:TOPIC"
+      "via": "workload:local/azure-sdk-typed-env::main.tf::azurerm_linux_function_app.worker (root .), env:SUB; workload:local/azure-sdk-typed-env::main.tf::azurerm_linux_function_app.worker (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-typed-env::worker.ts::receive"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "value",
+          "detail": "workload:local/azure-sdk-typed-env::main.tf::azurerm_linux_function_app.worker (root .), env:SUB; workload:local/azure-sdk-typed-env::main.tf::azurerm_linux_function_app.worker (root .), env:TOPIC",
+          "at": "local/azure-sdk-typed-env::worker.ts::receive"
+        }
+      ],
+      "level": "inferred"
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-typed-env::worker.ts::wrongQueue",
-      "via": "env:SUB"
+      "via": "env:SUB",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-typed-env::worker.ts::wrongQueue"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-typed-env::worker.ts::wrongService",
-      "via": "env:WRONG"
+      "via": "env:WRONG",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-typed-env::worker.ts::wrongService"
+        }
+      ]
     },
     {
       "contract": "channel::servicebus",
       "site": "local/azure-sdk-typed-env::worker.ts::wrongSubscription",
-      "via": "env:TOPIC"
+      "via": "env:TOPIC",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "azure",
+          "at": "local/azure-sdk-typed-env::worker.ts::wrongSubscription"
+        }
+      ]
     }
   ],
   "communities": [

@@ -12777,783 +12777,2269 @@
   "providers": [
     {
       "contract": "channel::amqp::kt.repo",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.repoType(Order)::rabbit.convertAndSend#0"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.repoType(Order)::rabbit.convertAndSend#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "rabbit.convertAndSend",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.repoType(Order)::rabbit.convertAndSend#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::refunds",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.refund(String)::rabbit.convertAndSend#0"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.refund(String)::rabbit.convertAndSend#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "rabbit.convertAndSend",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.refund(String)::rabbit.convertAndSend#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::jms::notifications",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.notifyCustomer(String)::jms.convertAndSend#0"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.notifyCustomer(String)::jms.convertAndSend#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "jms.convertAndSend",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.notifyCustomer(String)::jms.convertAndSend#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.computed(String)::kafka.send#0"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.computed(String)::kafka.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "kafka.send",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.computed(String)::kafka.send#0"
+        }
+      ]
     },
     {
       "contract": "channel::kafka",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.suffixed(String,String)::kafka.send#0"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.suffixed(String,String)::kafka.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "kafka.send",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.suffixed(String,String)::kafka.send#0"
+        }
+      ]
     },
     {
       "contract": "channel::kafka::orders.created",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.created(String)::kafka.send#0"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.created(String)::kafka.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "kafka.send",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.created(String)::kafka.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.paid",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.fromConfig(String)::this.kafka.send#0"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.fromConfig(String)::this.kafka.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "this.kafka.send",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.fromConfig(String)::this.kafka.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.paid",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.paid(String)::kafka.send#0"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.paid(String)::kafka.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "kafka.send",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.paid(String)::kafka.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.plain",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Receivers.kt::example.channels.Receivers.viaPlain(Plain)::kafka.send#0"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Receivers.kt::example.channels.Receivers.viaPlain(Plain)::kafka.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "kafka.send",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Receivers.kt::example.channels.Receivers.viaPlain(Plain)::kafka.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.plain.extension",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Receivers.kt::example.channels.Receivers.Plain.viaPlainExtension()::kafka.send#0"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Receivers.kt::example.channels.Receivers.Plain.viaPlainExtension()::kafka.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "kafka.send",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Receivers.kt::example.channels.Receivers.Plain.viaPlainExtension()::kafka.send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.shipped",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.shipped(String)::emit#0"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.shipped(String)::emit#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "emit",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.shipped(String)::emit#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::delivery.eu.tracked",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.track(String)::nats.publish#0"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.track(String)::nats.publish#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "nats.publish",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.track(String)::nats.publish#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::audits",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Streams.kt::example.channels.Streams.record(String)::lettuce.xadd#0"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Streams.kt::example.channels.Streams.record(String)::lettuce.xadd#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "lettuce.xadd",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Streams.kt::example.channels.Streams.record(String)::lettuce.xadd#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::events",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Streams.kt::example.channels.Streams.record(String)::jedis.xadd#0"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Streams.kt::example.channels.Streams.record(String)::jedis.xadd#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "jedis.xadd",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Streams.kt::example.channels.Streams.record(String)::jedis.xadd#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::shipments",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.ship(String)::sqs.sendMessage#0"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.ship(String)::sqs.sendMessage#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "sqs.sendMessage",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.ship(String)::sqs.sendMessage#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::ANY::/api/orders/any",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.any()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.any()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController::RequestMapping#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/api/admin/cache",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Route.adminRoutes().DELETE /api/admin/cache"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Route.adminRoutes().DELETE /api/admin/cache",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "ktor",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Route.adminRoutes()::delete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/api/orders/{}",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.remove()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.remove()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController::DeleteMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/star/all",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/StarController.kt::example.web.StarController.removeAll()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/StarController.kt::example.web.StarController.removeAll()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/StarController.kt::example.web.StarController::RequestMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/Locals.kt::example.ktor.Application.locals().GET /"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/Locals.kt::example.ktor.Application.locals().GET /",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "ktor",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/ktor/Locals.kt::example.ktor.Application.locals()::(anonymous).get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/admin/orders",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/orders/OrderRoutes.kt::example.ktor.orders.Route.orderRoutes().GET /api/admin/orders"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/orders/OrderRoutes.kt::example.ktor.orders.Route.orderRoutes().GET /api/admin/orders",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "ktor",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/ktor/orders/OrderRoutes.kt::example.ktor.orders.Route.orderRoutes()::(anonymous).get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/kw",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Application.module().GET /api/kw"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Application.module().GET /api/kw",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "ktor",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Application.module()::(anonymous).get#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/named",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Application.module().GET /api/named"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Application.module().GET /api/named",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "ktor",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Application.module()::(anonymous).get#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.list()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.list()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController::GetMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders/multi",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.several()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.several()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController::RequestMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/orders/{}",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.fetch(String)"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.fetch(String)",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController::GetMapping#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Application.module().GET /api/v1"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Application.module().GET /api/v1",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "ktor",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Application.module()::(anonymous).get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/v1/orders",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/orders/OrderRoutes.kt::example.ktor.orders.Route.orderRoutes().GET /api/admin/orders"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/orders/OrderRoutes.kt::example.ktor.orders.Route.orderRoutes().GET /api/admin/orders",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "ktor",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/ktor/orders/OrderRoutes.kt::example.ktor.orders.Route.orderRoutes()::(anonymous).get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/cyc/loop",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/hidden/Hidden.kt::example.ktor.hidden.Route.again().GET /cyc/loop"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/hidden/Hidden.kt::example.ktor.hidden.Route.again().GET /cyc/loop",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "ktor",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/ktor/hidden/Hidden.kt::example.ktor.hidden.Route.again()::(anonymous).get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/health",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Application.module().GET /health"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Application.module().GET /health",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "ktor",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Application.module()::(anonymous).get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/health/live",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/HealthController.kt::example.web.HealthController.live()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/HealthController.kt::example.web.HealthController.live()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/HealthController.kt::example.web.HealthController::GetMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/local",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/Locals.kt::example.ktor.Application.locals().GET /local"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/Locals.kt::example.ktor.Application.locals().GET /local",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "ktor",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/ktor/Locals.kt::example.ktor.Application.locals()::(anonymous).get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/p/a",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.pair()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.pair()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController::GetMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/p/b",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.pair()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.pair()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController::GetMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/pages/{}",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/PageController.kt::example.web.PageController.page()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/PageController.kt::example.web.PageController.page()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/PageController.kt::example.web.PageController::GetMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/q/a",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.pair()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.pair()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController::GetMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/q/b",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.pair()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.pair()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController::GetMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/star/one",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/StarController.kt::example.web.StarController.one()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/StarController.kt::example.web.StarController.one()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/StarController.kt::example.web.StarController::GetMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/top",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/hidden/Hidden.kt::example.ktor.hidden.Routing.top().GET /top"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/hidden/Hidden.kt::example.ktor.hidden.Routing.top().GET /top",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "ktor",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/ktor/hidden/Hidden.kt::example.ktor.hidden.Routing.top()::get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/api/orders/multi",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.several()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.several()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController::RequestMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/api/ping",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Application.module().HEAD /api/ping"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Application.module().HEAD /api/ping",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "ktor",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Application.module()::(anonymous).route#4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/api/admin/orders/{}",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/orders/OrderRoutes.kt::example.ktor.orders.Route.orderRoutes().PATCH /api/admin/orders/{}"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/orders/OrderRoutes.kt::example.ktor.orders.Route.orderRoutes().PATCH /api/admin/orders/{}",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "ktor",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/ktor/orders/OrderRoutes.kt::example.ktor.orders.Route.orderRoutes()::(anonymous).patch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/api/orders/{}/flag",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.flag()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.flag()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController::PatchMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/api/v1/orders/{}",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/orders/OrderRoutes.kt::example.ktor.orders.Route.orderRoutes().PATCH /api/admin/orders/{}"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/orders/OrderRoutes.kt::example.ktor.orders.Route.orderRoutes().PATCH /api/admin/orders/{}",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "ktor",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/ktor/orders/OrderRoutes.kt::example.ktor.orders.Route.orderRoutes()::(anonymous).patch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/orders/create",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.create()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.create()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController::PostMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/orders/new",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.create()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.create()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController::PostMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/orders/single",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.single()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.single()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController::RequestMapping#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/api/v1/items/{}",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Application.module().POST /api/v1/items/{}"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Application.module().POST /api/v1/items/{}",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "ktor",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/ktor/Server.kt::example.ktor.Application.module()::(anonymous).post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/p/c",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.listed()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.listed()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController::PostMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/p/d",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.listed()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.listed()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController::PostMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/q/c",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.listed()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.listed()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController::PostMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/q/d",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.listed()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.listed()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController::PostMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/api/orders/by-ref/{}",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.replace()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.replace()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController::PutMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/api/orders/{}",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.replace()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController.replace()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/OrderController.kt::example.web.OrderController::PutMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/p/e",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.put()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.put()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController::RequestMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/q/e",
-      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.put()"
+      "site": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController.put()",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "spring",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/web/VarargController.kt::example.web.VarargController::RequestMapping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::maven::example:conformance",
-      "site": "example.com/acme/conformance::build.gradle.kts"
+      "site": "example.com/acme/conformance::build.gradle.kts",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example:conformance",
+          "at": "example.com/acme/conformance::build.gradle.kts"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "channel::amqp::invoices",
       "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.onInvoice(String)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "RabbitListener",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing::RabbitListener#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::audit",
       "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.onRefund(String)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "RabbitListener",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing::RabbitListener#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::refunds",
       "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.onRefund(String)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "RabbitListener",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing::RabbitListener#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::amqp::kt.repo",
       "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.onRepo(Order)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "RabbitListener",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing::RabbitListener#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::jms::notifications",
       "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.onNotification(String)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "JmsListener",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery::JmsListener#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::sqs::shipments",
       "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.shipments()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "receive",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.shipments()::receive#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::nats::delivery.*.tracked",
       "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.watch(Dispatcher)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "dispatcher.subscribe",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.watch(Dispatcher)::dispatcher.subscribe#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.eu",
       "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.onEurope(String)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "KafkaListener",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales::KafkaListener#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka",
       "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.onMissing(String)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "KafkaListener",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales::KafkaListener#1"
+        }
+      ]
     },
     {
       "contract": "channel::kafka::orders.created",
       "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.onSale(String)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "KafkaListener",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales::KafkaListener#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.paid",
       "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.onSale(String)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "KafkaListener",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales::KafkaListener#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::kafka::orders.shipped",
       "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.onShipped(String)",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "KafkaListener",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales::KafkaListener#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::audits",
       "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Streams.kt::example.channels.Streams.consume()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "lettuce.xreadgroup",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Streams.kt::example.channels.Streams.consume()::lettuce.xreadgroup#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "channel::redis::events",
       "site": "example.com/acme/conformance::src/main/kotlin/example/channels/Streams.kt::example.channels.Streams.consume()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "jedis.xreadGroup",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Streams.kt::example.channels.Streams.consume()::jedis.xreadGroup#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/health",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.Gateway.health()::client.get#0",
-      "via": "host:gateway.example.com"
+      "via": "host:gateway.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.Gateway.health()::client.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/invoices",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.based()::billing.get#0",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "billing.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.based()::billing.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/absolute",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.based()::billing.get#1",
-      "via": "host:other.example.com"
+      "via": "host:other.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "billing.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.based()::billing.get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/v2/things",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.based()::versioned.post#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "versioned.post",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.based()::versioned.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.builder()::orders.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.builder()::orders.get#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/users",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.folds()::orders.get#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.folds()::orders.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/users/me",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.folds()::orders.get#1",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.folds()::orders.get#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/items",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.folds()::orders.get#2",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.folds()::orders.get#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/items/stock",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.folds()::orders.get#3",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.folds()::orders.get#3"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/users/{}/profile",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.folds()::orders.get#4",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.folds()::orders.get#4"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.lookup()::orders.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.lookup()::orders.get#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.reassigned()::orders.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.reassigned()::orders.get#0"
+        }
+      ]
     },
     {
       "contract": "http::DELETE::/orders/1",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.verbs()::orders.delete#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.delete",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.verbs()::orders.delete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.verbs()::orders.get#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.verbs()::orders.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::HEAD::/orders/head",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.verbs()::orders.head#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.head",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.verbs()::orders.head#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::OPTIONS::/orders/options",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.verbs()::orders.options#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.options",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.verbs()::orders.options#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/orders/1",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.verbs()::orders.patch#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.patch",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.verbs()::orders.patch#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/orders",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.verbs()::orders.post#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.post",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.verbs()::orders.post#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/orders/1",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.verbs()::orders.put#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.put",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.verbs()::orders.put#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/orders/request",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.verbs()::orders.request#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.request",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.verbs()::orders.request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders/default",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.verbs()::orders.request#1",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.request",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.verbs()::orders.request#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v1/ping",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Legacy.kt::example.clients.old()::legacy.get#0",
-      "via": "host:legacy.example.com"
+      "via": "host:legacy.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "legacy.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Legacy.kt::example.clients.old()::legacy.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/use",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.closing()::it.get#0",
-      "via": "host:local.example.com"
+      "via": "host:local.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "it.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.closing()::it.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/named/inner",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.closingNamed()::client.get#0",
-      "via": "host:local.example.com"
+      "via": "host:local.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.closingNamed()::client.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/implicit",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.implicitClient(Rack)::outer.get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "outer.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.implicitClient(Rack)::outer.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/env",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.localBase()::client.get#0",
-      "via": "env:LOCAL_URL"
+      "via": "env:LOCAL_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.localBase()::client.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v9/x",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.shadows()::billing.get#0",
-      "via": "host:shadow.example.com"
+      "via": "host:shadow.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "billing.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.shadows()::billing.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/items",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.two()::based.get#0",
-      "via": "host:local.example.com"
+      "via": "host:local.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "based.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.two()::based.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/plain",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.two()::plain.get#0",
-      "via": "host:local.example.com"
+      "via": "host:local.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "plain.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.two()::plain.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/untyped",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.untyped()::client.get#0",
-      "via": "host:local.example.com"
+      "via": "host:local.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.untyped()::client.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.varBase()::(call_expression).get#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.varBase()::(call_expression).get#0"
+        }
+      ]
     },
     {
       "contract": "http::PUT::/block-named",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.blockNamed()::orders.request#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.request",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.blockNamed()::orders.request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.blockValue(HttpRequestBuilder.()->Unit)::orders.request#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.request",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.blockValue(HttpRequestBuilder.()->Unit)::orders.request#0"
+        }
+      ]
     },
     {
       "contract": "http::PATCH::/api/m",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.callsFixed()::sendFixed#0",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "sendFixed",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.callsFixed()::sendFixed#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.conditional(Boolean)::orders.request#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.request",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.conditional(Boolean)::orders.request#0"
+        }
+      ]
     },
     {
       "contract": "http::POST::/named",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.named()::orders.request#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.request",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.named()::orders.request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.nested()::orders.request#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.request",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.nested()::orders.request#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.parsed()::orders.request#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.request",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.parsed()::orders.request#0"
+        }
+      ]
     },
     {
       "contract": "http::DELETE::/users/1",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.sends()::send#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "send",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.sends()::send#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/users",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.sends()::send#1",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "send",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.sends()::send#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/m1",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.sendsFrom()::sendFrom#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "sendFrom",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.sendsFrom()::sendFrom#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/this",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.thisPut()::orders.request#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.request",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.thisPut()::orders.request#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/typed",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Probes.kt::example.clients.typed(HttpClient)::client.get#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "client.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Probes.kt::example.clients.typed(HttpClient)::client.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/one",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Star.kt::example.clients.star()::starred.get#0",
-      "via": "host:star.example.com"
+      "via": "host:star.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "starred.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Star.kt::example.clients.star()::starred.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders/a1",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Wrappers.kt::example.clients.report()::order#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "order",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Wrappers.kt::example.clients.report()::order#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orders/b2",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Wrappers.kt::example.clients.report()::order#1",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "order",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Wrappers.kt::example.clients.report()::order#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/loop",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Wrappers.kt::example.clients.start()::ping#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "ping",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Wrappers.kt::example.clients.start()::ping#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/users/{}",
       "site": "example.com/acme/conformance::src/main/kotlin/example/clients/Wrappers.kt::example.clients.user(Int)::orders.get#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "orders.get",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Wrappers.kt::example.clients.user(Int)::orders.get#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/archive/{}",
       "site": "example.com/acme/conformance::src/main/kotlin/example/declarative/Archive.kt::example.declarative.Archive.find(String)",
-      "via": "host:archive.example.com"
+      "via": "host:archive.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retrofit",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/declarative/Archive.kt::example.declarative.Archive.find(String)"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/journal/{}",
       "site": "example.com/acme/conformance::src/main/kotlin/example/declarative/Archive.kt::example.declarative.Journal.drop(String)",
-      "via": "host:journal.example.com"
+      "via": "host:journal.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retrofit",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/declarative/Archive.kt::example.declarative.Journal.drop(String)"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::src/main/kotlin/example/declarative/Archive.kt::example.declarative.Notes.save()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retrofit",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/declarative/Archive.kt::example.declarative.Notes.save()"
+        }
+      ]
     },
     {
       "contract": "http::GET::/entries/{}",
       "site": "example.com/acme/conformance::src/main/kotlin/example/declarative/Ledger.kt::example.declarative.Ledger.entry(String)",
-      "via": "env:LEDGER_URL"
+      "via": "env:LEDGER_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retrofit",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/declarative/Ledger.kt::example.declarative.Ledger.entry(String)"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/entries/{}",
       "site": "example.com/acme/conformance::src/main/kotlin/example/declarative/Ledger.kt::example.declarative.Ledger.entry(String)",
-      "via": "host:shared.example.com"
+      "via": "host:shared.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retrofit",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/declarative/Ledger.kt::example.declarative.Ledger.entry(String)"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v1/entries/{}",
       "site": "example.com/acme/conformance::src/main/kotlin/example/declarative/Ledger.kt::example.declarative.Ledger.entry(String)",
-      "via": "host:ledger.example.com"
+      "via": "host:ledger.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retrofit",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/declarative/Ledger.kt::example.declarative.Ledger.entry(String)"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/v2/entries/{}",
       "site": "example.com/acme/conformance::src/main/kotlin/example/declarative/Ledger.kt::example.declarative.Ledger.entry(String)",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retrofit",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/declarative/Ledger.kt::example.declarative.Ledger.entry(String)"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/entries",
       "site": "example.com/acme/conformance::src/main/kotlin/example/declarative/Ledger.kt::example.declarative.Ledger.record()",
-      "via": "env:LEDGER_URL"
+      "via": "env:LEDGER_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retrofit",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/declarative/Ledger.kt::example.declarative.Ledger.record()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/entries",
       "site": "example.com/acme/conformance::src/main/kotlin/example/declarative/Ledger.kt::example.declarative.Ledger.record()",
-      "via": "host:shared.example.com"
+      "via": "host:shared.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retrofit",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/declarative/Ledger.kt::example.declarative.Ledger.record()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/v1/entries",
       "site": "example.com/acme/conformance::src/main/kotlin/example/declarative/Ledger.kt::example.declarative.Ledger.record()",
-      "via": "host:ledger.example.com"
+      "via": "host:ledger.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retrofit",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/declarative/Ledger.kt::example.declarative.Ledger.record()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/v2/entries",
       "site": "example.com/acme/conformance::src/main/kotlin/example/declarative/Ledger.kt::example.declarative.Ledger.record()",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retrofit",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/declarative/Ledger.kt::example.declarative.Ledger.record()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/orphan",
       "site": "example.com/acme/conformance::src/main/kotlin/example/declarative/Orphan.kt::example.declarative.Orphan.get()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retrofit",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/declarative/Orphan.kt::example.declarative.Orphan.get()"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::src/main/kotlin/example/declarative/Qualified.kt::example.declarative.Qualified.a()",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "retrofit",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/declarative/Qualified.kt::example.declarative.Qualified.a()"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Assigned.kt::example.jvm.Assigned.send()::rest.getForObject#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.getForObject",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Assigned.kt::example.jvm.Assigned.send()::rest.getForObject#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/hidden/own",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Hidden.kt::example.jvm.Hidden.own()::(call_expression).uri#0",
-      "via": "host:hidden.example.com"
+      "via": "host:hidden.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).uri",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Hidden.kt::example.jvm.Hidden.own()::(call_expression).uri#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/rest",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Hidden.kt::example.jvm.Hidden.own()::rest.delete#0",
-      "via": "host:hidden.example.com"
+      "via": "host:hidden.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.delete",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Hidden.kt::example.jvm.Hidden.own()::rest.delete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/plain-extension",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Hidden.kt::example.jvm.Receivers.Plain.viaPlainExtension()::rest.delete#0",
-      "via": "host:hidden.example.com"
+      "via": "host:hidden.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.delete",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Hidden.kt::example.jvm.Receivers.Plain.viaPlainExtension()::rest.delete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/plain",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Hidden.kt::example.jvm.Receivers.viaPlain(Plain)::rest.delete#0",
-      "via": "host:hidden.example.com"
+      "via": "host:hidden.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.delete",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Hidden.kt::example.jvm.Receivers.viaPlain(Plain)::rest.delete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/a",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Injected.kt::example.jvm.Injected.send()::rest.getForObject#0",
-      "via": "host:literal.example.com"
+      "via": "host:literal.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.getForObject",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Injected.kt::example.jvm.Injected.send()::rest.getForObject#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/b",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Injected.kt::example.jvm.Injected.send()::rest.getForObject#1",
-      "via": "host:billing.example.com"
+      "via": "host:billing.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.getForObject",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Injected.kt::example.jvm.Injected.send()::rest.getForObject#1"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/c",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Injected.kt::example.jvm.Injected.send()::rest.getForObject#2",
-      "via": "env:BILLING_URL"
+      "via": "env:BILLING_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.getForObject",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Injected.kt::example.jvm.Injected.send()::rest.getForObject#2"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/jdk/new",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Jdk.kt::example.jvm.Jdk.create()::(call_expression).build#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).build",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Jdk.kt::example.jvm.Jdk.create()::(call_expression).build#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/jdk",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Jdk.kt::example.jvm.Jdk.list()::(call_expression).build#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).build",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Jdk.kt::example.jvm.Jdk.list()::(call_expression).build#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/ok/orders",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Ok.kt::example.jvm.Ok.create()::(call_expression).build#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).build",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Ok.kt::example.jvm.Ok.create()::(call_expression).build#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/ok/orders",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Ok.kt::example.jvm.Ok.list()::(call_expression).build#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).build",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Ok.kt::example.jvm.Ok.list()::(call_expression).build#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/ok/orders/1",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Ok.kt::example.jvm.Ok.remove()::(call_expression).build#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).build",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Ok.kt::example.jvm.Ok.remove()::(call_expression).build#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/ok/replace",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Ok.kt::example.jvm.Ok.replace()::(call_expression).build#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).build",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Ok.kt::example.jvm.Ok.replace()::(call_expression).build#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/reactive/built",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Reactive.kt::example.jvm.Reactive.builtLocal()::(call_expression).uri#0",
-      "via": "host:built-local.example.com"
+      "via": "host:built-local.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).uri",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Reactive.kt::example.jvm.Reactive.builtLocal()::(call_expression).uri#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/reactive/1/flag",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Reactive.kt::example.jvm.Reactive.flag()::(call_expression).uri#0",
-      "via": "host:built.example.com"
+      "via": "host:built.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).uri",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Reactive.kt::example.jvm.Reactive.flag()::(call_expression).uri#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/api/reactive/{}",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Reactive.kt::example.jvm.Reactive.get()::(call_expression).uri#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).uri",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Reactive.kt::example.jvm.Reactive.get()::(call_expression).uri#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/reactive/local",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Reactive.kt::example.jvm.Reactive.local()::(call_expression).uri#0",
-      "via": "host:local.example.com"
+      "via": "host:local.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).uri",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Reactive.kt::example.jvm.Reactive.local()::(call_expression).uri#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/reactive",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Reactive.kt::example.jvm.Reactive.typed()::(call_expression).uri#0",
-      "via": "host:typed.example.com"
+      "via": "host:typed.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).uri",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Reactive.kt::example.jvm.Reactive.typed()::(call_expression).uri#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/reactive/typed",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Reactive.kt::example.jvm.Reactive.typedLocal()::(call_expression).uri#0",
-      "via": "host:typed-local.example.com"
+      "via": "host:typed-local.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).uri",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Reactive.kt::example.jvm.Reactive.typedLocal()::(call_expression).uri#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/rest/local",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Made.local()::template.getForObject#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "template.getForObject",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Made.local()::template.getForObject#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/rest/made",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Made.property()::this.rest.delete#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "this.rest.delete",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Made.property()::this.rest.delete#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PATCH::/rest/{}/flag",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.change(String)::rest.patchForObject#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.patchForObject",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.change(String)::rest.patchForObject#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::PUT::/rest/{}",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.change(String)::rest.put#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.put",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.change(String)::rest.put#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/rest/created",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.create()::rest.postForEntity#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.postForEntity",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.create()::rest.postForEntity#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/rest/new",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.create()::rest.postForObject#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.postForObject",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.create()::rest.postForObject#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::DELETE::/rest/7",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.drop()::remove#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "remove",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.drop()::remove#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/rest",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.list()::rest.getForObject#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.getForObject",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.list()::rest.getForObject#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.lookup()::rest.getForObject#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.getForObject",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.lookup()::rest.getForObject#0"
+        }
+      ]
     },
     {
       "contract": "http::GET::/rest/{}",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.one(String)::rest.getForEntity#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.getForEntity",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.one(String)::rest.getForEntity#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/rest/single",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.single()::rest.exchange#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.exchange",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.single()::rest.exchange#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::POST::/star/rest",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Star.kt::example.jvm.Star.rest()::rest.postForObject#0",
-      "via": "host:orders.example.com"
+      "via": "host:orders.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "rest.postForObject",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Star.kt::example.jvm.Star.rest()::rest.postForObject#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "http::GET::/star/web",
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Star.kt::example.jvm.Star.web()::(call_expression).uri#0",
-      "via": "host:star.example.com"
+      "via": "host:star.example.com",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).uri",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Star.kt::example.jvm.Star.web()::(call_expression).uri#0"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Typed.kt::example.jvm.Shadowing.hidden()::(call_expression).uri#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).uri",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Typed.kt::example.jvm.Shadowing.hidden()::(call_expression).uri#0"
+        }
+      ]
     },
     {
       "contract": null,
       "site": "example.com/acme/conformance::src/main/kotlin/example/jvm/Typed.kt::example.jvm.Typed.typed()::(call_expression).uri#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "(call_expression).uri",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Typed.kt::example.jvm.Typed.typed()::(call_expression).uri#0"
+        }
+      ]
     }
   ],
   "bindings": [

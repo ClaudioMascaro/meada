@@ -60,27 +60,72 @@
   "providers": [
     {
       "contract": "package::npm::@scope/a",
-      "site": "example.com/scope/berry::packages/a/package.json"
+      "site": "example.com/scope/berry::packages/a/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@scope/a",
+          "at": "example.com/scope/berry::packages/a/package.json"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@scope/b",
-      "site": "example.com/scope/berry::packages/b/package.json"
+      "site": "example.com/scope/berry::packages/b/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@scope/b",
+          "at": "example.com/scope/berry::packages/b/package.json"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::root",
-      "site": "example.com/scope/berry::package.json"
+      "site": "example.com/scope/berry::package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "root",
+          "at": "example.com/scope/berry::package.json"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "consumers": [
     {
       "contract": "package::npm::@scope/a",
       "site": "example.com/scope/berry::packages/b/package.json::dependencies::@scope/a",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "manifest-dependency",
+          "variant": "literal",
+          "detail": "@scope/a",
+          "at": "example.com/scope/berry::packages/b/package.json::dependencies::@scope/a"
+        }
+      ],
+      "level": "exact"
     },
     {
       "contract": "package::npm::@scope/a",
       "site": "example.com/scope/berry::packages/b/src/index.ts::g::f#0",
-      "via": null
+      "via": null,
+      "marks": [
+        {
+          "origin": "import-statement",
+          "variant": "literal",
+          "detail": "@scope/a",
+          "at": "example.com/scope/berry::packages/b/src/index.ts::g::f#0"
+        }
+      ],
+      "level": "exact"
     }
   ],
   "packages": [

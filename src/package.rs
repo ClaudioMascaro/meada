@@ -5,7 +5,7 @@ use std::path::{Component, Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::contract::{ContractKind, Found, Hit, Level, Link, Role, Search, Site};
+use crate::contract::{ContractKind, Found, Hit, Level, Link, Pair, Role, Search, Site};
 use crate::entry;
 use crate::iac::actions::run::{self, Script, Word};
 use crate::index::{self, CallSite, Consumer, Export, Indexed, Provider};
@@ -52,6 +52,8 @@ fn import_found(site: Site, specifier: String, chain: String) -> Found {
         lead: None,
         cap: None,
         client: None,
+        marks: Vec::new(),
+        registered: None,
     }
 }
 
@@ -1106,6 +1108,7 @@ fn import(exports: &mut [Export], providers: &Providers) {
                     }
                 }
                 if !hops.is_empty() {
+                    let read = Pair::ImportStatementLiteral.read(&entry.name, &call.site);
                     consumers.push(Consumer {
                         identity: None,
                         contract: Some(contract(ecosystem, &entry.name)),
@@ -1119,6 +1122,7 @@ fn import(exports: &mut [Export], providers: &Providers) {
                         lead: None,
                         cap: None,
                         client: None,
+                        marks: vec![read],
                     });
                 }
             }
@@ -1322,6 +1326,8 @@ fn exported_shapes(code: &Code, surface: &HashSet<String>) -> Vec<Found> {
                     lead: None,
                     cap: None,
                     client: None,
+                    marks: Vec::new(),
+                    registered: None,
                 });
             }
         }
@@ -1349,20 +1355,23 @@ fn consume(exports: &mut [Export], providers: &Providers) {
             let mut steps: Vec<&Script> = export.scripts.iter().collect();
             steps.sort_by_key(|script| step_of(&script.site));
             for script in steps {
-                let consumer = |contract, via, range, hops| Consumer {
-                    identity: None,
-                    contract,
-                    site: script.site.clone(),
-                    via,
-                    shape: None,
-                    method: range,
-                    fragments: Vec::new(),
-                    hops,
-                    root: None,
-                    lead: None,
-                    cap: None,
-                    client: None,
-                };
+                // One closure builds a script's install and its run: `pair` says which.
+                let consumer =
+                    |contract, via, range, hops, (pair, detail): (Pair, &str)| Consumer {
+                        identity: None,
+                        contract,
+                        site: script.site.clone(),
+                        via,
+                        shape: None,
+                        method: range,
+                        fragments: Vec::new(),
+                        hops,
+                        root: None,
+                        lead: None,
+                        cap: None,
+                        client: None,
+                        marks: vec![pair.read(detail, &script.site)],
+                    };
                 let installed = installed.entry(step_of(&script.site).0).or_default();
                 let (mut named, mut open) = (HashSet::new(), Vec::new());
                 let commands =
@@ -1382,7 +1391,14 @@ fn consume(exports: &mut [Export], providers: &Providers) {
                                     installed.entry(contract.clone()).or_insert_with(range);
                                 }
                                 if named.insert(contract.clone()) {
-                                    let row = consumer(Some(contract), e.via, e.range, Vec::new());
+                                    let install = (Pair::ScriptInstallLiteral, e.name.as_str());
+                                    let row = consumer(
+                                        Some(contract),
+                                        e.via,
+                                        e.range,
+                                        Vec::new(),
+                                        install,
+                                    );
                                     consumers.push(row);
                                 }
                             }
@@ -1412,7 +1428,8 @@ fn consume(exports: &mut [Export], providers: &Providers) {
                             .collect();
                         if hops.is_empty() {
                             if named.insert(contract.clone()) {
-                                consumers.push(consumer(Some(contract), None, e.range, hops));
+                                let run = (Pair::ScriptCommandTable, key.1.as_str());
+                                consumers.push(consumer(Some(contract), None, e.range, hops, run));
                             }
                             continue;
                         }
@@ -1453,13 +1470,16 @@ fn consume(exports: &mut [Export], providers: &Providers) {
                                 Some(text.clone()),
                                 range,
                                 hops,
+                                (Pair::ScriptCommandTable, key.1.as_str()),
                             ));
                         }
                     }
                 }
                 if !open.is_empty() {
                     open.dedup();
-                    consumers.push(consumer(None, Some(open.join(", ")), None, Vec::new()));
+                    let install = (Pair::ScriptInstallLiteral, "");
+                    let via = Some(open.join(", "));
+                    consumers.push(consumer(None, via, None, Vec::new(), install));
                 }
             }
             for (i, manifest) in export.manifests.iter().enumerate() {
@@ -1470,16 +1490,18 @@ fn consume(exports: &mut [Export], providers: &Providers) {
                     if !provided(ecosystem, e, Some((n, i))) {
                         continue;
                     }
+                    let site = format!(
+                        "{}::{}::{}::{}",
+                        export.repository,
+                        manifest.path,
+                        e.field,
+                        e.key()
+                    );
+                    let read = Pair::ManifestDependencyLiteral.read(&e.name, &site);
                     consumers.push(Consumer {
                         identity: None,
                         contract: Some(contract(ecosystem, &e.name)),
-                        site: format!(
-                            "{}::{}::{}::{}",
-                            export.repository,
-                            manifest.path,
-                            e.field,
-                            e.key()
-                        ),
+                        site,
                         via: e.via.clone(),
                         shape: None,
                         method: e.range.clone(),
@@ -1489,6 +1511,7 @@ fn consume(exports: &mut [Export], providers: &Providers) {
                         lead: None,
                         cap: None,
                         client: None,
+                        marks: vec![read],
                     });
                     let mut dependency = Dependency::default();
                     dependency.manifest = manifest.path.clone();
@@ -1803,9 +1826,11 @@ impl ContractKind for Packages {
             let (Some(name), Some(ecosystem)) = (&m.summary.name, of(&m.path)) else {
                 continue;
             };
+            let site = site(&repo.identity, &m.path);
             export.providers.push(Provider {
                 contract: contract(ecosystem, name),
-                site: site(&repo.identity, &m.path),
+                marks: vec![Pair::ManifestPackageLiteral.read(name, &site)],
+                site,
                 version: m.summary.version.clone(),
                 ..Provider::default()
             });
@@ -2097,6 +2122,7 @@ mod tests {
                 lead: None,
                 cap: None,
                 client: None,
+                marks: Vec::new(),
             }],
             calls: vec![call_site],
             ..Export::default()
@@ -2674,6 +2700,7 @@ mod tests {
             lead: None,
             cap: None,
             client: None,
+            marks: Vec::new(),
         };
         let repo = Repository {
             root: "/nonexistent".into(),
