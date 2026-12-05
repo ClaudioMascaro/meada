@@ -518,7 +518,7 @@ impl ContractKind for Channel {
                     consumer.site.clone(),
                     provider.to_string(),
                     contract.clone(),
-                    vec![found.mark],
+                    found.marks,
                     ends,
                     found.reason,
                 );
@@ -601,7 +601,7 @@ fn shown((mark, reason): Met) -> (Level, String) {
 struct Candidate {
     level: Level,
     reason: String,
-    mark: Reading,
+    marks: Vec<Reading>,
     provider: Option<Level>,
 }
 
@@ -615,7 +615,7 @@ impl Candidate {
         Self {
             level,
             reason,
-            mark,
+            marks: vec![mark],
             provider,
         }
     }
@@ -673,13 +673,19 @@ fn subscribed(source: &str, target: &str, routes: &Routes<'_>) -> Option<Met> {
         .map(|(_, mark, reason)| (mark, reason))
 }
 
-fn strongest<'k>(found: &mut BTreeMap<&'k str, Candidate>, key: &'k str, matched: Candidate) {
+fn strongest<'k>(found: &mut BTreeMap<&'k str, Candidate>, key: &'k str, mut matched: Candidate) {
     let rank = |c: &Candidate| (c.level, c.reason.clone());
-    if found
-        .get(key)
-        .is_none_or(|known| rank(&matched) < rank(known))
-    {
+    let Some(known) = found.get_mut(key) else {
         found.insert(key, matched);
+        return;
+    };
+    // Two matches of one provider are two marks of one link, for the same fact (form): the
+    // stronger keeps its level and reason, and the link holds both marks.
+    if rank(&matched) < rank(known) {
+        matched.marks.append(&mut known.marks);
+        *known = matched;
+    } else {
+        known.marks.append(&mut matched.marks);
     }
 }
 
@@ -777,6 +783,28 @@ mod tests {
             publishes: vec![publish],
             ..Export::default()
         }]
+    }
+
+    #[test]
+    fn two_matches_of_one_provider_are_two_marks_of_one_link() {
+        use super::{Level, Pair};
+        let equal =
+            || super::Candidate::new((Pair::NameEqual.read("q", "r::a"), "equal".into()), None);
+        let filtered = || {
+            let mark = Pair::SubscriptionFiltered.read("q", "s");
+            super::Candidate::new((mark, "filtered".into()), None)
+        };
+        for order in [[equal(), filtered()], [filtered(), equal()]] {
+            let mut found = std::collections::BTreeMap::new();
+            for matched in order {
+                super::strongest(&mut found, "p", matched);
+            }
+            let kept = &found["p"];
+            assert_eq!((kept.level, kept.reason.as_str()), (Level::Exact, "equal"));
+            let mut pairs: Vec<_> = (kept.marks.iter()).map(|m| m.variant.clone()).collect();
+            pairs.sort();
+            assert_eq!(pairs, ["equal", "filtered"]);
+        }
     }
 
     #[test]
