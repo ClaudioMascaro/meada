@@ -891,7 +891,7 @@ def main():
             assert row.get("via") == (
                 "env:FRAME_TOPIC" if "::FrameEnvironment::" in row["site"] else None
             ), row
-        assert data["links"] == link_key(group), (
+        assert before_added("links", data["links"]) == link_key(group), (
             group,
             "whole source-declared links",
             data["links"],
