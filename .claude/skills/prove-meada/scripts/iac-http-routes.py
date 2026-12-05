@@ -225,8 +225,8 @@ export function wrongHost(id: string) { return fetch(`https://unknown.example.te
     write(repos['sam'], 'opaque.zip', 'opaque archive, never inspected')
     write(repos['sam'], 'template.yaml', SAM.replace('CodeUri: runtime/', 'CodeUri: opaque.zip'))
     fallback = export(binary, repos['consumer'])
-    wanted = {(caller, contract, PREFIX + 'sam' if caller in {'readGarden', 'createGarden'} else site, level)
-              for caller, contract, site, level in expected_links}
+    wanted = {(caller, contract, PREFIX + 'sam', 'inferred') if caller in {'readGarden', 'createGarden'}
+              else (caller, contract, site, level) for caller, contract, site, level in expected_links}
     incoming = export(binary, repos['sam'])
     dump(run, 'repository-fallback.json', fallback)
     dump(run, 'repository-fallback-provider.json', incoming)
