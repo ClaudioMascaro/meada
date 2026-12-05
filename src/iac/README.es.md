@@ -27,14 +27,14 @@ considera las exportaciones visibles en la consulta.
 
 ## Invariantes
 
-Un enlazador no asigna nivel a un vínculo entre dos lados (`Link`), y un lado no tiene techo: el nivel de cada lado y de cada vínculo sale de sus marcas, calculado en `meada_core::marks`. Un vínculo de aprovisionamiento (`Provision`) es la excepción: `provision.rs` le da su nivel, el más débil entre la forma del aprovisionador (un patrón, un valor sobrescribible) y el nivel del uso, leído en sus marcas, o `decided` cuando una decisión lo eligió. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
+Un enlazador no asigna nivel a un vínculo entre dos lados (`Link`), y un lado no tiene techo: el nivel de cada lado y de cada vínculo sale de sus marcas, calculado en `meada_core::marks`. Un vínculo de aprovisionamiento (`Provision`) es la excepción: `provision.rs` le da su nivel, el más débil entre la forma del aprovisionador (un patrón, un valor sobrescribible) y el nivel del uso, o `decided` cuando una decisión lo eligió. Un proveedor o un consumidor tiene el nivel de sus marcas; una fila de `provision_uses` (una publicación que alcanza una ruta AMQP) o de `config_uses` (un nombre leído en un archivo de configuración) tiene el nivel que ella misma registra: el de la ruta, o `exact` para un nombre literal e `inferred` para un nombre tomado de la clave. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
 
 Cada raíz de Terraform se evalúa en su propio contexto. Las funciones puras registradas solo usan
 sus argumentos. Los usos derivados de configuración requieren valores completos y sin censura para
 identificar el contrato.
 [../iac.rs:Eval](../iac.rs) [functions.rs:declare](./functions.rs) [config_uses.rs:read](./config_uses.rs)
 
-Al enlazar un uso con su aprovisionador, el cálculo lee el nivel del uso en sus marcas, y un uso
+Al enlazar un proveedor o un consumidor con su aprovisionador, el cálculo lee su nivel en sus marcas, y un uso
 derivado del entorno lleva la marca `workload-env`. En CloudFormation, una función intrínseca más allá de 32 niveles deja esa parte del
 nombre desconocida.
 [provision.rs:directed_uses](./provision.rs) [../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs) [cloudformation.rs:INTRINSIC_DEPTH_MAX](./cloudformation.rs)
