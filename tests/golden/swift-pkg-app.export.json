@@ -1262,294 +1262,768 @@
       "provider": "example.com/swift/dyn::Package.swift",
       "contract": "package::swiftpm::*",
       "level": "ambiguous",
-      "reason": "computed dependency; package::swiftpm::* from 0.1.0 (local none), range unchecked"
+      "reason": "computed dependency; package::swiftpm::* from 0.1.0 (local none), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::*",
+          "at": "example.com/apps/shop::Package.swift::dependencies::*"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Package.swift::dependencies::Kit",
       "provider": "example.com/swift/kit::Package.swift",
       "contract": "package::swiftpm::Kit",
       "level": "exact",
-      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked"
+      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::Kit",
+          "at": "example.com/apps/shop::Package.swift::dependencies::Kit"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Package.swift::dependencies::Shared",
       "provider": "example.com/swift/lib::Package.swift",
       "contract": "package::swiftpm::Shared",
       "level": "exact",
-      "reason": "package::swiftpm::Shared none (local none), range unchecked"
+      "reason": "package::swiftpm::Shared none (local none), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::Shared",
+          "at": "example.com/apps/shop::Package.swift::dependencies::Shared"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Package.swift::dependencies::example.com/swift/*",
       "provider": "example.com/swift/dyn::Package.swift",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Package.swift::dependencies::example.com/swift/*"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Package.swift::dependencies::example.com/swift/*",
       "provider": "example.com/swift/kit::Package.swift",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Package.swift::dependencies::example.com/swift/*"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Package.swift::dependencies::example.com/swift/*",
       "provider": "example.com/swift/lib::Package.swift",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Package.swift::dependencies::example.com/swift/*"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Package.swift::dependencies::example.com/swift/lib*",
       "provider": "example.com/swift/lib::Package.swift",
       "contract": "package::swiftpm::example.com/swift/lib*",
       "level": "ambiguous",
-      "reason": "computed dependency; package::swiftpm::example.com/swift/lib* from 1.0.0 (local none), range unchecked"
+      "reason": "computed dependency; package::swiftpm::example.com/swift/lib* from 1.0.0 (local none), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/lib*",
+          "at": "example.com/apps/shop::Package.swift::dependencies::example.com/swift/lib*"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::both(m:)::m.plus#0",
       "provider": "example.com/swift/kit::Sources/KitMoney/Money.swift::Money.plus(_:)",
       "contract": "package::swiftpm::Kit",
       "level": "ambiguous",
-      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module"
+      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::both(m:)::m.plus#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::both(m:)::m.plus#0",
       "provider": "example.com/swift/kit::Sources/KitMoney/Money.swift::Money.plus(_:)",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::both(m:)::m.plus#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::formal(who:)::Kit.greet#0",
       "provider": "example.com/swift/kit::Sources/Kit/Greeter.swift::greet(name:greeting:)",
       "contract": "package::swiftpm::Kit",
       "level": "exact",
-      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module"
+      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::formal(who:)::Kit.greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::formal(who:)::Kit.greet#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::formal(who:)::Kit.greet#0",
       "provider": "example.com/swift/kit::Sources/Kit/Greeter.swift::greet(name:greeting:)",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::formal(who:)::Kit.greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::formal(who:)::Kit.greet#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::Greeter#0",
       "provider": "example.com/swift/kit::Sources/Kit/Greeter.swift::Greeter.init(name:)",
       "contract": "package::swiftpm::Kit",
       "level": "exact",
-      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module"
+      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::Greeter#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::Greeter#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::Greeter#0",
       "provider": "example.com/swift/kit::Sources/Kit/Greeter.swift::Greeter.init(name:)",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::Greeter#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::Greeter#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::greeter.hello#0",
       "provider": "example.com/swift/kit::Sources/Kit/Greeter.swift::Greeter.hello(to:loudly:)",
       "contract": "package::swiftpm::Kit",
       "level": "exact",
-      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module"
+      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::greeter.hello#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::greeter.hello#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::greeter.hello#0",
       "provider": "example.com/swift/kit::Sources/Kit/Greeter.swift::Greeter.hello(to:loudly:)",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::greeter.hello#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::hello(who:)::greeter.hello#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::loud(text:)::shout#0",
       "provider": "example.com/swift/lib::Sources/Shared/Shared.swift::shout(_:)",
       "contract": "package::swiftpm::Shared",
       "level": "exact",
-      "reason": "package::swiftpm::Shared none (local none), range unchecked; import module"
+      "reason": "package::swiftpm::Shared none (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::loud(text:)::shout#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::Shared",
+          "at": "example.com/apps/shop::Sources/App/main.swift::loud(text:)::shout#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::loud(text:)::shout#0",
       "provider": "example.com/swift/lib::Sources/Shared/Shared.swift::shout(_:)",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::loud(text:)::shout#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::loud(text:)::shout#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::loud(text:)::shout#0",
       "provider": "example.com/swift/lib::Sources/Shared/Shared.swift::shout(_:)",
       "contract": "package::swiftpm::example.com/swift/lib*",
       "level": "ambiguous",
-      "reason": "computed dependency; package::swiftpm::example.com/swift/lib* from 1.0.0 (local none), range unchecked; import module"
+      "reason": "computed dependency; package::swiftpm::example.com/swift/lib* from 1.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::loud(text:)::shout#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/lib*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::loud(text:)::shout#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::onAResult()::Greeter#0",
       "provider": "example.com/swift/kit::Sources/Kit/Greeter.swift::Greeter.init(name:)",
       "contract": "package::swiftpm::Kit",
       "level": "exact",
-      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module"
+      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::onAResult()::Greeter#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::onAResult()::Greeter#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::onAResult()::Greeter#0",
       "provider": "example.com/swift/kit::Sources/Kit/Greeter.swift::Greeter.init(name:)",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::onAResult()::Greeter#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::onAResult()::Greeter#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::plain(who:)::greet#0",
       "provider": "example.com/swift/kit::Sources/Kit/Greeter.swift::greet(_:)",
       "contract": "package::swiftpm::Kit",
       "level": "exact",
-      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module"
+      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::plain(who:)::greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::plain(who:)::greet#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::plain(who:)::greet#0",
       "provider": "example.com/swift/kit::Sources/Kit/Greeter.swift::greet(_:)",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::plain(who:)::greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::plain(who:)::greet#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::total()::Money#0",
       "provider": "example.com/swift/kit::Sources/KitMoney/Money.swift::Money.init(cents:)",
       "contract": "package::swiftpm::Kit",
       "level": "ambiguous",
-      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module"
+      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::total()::Money#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::total()::Money#0",
       "provider": "example.com/swift/kit::Sources/KitMoney/Money.swift::Money.init(cents:)",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::total()::Money#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::total()::Money#0",
       "provider": "example.com/swift/lib::Sources/KitMoney/Money.swift::Money.init(cents:)",
       "contract": "package::swiftpm::Shared",
       "level": "ambiguous",
-      "reason": "package::swiftpm::Shared none (local none), range unchecked; import module"
+      "reason": "package::swiftpm::Shared none (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::Shared",
+          "at": "example.com/apps/shop::Sources/App/main.swift::total()::Money#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::total()::Money#0",
       "provider": "example.com/swift/lib::Sources/KitMoney/Money.swift::Money.init(cents:)",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::total()::Money#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::total()::Money#0",
       "provider": "example.com/swift/lib::Sources/KitMoney/Money.swift::Money.init(cents:)",
       "contract": "package::swiftpm::example.com/swift/lib*",
       "level": "ambiguous",
-      "reason": "computed dependency; package::swiftpm::example.com/swift/lib* from 1.0.0 (local none), range unchecked; import module"
+      "reason": "computed dependency; package::swiftpm::example.com/swift/lib* from 1.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/lib*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::total()::Money#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::total()::Money.of#0",
       "provider": "example.com/swift/kit::Sources/KitMoney/Money.swift::Money.of(cents:)",
       "contract": "package::swiftpm::Kit",
       "level": "ambiguous",
-      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module"
+      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::total()::Money.of#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::total()::Money.of#0",
       "provider": "example.com/swift/kit::Sources/KitMoney/Money.swift::Money.of(cents:)",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::total()::Money.of#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::total()::Money.of#0",
       "provider": "example.com/swift/lib::Sources/KitMoney/Money.swift::Money.of(cents:)",
       "contract": "package::swiftpm::Shared",
       "level": "ambiguous",
-      "reason": "package::swiftpm::Shared none (local none), range unchecked; import module"
+      "reason": "package::swiftpm::Shared none (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::Shared",
+          "at": "example.com/apps/shop::Sources/App/main.swift::total()::Money.of#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::total()::Money.of#0",
       "provider": "example.com/swift/lib::Sources/KitMoney/Money.swift::Money.of(cents:)",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::total()::Money.of#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::total()::Money.of#0",
       "provider": "example.com/swift/lib::Sources/KitMoney/Money.swift::Money.of(cents:)",
       "contract": "package::swiftpm::example.com/swift/lib*",
       "level": "ambiguous",
-      "reason": "computed dependency; package::swiftpm::example.com/swift/lib* from 1.0.0 (local none), range unchecked; import module"
+      "reason": "computed dependency; package::swiftpm::example.com/swift/lib* from 1.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/lib*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::total()::Money.of#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::twoOrigins(flag:)::Greeter#0",
       "provider": "example.com/swift/kit::Sources/Kit/Greeter.swift::Greeter.init(name:)",
       "contract": "package::swiftpm::Kit",
       "level": "exact",
-      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module"
+      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::twoOrigins(flag:)::Greeter#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::twoOrigins(flag:)::Greeter#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::twoOrigins(flag:)::Greeter#0",
       "provider": "example.com/swift/kit::Sources/Kit/Greeter.swift::Greeter.init(name:)",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::twoOrigins(flag:)::Greeter#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::twoOrigins(flag:)::Greeter#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::typed(greeter:)::greeter.hello#0",
       "provider": "example.com/swift/kit::Sources/Kit/Greeter.swift::Greeter.hello(to:loudly:)",
       "contract": "package::swiftpm::Kit",
       "level": "exact",
-      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module"
+      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::typed(greeter:)::greeter.hello#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::typed(greeter:)::greeter.hello#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::typed(greeter:)::greeter.hello#0",
       "provider": "example.com/swift/kit::Sources/Kit/Greeter.swift::Greeter.hello(to:loudly:)",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::typed(greeter:)::greeter.hello#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::typed(greeter:)::greeter.hello#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::variadic()::record#0",
       "provider": "example.com/swift/kit::Sources/Kit/Greeter.swift::record(level:items:)",
       "contract": "package::swiftpm::Kit",
       "level": "exact",
-      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module"
+      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::variadic()::record#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::variadic()::record#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::variadic()::record#0",
       "provider": "example.com/swift/kit::Sources/Kit/Greeter.swift::record(level:items:)",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::variadic()::record#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::variadic()::record#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::viaDyn()::dynamic#0",
       "provider": "example.com/swift/dyn::Sources/Dyn/Dyn.swift::dynamic(name:)",
       "contract": "package::swiftpm::*",
       "level": "ambiguous",
-      "reason": "computed dependency; package::swiftpm::* from 0.1.0 (local none), range unchecked; import module"
+      "reason": "computed dependency; package::swiftpm::* from 0.1.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::viaDyn()::dynamic#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::viaDyn()::dynamic#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::viaDyn()::dynamic#0",
       "provider": "example.com/swift/dyn::Sources/Dyn/Dyn.swift::dynamic(name:)",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::viaDyn()::dynamic#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::viaDyn()::dynamic#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::welcome(who:)::greet#0",
       "provider": "example.com/swift/kit::Sources/Kit/Greeter.swift::greet(name:)",
       "contract": "package::swiftpm::Kit",
       "level": "exact",
-      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module"
+      "reason": "package::swiftpm::Kit from 1.2.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::welcome(who:)::greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::Kit",
+          "at": "example.com/apps/shop::Sources/App/main.swift::welcome(who:)::greet#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/apps/shop::Sources/App/main.swift::welcome(who:)::greet#0",
       "provider": "example.com/swift/kit::Sources/Kit/Greeter.swift::greet(name:)",
       "contract": "package::swiftpm::example.com/swift/*",
       "level": "ambiguous",
-      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module"
+      "reason": "3 providers fit; computed dependency; package::swiftpm::example.com/swift/* exact 2.0.0 (local none), range unchecked; import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/apps/shop::Sources/App/main.swift::welcome(who:)::greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::swiftpm::example.com/swift/*",
+          "at": "example.com/apps/shop::Sources/App/main.swift::welcome(who:)::greet#0"
+        }
+      ]
     }
   ],
   "processes": [

@@ -72,14 +72,30 @@
       "provider": "github.com/acme/wrapper::.github/workflows/release.yml::.",
       "contract": "ci::github.com/acme/wrapper/.github/workflows/release.yml",
       "level": "exact",
-      "reason": "@main (indexed 1d7b325)"
+      "reason": "@main (indexed 1d7b325)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "ci::github.com/acme/wrapper/.github/workflows/release.yml",
+          "at": "github.com/acme/app-c::.github/workflows/release.yml::jobs.release"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/wrapper::.github/workflows/release.yml::jobs.release",
       "provider": "github.com/acme/workflows::.github/workflows/publish.yml::.",
       "contract": "ci::github.com/acme/workflows/.github/workflows/publish.yml",
       "level": "exact",
-      "reason": "@main (indexed 2344e45)"
+      "reason": "@main (indexed 2344e45)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "ci::github.com/acme/workflows/.github/workflows/publish.yml",
+          "at": "github.com/acme/wrapper::.github/workflows/release.yml::jobs.release"
+        }
+      ]
     }
   ]
 }
