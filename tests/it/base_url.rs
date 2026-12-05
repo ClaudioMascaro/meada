@@ -134,6 +134,47 @@ fn conflicting_declaration_and_compose_offer_both_handlers() {
     assert_eq!(rows[1].0, "ambiguous");
     assert_eq!(rows[1].1, format!("{MONO}::svc-c/main.go::run"));
     assert!(rows[1].2.contains("Compose service"));
+    golden("base-url.declared-and-compose.export.json", &repo);
+}
+
+#[test]
+fn two_workloads_that_reach_two_routes_leave_both_ambiguous() {
+    let repo = fixture_repo(
+        "base_url_two_workloads",
+        "base-url-mono",
+        Some("https://example.com/acme/mono.git"),
+    );
+    std::fs::remove_file(repo.join("meada.toml")).unwrap();
+    std::fs::remove_file(repo.join(".github/workflows/chart.yml")).unwrap();
+    let compose = "services:\n  web:\n    build: ./web\n    environment:\n      B_URL: http://svc-c:8080\n  \
+                   web-next:\n    build: ./web\n    environment:\n      B_URL: http://svc-b:8080/api\n  \
+                   svc-b:\n    build: ./svc-b\n  svc-c:\n    build: ./svc-c\n";
+    std::fs::write(repo.join("docker-compose.yml"), compose).unwrap();
+    let routes = repo.join("svc-b/routes.go");
+    let text = std::fs::read_to_string(&routes).unwrap();
+    let run = "g.POST(\"/run\", r.run)";
+    assert!(text.contains(run));
+    let both = format!("{run}\n\tg.POST(\"/api/run\", r.run)");
+    std::fs::write(&routes, text.replace(run, &both)).unwrap();
+    let found = links(&repo);
+    let mut rows: Vec<_> = (of(&found, "web/src/api.ts::runJob").into_iter())
+        .map(|l| {
+            (
+                l["level"].as_str().unwrap(),
+                l["contract"].as_str().unwrap(),
+            )
+        })
+        .collect();
+    rows.sort();
+    assert_eq!(
+        rows,
+        [
+            ("ambiguous", "http::POST::/api/run"),
+            ("ambiguous", "http::POST::/run")
+        ],
+        "{found:#?}"
+    );
+    golden("base-url.two-workloads.export.json", &repo);
 }
 
 #[test]

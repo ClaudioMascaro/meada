@@ -95,7 +95,12 @@ fn helm_rows(export: &Value) -> Vec<&Value> {
 
 #[test]
 fn a_declared_chart_environment_names_the_topic() {
-    let export = export("helm_env_declared", |_| {});
+    let text = Engine::open(&fixture("helm_env_declared"))
+        .unwrap()
+        .export()
+        .unwrap();
+    crate::common::assert_golden("helm-env.declared.export.json", &text);
+    let export: Value = serde_json::from_str(&text).unwrap();
     assert_eq!(
         consumed(&export, "svc/consumer.go"),
         ["channel::kafka::orders.created"]

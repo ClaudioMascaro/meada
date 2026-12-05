@@ -701,6 +701,8 @@ jobs:
             side("ghcr.io/acme/pushed", 0),
         ]
     );
+    let text = Engine::open(&app).unwrap().export().unwrap();
+    assert_golden("images.run-push.export.json", &text);
 }
 
 #[test]
@@ -1761,6 +1763,33 @@ fn a_wildcard_source_runs_exactly_the_files_it_matches() {
             run("services.api", "lib/v2/b2.py", "exact"),
         ]
     );
+}
+
+#[test]
+fn a_compose_build_with_a_literal_image_is_an_exact_builder() {
+    let repo = repo(
+        "images_compose_literal",
+        &[
+            (
+                "compose.yaml",
+                "services:\n  orders:\n    build: .\n    image: ghcr.io/acme/orders:local\n",
+            ),
+            ("Dockerfile", "FROM x\nCOPY . /app\n"),
+        ],
+    );
+    let text = Engine::open(&repo).unwrap().export().unwrap();
+    let parsed: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let built: Vec<_> = (parsed["providers"].as_array().unwrap().iter())
+        .filter(|p| p["contract"] == "image::ghcr.io/acme/orders")
+        .map(|p| {
+            (
+                p["level"].as_str().unwrap(),
+                p["marks"][0]["origin"].as_str().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(built, [("exact", "compose-build")], "{parsed}");
+    assert_golden("images.compose-literal.export.json", &text);
 }
 
 #[test]
