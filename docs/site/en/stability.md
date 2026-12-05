@@ -165,7 +165,7 @@ Each provider and each consumer carries `marks`, the list of how it was read, al
 | --- | --- |
 | `origin` | The statement the fact came from. |
 | `variant` | How the reading came out. |
-| `detail` | What exactly: the framework of a route where the reader knows it, else the reader's language; the callee of a call, or the form of a declarative client (`feign`, `retrofit`, `refit`); a configuration key. |
+| `detail` | What exactly: the framework of a route; the callee of a call, or the form of a declarative client (`feign`, `retrofit`, `refit`); a configuration key. |
 | `at` | Where a person opens to check it: the call that registers a route, or the call that subscribes a channel consumer, as the export writes a call; else the item's site, `path:line` or `path#key.path`. |
 
 The marks of an item are sorted by `origin`, `variant`, `at` and `detail`, and an equal mark is written once. A provider or a consumer with a name (its contract is present and its kind does not hold it unresolved) also carries `level`, the level its marks give; the field is left out otherwise. `format` stays 1.
@@ -186,7 +186,7 @@ Pairs on a provider:
 
 | Origin | Variant | Fact | Level | What was read |
 | --- | --- | --- | --- | --- |
-| `route` | `table` | `statement` | `exact` | A route registration in code, recognised by a table of names; `detail` is the framework where the reader knows it, else the reader's language. |
+| `route` | `table` | `statement` | `exact` | A route registration in code, recognised by a table of names; `detail` is the framework. |
 | `openapi-operation` | `literal` | `statement` | `exact` | An operation of an OpenAPI document. |
 | `iac-route` | `literal` | `statement` | `exact` | A route of a deployment file. |
 | `iac-route` | `overridable` | `value` | `inferred` | Its method or its path comes through a value that can be overridden. |

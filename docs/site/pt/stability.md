@@ -165,7 +165,7 @@ Cada provedor e cada consumidor trazem `marks`, a lista de como foram lidos, sem
 | --- | --- |
 | `origin` | A instrução de onde veio o fato. |
 | `variant` | Como a leitura saiu. |
-| `detail` | O que exatamente: o framework de uma rota, quando o leitor o conhece, senão a linguagem do leitor; a função chamada, ou a forma de um cliente declarativo (`feign`, `retrofit`, `refit`); uma chave de configuração. |
+| `detail` | O que exatamente: o framework de uma rota; a função chamada, ou a forma de um cliente declarativo (`feign`, `retrofit`, `refit`); uma chave de configuração. |
 | `at` | Onde uma pessoa abre para conferir: a chamada que registra uma rota, ou a chamada de assinatura de um consumidor de canal, como o export escreve uma chamada; senão o local do item, `path:line` ou `path#key.path`. |
 
 As marcas de um item são ordenadas por `origin`, `variant`, `at` e `detail`, e uma marca igual é escrita uma vez. Um provedor ou consumidor com nome (o contrato está presente e o seu tipo não o considera não resolvido) traz também `level`, o nível que as suas marcas dão; nos demais casos o campo some. `format` continua 1.
@@ -186,7 +186,7 @@ Pares num provedor:
 
 | Origem | Variante | Fato | Nível | O que foi lido |
 | --- | --- | --- | --- | --- |
-| `route` | `table` | `statement` | `exact` | Um registro de rota no código, reconhecido por uma tabela de nomes; `detail` é o framework quando o leitor o conhece, senão a linguagem do leitor. |
+| `route` | `table` | `statement` | `exact` | Um registro de rota no código, reconhecido por uma tabela de nomes; `detail` é o framework. |
 | `openapi-operation` | `literal` | `statement` | `exact` | Uma operação de um documento OpenAPI. |
 | `iac-route` | `literal` | `statement` | `exact` | Uma rota de um arquivo de implantação. |
 | `iac-route` | `overridable` | `value` | `inferred` | O método ou o caminho vem de um valor que pode ser substituído. |

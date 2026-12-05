@@ -206,8 +206,7 @@ fn decorated<'a>(code: &Code<'a>) -> Vec<Found> {
                     path: path.into(),
                     name: def.clone(),
                 };
-                let named = framework(at).and_then(|(f, _)| f.apps[0].split('.').next());
-                let framework_name = named.unwrap_or("python");
+                let framework_name = kind.apps[0].split('.').next().unwrap_or(kind.apps[0]);
                 let mut found_route = provider(
                     site,
                     contract(method, &full),
