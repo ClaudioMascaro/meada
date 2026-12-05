@@ -1688,8 +1688,11 @@ impl Engine {
 }
 
 /// The levels of a link's two ends: the consumer by its site (and root), the provider by its
-/// site among the providers the link's kind lets it reach. An end that is no record is `None`;
-/// two records at one end with different levels give no answer, and the link is not checked.
+/// site among the records the link's kind reaches by its own rule (`link_candidate`). An end
+/// that is no record is `None`. No answer, and the link is not checked, when two records at one
+/// end have different levels, or when the provider's site holds records and the kind's rule
+/// reaches none: a dependency pattern or an alert matcher reaches a provider of another name by
+/// a rule `link_candidate` does not repeat.
 fn ends(link: &Link, exports: &[Export]) -> Option<meada_core::marks::Ends> {
     fn one<'s>(levels: impl Iterator<Item = &'s [contract::Reading]>) -> Option<Option<Level>> {
         let levels: std::collections::BTreeSet<_> = levels.map(meada_core::marks::level).collect();
@@ -1707,9 +1710,16 @@ fn ends(link: &Link, exports: &[Export]) -> Option<meada_core::marks::Ends> {
         .collect();
     let consumers = if same.is_empty() { at } else { same };
     let consumer = one(consumers.iter().map(|c| c.marks.as_slice()))?;
-    let providers = (exports.iter().flat_map(|e| &e.providers))
-        .filter(|p| contract::link_candidate(p, link, exports));
-    let provider = one(providers.map(|p| p.marks.as_slice()))?;
+    let sited: Vec<_> = (exports.iter().flat_map(|e| &e.providers))
+        .filter(|p| p.site == link.provider)
+        .collect();
+    let providers: Vec<_> = (sited.iter().copied())
+        .filter(|p| contract::link_candidate(p, link, exports))
+        .collect();
+    if providers.is_empty() && !sited.is_empty() {
+        return None;
+    }
+    let provider = one(providers.iter().map(|p| p.marks.as_slice()))?;
     Some(meada_core::marks::Ends { provider, consumer })
 }
 

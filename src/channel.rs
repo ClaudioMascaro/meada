@@ -526,6 +526,13 @@ impl ContractKind for Channel {
             .collect()
     }
 
+    fn link_candidate(&self, provider: &Provider, link: &Link, exports: &[Export]) -> bool {
+        // The linker's own rule: a name that fits, or a subscription that joins the two names.
+        provider.site == link.provider
+            && (fits(&provider.contract, &link.contract, "").is_some()
+                || subscribed(&provider.contract, &link.contract, &Routes::new(exports)).is_some())
+    }
+
     fn starts<'a>(&self, from: &str, providers: &[(&'a str, &'a str)]) -> Vec<&'a str> {
         if !matches!(
             parse(from),
