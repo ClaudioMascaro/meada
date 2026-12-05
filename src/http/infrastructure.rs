@@ -355,6 +355,7 @@ impl<'a> Routing<'a> {
             .collect()
     }
 
+    #[expect(clippy::too_many_arguments)]
     fn through_service(
         &self,
         service_export: &Export,
