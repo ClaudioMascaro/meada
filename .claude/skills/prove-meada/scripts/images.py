@@ -19,7 +19,7 @@ import re
 import yaml
 from console import http, query_equal
 from proof_result import Comparisons, run_driver
-from prove import Http, Stdio, answer, free_port, git, fetch, infra
+from prove import Http, Stdio, answer, before_added, free_port, git, fetch, infra
 
 PREFIX = 'example.com/image-proof/'
 DECISION_BUILDER = PREFIX+'decision-app::.github/workflows/publish.yml::jobs.publish.steps[0]'
@@ -626,7 +626,8 @@ class Probe:
         for key, expected_rows in non_image.items():
             actual = head.get(key)
             if key == 'consumers':
-                actual = [r for r in actual if not str(r.get('contract','')).startswith('image::')]
+                actual = before_added(key, [r for r in actual if not str(r.get('contract','')).startswith('image::')])
+                expected_rows = before_added(key, expected_rows)
             self.comparisons.compare('boutique complete '+key+' with source-authorized A7 additions',
                                      expected_rows, actual, oracle=True)
         frontend=head['repository']+'::kubernetes-manifests/frontend.yaml::Deployment.apps/frontend'

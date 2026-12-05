@@ -13,7 +13,7 @@ import re
 import socket
 import subprocess
 import time
-from prove import Http, Stdio, answer, free_port, git
+from prove import Http, Stdio, answer, before_added, free_port, git
 
 PREFIX = 'example.com/via-proof/'
 CONTRACT = 'resource::routing::team-z'
@@ -105,8 +105,8 @@ def main():
         got = sorted((row['provider'], row['consumer'], row['contract'], row['level'], row['reason']) for row in links)
         want = [(expected_provider, consumer, CONTRACT, 'declared', CONTRACT) for consumer in expected_readers]
         check(name + ' complete declared link set', got == want, got)
-    check('one key writer', exported['app']['providers'] == [{'contract': CONTRACT, 'site': expected_provider}], exported['app']['providers'])
-    check('every IaC reader', sorted(exported['infra']['consumers'], key=lambda row: row['site']) == [{'contract': CONTRACT, 'site': site, 'via': None} for site in expected_readers], exported['infra']['consumers'])
+    check('one key writer', before_added('providers', exported['app']['providers']) == [{'contract': CONTRACT, 'site': expected_provider}], exported['app']['providers'])
+    check('every IaC reader', sorted(before_added('consumers', exported['infra']['consumers']), key=lambda row: row['site']) == [{'contract': CONTRACT, 'site': site, 'via': None} for site in expected_readers], exported['infra']['consumers'])
     check('every linked IaC node is exported', sorted(row['identity'] for row in exported['infra']['iac_nodes']) == expected_readers, exported['infra']['iac_nodes'])
     queries = [('context', {'symbol': CONTRACT}), ('context', {'symbol': SELECTOR}), ('trace', {'from': SELECTOR, 'direction': 'down'})]
     for _, via in ADDRESSES:

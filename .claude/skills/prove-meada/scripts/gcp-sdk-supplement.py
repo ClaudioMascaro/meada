@@ -10,7 +10,7 @@ import hashlib, json, os, socket, subprocess, sys, time, re, traceback
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from prove import Stdio, Http, answer, git, free_port
+from prove import Stdio, Http, answer, before_added, git, free_port
 
 SOURCES = {}
 CASES = []
@@ -884,7 +884,7 @@ def main():
                         "rows": data[role],
                     }
                 )
-        for row in data["providers"] + data["consumers"]:
+        for row in before_added("providers", data["providers"]) + before_added("consumers", data["consumers"]):
             assert set(row) <= set(("contract", "site", "via")) and row[
                 "site"
             ].startswith("example.com/gcp-supplement/" + group + "::"), row

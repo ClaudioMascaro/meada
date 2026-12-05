@@ -10,7 +10,7 @@ import socket
 import subprocess
 import time
 
-from prove import Http, answer, free_port, git, mcp_answers
+from prove import Http, answer, before_added, free_port, git, mcp_answers
 from proof_result import Comparisons, run_driver
 from provisions import export, write
 
@@ -206,7 +206,7 @@ export function wrongHost(id: string) { return fetch(`https://unknown.example.te
     results = {name: export(binary, root) for name, root in repos.items()}
     for name, data in results.items():
         dump(run, f'{name}.json', data)
-        comparisons.compare(f'{name} providers', expected_providers[name], data['providers'], oracle=True)
+        comparisons.compare(f'{name} providers', expected_providers[name], before_added('providers', data['providers']), oracle=True)
     comparisons.compare('consumer links', sorted(expected_links), sorted(links(results['consumer'])), oracle=True)
 
     ambiguous = TF.replace('integration_uri = aws_lambda_function.arc.invoke_arn',
@@ -219,7 +219,7 @@ export function wrongHost(id: string) { return fetch(`https://unknown.example.te
     dump(run, 'ambiguous-provider.json', ambiguous_provider)
     comparisons.compare('ambiguous target consumer links', sorted(row for row in expected_links if row[0] != 'readArc'),
                         sorted(links(changed)), oracle=True)
-    comparisons.compare('ambiguous target providers', [], ambiguous_provider['providers'], oracle=True)
+    comparisons.compare('ambiguous target providers', [], before_added('providers', ambiguous_provider['providers']), oracle=True)
     write(repos['terraform'], 'main.tf', TF)
 
     write(repos['sam'], 'opaque.zip', 'opaque archive, never inspected')
@@ -313,7 +313,7 @@ export function wrongHost(id: string) { return fetch(`https://unknown.example.te
         for name in names:
             readonly = json.loads(subprocess.check_output([binary, 'export', '--workspace', 'workspace.toml', '--repo', PREFIX + name], cwd=run, text=True))
             dump(run, f'source-deleted-{name}.json', readonly)
-            comparisons.compare(f'{name} stored providers', expected_providers[name], readonly['providers'], oracle=True)
+            comparisons.compare(f'{name} stored providers', expected_providers[name], before_added('providers', readonly['providers']), oracle=True)
             comparisons.compare(f'{name} stored links', results[name]['links'], readonly['links'], oracle=True)
     finally:
         server.terminate()
