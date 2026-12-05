@@ -296,21 +296,63 @@
       "provider": "example.com/acme/api::app/api/users/route.ts::GET",
       "contract": "http::GET::/api/users",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/api"
+      "reason": "host api.example.com is served by example.com/acme/api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/paths::src/users.ts::firstPage::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/users",
+          "at": "example.com/acme/paths::src/users.ts::firstPage::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/paths::src/users.ts::getUser::fetch#0",
       "provider": "example.com/acme/api::app/api/users/[id]/route.ts::GET",
       "contract": "http::GET::/api/users/{}",
       "level": "inferred",
-      "reason": "base URL from API_URL, a base_url_env of peer example.com/acme/api"
+      "reason": "base URL from API_URL, a base_url_env of peer example.com/acme/api",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/users/{}",
+          "at": "example.com/acme/paths::src/users.ts::getUser::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "API_URL",
+          "at": "example.com/acme/paths::src/users.ts::getUser::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/paths::src/users.ts::listUsers::fetch#0",
       "provider": "example.com/acme/api::app/api/users/route.ts::GET",
       "contract": "http::GET::/api/users",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/api"
+      "reason": "host api.example.com is served by example.com/acme/api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/paths::src/users.ts::listUsers::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/users",
+          "at": "example.com/acme/paths::src/users.ts::listUsers::fetch#0"
+        }
+      ]
     }
   ]
 }

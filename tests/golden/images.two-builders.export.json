@@ -42,7 +42,15 @@
       "contract": "image::ghcr.io/acme/orders",
       "level": "ambiguous",
       "reason": "image::ghcr.io/acme/orders; multiple builder repositories",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "image::ghcr.io/acme/orders",
+          "at": "example.com/acme/deploy::deployment.yaml::Deployment.apps/shop/orders"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/deploy::deployment.yaml::Deployment.apps/shop/orders",
@@ -50,7 +58,15 @@
       "contract": "image::ghcr.io/acme/orders",
       "level": "ambiguous",
       "reason": "image::ghcr.io/acme/orders; multiple builder repositories",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "image::ghcr.io/acme/orders",
+          "at": "example.com/acme/deploy::deployment.yaml::Deployment.apps/shop/orders"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/deploy::deployment.yaml::Deployment.apps/shop/orders",
@@ -58,7 +74,15 @@
       "contract": "image::ghcr.io/acme/orders",
       "level": "ambiguous",
       "reason": "image::ghcr.io/acme/orders; multiple builder repositories",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "image::ghcr.io/acme/orders",
+          "at": "example.com/acme/deploy::deployment.yaml::Deployment.apps/shop/orders"
+        }
+      ]
     }
   ],
   "open_items": [

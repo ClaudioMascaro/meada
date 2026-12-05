@@ -239,14 +239,42 @@
       "provider": "example.com/chain/catalog::app/api/products/[id]/route.ts::GET",
       "contract": "http::GET::/api/products/{}",
       "level": "exact",
-      "reason": "host catalog.example.com is served by example.com/chain/catalog"
+      "reason": "host catalog.example.com is served by example.com/chain/catalog",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "catalog.example.com",
+          "at": "example.com/chain/gateway::src/checkout.ts::createOrder::productOf#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/products/{}",
+          "at": "example.com/chain/gateway::src/checkout.ts::createOrder::productOf#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/gateway::src/orders.ts::listOrders::productOf#0",
       "provider": "example.com/chain/catalog::app/api/products/[id]/route.ts::GET",
       "contract": "http::GET::/api/products/{}",
       "level": "exact",
-      "reason": "host catalog.example.com is served by example.com/chain/catalog"
+      "reason": "host catalog.example.com is served by example.com/chain/catalog",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "catalog.example.com",
+          "at": "example.com/chain/gateway::src/orders.ts::listOrders::productOf#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/products/{}",
+          "at": "example.com/chain/gateway::src/orders.ts::listOrders::productOf#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/status.ts::track::fetch#0",
@@ -255,7 +283,15 @@
       "level": "decided",
       "reason": "decided by openrouter/jev (p=0.62)",
       "by": "openrouter/jev",
-      "p": 0.62
+      "p": 0.62,
+      "marks": [
+        {
+          "origin": "decision",
+          "variant": "model",
+          "detail": "openrouter/jev",
+          "at": "example.com/chain/web::src/status.ts::track::fetch#0"
+        }
+      ]
     }
   ]
 }

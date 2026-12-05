@@ -9850,91 +9850,195 @@
       "provider": "example.com/acme/conformance::src/Acme.Api/Channels.Nats.cs::Acme.Api.Channels.NatsDelivery.Track(byte[])::_connection.Publish#0",
       "contract": "channel::nats::delivery.*.tracked",
       "level": "inferred",
-      "reason": "channel::nats::delivery.eu.tracked wildcard delivery.*.tracked"
+      "reason": "channel::nats::delivery.eu.tracked wildcard delivery.*.tracked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "delivery.*.tracked",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.Nats.cs::Acme.Api.Channels.NatsDelivery.Track(byte[])::_connection.Publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusWrapped.OnOrder(ProcessMessageEventArgs)",
       "provider": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusWrapped.Order(ServiceBusMessage)::Send#0",
       "contract": "channel::servicebus::wrapped.orders",
       "level": "exact",
-      "reason": "channel::servicebus::wrapped.orders"
+      "reason": "channel::servicebus::wrapped.orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::servicebus::wrapped.orders",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusWrapped.Order(ServiceBusMessage)::Send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.RabbitFanOut.OnFirst(object,BasicDeliverEventArgs)",
       "provider": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.RabbitFanOut.Announce()::channel.BasicPublishAsync#0",
       "contract": "channel::amqp::fanout",
       "level": "exact",
-      "reason": "channel::amqp::fanout"
+      "reason": "channel::amqp::fanout",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::amqp::fanout",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.RabbitFanOut.Announce()::channel.BasicPublishAsync#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.RabbitFanOut.OnSecond(object,BasicDeliverEventArgs)",
       "provider": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.RabbitFanOut.Announce()::channel.BasicPublishAsync#0",
       "contract": "channel::amqp::fanout",
       "level": "exact",
-      "reason": "channel::amqp::fanout"
+      "reason": "channel::amqp::fanout",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::amqp::fanout",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.RabbitFanOut.Announce()::channel.BasicPublishAsync#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.OnDispatch(ProcessMessageEventArgs)",
       "provider": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Send(ServiceBusMessage)::(invocation_expression).SendMessageAsync#0",
       "contract": "channel::servicebus::dispatch.events",
       "level": "exact",
-      "reason": "channel::servicebus::dispatch.events"
+      "reason": "channel::servicebus::dispatch.events",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::servicebus::dispatch.events",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Send(ServiceBusMessage)::(invocation_expression).SendMessageAsync#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.OnDispatch(ProcessMessageEventArgs)",
       "provider": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Send(ServiceBusMessage)::sender.SendMessageAsync#0",
       "contract": "channel::servicebus::dispatch",
       "level": "exact",
-      "reason": "channel::servicebus::dispatch"
+      "reason": "channel::servicebus::dispatch",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::servicebus::dispatch",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Send(ServiceBusMessage)::sender.SendMessageAsync#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Watch().servicebus dispatch.events",
       "provider": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Send(ServiceBusMessage)::(invocation_expression).SendMessageAsync#0",
       "contract": "channel::servicebus::dispatch.events",
       "level": "exact",
-      "reason": "channel::servicebus::dispatch.events"
+      "reason": "channel::servicebus::dispatch.events",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::servicebus::dispatch.events",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Send(ServiceBusMessage)::(invocation_expression).SendMessageAsync#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaFeed.OnSale()",
       "provider": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaSales.Created()::_producer.Produce#0",
       "contract": "channel::kafka::orders.created",
       "level": "exact",
-      "reason": "channel::kafka::orders.created"
+      "reason": "channel::kafka::orders.created",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders.created",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaSales.Created()::_producer.Produce#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaFeed.OnSale()",
       "provider": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaSales.Paid()::_producer.ProduceAsync#0",
       "contract": "channel::kafka::orders.paid",
       "level": "exact",
-      "reason": "channel::kafka::orders.paid"
+      "reason": "channel::kafka::orders.paid",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders.paid",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaSales.Paid()::_producer.ProduceAsync#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RabbitInvoicing.Attend().amqp refunds",
       "provider": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RabbitInvoicing.Refund()::_channel.BasicPublishAsync#0",
       "contract": "channel::amqp::refunds",
       "level": "exact",
-      "reason": "channel::amqp::refunds"
+      "reason": "channel::amqp::refunds",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::amqp::refunds",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RabbitInvoicing.Refund()::_channel.BasicPublishAsync#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RabbitInvoicing.OnInvoice(object,BasicDeliverEventArgs)",
       "provider": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RabbitInvoicing.Invoice()::_channel.BasicPublishAsync#0",
       "contract": "channel::amqp::invoices",
       "level": "inferred",
-      "reason": "channel::amqp::invoices binding invoicing invoice.*"
+      "reason": "channel::amqp::invoices binding invoicing invoice.*",
+      "marks": [
+        {
+          "origin": "amqp-binding",
+          "variant": "pattern",
+          "detail": "invoicing invoice.*",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RabbitInvoicing.Attend()::_channel.QueueBindAsync#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RedisAudits.Drain()",
       "provider": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RedisAudits.Record()::db.StreamAddAsync#0",
       "contract": "channel::redis::audits",
       "level": "exact",
-      "reason": "channel::redis::audits"
+      "reason": "channel::redis::audits",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::redis::audits",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.RedisAudits.Record()::db.StreamAddAsync#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.SqsShipments.Poll()",
       "provider": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.SqsShipments.Ship()::_sqs.SendMessageAsync#0",
       "contract": "channel::sqs::shipments",
       "level": "exact",
-      "reason": "channel::sqs::shipments"
+      "reason": "channel::sqs::shipments",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::sqs::shipments",
+          "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.SqsShipments.Ship()::_sqs.SendMessageAsync#0"
+        }
+      ]
     }
   ],
   "processes": [

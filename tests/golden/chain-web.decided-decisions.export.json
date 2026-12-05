@@ -382,21 +382,63 @@
       "provider": "example.com/chain/gateway::src/orders.ts::cancelOrder",
       "contract": "http::DELETE::/api/orders/{}",
       "level": "inferred",
-      "reason": "base URL from GATEWAY_URL, a base_url_env of peer example.com/chain/gateway"
+      "reason": "base URL from GATEWAY_URL, a base_url_env of peer example.com/chain/gateway",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::DELETE::/api/orders/{}",
+          "at": "example.com/chain/web::src/dashboard.ts::cancel::cancelOrder#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "GATEWAY_URL",
+          "at": "example.com/chain/web::src/dashboard.ts::cancel::cancelOrder#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/orders.ts::createOrder::request#0",
       "provider": "example.com/chain/gateway::src/checkout.ts::createOrder",
       "contract": "http::PUT::/api/orders/{}",
       "level": "inferred",
-      "reason": "base URL from GATEWAY_URL, a base_url_env of peer example.com/chain/gateway"
+      "reason": "base URL from GATEWAY_URL, a base_url_env of peer example.com/chain/gateway",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::PUT::/api/orders/{}",
+          "at": "example.com/chain/web::src/orders.ts::createOrder::request#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "GATEWAY_URL",
+          "at": "example.com/chain/web::src/orders.ts::createOrder::request#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/orders.ts::listOrders::request#0",
       "provider": "example.com/chain/gateway::src/orders.ts::listOrders",
       "contract": "http::GET::/api/orders",
       "level": "inferred",
-      "reason": "base URL from GATEWAY_URL, a base_url_env of peer example.com/chain/gateway"
+      "reason": "base URL from GATEWAY_URL, a base_url_env of peer example.com/chain/gateway",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/orders",
+          "at": "example.com/chain/web::src/orders.ts::listOrders::request#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "GATEWAY_URL",
+          "at": "example.com/chain/web::src/orders.ts::listOrders::request#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/status.ts::health::fetch#0",
@@ -405,7 +447,15 @@
       "level": "decided",
       "reason": "decided by typesafe/jev-1.13-20260301 (p=0.90)",
       "by": "typesafe/jev-1.13-20260301",
-      "p": 0.9
+      "p": 0.9,
+      "marks": [
+        {
+          "origin": "decision",
+          "variant": "model",
+          "detail": "typesafe/jev-1.13-20260301",
+          "at": "example.com/chain/web::src/status.ts::health::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/status.ts::track::fetch#0",
@@ -414,7 +464,15 @@
       "level": "decided",
       "reason": "decided by typesafe/jev-1.13-20260301 (p=0.62)",
       "by": "typesafe/jev-1.13-20260301",
-      "p": 0.62
+      "p": 0.62,
+      "marks": [
+        {
+          "origin": "decision",
+          "variant": "model",
+          "detail": "typesafe/jev-1.13-20260301",
+          "at": "example.com/chain/web::src/status.ts::track::fetch#0"
+        }
+      ]
     }
   ]
 }

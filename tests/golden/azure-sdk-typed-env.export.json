@@ -508,14 +508,30 @@
       "contract": "image::ghcr.io/probe/azure-sdk-worker",
       "level": "exact",
       "reason": "image::ghcr.io/probe/azure-sdk-worker",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "image::ghcr.io/probe/azure-sdk-worker",
+          "at": "local/azure-sdk-typed-env::main.tf::azurerm_linux_function_app.worker"
+        }
+      ]
     },
     {
       "consumer": "local/azure-sdk-typed-env::worker.ts::receive",
       "provider": "local/azure-sdk-typed-env::worker.ts::publish::(call_expression).sendMessages#0",
       "contract": "channel::servicebus::subscription:orders/audit",
       "level": "inferred",
-      "reason": "channel::servicebus::subscription:orders/audit subscription azurerm_servicebus_subscription.audit (root .) via azurerm_servicebus_subscription_rule.filter; filter; workload:local/azure-sdk-typed-env::main.tf::azurerm_linux_function_app.worker (root .), env:SUB; workload:local/azure-sdk-typed-env::main.tf::azurerm_linux_function_app.worker (root .), env:TOPIC"
+      "reason": "channel::servicebus::subscription:orders/audit subscription azurerm_servicebus_subscription.audit (root .) via azurerm_servicebus_subscription_rule.filter; filter; workload:local/azure-sdk-typed-env::main.tf::azurerm_linux_function_app.worker (root .), env:SUB; workload:local/azure-sdk-typed-env::main.tf::azurerm_linux_function_app.worker (root .), env:TOPIC",
+      "marks": [
+        {
+          "origin": "subscription",
+          "variant": "filtered",
+          "detail": "channel::servicebus::subscription:orders/audit",
+          "at": "local/azure-sdk-typed-env::main.tf::azurerm_servicebus_subscription.audit"
+        }
+      ]
     }
   ],
   "provisions": [

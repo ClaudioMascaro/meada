@@ -110,14 +110,36 @@
       "provider": "example.com/fork/lib::go.mod",
       "contract": "package::go::example.com/orig/lib",
       "level": "exact",
-      "reason": "package::go::example.com/orig/lib v1.0.0 (local none), range unchecked"
+      "reason": "package::go::example.com/orig/lib v1.0.0 (local none), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::go::example.com/orig/lib",
+          "at": "example.com/gopkg/app::go.mod::require::example.com/orig/lib"
+        }
+      ]
     },
     {
       "consumer": "example.com/gopkg/app::main.go::main::text.Greet#0",
       "provider": "example.com/fork/lib::text/text.go::Greet",
       "contract": "package::go::example.com/orig/lib",
       "level": "exact",
-      "reason": "package::go::example.com/orig/lib v1.0.0 (local none), range unchecked; import module path"
+      "reason": "package::go::example.com/orig/lib v1.0.0 (local none), range unchecked; import module path",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module path",
+          "at": "example.com/gopkg/app::main.go::main::text.Greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::go::example.com/orig/lib",
+          "at": "example.com/gopkg/app::main.go::main::text.Greet#0"
+        }
+      ]
     }
   ]
 }

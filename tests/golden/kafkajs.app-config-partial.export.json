@@ -1,1 +1,1410 @@
-{"placeholder": "written from the red run"}
+{
+  "format": 1,
+  "repository": "example.com/acme/plugins",
+  "commit": "adbe0e16efa700ed2e1083d9667d720d112cf59f",
+  "dirty": true,
+  "files": [
+    {
+      "path": "plugins/actions/src/action.ts",
+      "hash": "bfadd8c479ec607e8396e34561aec3b9e610af9489892f2148bcdac5ed821657"
+    },
+    {
+      "path": "plugins/approvals/src/KafkaClient.ts",
+      "hash": "3cc3cfa2b05a129ef08a0f08d41eeb128115c22242f6b1a06810cc2c240e1d20"
+    },
+    {
+      "path": "plugins/orders/src/KafkaClient.ts",
+      "hash": "53da2903d6d41b9bc8f402884fed2f127a89a29098f8d1e1cd3e65a9b77309fc"
+    },
+    {
+      "path": "plugins/orders/src/MixedClient.ts",
+      "hash": "8fdc98fe70a3328ee0480a1ca212e495c6f81ffb4935e2bc5f552fa424a2b9f1"
+    },
+    {
+      "path": "plugins/orders/src/PublicClient.ts",
+      "hash": "e2ab60b73b31f18723d24b4eebf3c8e6480974184de4a78dc9d394633fdf6dc0"
+    },
+    {
+      "path": "plugins/orders/src/publish.ts",
+      "hash": "c816d5382de765b9dd09695e3c655cadbd66e48d2a3287fb0599ac611bcb4059"
+    }
+  ],
+  "symbols": [
+    {
+      "id": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction",
+      "span": {
+        "path": "plugins/actions/src/action.ts",
+        "start": 137,
+        "end": 512
+      },
+      "hash": "4fee1dc47e7d198840dd919582a75e744b612cbfe600b18911666977258e0c73"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction.constructor",
+      "span": {
+        "path": "plugins/actions/src/action.ts",
+        "start": 216,
+        "end": 357
+      },
+      "hash": "d89dc054278339136b3e48fc8551349382688072f9dffc8af046b273b0bd1f89"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction.handler",
+      "span": {
+        "path": "plugins/actions/src/action.ts",
+        "start": 361,
+        "end": 510
+      },
+      "hash": "d6802dafb7cd0ce2d31998435f33d06d71d0e8a9159e899aaecbebd28c958e33"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient",
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 154,
+        "end": 1083
+      },
+      "hash": "3a23c4ccf38bbacafa14023f9618c07d327c4a1bb16b89dee197234f40fbdc1d"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.connect",
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 342,
+        "end": 433
+      },
+      "hash": "bf507bb8589696456bf10480a0261cc66e4b2535a293bb356021e66b4fcf6603"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.constructor",
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 238,
+        "end": 338
+      },
+      "hash": "211069eaeaa4cc810fa18894e42c47c497a0f93c334e01d4598dbdd68d489f90"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenApproved",
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 437,
+        "end": 615
+      },
+      "hash": "9e61058cc7386cd0faf3d19b55b4297fbb9571543c14902fc452ef5a15fe8a03"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenShipped",
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 619,
+        "end": 790
+      },
+      "hash": "e9012e3a63c292a8fa56236039a938f8bb3c922515e0add5a6aaad23d297d18b"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe",
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 794,
+        "end": 1081
+      },
+      "hash": "65796c7930d3bcf6d58bbcbebe4792314cbb29f469c64141d9206ee02659e042"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe.kafka orders.approved orders.shipped",
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 1020,
+        "end": 1073
+      },
+      "hash": "67194b9d7dea2de251bbd0bb9eee742d46645068df638c5b7aa6f54064a07480"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient",
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 173,
+        "end": 1161
+      },
+      "hash": "5211d737b530814c67327857d281af5bebdd20754ae932ae3c1387f7c0daef6a"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.connect",
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 438,
+        "end": 563
+      },
+      "hash": "6b820915b1f33dba81cfc5001d61ac12c2e55be6acad7c7e694c1c05415b615a"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.constructor",
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 294,
+        "end": 434
+      },
+      "hash": "5039eda5f04459f20a5378e477cc2b33d7e04ad6d97491d99b436777c3760df9"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.disconnect",
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 567,
+        "end": 617
+      },
+      "hash": "2a875067cc9a63593484c498572ad48b6852f639dece8418766cd4b7e75f1c9c"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.publishApproved",
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 621,
+        "end": 746
+      },
+      "hash": "fdd4430594aa609416e2eac6e50f5ba6c7537ac8a71fa99fa86798654efa7cdc"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.send",
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 750,
+        "end": 871
+      },
+      "hash": "43a839ef8da5dd1cfd7cb6b99488c3aecb81666d49e08acaaf4c76af03c1277a"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe",
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 875,
+        "end": 1159
+      },
+      "hash": "ba96a2ea93931e86880211778e98e5699b9e3a759de1fdf423854b4b8f30256f"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe.kafka",
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 1098,
+        "end": 1151
+      },
+      "hash": "67194b9d7dea2de251bbd0bb9eee742d46645068df638c5b7aa6f54064a07480"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient",
+      "span": {
+        "path": "plugins/orders/src/MixedClient.ts",
+        "start": 142,
+        "end": 578
+      },
+      "hash": "2dcf355b04a3d63075ff78c2853f441a68289ba176ae78afb9732506dbb4482c"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.connect",
+      "span": {
+        "path": "plugins/orders/src/MixedClient.ts",
+        "start": 320,
+        "end": 378
+      },
+      "hash": "d435baf3adb83a394c964323ae8e9465c28da89889804aa51fea77ca23fa827a"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.constructor",
+      "span": {
+        "path": "plugins/orders/src/MixedClient.ts",
+        "start": 233,
+        "end": 316
+      },
+      "hash": "631b2114ec98a086e324067f00af579ea5ee22e6f549d697d8c9613378b2c541"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.reuse",
+      "span": {
+        "path": "plugins/orders/src/MixedClient.ts",
+        "start": 382,
+        "end": 437
+      },
+      "hash": "225f8f82d065564ada93ec28967ad43cf726352ad4a5814e9a934f28901cc4c3"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.send",
+      "span": {
+        "path": "plugins/orders/src/MixedClient.ts",
+        "start": 441,
+        "end": 576
+      },
+      "hash": "08a8fd9699c0c698c44526a357ff2afce7d2ceaeece17cdc67defacfba99ad73"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient",
+      "span": {
+        "path": "plugins/orders/src/PublicClient.ts",
+        "start": 121,
+        "end": 493
+      },
+      "hash": "f4d9d78d5dd3cf8b6858a06bcc9f9d0e3caea368c9fa6f98f86a200ac82b5ae6"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient.connect",
+      "span": {
+        "path": "plugins/orders/src/PublicClient.ts",
+        "start": 293,
+        "end": 351
+      },
+      "hash": "d435baf3adb83a394c964323ae8e9465c28da89889804aa51fea77ca23fa827a"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient.constructor",
+      "span": {
+        "path": "plugins/orders/src/PublicClient.ts",
+        "start": 205,
+        "end": 289
+      },
+      "hash": "e5aabbfaeb0a07f3f4f8d419421c670ab72a45de2f621abdcf9c3f276ed89f3b"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient.send",
+      "span": {
+        "path": "plugins/orders/src/PublicClient.ts",
+        "start": 355,
+        "end": 491
+      },
+      "hash": "ab489c977fe5bcb9f49f0a2b0b864ff74d52bc0b0180ad1437af6ba843f50da2"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/publish.ts::publishFromRoute",
+      "span": {
+        "path": "plugins/orders/src/publish.ts",
+        "start": 187,
+        "end": 371
+      },
+      "hash": "6225bef78ac9b908e292e95e002eb8d50a7b197b3ccfa13937f6df63daff5d9b"
+    }
+  ],
+  "calls": [
+    {
+      "id": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction.constructor::Kafka#0",
+      "caller": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction.constructor",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/actions/src/action.ts",
+        "start": 266,
+        "end": 309
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction.constructor::this.kafka.producer#0",
+      "caller": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction.constructor",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/actions/src/action.ts",
+        "start": 331,
+        "end": 352
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction.handler::this.producer.send#0",
+      "caller": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction.handler",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/actions/src/action.ts",
+        "start": 422,
+        "end": 505
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction::(type)Kafka#0",
+      "caller": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/actions/src/action.ts",
+        "start": 176,
+        "end": 181
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction::(type)Producer#0",
+      "caller": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/actions/src/action.ts",
+        "start": 203,
+        "end": 211
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.connect::this.kafka.consumer#0",
+      "caller": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.connect",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 396,
+        "end": 428
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.constructor::Kafka#0",
+      "caller": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.constructor",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 288,
+        "end": 333
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenApproved::(type)Config#0",
+      "caller": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenApproved",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 466,
+        "end": 472
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenApproved::config.getOptionalString#0",
+      "caller": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenApproved",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 538,
+        "end": 593
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenApproved::this.connect#0",
+      "caller": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenApproved",
+      "target": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.connect",
+      "level": "exact",
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 486,
+        "end": 511
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenApproved::this.subscribe#0",
+      "caller": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenApproved",
+      "target": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe",
+      "level": "exact",
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 523,
+        "end": 610
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenShipped::(type)Config#0",
+      "caller": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenShipped",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 647,
+        "end": 653
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenShipped::config.getString#0",
+      "caller": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenShipped",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 719,
+        "end": 768
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenShipped::this.connect#0",
+      "caller": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenShipped",
+      "target": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.connect",
+      "level": "exact",
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 667,
+        "end": 692
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenShipped::this.subscribe#0",
+      "caller": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenShipped",
+      "target": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe",
+      "level": "exact",
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 704,
+        "end": 785
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe.kafka orders.approved orders.shipped::String#0",
+      "caller": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe.kafka orders.approved orders.shipped",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 1051,
+        "end": 1072
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe.kafka orders.approved orders.shipped::handler#0",
+      "caller": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe.kafka orders.approved orders.shipped",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 1043,
+        "end": 1073
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe::this.#consumer.run#0",
+      "caller": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 986,
+        "end": 1076
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe::this.#consumer.subscribe#0",
+      "caller": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe",
+      "target": null,
+      "level": "ambiguous",
+      "candidates": [
+        "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe",
+        "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe"
+      ],
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 939,
+        "end": 974
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient::(type)Consumer#0",
+      "caller": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 211,
+        "end": 219
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient::(type)Kafka#0",
+      "caller": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/approvals/src/KafkaClient.ts",
+        "start": 191,
+        "end": 196
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.connect::this.kafka.consumer#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.connect",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 491,
+        "end": 523
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.connect::this.producer.connect#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.connect",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 535,
+        "end": 558
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.constructor::Kafka#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.constructor",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 344,
+        "end": 386
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.constructor::this.kafka.producer#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.constructor",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 408,
+        "end": 429
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.publishApproved::(type)Config#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.publishApproved",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 651,
+        "end": 657
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.publishApproved::config.getString#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.publishApproved",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 681,
+        "end": 728
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.publishApproved::this.send#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.publishApproved",
+      "target": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.send",
+      "level": "exact",
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 671,
+        "end": 741
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.send::this.producer.send#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.send",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 805,
+        "end": 866
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe.kafka::String#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe.kafka",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 1129,
+        "end": 1150
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe.kafka::handler#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe.kafka",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 1121,
+        "end": 1151
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe::this.consumer.run#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 1065,
+        "end": 1154
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe::this.consumer.subscribe#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe",
+      "target": null,
+      "level": "ambiguous",
+      "candidates": [
+        "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe",
+        "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe"
+      ],
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 1019,
+        "end": 1053
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient::(type)Consumer#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 267,
+        "end": 275
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient::(type)Kafka#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 210,
+        "end": 215
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient::(type)Producer#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/KafkaClient.ts",
+        "start": 237,
+        "end": 245
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.connect::this.kafka.producer#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.connect",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/MixedClient.ts",
+        "start": 352,
+        "end": 373
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.constructor::Kafka#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.constructor",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/MixedClient.ts",
+        "start": 266,
+        "end": 311
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.reuse::(type)Producer#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.reuse",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/MixedClient.ts",
+        "start": 395,
+        "end": 403
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.send::this.producer.send#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.send",
+      "target": null,
+      "level": "ambiguous",
+      "candidates": [
+        "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.send",
+        "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.send",
+        "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient.send"
+      ],
+      "span": {
+        "path": "plugins/orders/src/MixedClient.ts",
+        "start": 512,
+        "end": 571
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient::(type)Kafka#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/MixedClient.ts",
+        "start": 179,
+        "end": 184
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient::(type)Producer#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/MixedClient.ts",
+        "start": 206,
+        "end": 214
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient.connect::this.kafka.producer#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient.connect",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/PublicClient.ts",
+        "start": 325,
+        "end": 346
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient.constructor::Kafka#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient.constructor",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/PublicClient.ts",
+        "start": 238,
+        "end": 284
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient.send::this.producer.send#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient.send",
+      "target": null,
+      "level": "ambiguous",
+      "candidates": [
+        "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.send",
+        "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.send",
+        "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient.send"
+      ],
+      "span": {
+        "path": "plugins/orders/src/PublicClient.ts",
+        "start": 426,
+        "end": 486
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient::(type)Kafka#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/PublicClient.ts",
+        "start": 159,
+        "end": 164
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient::(type)Producer#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/PublicClient.ts",
+        "start": 178,
+        "end": 186
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/publish.ts::publishFromRoute::(type)Config#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/publish.ts::publishFromRoute",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/publish.ts",
+        "start": 227,
+        "end": 233
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/publish.ts::publishFromRoute::KafkaClient#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/publish.ts::publishFromRoute",
+      "target": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient",
+      "level": "exact",
+      "span": {
+        "path": "plugins/orders/src/publish.ts",
+        "start": 254,
+        "end": 286
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/publish.ts::publishFromRoute::client.send#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/publish.ts::publishFromRoute",
+      "target": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.send",
+      "level": "exact",
+      "span": {
+        "path": "plugins/orders/src/publish.ts",
+        "start": 296,
+        "end": 368
+      }
+    },
+    {
+      "id": "example.com/acme/plugins::plugins/orders/src/publish.ts::publishFromRoute::config.getString#0",
+      "caller": "example.com/acme/plugins::plugins/orders/src/publish.ts::publishFromRoute",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "plugins/orders/src/publish.ts",
+        "start": 308,
+        "end": 355
+      }
+    }
+  ],
+  "providers": [
+    {
+      "contract": "channel::kafka",
+      "site": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction.handler::this.producer.send#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "this.producer.send",
+          "at": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction.handler::this.producer.send#0"
+        }
+      ]
+    },
+    {
+      "contract": "channel::kafka::orders.approved",
+      "site": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.publishApproved::this.send#0",
+      "marks": [
+        {
+          "origin": "app-config",
+          "variant": "partial",
+          "detail": "acme.orders.topics.approved",
+          "at": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.publishApproved::this.send#0"
+        },
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "this.send",
+          "at": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.publishApproved::this.send#0"
+        }
+      ],
+      "level": "inferred"
+    },
+    {
+      "contract": "channel::kafka::orders.approved",
+      "site": "example.com/acme/plugins::plugins/orders/src/publish.ts::publishFromRoute::client.send#0",
+      "marks": [
+        {
+          "origin": "app-config",
+          "variant": "partial",
+          "detail": "acme.orders.topics.approved",
+          "at": "example.com/acme/plugins::plugins/orders/src/publish.ts::publishFromRoute::client.send#0"
+        },
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "client.send",
+          "at": "example.com/acme/plugins::plugins/orders/src/publish.ts::publishFromRoute::client.send#0"
+        }
+      ],
+      "level": "inferred"
+    },
+    {
+      "contract": "package::npm::@acme/plugin-actions",
+      "site": "example.com/acme/plugins::plugins/actions/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@acme/plugin-actions",
+          "at": "example.com/acme/plugins::plugins/actions/package.json"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "package::npm::@acme/plugin-approvals",
+      "site": "example.com/acme/plugins::plugins/approvals/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@acme/plugin-approvals",
+          "at": "example.com/acme/plugins::plugins/approvals/package.json"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "package::npm::@acme/plugin-orders",
+      "site": "example.com/acme/plugins::plugins/orders/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "@acme/plugin-orders",
+          "at": "example.com/acme/plugins::plugins/orders/package.json"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "package::npm::acme-root",
+      "site": "example.com/acme/plugins::package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "acme-root",
+          "at": "example.com/acme/plugins::package.json"
+        }
+      ],
+      "level": "exact"
+    }
+  ],
+  "consumers": [
+    {
+      "contract": "channel::kafka::orders.approved",
+      "site": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe.kafka orders.approved orders.shipped",
+      "via": null,
+      "marks": [
+        {
+          "origin": "app-config",
+          "variant": "partial",
+          "detail": "acme.orders.topics.approved",
+          "at": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe.kafka orders.approved orders.shipped"
+        },
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "this.subscribe",
+          "at": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenApproved::this.subscribe#0"
+        }
+      ],
+      "level": "inferred"
+    },
+    {
+      "contract": "channel::kafka::orders.shipped",
+      "site": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe.kafka orders.approved orders.shipped",
+      "via": null,
+      "marks": [
+        {
+          "origin": "app-config",
+          "variant": "partial",
+          "detail": "acme.approvals.topics.shipped",
+          "at": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe.kafka orders.approved orders.shipped"
+        },
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "this.subscribe",
+          "at": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenShipped::this.subscribe#0"
+        }
+      ],
+      "level": "inferred"
+    },
+    {
+      "contract": "channel::kafka",
+      "site": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe.kafka",
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "this.consumer.subscribe",
+          "at": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe::this.consumer.subscribe#0"
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "name": "@acme/plugin-actions",
+      "version": "0.1.0",
+      "repository": "example.com/acme/plugins",
+      "directory": "plugins/actions"
+    },
+    {
+      "name": "@acme/plugin-approvals",
+      "version": "0.1.0",
+      "repository": "example.com/acme/plugins",
+      "directory": "plugins/approvals"
+    },
+    {
+      "name": "@acme/plugin-orders",
+      "version": "0.1.0",
+      "repository": "example.com/acme/plugins",
+      "directory": "plugins/orders"
+    },
+    {
+      "name": "acme-root",
+      "repository": "example.com/acme/plugins",
+      "directory": "."
+    }
+  ],
+  "communities": [
+    {
+      "name": "plugins/approvals/src",
+      "members": [
+        "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.connect",
+        "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenApproved",
+        "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenShipped",
+        "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe"
+      ]
+    },
+    {
+      "name": "plugins/orders/src",
+      "members": [
+        "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient",
+        "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.publishApproved",
+        "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.send",
+        "example.com/acme/plugins::plugins/orders/src/publish.ts::publishFromRoute"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "consumer": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe.kafka orders.approved orders.shipped",
+      "provider": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.publishApproved::this.send#0",
+      "contract": "channel::kafka::orders.approved",
+      "level": "inferred",
+      "reason": "channel::kafka::orders.approved",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders.approved",
+          "at": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.publishApproved::this.send#0"
+        }
+      ]
+    },
+    {
+      "consumer": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe.kafka orders.approved orders.shipped",
+      "provider": "example.com/acme/plugins::plugins/orders/src/publish.ts::publishFromRoute::client.send#0",
+      "contract": "channel::kafka::orders.approved",
+      "level": "inferred",
+      "reason": "channel::kafka::orders.approved",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders.approved",
+          "at": "example.com/acme/plugins::plugins/orders/src/publish.ts::publishFromRoute::client.send#0"
+        }
+      ]
+    }
+  ],
+  "processes": [
+    {
+      "entry_point": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction.handler",
+      "kind": "export",
+      "label": "PublishAction.handler",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/plugins",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction.handler"
+        },
+        {
+          "depth": 1,
+          "repository": "example.com/acme/plugins",
+          "level": null,
+          "via": "call",
+          "node": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction.handler::this.producer.send#0",
+          "mark": "produces",
+          "contract": "channel::kafka"
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenApproved",
+      "kind": "export",
+      "label": "KafkaClient.listenApproved",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/plugins",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenApproved"
+        },
+        {
+          "depth": 1,
+          "repository": "example.com/acme/plugins",
+          "level": "exact",
+          "via": "call",
+          "node": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.connect"
+        },
+        {
+          "depth": 1,
+          "repository": "example.com/acme/plugins",
+          "level": "exact",
+          "via": "call",
+          "node": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe"
+        },
+        {
+          "depth": 2,
+          "repository": "example.com/acme/plugins",
+          "level": "ambiguous",
+          "via": "call",
+          "node": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe::this.#consumer.subscribe#0",
+          "mark": "ambiguous",
+          "candidates": [
+            "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe",
+            "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe"
+          ]
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenShipped",
+      "kind": "export",
+      "label": "KafkaClient.listenShipped",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/plugins",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenShipped"
+        },
+        {
+          "depth": 1,
+          "repository": "example.com/acme/plugins",
+          "level": "exact",
+          "via": "call",
+          "node": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.connect"
+        },
+        {
+          "depth": 1,
+          "repository": "example.com/acme/plugins",
+          "level": "exact",
+          "via": "call",
+          "node": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe"
+        },
+        {
+          "depth": 2,
+          "repository": "example.com/acme/plugins",
+          "level": "ambiguous",
+          "via": "call",
+          "node": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe::this.#consumer.subscribe#0",
+          "mark": "ambiguous",
+          "candidates": [
+            "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe",
+            "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe"
+          ]
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe.kafka orders.approved orders.shipped::channel::kafka::orders.approved",
+      "kind": "channel",
+      "label": "channel::kafka::orders.approved",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/plugins",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe.kafka orders.approved orders.shipped"
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe.kafka orders.approved orders.shipped::channel::kafka::orders.shipped",
+      "kind": "channel",
+      "label": "channel::kafka::orders.shipped",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/plugins",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe.kafka orders.approved orders.shipped"
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.connect",
+      "kind": "export",
+      "label": "KafkaClient.connect",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/plugins",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.connect"
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.disconnect",
+      "kind": "export",
+      "label": "KafkaClient.disconnect",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/plugins",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.disconnect"
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.publishApproved",
+      "kind": "export",
+      "label": "KafkaClient.publishApproved",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/plugins",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.publishApproved"
+        },
+        {
+          "depth": 1,
+          "repository": "example.com/acme/plugins",
+          "level": "exact",
+          "via": "call",
+          "node": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.send"
+        },
+        {
+          "depth": 1,
+          "repository": "example.com/acme/plugins",
+          "level": "inferred",
+          "via": "link",
+          "node": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe.kafka orders.approved orders.shipped",
+          "reason": "channel::kafka::orders.approved"
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe.kafka::channel::kafka",
+      "kind": "channel",
+      "label": "channel::kafka (unresolved)",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/plugins",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe.kafka"
+        },
+        {
+          "depth": 1,
+          "repository": "example.com/acme/plugins",
+          "level": null,
+          "via": "call",
+          "node": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe.kafka",
+          "mark": "consumes",
+          "contract": "channel::kafka"
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.connect",
+      "kind": "export",
+      "label": "MixedClient.connect",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/plugins",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.connect"
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.reuse",
+      "kind": "export",
+      "label": "MixedClient.reuse",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/plugins",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.reuse"
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient.connect",
+      "kind": "export",
+      "label": "PublicClient.connect",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/plugins",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient.connect"
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/plugins::plugins/orders/src/publish.ts::publishFromRoute",
+      "kind": "export",
+      "label": "publishFromRoute",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/plugins",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/plugins::plugins/orders/src/publish.ts::publishFromRoute"
+        },
+        {
+          "depth": 1,
+          "repository": "example.com/acme/plugins",
+          "level": "exact",
+          "via": "call",
+          "node": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient"
+        },
+        {
+          "depth": 1,
+          "repository": "example.com/acme/plugins",
+          "level": "exact",
+          "via": "call",
+          "node": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.send"
+        },
+        {
+          "depth": 1,
+          "repository": "example.com/acme/plugins",
+          "level": "inferred",
+          "via": "link",
+          "node": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.subscribe.kafka orders.approved orders.shipped",
+          "reason": "channel::kafka::orders.approved"
+        }
+      ]
+    }
+  ]
+}

@@ -191,7 +191,15 @@
       "provider": "local/aws-sdk-go::main.go::useBucket::client.PutObject#0",
       "contract": "resource::s3::uploads",
       "level": "exact",
-      "reason": "resource::s3::uploads"
+      "reason": "resource::s3::uploads",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::s3::uploads",
+          "at": "local/aws-sdk-go::main.go::useBucket"
+        }
+      ]
     }
   ]
 }

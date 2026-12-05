@@ -382,49 +382,105 @@
       "provider": "example.com/queues/api::src/nats.ts::invoicePaid::nc.publish#0",
       "contract": "channel::nats::billing.invoice.paid",
       "level": "exact",
-      "reason": "channel::nats::billing.invoice.paid"
+      "reason": "channel::nats::billing.invoice.paid",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::nats::billing.invoice.paid",
+          "at": "example.com/queues/api::src/nats.ts::invoicePaid::nc.publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/queues/worker::src/nats.ts::middle.nats orders.*.created",
       "provider": "example.com/queues/api::src/nats.ts::orderCreated::nc.publish#1",
       "contract": "channel::nats::orders.*.created",
       "level": "inferred",
-      "reason": "channel::nats::orders.eu.created wildcard orders.*.created"
+      "reason": "channel::nats::orders.eu.created wildcard orders.*.created",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "orders.*.created",
+          "at": "example.com/queues/api::src/nats.ts::orderCreated::nc.publish#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/queues/worker::src/nats.ts::onOrder",
       "provider": "example.com/queues/api::src/nats.ts::orderCreated::nc.publish#0",
       "contract": "channel::nats::orders.>",
       "level": "inferred",
-      "reason": "channel::nats::orders.created wildcard orders.>"
+      "reason": "channel::nats::orders.created wildcard orders.>",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "orders.>",
+          "at": "example.com/queues/api::src/nats.ts::orderCreated::nc.publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/queues/worker::src/nats.ts::onOrder",
       "provider": "example.com/queues/api::src/nats.ts::orderCreated::nc.publish#1",
       "contract": "channel::nats::orders.>",
       "level": "inferred",
-      "reason": "channel::nats::orders.eu.created wildcard orders.>"
+      "reason": "channel::nats::orders.eu.created wildcard orders.>",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "orders.>",
+          "at": "example.com/queues/api::src/nats.ts::orderCreated::nc.publish#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/queues/worker::src/nats.ts::oneToken",
       "provider": "example.com/queues/api::src/nats.ts::orderCreated::nc.publish#0",
       "contract": "channel::nats::orders.*",
       "level": "inferred",
-      "reason": "channel::nats::orders.created wildcard orders.*"
+      "reason": "channel::nats::orders.created wildcard orders.*",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "orders.*",
+          "at": "example.com/queues/api::src/nats.ts::orderCreated::nc.publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/queues/worker::src/sqs.ts::drain",
       "provider": "example.com/queues/api::src/sqs.ts::enqueueOrder::SendMessageCommand#0",
       "contract": "channel::sqs::orders",
       "level": "exact",
-      "reason": "channel::sqs::orders"
+      "reason": "channel::sqs::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::sqs::orders",
+          "at": "example.com/queues/api::src/sqs.ts::enqueueOrder::SendMessageCommand#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/queues/worker::src/sqs.ts::handleRefund",
       "provider": "example.com/queues/api::src/sqs.ts::enqueueRefund::enqueue#0",
       "contract": "channel::sqs::refunds",
       "level": "exact",
-      "reason": "channel::sqs::refunds"
+      "reason": "channel::sqs::refunds",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::sqs::refunds",
+          "at": "example.com/queues/api::src/sqs.ts::enqueueRefund::enqueue#0"
+        }
+      ]
     }
   ]
 }
