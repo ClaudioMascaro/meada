@@ -372,63 +372,189 @@
       "provider": "example.com/acme/billing::app/audit/route.ts::GET",
       "contract": "http::GET::/billing/audit",
       "level": "ambiguous",
-      "reason": "2 providers fit; gateway prefix /billing"
+      "reason": "2 providers fit; gateway prefix /billing",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/billing/audit",
+          "at": "example.com/acme/client::src/client.ts::audit::fetch#0"
+        },
+        {
+          "origin": "serve-gateway",
+          "variant": "literal",
+          "detail": "/billing/audit",
+          "at": "meada.toml#serve"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/client::src/client.ts::audit::fetch#0",
       "provider": "example.com/acme/orders::app/billing/audit/route.ts::GET",
       "contract": "http::GET::/billing/audit",
       "level": "ambiguous",
-      "reason": "2 providers fit; host unresolved; served by example.com/acme/orders"
+      "reason": "2 providers fit; host unresolved; served by example.com/acme/orders",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/billing/audit",
+          "at": "example.com/acme/client::src/client.ts::audit::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/billing/audit",
+          "at": "example.com/acme/client::src/client.ts::audit::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/client::src/client.ts::direct::fetch#0",
       "provider": "example.com/acme/orders::app/orders/route.ts::GET",
       "contract": "http::GET::/orders",
       "level": "inferred",
-      "reason": "host unresolved; the only repository serving it is example.com/acme/orders"
+      "reason": "host unresolved; the only repository serving it is example.com/acme/orders",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/orders",
+          "at": "example.com/acme/client::src/client.ts::direct::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/orders",
+          "at": "example.com/acme/client::src/client.ts::direct::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/client::src/client.ts::hosted::fetch#0",
       "provider": "example.com/acme/billing::app/v1/invoices/route.ts::GET",
       "contract": "http::GET::/billing/invoices",
       "level": "inferred",
-      "reason": "gateway prefix /billing, gateway strip /v1"
+      "reason": "gateway prefix /billing, gateway strip /v1",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "billing.example.com",
+          "at": "example.com/acme/client::src/client.ts::hosted::fetch#0"
+        },
+        {
+          "origin": "serve-gateway",
+          "variant": "literal",
+          "detail": "/billing/invoices",
+          "at": "meada.toml#serve"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/client::src/client.ts::invoices::fetch#0",
       "provider": "example.com/acme/billing::app/v1/invoices/route.ts::GET",
       "contract": "http::GET::/billing/invoices",
       "level": "inferred",
-      "reason": "gateway prefix /billing, gateway strip /v1"
+      "reason": "gateway prefix /billing, gateway strip /v1",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/billing/invoices",
+          "at": "example.com/acme/client::src/client.ts::invoices::fetch#0"
+        },
+        {
+          "origin": "serve-gateway",
+          "variant": "literal",
+          "detail": "/billing/invoices",
+          "at": "meada.toml#serve"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/client::src/client.ts::ledger::fetch#0",
       "provider": "example.com/acme/ledger::app/ledger/route.ts::GET",
       "contract": "http::GET::/ledger",
       "level": "inferred",
-      "reason": "host unresolved; the only repository serving it is example.com/acme/ledger"
+      "reason": "host unresolved; the only repository serving it is example.com/acme/ledger",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/ledger",
+          "at": "example.com/acme/client::src/client.ts::ledger::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/ledger",
+          "at": "example.com/acme/client::src/client.ts::ledger::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/client::src/client.ts::status::fetch#0",
       "provider": "example.com/acme/billing::app/status/route.ts::GET",
       "contract": "http::GET::/billing/status",
       "level": "inferred",
-      "reason": "gateway prefix /billing"
+      "reason": "gateway prefix /billing",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/billing/status",
+          "at": "example.com/acme/client::src/client.ts::status::fetch#0"
+        },
+        {
+          "origin": "serve-gateway",
+          "variant": "literal",
+          "detail": "/billing/status",
+          "at": "meada.toml#serve"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/client::src/client.ts::throughGateway::fetch#0",
       "provider": "example.com/acme/orders::app/orders/route.ts::GET",
       "contract": "http::GET::/shop/orders",
       "level": "inferred",
-      "reason": "gateway prefix /shop"
+      "reason": "gateway prefix /shop",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/shop/orders",
+          "at": "example.com/acme/client::src/client.ts::throughGateway::fetch#0"
+        },
+        {
+          "origin": "serve-gateway",
+          "variant": "literal",
+          "detail": "/shop/orders",
+          "at": "meada.toml#serve"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/client::src/client.ts::versioned::fetch#0",
       "provider": "example.com/acme/billing::app/v1/invoices/route.ts::GET",
       "contract": "http::GET::/v1/invoices",
       "level": "inferred",
-      "reason": "host unresolved; the only repository serving it is example.com/acme/billing"
+      "reason": "host unresolved; the only repository serving it is example.com/acme/billing",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/v1/invoices",
+          "at": "example.com/acme/client::src/client.ts::versioned::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/v1/invoices",
+          "at": "example.com/acme/client::src/client.ts::versioned::fetch#0"
+        }
+      ]
     }
   ],
   "open_items": [

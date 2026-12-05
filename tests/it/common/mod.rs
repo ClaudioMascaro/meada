@@ -352,6 +352,17 @@ pub fn without_marks(sides: &serde_json::Value) -> serde_json::Value {
     sides
 }
 
+/// Links with their marks taken out and their level kept: the export goldens hold the marks.
+pub fn links_without_marks(links: &serde_json::Value) -> serde_json::Value {
+    let mut links = links.clone();
+    for link in links.as_array_mut().into_iter().flatten() {
+        if let Some(link) = link.as_object_mut() {
+            link.remove("marks");
+        }
+    }
+    links
+}
+
 pub fn without_processes(export: &str) -> String {
     let Some(start) = export.find(",\n  \"processes\": [") else {
         assert!(

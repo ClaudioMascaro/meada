@@ -934,7 +934,21 @@
       "level": "decided",
       "reason": "decided by human",
       "by": "human",
-      "root": "chart/api"
+      "root": "chart/api",
+      "marks": [
+        {
+          "origin": "decision",
+          "variant": "person",
+          "detail": "human",
+          "at": "local/helm-env-root::chart/api/values-prd.yaml::[\"lib-chart\"].image.repository"
+        },
+        {
+          "origin": "name",
+          "variant": "pattern",
+          "detail": "image::ghcr.io/acme/svc-*",
+          "at": "local/helm-env-root::chart/api/values-prd.yaml::[\"lib-chart\"].image.repository"
+        }
+      ]
     },
     {
       "consumer": "local/helm-env-root::chart/api/values-stg.yaml::[\"lib-chart\"].image.repository",
@@ -943,7 +957,21 @@
       "level": "decided",
       "reason": "decided by human",
       "by": "human",
-      "root": "chart/api"
+      "root": "chart/api",
+      "marks": [
+        {
+          "origin": "decision",
+          "variant": "person",
+          "detail": "human",
+          "at": "local/helm-env-root::chart/api/values-stg.yaml::[\"lib-chart\"].image.repository"
+        },
+        {
+          "origin": "name",
+          "variant": "pattern",
+          "detail": "image::ghcr.io/acme/svc-*",
+          "at": "local/helm-env-root::chart/api/values-stg.yaml::[\"lib-chart\"].image.repository"
+        }
+      ]
     },
     {
       "consumer": "local/helm-env-root::chart/api/values.yaml::[\"lib-chart\"].image.repository",
@@ -952,21 +980,57 @@
       "level": "decided",
       "reason": "decided by human",
       "by": "human",
-      "root": "chart/api"
+      "root": "chart/api",
+      "marks": [
+        {
+          "origin": "decision",
+          "variant": "person",
+          "detail": "human",
+          "at": "local/helm-env-root::chart/api/values.yaml::[\"lib-chart\"].image.repository"
+        },
+        {
+          "origin": "name",
+          "variant": "pattern",
+          "detail": "image::ghcr.io/acme/svc-*",
+          "at": "local/helm-env-root::chart/api/values.yaml::[\"lib-chart\"].image.repository"
+        }
+      ]
     },
     {
       "consumer": "local/helm-env-root::svc/consumer.go::Consume",
       "provider": "local/helm-env-root::tools/writers.go::Created::w.WriteMessages#0",
       "contract": "channel::kafka::orders.created",
       "level": "decided",
-      "reason": "channel::kafka::orders.created; workload:local/helm-env-root::chart/api/values-prd.yaml::lib-chart.envs (root chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs; workload:local/helm-env-root::chart/api/values-stg.yaml::lib-chart.envs (root chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs"
+      "reason": "channel::kafka::orders.created; workload:local/helm-env-root::chart/api/values-prd.yaml::lib-chart.envs (root chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs; workload:local/helm-env-root::chart/api/values-stg.yaml::lib-chart.envs (root chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders.created",
+          "at": "local/helm-env-root::tools/writers.go::Created::w.WriteMessages#0"
+        }
+      ]
     },
     {
       "consumer": "local/helm-env-root::svc/consumer.go::Fetch::http.Get#0",
       "provider": "local/helm-env-root::svc/server.go::main.ANY /orders",
       "contract": "http::GET::/orders",
       "level": "inferred",
-      "reason": "base URL from B_URL, no peer's base_url_env; the only repository serving it is local/helm-env-root; any method"
+      "reason": "base URL from B_URL, no peer's base_url_env; the only repository serving it is local/helm-env-root; any method",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/orders",
+          "at": "local/helm-env-root::svc/consumer.go::Fetch::http.Get#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/orders",
+          "at": "local/helm-env-root::svc/consumer.go::Fetch::http.Get#0"
+        }
+      ]
     }
   ],
   "processes": [

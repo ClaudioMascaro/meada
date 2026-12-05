@@ -108,14 +108,30 @@
       "provider": "example.com/acme/monitoring::rules.yaml::groups[0].rules[0]",
       "contract": "alert::alertname::HighCPU",
       "level": "exact",
-      "reason": "alert::alertname::HighCPU; matchers \"alertname\"=\"HighCPU\"; receiver: cpu"
+      "reason": "alert::alertname::HighCPU; matchers \"alertname\"=\"HighCPU\"; receiver: cpu",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "equal",
+          "detail": "\"alertname\"=\"HighCPU\"",
+          "at": "alertmanager.yaml#route.routes[0]"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/monitoring::alertmanager.yaml::route.routes[1]",
       "provider": "example.com/acme/monitoring::rules.yaml::groups[0].rules[1]",
       "contract": "alert::alertname::ApiDown",
       "level": "exact",
-      "reason": "alert::alertname::ApiDown; matchers \"alertname\"=\"ApiDown\"; receiver: api"
+      "reason": "alert::alertname::ApiDown; matchers \"alertname\"=\"ApiDown\"; receiver: api",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "equal",
+          "detail": "\"alertname\"=\"ApiDown\"",
+          "at": "alertmanager.yaml#route.routes[1]"
+        }
+      ]
     }
   ]
 }

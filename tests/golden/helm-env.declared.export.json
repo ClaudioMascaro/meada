@@ -1,0 +1,847 @@
+{
+  "format": 1,
+  "repository": "example.com/acme/helm-env",
+  "commit": "8bc43461ed20d389f9395e130f214c154c974811",
+  "dirty": false,
+  "files": [
+    {
+      "path": "svc/config/config.go",
+      "hash": "3457168e82c7504258421b69c6caf251ed860cdfed86bfc0604109e181cde9d7"
+    },
+    {
+      "path": "svc/consumer.go",
+      "hash": "32d91ed319503fc2683ddf6884c29adc83377bef74229df3816d67b530aea3ab"
+    },
+    {
+      "path": "svc/nested/reader.go",
+      "hash": "db6cb58dece979ae768d94ec72db9b6abe7b6d87ea759f1e9d2e358bca53e8f5"
+    },
+    {
+      "path": "svc/server.go",
+      "hash": "6093bfb4ea9174ef1f4d533170de4e4584bb09b3081e4523b6c12f78c65df18d"
+    },
+    {
+      "path": "tools/writers.go",
+      "hash": "824b8ad55845d3eff41bfddf277dbbafb02543bf83070a1b792069bae508a467"
+    }
+  ],
+  "symbols": [
+    {
+      "id": "example.com/acme/helm-env::svc/config/config.go::Api",
+      "span": {
+        "path": "svc/config/config.go",
+        "start": 192,
+        "end": 236
+      },
+      "hash": "a475778581cca0700b6577e6582988b2932662d93155eee77da21e390c6c8434"
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/config/config.go::Config",
+      "span": {
+        "path": "svc/config/config.go",
+        "start": 80,
+        "end": 185
+      },
+      "hash": "36e46741a1a263e8754d39e787b6cb6d43f40ae81d1cd5f2d7122f6c7a8db4ef"
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/config/config.go::Load",
+      "span": {
+        "path": "svc/config/config.go",
+        "start": 238,
+        "end": 292
+      },
+      "hash": "a7085aaca75425dfb8f69e446ce5cc7e326d5d72b5bc213f562132ef12a410ce"
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/consumer.go::Consume",
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 293,
+        "end": 480
+      },
+      "hash": "c6e604f0af3d2b27cdd4582d2077383bfe78999b3ade71d9d2b68567a69158e9"
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/consumer.go::Fetch",
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 520,
+        "end": 631
+      },
+      "hash": "99939c54332ef57e807261fb986ec48cb18cc8c8ba39f3cd7ca135d1f846cf11"
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/consumer.go::Read",
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 672,
+        "end": 856
+      },
+      "hash": "711f3d64fbb5c89d39c27fd4b4688f2d8692499e818d6c0fd99197c2c8dfd8f3"
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/nested/reader.go::Nested",
+      "span": {
+        "path": "svc/nested/reader.go",
+        "start": 170,
+        "end": 302
+      },
+      "hash": "4d851254ced2502093a39ab12490cba3e06f96b08ea058fe02d0264afdc081b1"
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/server.go::main",
+      "span": {
+        "path": "svc/server.go",
+        "start": 33,
+        "end": 160
+      },
+      "hash": "1a23f86b5ce272419f90f4e32e51beb3110110452d62612ab1eea6a2b1b624a3"
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/server.go::main.ANY /orders",
+      "span": {
+        "path": "svc/server.go",
+        "start": 75,
+        "end": 122
+      },
+      "hash": "97ff92c3807ba47ca12ef32bdd73ab7161dd2f786ac097078fd6f93fa25bb8f5"
+    },
+    {
+      "id": "example.com/acme/helm-env::tools/writers.go::Audit",
+      "span": {
+        "path": "tools/writers.go",
+        "start": 450,
+        "end": 630
+      },
+      "hash": "218ce62363ffad11d49aae156167a04647290d960cd1078f469dd84df19cf6d7"
+    },
+    {
+      "id": "example.com/acme/helm-env::tools/writers.go::Created",
+      "span": {
+        "path": "tools/writers.go",
+        "start": 214,
+        "end": 335
+      },
+      "hash": "bbf96c48a1607b52d14e7259317fb677a9c01d334905c14ee8c6dfd25f098f32"
+    },
+    {
+      "id": "example.com/acme/helm-env::tools/writers.go::V2",
+      "span": {
+        "path": "tools/writers.go",
+        "start": 337,
+        "end": 448
+      },
+      "hash": "b1ee8695e2c796d13dd5a850b8f3725cf571ace4ff3441ba612a5ca47e782ed9"
+    }
+  ],
+  "calls": [
+    {
+      "id": "example.com/acme/helm-env::svc/config/config.go::(type)Api#0",
+      "caller": "example.com/acme/helm-env::svc/config/config.go",
+      "target": "example.com/acme/helm-env::svc/config/config.go::Api",
+      "level": "exact",
+      "span": {
+        "path": "svc/config/config.go",
+        "start": 180,
+        "end": 183
+      },
+      "kind": "type",
+      "holder": "example.com/acme/helm-env::svc/config/config.go::Config"
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/config/config.go::Load::(type)Config#0",
+      "caller": "example.com/acme/helm-env::svc/config/config.go::Load",
+      "target": "example.com/acme/helm-env::svc/config/config.go::Config",
+      "level": "exact",
+      "span": {
+        "path": "svc/config/config.go",
+        "start": 252,
+        "end": 258
+      },
+      "kind": "type"
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/consumer.go::Consume::config.Load#0",
+      "caller": "example.com/acme/helm-env::svc/consumer.go::Consume",
+      "target": "example.com/acme/helm-env::svc/config/config.go::Load",
+      "level": "exact",
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 342,
+        "end": 355
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/consumer.go::Consume::kafka.NewReader#0",
+      "caller": "example.com/acme/helm-env::svc/consumer.go::Consume",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 391,
+        "end": 458
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/consumer.go::Consume::r.ReadMessage#0",
+      "caller": "example.com/acme/helm-env::svc/consumer.go::Consume",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 460,
+        "end": 478
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/consumer.go::Fetch::config.Load#0",
+      "caller": "example.com/acme/helm-env::svc/consumer.go::Fetch",
+      "target": "example.com/acme/helm-env::svc/config/config.go::Load",
+      "level": "exact",
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 548,
+        "end": 561
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/consumer.go::Fetch::http.Get#0",
+      "caller": "example.com/acme/helm-env::svc/consumer.go::Fetch",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 592,
+        "end": 629
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/consumer.go::Read::aws.String#0",
+      "caller": "example.com/acme/helm-env::svc/consumer.go::Read",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 797,
+        "end": 828
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/consumer.go::Read::aws.String#1",
+      "caller": "example.com/acme/helm-env::svc/consumer.go::Read",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 835,
+        "end": 852
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/consumer.go::Read::client.GetObject#0",
+      "caller": "example.com/acme/helm-env::svc/consumer.go::Read",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 748,
+        "end": 854
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/consumer.go::Read::os.Getenv#0",
+      "caller": "example.com/acme/helm-env::svc/consumer.go::Read",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 808,
+        "end": 827
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/consumer.go::Read::s3.NewFromConfig#0",
+      "caller": "example.com/acme/helm-env::svc/consumer.go::Read",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/consumer.go",
+        "start": 716,
+        "end": 746
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/nested/reader.go::Nested::kafka.NewReader#0",
+      "caller": "example.com/acme/helm-env::svc/nested/reader.go::Nested",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/nested/reader.go",
+        "start": 211,
+        "end": 280
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/nested/reader.go::Nested::os.Getenv#0",
+      "caller": "example.com/acme/helm-env::svc/nested/reader.go::Nested",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/nested/reader.go",
+        "start": 253,
+        "end": 278
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/nested/reader.go::Nested::r.ReadMessage#0",
+      "caller": "example.com/acme/helm-env::svc/nested/reader.go::Nested",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/nested/reader.go",
+        "start": 282,
+        "end": 300
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/server.go::main::http.HandleFunc#0",
+      "caller": "example.com/acme/helm-env::svc/server.go::main",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/server.go",
+        "start": 48,
+        "end": 123
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::svc/server.go::main::http.ListenAndServe#0",
+      "caller": "example.com/acme/helm-env::svc/server.go::main",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "svc/server.go",
+        "start": 125,
+        "end": 158
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::tools/writers.go::Audit::aws.String#0",
+      "caller": "example.com/acme/helm-env::tools/writers.go::Audit",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "tools/writers.go",
+        "start": 576,
+        "end": 602
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::tools/writers.go::Audit::aws.String#1",
+      "caller": "example.com/acme/helm-env::tools/writers.go::Audit",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "tools/writers.go",
+        "start": 609,
+        "end": 626
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::tools/writers.go::Audit::client.PutObject#0",
+      "caller": "example.com/acme/helm-env::tools/writers.go::Audit",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "tools/writers.go",
+        "start": 527,
+        "end": 628
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::tools/writers.go::Audit::s3.NewFromConfig#0",
+      "caller": "example.com/acme/helm-env::tools/writers.go::Audit",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "tools/writers.go",
+        "start": 495,
+        "end": 525
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::tools/writers.go::Created::w.WriteMessages#0",
+      "caller": "example.com/acme/helm-env::tools/writers.go::Created",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "tools/writers.go",
+        "start": 296,
+        "end": 333
+      }
+    },
+    {
+      "id": "example.com/acme/helm-env::tools/writers.go::V2::w.WriteMessages#0",
+      "caller": "example.com/acme/helm-env::tools/writers.go::V2",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "tools/writers.go",
+        "start": 409,
+        "end": 446
+      }
+    }
+  ],
+  "providers": [
+    {
+      "contract": "channel::kafka::orders.created",
+      "site": "example.com/acme/helm-env::tools/writers.go::Created::w.WriteMessages#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "w.WriteMessages",
+          "at": "example.com/acme/helm-env::tools/writers.go::Created::w.WriteMessages#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "channel::kafka::orders.v2",
+      "site": "example.com/acme/helm-env::tools/writers.go::V2::w.WriteMessages#0",
+      "marks": [
+        {
+          "origin": "channel-call",
+          "variant": "table",
+          "detail": "w.WriteMessages",
+          "at": "example.com/acme/helm-env::tools/writers.go::V2::w.WriteMessages#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "http::ANY::/orders",
+      "site": "example.com/acme/helm-env::svc/server.go::main.ANY /orders",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "net/http",
+          "at": "example.com/acme/helm-env::svc/server.go::main::http.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "package::go::example.com/acme/svc",
+      "site": "example.com/acme/helm-env::svc/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/acme/svc",
+          "at": "example.com/acme/helm-env::svc/go.mod"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "package::go::example.com/acme/svc/nested",
+      "site": "example.com/acme/helm-env::svc/nested/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/acme/svc/nested",
+          "at": "example.com/acme/helm-env::svc/nested/go.mod"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "package::go::example.com/acme/tools",
+      "site": "example.com/acme/helm-env::tools/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/acme/tools",
+          "at": "example.com/acme/helm-env::tools/go.mod"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "resource::s3::audit-bucket",
+      "site": "example.com/acme/helm-env::tools/writers.go::Audit::client.PutObject#0",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "example.com/acme/helm-env::tools/writers.go::Audit::client.PutObject#0"
+        }
+      ],
+      "level": "exact"
+    }
+  ],
+  "consumers": [
+    {
+      "contract": "channel::kafka::orders.created",
+      "site": "example.com/acme/helm-env::svc/consumer.go::Consume",
+      "via": "workload:example.com/acme/helm-env::svc/chart/api/values-prd.yaml::lib-chart.envs (root svc/chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs; workload:example.com/acme/helm-env::svc/chart/api/values-stg.yaml::lib-chart.envs (root svc/chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs",
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "kafka.NewReader",
+          "at": "example.com/acme/helm-env::svc/consumer.go::Consume::kafka.NewReader#0"
+        },
+        {
+          "origin": "workload-env",
+          "variant": "agreed",
+          "detail": "workload:example.com/acme/helm-env::svc/chart/api/values-prd.yaml::lib-chart.envs (root svc/chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs; workload:example.com/acme/helm-env::svc/chart/api/values-stg.yaml::lib-chart.envs (root svc/chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs",
+          "at": "example.com/acme/helm-env::svc/consumer.go::Consume"
+        }
+      ],
+      "level": "declared"
+    },
+    {
+      "contract": "http::GET::/orders",
+      "site": "example.com/acme/helm-env::svc/consumer.go::Fetch::http.Get#0",
+      "via": "env:B_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "example.com/acme/helm-env::svc/consumer.go::Fetch::http.Get#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "resource::s3",
+      "site": "example.com/acme/helm-env::svc/consumer.go::Read",
+      "via": "env:BUCKET",
+      "marks": [
+        {
+          "origin": "sdk-call",
+          "variant": "table",
+          "detail": "aws",
+          "at": "example.com/acme/helm-env::svc/consumer.go::Read"
+        }
+      ]
+    },
+    {
+      "contract": "channel::kafka",
+      "site": "example.com/acme/helm-env::svc/nested/reader.go::Nested",
+      "via": null,
+      "marks": [
+        {
+          "origin": "channel-receive",
+          "variant": "table",
+          "detail": "kafka.NewReader",
+          "at": "example.com/acme/helm-env::svc/nested/reader.go::Nested::kafka.NewReader#0"
+        }
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "name": "example.com/acme/svc",
+      "repository": "example.com/acme/helm-env",
+      "directory": "svc",
+      "ecosystem": "go"
+    },
+    {
+      "name": "example.com/acme/svc/nested",
+      "repository": "example.com/acme/helm-env",
+      "directory": "svc/nested",
+      "ecosystem": "go"
+    },
+    {
+      "name": "example.com/acme/tools",
+      "repository": "example.com/acme/helm-env",
+      "directory": "tools",
+      "ecosystem": "go"
+    }
+  ],
+  "communities": [
+    {
+      "name": "svc",
+      "members": [
+        "example.com/acme/helm-env::svc/config/config.go::Load",
+        "example.com/acme/helm-env::svc/consumer.go::Consume",
+        "example.com/acme/helm-env::svc/consumer.go::Fetch"
+      ]
+    },
+    {
+      "name": "svc/config",
+      "members": [
+        "example.com/acme/helm-env::svc/config/config.go::Api",
+        "example.com/acme/helm-env::svc/config/config.go::Config"
+      ]
+    }
+  ],
+  "iac_nodes": [
+    {
+      "identity": "example.com/acme/helm-env::svc/chart/api/values-prd.yaml::lib-chart.envs",
+      "address": "lib-chart.envs",
+      "type": "HelmValues",
+      "root": "svc/chart/api",
+      "path": "svc/chart/api/values-prd.yaml",
+      "line": 3,
+      "end_line": 3
+    },
+    {
+      "identity": "example.com/acme/helm-env::svc/chart/api/values-stg.yaml::lib-chart.envs",
+      "address": "lib-chart.envs",
+      "type": "HelmValues",
+      "root": "svc/chart/api",
+      "path": "svc/chart/api/values-stg.yaml",
+      "line": 3,
+      "end_line": 3
+    }
+  ],
+  "executions": [
+    {
+      "workload": "example.com/acme/helm-env::svc/chart/api/values-prd.yaml::lib-chart.envs",
+      "root": "svc/chart/api",
+      "repository": "example.com/acme/helm-env",
+      "path": "svc",
+      "level": "declared",
+      "reason": "helm_env lib-chart.envs (svc/chart/api/values-prd.yaml)"
+    },
+    {
+      "workload": "example.com/acme/helm-env::svc/chart/api/values-stg.yaml::lib-chart.envs",
+      "root": "svc/chart/api",
+      "repository": "example.com/acme/helm-env",
+      "path": "svc",
+      "level": "declared",
+      "reason": "helm_env lib-chart.envs (svc/chart/api/values-stg.yaml)"
+    }
+  ],
+  "links": [
+    {
+      "consumer": "example.com/acme/helm-env::svc/consumer.go::Consume",
+      "provider": "example.com/acme/helm-env::tools/writers.go::Created::w.WriteMessages#0",
+      "contract": "channel::kafka::orders.created",
+      "level": "declared",
+      "reason": "channel::kafka::orders.created; workload:example.com/acme/helm-env::svc/chart/api/values-prd.yaml::lib-chart.envs (root svc/chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs; workload:example.com/acme/helm-env::svc/chart/api/values-stg.yaml::lib-chart.envs (root svc/chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders.created",
+          "at": "example.com/acme/helm-env::tools/writers.go::Created::w.WriteMessages#0"
+        }
+      ]
+    },
+    {
+      "consumer": "example.com/acme/helm-env::svc/consumer.go::Fetch::http.Get#0",
+      "provider": "example.com/acme/helm-env::svc/server.go::main.ANY /orders",
+      "contract": "http::GET::/orders",
+      "level": "inferred",
+      "reason": "base URL from B_URL, no peer's base_url_env; the only repository serving it is example.com/acme/helm-env; any method",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/orders",
+          "at": "example.com/acme/helm-env::svc/consumer.go::Fetch::http.Get#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/orders",
+          "at": "example.com/acme/helm-env::svc/consumer.go::Fetch::http.Get#0"
+        }
+      ]
+    }
+  ],
+  "processes": [
+    {
+      "entry_point": "example.com/acme/helm-env::svc/consumer.go::Consume::channel::kafka",
+      "kind": "channel",
+      "label": "channel::kafka (unresolved)",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/helm-env",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/helm-env::svc/consumer.go::Consume"
+        },
+        {
+          "depth": 1,
+          "repository": "example.com/acme/helm-env",
+          "level": "exact",
+          "via": "call",
+          "node": "example.com/acme/helm-env::svc/config/config.go::Load"
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/helm-env::svc/consumer.go::Fetch",
+      "kind": "export",
+      "label": "Fetch",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/helm-env",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/helm-env::svc/consumer.go::Fetch"
+        },
+        {
+          "depth": 1,
+          "repository": "example.com/acme/helm-env",
+          "level": "exact",
+          "via": "call",
+          "node": "example.com/acme/helm-env::svc/config/config.go::Load"
+        },
+        {
+          "depth": 1,
+          "repository": "example.com/acme/helm-env",
+          "level": "inferred",
+          "via": "link",
+          "node": "example.com/acme/helm-env::svc/server.go::main.ANY /orders",
+          "reason": "base URL from B_URL, no peer's base_url_env; the only repository serving it is example.com/acme/helm-env; any method"
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/helm-env::svc/consumer.go::Read",
+      "kind": "export",
+      "label": "Read",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/helm-env",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/helm-env::svc/consumer.go::Read"
+        },
+        {
+          "depth": 1,
+          "repository": "example.com/acme/helm-env",
+          "level": null,
+          "via": "call",
+          "node": "example.com/acme/helm-env::svc/consumer.go::Read",
+          "mark": "consumes",
+          "contract": "resource::s3"
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/helm-env::svc/nested/reader.go::Nested::channel::kafka",
+      "kind": "channel",
+      "label": "channel::kafka (unresolved)",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/helm-env",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/helm-env::svc/nested/reader.go::Nested"
+        },
+        {
+          "depth": 1,
+          "repository": "example.com/acme/helm-env",
+          "level": null,
+          "via": "call",
+          "node": "example.com/acme/helm-env::svc/nested/reader.go::Nested",
+          "mark": "consumes",
+          "contract": "channel::kafka"
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/helm-env::svc/server.go::main",
+      "kind": "program",
+      "label": "main",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/helm-env",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/helm-env::svc/server.go::main"
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/helm-env::svc/server.go::main.ANY /orders::http::ANY::/orders",
+      "kind": "route",
+      "label": "ANY /orders",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/helm-env",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/helm-env::svc/server.go::main.ANY /orders"
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/helm-env::tools/writers.go::Audit",
+      "kind": "export",
+      "label": "Audit",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/helm-env",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/helm-env::tools/writers.go::Audit"
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/helm-env::tools/writers.go::Created",
+      "kind": "export",
+      "label": "Created",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/helm-env",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/helm-env::tools/writers.go::Created"
+        },
+        {
+          "depth": 1,
+          "repository": "example.com/acme/helm-env",
+          "level": "declared",
+          "via": "link",
+          "node": "example.com/acme/helm-env::svc/consumer.go::Consume",
+          "reason": "channel::kafka::orders.created; workload:example.com/acme/helm-env::svc/chart/api/values-prd.yaml::lib-chart.envs (root svc/chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs; workload:example.com/acme/helm-env::svc/chart/api/values-stg.yaml::lib-chart.envs (root svc/chart/api), env:ORDERS_TOPIC, helm_env lib-chart.envs"
+        },
+        {
+          "depth": 2,
+          "repository": "example.com/acme/helm-env",
+          "level": "exact",
+          "via": "call",
+          "node": "example.com/acme/helm-env::svc/config/config.go::Load"
+        }
+      ]
+    },
+    {
+      "entry_point": "example.com/acme/helm-env::tools/writers.go::V2",
+      "kind": "export",
+      "label": "V2",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "example.com/acme/helm-env",
+          "level": null,
+          "via": "entry",
+          "node": "example.com/acme/helm-env::tools/writers.go::V2"
+        }
+      ]
+    }
+  ]
+}

@@ -602,252 +602,678 @@
       "provider": "example.com/kotlin/lib::core/build.gradle.kts",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::build.gradle.kts::api::dev.kt.core:core"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::build.gradle.kts::api::dev.kt:toolbox",
       "provider": "example.com/kotlin/lib::build.gradle.kts",
       "contract": "package::maven::dev.kt:toolbox",
       "level": "exact",
-      "reason": "package::maven::dev.kt:toolbox 3.1 (local 3.1), range unchecked"
+      "reason": "package::maven::dev.kt:toolbox 3.1 (local 3.1), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt:toolbox",
+          "at": "example.com/kotlin/app::build.gradle.kts::api::dev.kt:toolbox"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::build.gradle.kts::compileOnly::dev.kt.http:client",
       "provider": "example.com/kotlin/lib::http/client/build.gradle.kts",
       "contract": "package::maven::dev.kt.http:client",
       "level": "exact",
-      "reason": "package::maven::dev.kt.http:client 3.1 (local 3.1), range unchecked"
+      "reason": "package::maven::dev.kt.http:client 3.1 (local 3.1), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.http:client",
+          "at": "example.com/kotlin/app::build.gradle.kts::compileOnly::dev.kt.http:client"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::build.gradle.kts::implementation::dev.kt:toolbox",
       "provider": "example.com/kotlin/lib::build.gradle.kts",
       "contract": "package::maven::dev.kt:toolbox",
       "level": "exact",
-      "reason": "package::maven::dev.kt:toolbox 3.1 (local 3.1), range unchecked"
+      "reason": "package::maven::dev.kt:toolbox 3.1 (local 3.1), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt:toolbox",
+          "at": "example.com/kotlin/app::build.gradle.kts::implementation::dev.kt:toolbox"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::build.gradle.kts::implementation::dev.kt:util",
       "provider": "example.com/kotlin/lib::util/build.gradle.kts",
       "contract": "package::maven::dev.kt:util",
       "level": "exact",
-      "reason": "package::maven::dev.kt:util 3.1 (local 3.1), range unchecked"
+      "reason": "package::maven::dev.kt:util 3.1 (local 3.1), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt:util",
+          "at": "example.com/kotlin/app::build.gradle.kts::implementation::dev.kt:util"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::build.gradle.kts::runtimeOnly::dev.kt:util",
       "provider": "example.com/kotlin/lib::util/build.gradle.kts",
       "contract": "package::maven::dev.kt:util",
       "level": "exact",
-      "reason": "package::maven::dev.kt:util none (local 3.1), range unchecked"
+      "reason": "package::maven::dev.kt:util none (local 3.1), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt:util",
+          "at": "example.com/kotlin/app::build.gradle.kts::runtimeOnly::dev.kt:util"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::build.gradle.kts::testCompileOnly::dev.kt.core:core",
       "provider": "example.com/kotlin/lib::core/build.gradle.kts",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::build.gradle.kts::testCompileOnly::dev.kt.core:core"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::build.gradle.kts::testImplementation::dev.kt:toolbox",
       "provider": "example.com/kotlin/lib::build.gradle.kts",
       "contract": "package::maven::dev.kt:toolbox",
       "level": "exact",
-      "reason": "package::maven::dev.kt:toolbox 3.1 (local 3.1), range unchecked"
+      "reason": "package::maven::dev.kt:toolbox 3.1 (local 3.1), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt:toolbox",
+          "at": "example.com/kotlin/app::build.gradle.kts::testImplementation::dev.kt:toolbox"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::build.gradle.kts::testRuntimeOnly::dev.kt.http:client",
       "provider": "example.com/kotlin/lib::http/client/build.gradle.kts",
       "contract": "package::maven::dev.kt.http:client",
       "level": "exact",
-      "reason": "package::maven::dev.kt.http:client 3.1 (local 3.1), range unchecked"
+      "reason": "package::maven::dev.kt.http:client 3.1 (local 3.1), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.http:client",
+          "at": "example.com/kotlin/app::build.gradle.kts::testRuntimeOnly::dev.kt.http:client"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Bulk.kt::dev.shop.bulk()::Money.of#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Money.kt::dev.kt.core.Money.Companion.of(Int)",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Bulk.kt::dev.shop.bulk()::Money.of#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Bulk.kt::dev.shop.bulk()::Money.of#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Bulk.kt::dev.shop.bulk()::greet#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Core.kt::dev.kt.core.greet(String)",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Bulk.kt::dev.shop.bulk()::greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Bulk.kt::dev.shop.bulk()::greet#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Bulk.kt::dev.shop.loudly(String)::name.shout#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Core.kt::dev.kt.core.String.shout()",
       "contract": "package::maven::dev.kt.core:core",
       "level": "inferred",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "uncertain",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Bulk.kt::dev.shop.loudly(String)::name.shout#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Bulk.kt::dev.shop.loudly(String)::name.shout#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.counted(Money)::money.total#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Money.kt::dev.kt.core.Money.total()",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.counted(Money)::money.total#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.counted(Money)::money.total#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.defaults()::pick#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Core.kt::dev.kt.core.pick(Int,Int)",
       "contract": "package::maven::dev.kt.core:core",
       "level": "ambiguous",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.defaults()::pick#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.defaults()::pick#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Core.kt::dev.kt.core.pick(String)",
       "contract": "package::maven::dev.kt.core:core",
       "level": "ambiguous",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.defaults()::pick#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.drawn(Thing)::thing.render#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/MoneyExt.kt::dev.kt.core.Thing.render()",
       "contract": "package::maven::dev.kt.core:core",
       "level": "inferred",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "uncertain",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.drawn(Thing)::thing.render#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.drawn(Thing)::thing.render#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.every()::pick#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Core.kt::dev.kt.core.pick(Int,Int)",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.every()::pick#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.every()::pick#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.labelled(Money)::money.label#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/MoneyExt.kt::dev.kt.core.Money.label()",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.labelled(Money)::money.label#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.labelled(Money)::money.label#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.shouted(String)::text.shout#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Core.kt::dev.kt.core.String.shout()",
       "contract": "package::maven::dev.kt.core:core",
       "level": "inferred",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "uncertain",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.shouted(String)::text.shout#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.shouted(String)::text.shout#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.varargs()::many#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Core.kt::dev.kt.core.many(vararg String)",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.varargs()::many#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.varargs()::many#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.viaClass()::Box.of#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Box.kt::dev.kt.core.Box.Companion.of(Int)",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.viaClass()::Box.of#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.viaClass()::Box.of#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.viaInstance(Box)::box.of#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Box.kt::dev.kt.core.Box.of(Int)",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.viaInstance(Box)::box.of#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Ext.kt::dev.shop.viaInstance(Box)::box.of#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.aliased()::Cash.of#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Money.kt::dev.kt.core.Money.Companion.of(Int)",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.aliased()::Cash.of#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.aliased()::Cash.of#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.hello()::greet#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Core.kt::dev.kt.core.greet(String)",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.hello()::greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.hello()::greet#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.hello()::greet#1",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Core.kt::dev.kt.core.greet(String,Int)",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.hello()::greet#1"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.hello()::greet#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.loosely()::loose#0",
       "provider": "example.com/kotlin/lib::core/loose/dev/kt/core/Loose.kt::dev.kt.core.loose()",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.loosely()::loose#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.loosely()::loose#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.loud(String)::name.shout#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Core.kt::dev.kt.core.String.shout()",
       "contract": "package::maven::dev.kt.core:core",
       "level": "inferred",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "uncertain",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.loud(String)::name.shout#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.loud(String)::name.shout#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::Money#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Money.kt::dev.kt.core.Money",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::Money#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::Money#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::Money.of#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Money.kt::dev.kt.core.Money.Companion.of(Int)",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::Money.of#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::Money.of#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::doubled.format#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Money.kt::dev.kt.core.Money.format()",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::doubled.format#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::doubled.format#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::order.plus#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Money.kt::dev.kt.core.Money.plus(Money)",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::order.plus#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::order.plus#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::order.total#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Money.kt::dev.kt.core.Money.total()",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::order.total#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.pay(Int)::order.total#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.reached()::extras#0",
       "provider": "example.com/kotlin/lib::core/src/test/kotlin/shared/dev/kt/core/Extras.kt::dev.kt.core.extras()",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.reached()::extras#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.reached()::extras#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.stamp()::Stamp.now#0",
       "provider": "example.com/kotlin/lib::util/src/main/kotlin/dev/kt/shared/Shared.kt::dev.kt.shared.Stamp.now()",
       "contract": "package::maven::dev.kt:util",
       "level": "ambiguous",
-      "reason": "package::maven::dev.kt:util 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt:util 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt:util",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.stamp()::Stamp.now#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.stamp()::stamped#0",
       "provider": "example.com/kotlin/lib::util/src/main/kotlin/dev/kt/shared/Shared.kt::dev.kt.shared.stamped()",
       "contract": "package::maven::dev.kt:util",
       "level": "ambiguous",
-      "reason": "package::maven::dev.kt:util 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt:util 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt:util",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/Shop.kt::dev.shop.stamp()::stamped#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/kotlin/app::src/main/kotlin/dev/shop/probes/Hidden.kt::dev.shop.probes.real()::greet#0",
       "provider": "example.com/kotlin/lib::core/src/main/kotlin/dev/kt/core/Core.kt::dev.kt.core.greet(String)",
       "contract": "package::maven::dev.kt.core:core",
       "level": "exact",
-      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package"
+      "reason": "package::maven::dev.kt.core:core 3.1 (local 3.1), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/probes/Hidden.kt::dev.shop.probes.real()::greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::dev.kt.core:core",
+          "at": "example.com/kotlin/app::src/main/kotlin/dev/shop/probes/Hidden.kt::dev.shop.probes.real()::greet#0"
+        }
+      ]
     }
   ],
   "processes": [

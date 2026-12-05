@@ -637,14 +637,30 @@
       "provider": "local/aws-sdk-batches::batches.go::writeTables::db.BatchWriteItem#0",
       "contract": "resource::dynamodb::customers",
       "level": "exact",
-      "reason": "resource::dynamodb::customers"
+      "reason": "resource::dynamodb::customers",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::dynamodb::customers",
+          "at": "local/aws-sdk-batches::JavaCollections.java::JavaCollections.read()"
+        }
+      ]
     },
     {
       "consumer": "local/aws-sdk-batches::JavaCollections.java::JavaCollections.read()",
       "provider": "local/aws-sdk-batches::batches.go::writeTables::db.BatchWriteItem#0",
       "contract": "resource::dynamodb::orders",
       "level": "exact",
-      "reason": "resource::dynamodb::orders"
+      "reason": "resource::dynamodb::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::dynamodb::orders",
+          "at": "local/aws-sdk-batches::JavaCollections.java::JavaCollections.read()"
+        }
+      ]
     }
   ]
 }

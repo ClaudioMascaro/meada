@@ -436,14 +436,30 @@
       "provider": "example.com/acme/app::code/queue.py::publish::queue.send_message#0",
       "contract": "channel::sqs::jobs",
       "level": "inferred",
-      "reason": "channel::sqs::jobs; workload:example.com/acme/app::compose.yaml::services.worker (root .), env:QUEUE_URL"
+      "reason": "channel::sqs::jobs; workload:example.com/acme/app::compose.yaml::services.worker (root .), env:QUEUE_URL",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::sqs::jobs",
+          "at": "example.com/acme/app::code/queue.py::publish::queue.send_message#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/app::code/queue.py::receive",
       "provider": "example.com/acme/app::code/send.ts::send::SendMessageCommand#0",
       "contract": "channel::sqs::jobs",
       "level": "inferred",
-      "reason": "channel::sqs::jobs; workload:example.com/acme/app::compose.yaml::services.worker (root .), env:QUEUE_URL"
+      "reason": "channel::sqs::jobs; workload:example.com/acme/app::compose.yaml::services.worker (root .), env:QUEUE_URL",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::sqs::jobs",
+          "at": "example.com/acme/app::code/send.ts::send::SendMessageCommand#0"
+        }
+      ]
     }
   ],
   "provisions": [

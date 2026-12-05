@@ -145,7 +145,6 @@ pub(super) fn messages(code: &Code, indexed: &Indexed) -> Vec<Message> {
                             call: at,
                             role: Side::Consumer(handler.clone()),
                             client: None,
-                            cap: None,
                             marks: Vec::new(),
                         })
                     },
@@ -256,7 +255,7 @@ pub(super) fn messages(code: &Code, indexed: &Indexed) -> Vec<Message> {
             ..
         } in code.expand(Expand::Call(path, n), &read)
         {
-            let (cap, marks) = super::message::configured(mark);
+            let marks: Vec<_> = mark.into_iter().collect();
             // ponytail: a handler passed through a wrapper's parameter is not followed.
             let handler = binding.and_then(|b| handlers.get(&b)).cloned();
             let handler = handler.unwrap_or_else(|| enclosing(code, site, at));
@@ -268,7 +267,6 @@ pub(super) fn messages(code: &Code, indexed: &Indexed) -> Vec<Message> {
                 call: at,
                 role: Side::Consumer(handler.clone()),
                 client: None,
-                cap,
                 marks: marks.clone(),
             }));
         }
@@ -325,7 +323,7 @@ fn producers(broker: &'static str, found: Found) -> Vec<Message> {
                  found: (names, environment, mark),
                  ..
              }| {
-                let (cap, marks) = super::message::configured(mark);
+                let marks: Vec<_> = mark.into_iter().collect();
                 names.into_iter().map(move |name| Message {
                     environment: environment.clone(),
                     broker,
@@ -334,7 +332,6 @@ fn producers(broker: &'static str, found: Found) -> Vec<Message> {
                     call: at,
                     role: Side::Producer,
                     client: None,
-                    cap,
                     marks: marks.clone(),
                 })
             },
@@ -552,7 +549,6 @@ fn sqs<'a>(
             call: expanded.site.1,
             role: role.clone(),
             client: None,
-            cap: None,
             marks: Vec::new(),
         })
     })
@@ -573,6 +569,11 @@ mod tests {
 
     fn configured(src: &str, configs: &[(&str, &[u8])]) -> Vec<String> {
         crate::channel::message::lines(configured_messages(src, configs))
+    }
+
+    /// The level a message's marks give where it is below `exact`: what its `app-config` mark says.
+    fn read_below_exact(marks: &[crate::contract::Reading]) -> Option<Level> {
+        meada_core::marks::level(marks).filter(|&l| l != Level::Exact)
     }
 
     fn configured_messages(src: &str, configs: &[(&str, &[u8])]) -> Vec<Message> {
@@ -615,7 +616,7 @@ mod tests {
         ];
         let found: Vec<(Option<String>, Option<Level>)> = (configured_messages(&src, &configs))
             .into_iter()
-            .map(|m| (m.name, m.cap))
+            .map(|m| (m.name, read_below_exact(&m.marks)))
             .collect();
         let named = |n: &str| Some(n.to_string());
         let inferred = Some(Level::Inferred);
@@ -640,7 +641,7 @@ mod tests {
     }
 
     #[test]
-    fn an_app_config_include_not_followed_caps_the_topic() {
+    fn an_app_config_include_not_followed_lowers_the_topic() {
         let src = "import { Kafka } from 'kafkajs';\nconst kafka = new Kafka({ brokers: [] });\n\
                    const producer = kafka.producer();\nexport async function f(config) { \
                    await producer.send({ topic: config.getString('t.one') }); }\n";
@@ -648,7 +649,7 @@ mod tests {
         let production: &[u8] = b"t:\n  $include: ./missing.yaml\n";
         let found = |configs: &[(&str, &[u8])]| -> Vec<(Option<String>, Option<Level>)> {
             (configured_messages(src, configs).into_iter())
-                .map(|m| (m.name, m.cap))
+                .map(|m| (m.name, read_below_exact(&m.marks)))
                 .collect()
         };
         let created = Some("orders.created".to_string());

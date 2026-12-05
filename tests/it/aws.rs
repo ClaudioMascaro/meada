@@ -272,6 +272,35 @@ fn aws_orphans_are_reported_per_kind_only_when_the_workspace_has_both_sides() {
 }
 
 #[test]
+fn a_topic_named_through_a_variable_leaves_its_subscription_link_inferred() {
+    let (infra, app) = routing_workspace("aws_subscription_overridable");
+    let routes = infra.join("routes/main.tf");
+    let source = std::fs::read_to_string(&routes).unwrap().replace(
+        "resource \"aws_sns_topic\" \"alerts\" { name = \"alerts\" }",
+        "variable \"topic\" { default = \"alerts\" }\nresource \"aws_sns_topic\" \"alerts\" { name = var.topic }",
+    );
+    std::fs::write(&routes, source).unwrap();
+    let text = Engine::open(&app).unwrap().export().unwrap();
+    let json: Value = serde_json::from_str(&text).unwrap();
+    let link = (json["links"].as_array().unwrap().iter())
+        .find(|l| l["consumer"].as_str().unwrap().ends_with("::sns_receive"))
+        .unwrap();
+    assert_eq!(link["level"], "inferred", "{link}");
+    assert!(
+        link["reason"].as_str().unwrap().contains("var.topic"),
+        "{link}"
+    );
+    let mut export = meada_core::export::parse(&text).unwrap();
+    export.commit = None;
+    export.dirty = None;
+    export.processes.clear();
+    assert_golden(
+        "aws-subscriptions.overridable.export.json",
+        &export.write().unwrap(),
+    );
+}
+
+#[test]
 fn subscription_edits_refresh_links_and_partial_queries_equal_the_full_export() {
     use meada::engine::{Direction, Start};
     let (infra, app) = routing_workspace("aws_refresh");

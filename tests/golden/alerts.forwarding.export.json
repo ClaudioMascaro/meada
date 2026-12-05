@@ -183,21 +183,45 @@
       "provider": "example.com/acme/forwarding::rules.yaml::groups[0].rules[0]",
       "contract": "alert::support::team-b",
       "level": "exact",
-      "reason": "alert::support::team-b; matchers \"support\"=\"team-b\"; receiver: incidents"
+      "reason": "alert::support::team-b; matchers \"support\"=\"team-b\"; receiver: incidents",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "equal",
+          "detail": "\"support\"=\"team-b\"",
+          "at": "alertmanager.yaml#route.routes[0]"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/forwarding::main.tf::opsgenie_team_routing_rule.transformed",
       "provider": "example.com/acme/forwarding::rules.yaml::groups[0].rules[0]",
       "contract": "alert::target::team-c",
       "level": "exact",
-      "reason": "alert::target::team-c; matchers \"tags\"=\"target:team-c\"; receiver: team-c-id; forwarding: Alertmanager example.com/acme/forwarding::alertmanager.yaml::route.routes[0]; receiver: incidents; tags"
+      "reason": "alert::target::team-c; matchers \"tags\"=\"target:team-c\"; receiver: team-c-id; forwarding: Alertmanager example.com/acme/forwarding::alertmanager.yaml::route.routes[0]; receiver: incidents; tags",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "equal",
+          "detail": "\"tags\"=\"target:team-c\"",
+          "at": "main.tf#opsgenie_team_routing_rule.transformed"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/forwarding::main.tf::pagerduty_event_orchestration_service.checkout.set[0].rule[0]",
       "provider": "example.com/acme/forwarding::rules.yaml::groups[0].rules[0]",
       "contract": "alert::support::team-b",
       "level": "exact",
-      "reason": "alert::support::team-b; matchers \"event.custom_details.support\"=\"team-b\"; receiver: checkout-id; forwarding: Alertmanager example.com/acme/forwarding::alertmanager.yaml::route.routes[0]; receiver: incidents; details -> event.custom_details"
+      "reason": "alert::support::team-b; matchers \"event.custom_details.support\"=\"team-b\"; receiver: checkout-id; forwarding: Alertmanager example.com/acme/forwarding::alertmanager.yaml::route.routes[0]; receiver: incidents; details -> event.custom_details",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "equal",
+          "detail": "\"event.custom_details.support\"=\"team-b\"",
+          "at": "main.tf#pagerduty_event_orchestration_service.checkout.set[0].rule[0]"
+        }
+      ]
     }
   ]
 }

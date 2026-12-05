@@ -2763,175 +2763,525 @@
       "provider": "example.com/acme/vets-api::app/api/vets/route.ts::GET",
       "contract": "http::GET::/api/vets",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/block.ts::vets::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/vets",
+          "at": "example.com/acme/vets-web::src/block.ts::vets::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/env.ts::owners::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/owners/route.ts::GET",
       "contract": "http::GET::/api/owners",
       "level": "inferred",
-      "reason": "base URL from API_URL, no peer's base_url_env; the only repository serving it is example.com/acme/vets-api"
+      "reason": "base URL from API_URL, no peer's base_url_env; the only repository serving it is example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/api/owners",
+          "at": "example.com/acme/vets-web::src/env.ts::owners::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/owners",
+          "at": "example.com/acme/vets-web::src/env.ts::owners::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/env.ts::vets::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/vets/route.ts::GET",
       "contract": "http::GET::/api/vets",
       "level": "inferred",
-      "reason": "base URL from API_URL, no peer's base_url_env; the only repository serving it is example.com/acme/vets-api"
+      "reason": "base URL from API_URL, no peer's base_url_env; the only repository serving it is example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/api/vets",
+          "at": "example.com/acme/vets-web::src/env.ts::vets::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/vets",
+          "at": "example.com/acme/vets-web::src/env.ts::vets::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/join.ts::absolute::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/vets/route.ts::GET",
       "contract": "http::GET::/api/vets",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/join.ts::absolute::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/vets",
+          "at": "example.com/acme/vets-web::src/join.ts::absolute::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/join.ts::absolutePath::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/vets/route.ts::GET",
       "contract": "http::GET::/api/vets",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/join.ts::absolutePath::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/vets",
+          "at": "example.com/acme/vets-web::src/join.ts::absolutePath::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/join.ts::envAbsolutePath::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/vets/route.ts::GET",
       "contract": "http::GET::/api/vets",
       "level": "inferred",
-      "reason": "base URL from API_URL, no peer's base_url_env; the only repository serving it is example.com/acme/vets-api"
+      "reason": "base URL from API_URL, no peer's base_url_env; the only repository serving it is example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/api/vets",
+          "at": "example.com/acme/vets-web::src/join.ts::envAbsolutePath::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/vets",
+          "at": "example.com/acme/vets-web::src/join.ts::envAbsolutePath::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/join.ts::holeAbsolutePath::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/vets/route.ts::GET",
       "contract": "http::GET::/api/vets",
       "level": "inferred",
-      "reason": "host unresolved; the only repository serving it is example.com/acme/vets-api"
+      "reason": "host unresolved; the only repository serving it is example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/api/vets",
+          "at": "example.com/acme/vets-web::src/join.ts::holeAbsolutePath::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/vets",
+          "at": "example.com/acme/vets-web::src/join.ts::holeAbsolutePath::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/join.ts::holeBareAbsolutePath::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/owners/route.ts::GET",
       "contract": "http::GET::/api/owners",
       "level": "inferred",
-      "reason": "host unresolved; the only repository serving it is example.com/acme/vets-api"
+      "reason": "host unresolved; the only repository serving it is example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/api/owners",
+          "at": "example.com/acme/vets-web::src/join.ts::holeBareAbsolutePath::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/owners",
+          "at": "example.com/acme/vets-web::src/join.ts::holeBareAbsolutePath::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/join.ts::networkPath::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/owners/route.ts::GET",
       "contract": "http::GET::/api/owners",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/join.ts::networkPath::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/owners",
+          "at": "example.com/acme/vets-web::src/join.ts::networkPath::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/join.ts::relativeUnderSlash::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/owners/route.ts::GET",
       "contract": "http::GET::/api/owners",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/join.ts::relativeUnderSlash::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/owners",
+          "at": "example.com/acme/vets-web::src/join.ts::relativeUnderSlash::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/join.ts::relativeWithoutSlash::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/vets/route.ts::GET",
       "contract": "http::GET::/api/vets",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/join.ts::relativeWithoutSlash::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/vets",
+          "at": "example.com/acme/vets-web::src/join.ts::relativeWithoutSlash::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/join.ts::throughConstant::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/owners/route.ts::GET",
       "contract": "http::GET::/api/owners",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/join.ts::throughConstant::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/owners",
+          "at": "example.com/acme/vets-web::src/join.ts::throughConstant::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/join.ts::wrapped::from#0",
       "provider": "example.com/acme/vets-api::app/api/vets/route.ts::GET",
       "contract": "http::GET::/api/vets",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/join.ts::wrapped::from#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/vets",
+          "at": "example.com/acme/vets-web::src/join.ts::wrapped::from#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/join.ts::wrapped::get#0",
       "provider": "example.com/acme/vets-api::app/api/owners/route.ts::GET",
       "contract": "http::GET::/api/owners",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/join.ts::wrapped::get#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/owners",
+          "at": "example.com/acme/vets-web::src/join.ts::wrapped::get#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/local.ts::vets::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/vets/route.ts::GET",
       "contract": "http::GET::/api/vets",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/local.ts::vets::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/vets",
+          "at": "example.com/acme/vets-web::src/local.ts::vets::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/pages.ts::owners::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/owners/route.ts::GET",
       "contract": "http::GET::/api/owners",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/pages.ts::owners::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/owners",
+          "at": "example.com/acme/vets-web::src/pages.ts::owners::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/pages.ts::ownersAgain::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/owners/route.ts::GET",
       "contract": "http::GET::/api/owners",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/pages.ts::ownersAgain::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/owners",
+          "at": "example.com/acme/vets-web::src/pages.ts::ownersAgain::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/pages.ts::vets::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/vets/route.ts::GET",
       "contract": "http::GET::/api/vets",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/pages.ts::vets::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/vets",
+          "at": "example.com/acme/vets-web::src/pages.ts::vets::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/plain.js::vets::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/vets/route.ts::GET",
       "contract": "http::GET::/api/vets",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/plain.js::vets::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/vets",
+          "at": "example.com/acme/vets-web::src/plain.js::vets::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/whatwg.ts::owners::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/owners/route.ts::GET",
       "contract": "http::GET::/api/owners",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/whatwg.ts::owners::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/owners",
+          "at": "example.com/acme/vets-web::src/whatwg.ts::owners::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/whatwg.ts::ownersInTemplate::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/owners/route.ts::GET",
       "contract": "http::GET::/api/owners",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/whatwg.ts::ownersInTemplate::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/owners",
+          "at": "example.com/acme/vets-web::src/whatwg.ts::ownersInTemplate::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/whatwg.ts::ownersThroughWrapper::get#0",
       "provider": "example.com/acme/vets-api::app/api/owners/route.ts::GET",
       "contract": "http::GET::/api/owners",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/whatwg.ts::ownersThroughWrapper::get#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/owners",
+          "at": "example.com/acme/vets-web::src/whatwg.ts::ownersThroughWrapper::get#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/whatwg.ts::vets::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/vets/route.ts::GET",
       "contract": "http::GET::/api/vets",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/whatwg.ts::vets::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/vets",
+          "at": "example.com/acme/vets-web::src/whatwg.ts::vets::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/whatwg.ts::vetsAsString::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/vets/route.ts::GET",
       "contract": "http::GET::/api/vets",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/whatwg.ts::vetsAsString::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/vets",
+          "at": "example.com/acme/vets-web::src/whatwg.ts::vetsAsString::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/vets-web::src/whatwg.ts::vetsQuery::fetch#0",
       "provider": "example.com/acme/vets-api::app/api/vets/route.ts::GET",
       "contract": "http::GET::/api/vets",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/vets-api"
+      "reason": "host api.example.com is served by example.com/acme/vets-api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/vets-web::src/whatwg.ts::vetsQuery::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/vets",
+          "at": "example.com/acme/vets-web::src/whatwg.ts::vetsQuery::fetch#0"
+        }
+      ]
     }
   ],
   "open_items": [

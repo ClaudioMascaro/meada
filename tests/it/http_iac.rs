@@ -84,6 +84,53 @@ fn links(client: &std::path::Path) -> Vec<serde_json::Value> {
 }
 
 #[test]
+fn a_second_ingress_to_no_service_leaves_the_route_through_the_first_ambiguous() {
+    let (client, deploy, _) = workspace("http_iac_second_ingress");
+    let path = deploy.join("workloads.yaml");
+    let legacy = "---\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata: {name: legacy, namespace: shop}\nspec:\n  rules:\n    - host: shop.example.com\n      http:\n        paths:\n          - path: /store\n            pathType: Prefix\n            backend:\n              service: {name: absent, port: {number: 8080}}\n";
+    let original = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(&path, original + legacy).unwrap();
+    let exported = Engine::open(&client).unwrap().export().unwrap();
+    let data: serde_json::Value = serde_json::from_str(&exported).unwrap();
+    let public: Vec<_> = (data["links"].as_array().unwrap().iter())
+        .filter(|l| l["consumer"].as_str().unwrap().contains("::publicOrders::"))
+        .collect();
+    assert_eq!(public.len(), 1, "{public:?}");
+    assert_eq!(public[0]["level"], "ambiguous", "{public:?}");
+    assert_eq!(public[0]["contract"], "http::GET::/store/orders");
+    assert_golden("http-iac.second-ingress.export.json", &exported);
+}
+
+#[test]
+fn a_workload_base_no_service_names_links_by_host_and_says_the_workload_completed_it() {
+    let (client, deploy, _) = workspace("http_iac_completed_base");
+    let path = deploy.join("workloads.yaml");
+    let source = std::fs::read_to_string(&path).unwrap().replace(
+        "value: 'http://orders:8080'",
+        "value: 'https://orders.example.com'",
+    );
+    std::fs::write(&path, source).unwrap();
+    let exported = Engine::open(&client).unwrap().export().unwrap();
+    let data: serde_json::Value = serde_json::from_str(&exported).unwrap();
+    let workload: Vec<_> = (data["links"].as_array().unwrap().iter())
+        .filter(|l| {
+            l["consumer"]
+                .as_str()
+                .unwrap()
+                .contains("::workloadOrders::")
+        })
+        .collect();
+    assert_eq!(workload.len(), 1, "{workload:?}");
+    assert_eq!(workload[0]["level"], "inferred", "{workload:?}");
+    assert!(
+        (workload[0]["reason"].as_str().unwrap())
+            .starts_with("host orders.example.com is served by"),
+        "{workload:?}"
+    );
+    assert_golden("http-iac.completed-base.export.json", &exported);
+}
+
+#[test]
 fn ingress_rewrites_unknown_backends_and_longer_unread_mounts_do_not_guess() {
     let (client, deploy, _) = workspace("http_iac_unread");
     let path = deploy.join("workloads.yaml");

@@ -524,63 +524,189 @@
       "provider": "example.com/acme/api::app/api/users/route.ts::GET",
       "contract": "http::GET::/api/users",
       "level": "inferred",
-      "reason": "host unresolved; the only repository serving it is example.com/acme/api"
+      "reason": "host unresolved; the only repository serving it is example.com/acme/api",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/api/users",
+          "at": "example.com/acme/web::src/unlinked.ts::local::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/users",
+          "at": "example.com/acme/web::src/unlinked.ts::local::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/web::src/unlinked.ts::other::fetch#0",
       "provider": "example.com/acme/api::app/api/users/route.ts::GET",
       "contract": "http::GET::/api/users",
       "level": "inferred",
-      "reason": "base URL from OTHER_URL, no peer's base_url_env; the only repository serving it is example.com/acme/api"
+      "reason": "base URL from OTHER_URL, no peer's base_url_env; the only repository serving it is example.com/acme/api",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/api/users",
+          "at": "example.com/acme/web::src/unlinked.ts::other::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/users",
+          "at": "example.com/acme/web::src/unlinked.ts::other::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/web::src/users.ts::createUser::fetch#0",
       "provider": "example.com/acme/api::app/api/users/route.ts::POST",
       "contract": "http::POST::/api/users",
       "level": "inferred",
-      "reason": "base URL from NEXT_PUBLIC_API_URL, a base_url_env of peer example.com/acme/api"
+      "reason": "base URL from NEXT_PUBLIC_API_URL, a base_url_env of peer example.com/acme/api",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/api/users",
+          "at": "example.com/acme/web::src/users.ts::createUser::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "NEXT_PUBLIC_API_URL",
+          "at": "example.com/acme/web::src/users.ts::createUser::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/web::src/users.ts::getUser::fetch#0",
       "provider": "example.com/acme/api::app/api/users/[id]/route.ts::GET",
       "contract": "http::GET::/api/users/{}",
       "level": "inferred",
-      "reason": "base URL from API_URL, a base_url_env of peer example.com/acme/api"
+      "reason": "base URL from API_URL, a base_url_env of peer example.com/acme/api",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/users/{}",
+          "at": "example.com/acme/web::src/users.ts::getUser::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "API_URL",
+          "at": "example.com/acme/web::src/users.ts::getUser::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/web::src/users.ts::health::fetch#0",
       "provider": "example.com/acme/api::app/api/health/route.js",
       "contract": "http::GET::/api/health",
       "level": "inferred",
-      "reason": "base URL from API_URL, a base_url_env of peer example.com/acme/api"
+      "reason": "base URL from API_URL, a base_url_env of peer example.com/acme/api",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/health",
+          "at": "example.com/acme/web::src/users.ts::health::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "API_URL",
+          "at": "example.com/acme/web::src/users.ts::health::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/web::src/users.ts::health::fetch#1",
       "provider": "example.com/acme/api::app/api/health/route.js",
       "contract": "http::GET::/api/health",
       "level": "inferred",
-      "reason": "base URL from API_URL, a base_url_env of peer example.com/acme/api"
+      "reason": "base URL from API_URL, a base_url_env of peer example.com/acme/api",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/health",
+          "at": "example.com/acme/web::src/users.ts::health::fetch#1"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "API_URL",
+          "at": "example.com/acme/web::src/users.ts::health::fetch#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/web::src/users.ts::listUsers::fetch#0",
       "provider": "example.com/acme/api::app/api/users/route.ts::GET",
       "contract": "http::GET::/api/users",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/api"
+      "reason": "host api.example.com is served by example.com/acme/api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/web::src/users.ts::listUsers::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/users",
+          "at": "example.com/acme/web::src/users.ts::listUsers::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/web::src/users.ts::removeUser::fetch#0",
       "provider": "example.com/acme/api::app/api/users/[id]/route.ts::DELETE",
       "contract": "http::DELETE::/api/users/{}",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/acme/api"
+      "reason": "host api.example.com is served by example.com/acme/api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/acme/web::src/users.ts::removeUser::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::DELETE::/api/users/{}",
+          "at": "example.com/acme/web::src/users.ts::removeUser::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/web::src/users.ts::report::fetch#0",
       "provider": "example.com/acme/api::app/(admin)/api/reports/[...slug]/route.ts::GET",
       "contract": "http::GET::/api/reports/{}",
       "level": "inferred",
-      "reason": "base URL from API_URL, a base_url_env of peer example.com/acme/api"
+      "reason": "base URL from API_URL, a base_url_env of peer example.com/acme/api",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/reports/{}",
+          "at": "example.com/acme/web::src/users.ts::report::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "API_URL",
+          "at": "example.com/acme/web::src/users.ts::report::fetch#0"
+        }
+      ]
     }
   ],
   "open_items": [

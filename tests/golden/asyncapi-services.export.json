@@ -519,42 +519,90 @@
       "provider": "example.com/asyncapi/services::src/kafka.ts::requestPayment::producer.send#0",
       "contract": "channel::kafka::payments.requested",
       "level": "exact",
-      "reason": "channel::kafka::payments.requested"
+      "reason": "channel::kafka::payments.requested",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::payments.requested",
+          "at": "example.com/asyncapi/services::src/kafka.ts::requestPayment::producer.send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/asyncapi/events::billing.asyncapi.yaml::amqp receive shipments.requested",
       "provider": "example.com/asyncapi/services::src/queues.ts::ship::channel.sendToQueue#0",
       "contract": "channel::amqp::shipments.requested",
       "level": "exact",
-      "reason": "channel::amqp::shipments.requested"
+      "reason": "channel::amqp::shipments.requested",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::amqp::shipments.requested",
+          "at": "example.com/asyncapi/services::src/queues.ts::ship::channel.sendToQueue#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/asyncapi/events::src/emit.ts::onCancellation",
       "provider": "example.com/asyncapi/services::src/queues.ts::cancel::channel.sendToQueue#0",
       "contract": "channel::amqp::shipments.cancelled",
       "level": "exact",
-      "reason": "channel::amqp::shipments.cancelled"
+      "reason": "channel::amqp::shipments.cancelled",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::amqp::shipments.cancelled",
+          "at": "example.com/asyncapi/services::src/queues.ts::cancel::channel.sendToQueue#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/asyncapi/services::src/kafka.ts::onOrder",
       "provider": "example.com/asyncapi/events::asyncapi.yaml::kafka send orders.created",
       "contract": "channel::kafka::orders.created",
       "level": "exact",
-      "reason": "channel::kafka::orders.created"
+      "reason": "channel::kafka::orders.created",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders.created",
+          "at": "example.com/asyncapi/events::asyncapi.yaml::kafka send orders.created"
+        }
+      ]
     },
     {
       "consumer": "example.com/asyncapi/services::src/kafka.ts::onOrder",
       "provider": "example.com/asyncapi/events::src/emit.ts::announceUpdate::producer.send#0",
       "contract": "channel::kafka::orders.updated",
       "level": "exact",
-      "reason": "channel::kafka::orders.updated"
+      "reason": "channel::kafka::orders.updated",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders.updated",
+          "at": "example.com/asyncapi/events::src/emit.ts::announceUpdate::producer.send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/asyncapi/services::src/queues.ts::onInvoice",
       "provider": "example.com/asyncapi/events::billing.asyncapi.yaml::amqp send invoices.issued",
       "contract": "channel::amqp::invoices.issued",
       "level": "exact",
-      "reason": "channel::amqp::invoices.issued"
+      "reason": "channel::amqp::invoices.issued",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::amqp::invoices.issued",
+          "at": "example.com/asyncapi/events::billing.asyncapi.yaml::amqp send invoices.issued"
+        }
+      ]
     }
   ]
 }

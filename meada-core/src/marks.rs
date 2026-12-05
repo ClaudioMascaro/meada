@@ -191,6 +191,11 @@ pub fn link_level(own: &[Reading], ends: Ends) -> Level {
         .unwrap_or(Level::Exact)
 }
 
+/// The pairs of `marks` this list knows, in their order.
+pub fn pairs(marks: &[Reading]) -> impl Iterator<Item = Pair> + '_ {
+    (marks.iter()).filter_map(|m| Pair::of(&m.origin, &m.variant))
+}
+
 /// Sorts `marks` in the order they are written and keeps each equal mark once.
 pub fn settle(marks: &mut Vec<Reading>) {
     marks.sort();
@@ -301,6 +306,39 @@ mod tests {
         };
         assert_eq!(link_level(&own, ends), Level::Exact);
         assert_eq!(link_level(&[], ends), Level::Exact);
+    }
+
+    fn link(marks: Vec<Reading>, ends: Ends) -> crate::export::Link {
+        crate::export::Link::read("c".into(), "p".into(), "k".into(), marks, ends, "r".into())
+    }
+
+    #[test]
+    fn add_never_strengthens_a_link() {
+        let consumer = Some(Level::Inferred);
+        let ends = Ends {
+            consumer,
+            ..Ends::default()
+        };
+        let mut held = link(vec![Pair::HostLiteral.read("h", "c")], ends);
+        assert_eq!(held.level, Level::Inferred);
+        held.add(Pair::NameEqual.read("k", "c"));
+        assert_eq!(
+            held.level,
+            Level::Inferred,
+            "an exact mark does not lift an end's bound"
+        );
+        let mut lowered = link(vec![Pair::HostLiteral.read("h", "c")], Ends::default());
+        lowered.add(Pair::WorkloadEnvCompleted.read("BASE", "c"));
+        assert_eq!(lowered.level, Level::Inferred);
+        assert_eq!(lowered.marks.len(), 2);
+    }
+
+    #[test]
+    fn a_contested_link_stays_ambiguous_after_add() {
+        let mut contested = link(vec![Pair::HostLiteral.read("h", "c")], Ends::default());
+        contested.contest();
+        contested.add(Pair::NameEqual.read("k", "c"));
+        assert_eq!(contested.level, Level::Ambiguous);
     }
 
     #[test]

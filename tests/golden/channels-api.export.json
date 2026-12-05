@@ -969,56 +969,120 @@
       "provider": "example.com/channels/api::src/orders.ts::audit::producer.send#0",
       "contract": "channel::kafka::audit.log",
       "level": "exact",
-      "reason": "channel::kafka::audit.log"
+      "reason": "channel::kafka::audit.log",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::audit.log",
+          "at": "example.com/channels/api::src/orders.ts::audit::producer.send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/channels/billing::src/listen.ts::listen.kafka orders.created billing.invoices",
       "provider": "example.com/channels/api::src/orders.ts::createOrder::producer.send#0",
       "contract": "channel::kafka::orders.created",
       "level": "exact",
-      "reason": "channel::kafka::orders.created"
+      "reason": "channel::kafka::orders.created",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders.created",
+          "at": "example.com/channels/api::src/orders.ts::createOrder::producer.send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/channels/billing::src/listen.ts::listen.kafka orders.created billing.invoices",
       "provider": "example.com/channels/api::src/orders.ts::invoice::producer.send#0",
       "contract": "channel::kafka::billing.invoices",
       "level": "exact",
-      "reason": "channel::kafka::billing.invoices"
+      "reason": "channel::kafka::billing.invoices",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::billing.invoices",
+          "at": "example.com/channels/api::src/orders.ts::invoice::producer.send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/channels/worker::src/consumer.ts::handleOrder",
       "provider": "example.com/channels/api::src/orders.ts::createOrder::producer.send#0",
       "contract": "channel::kafka::orders.created",
       "level": "exact",
-      "reason": "channel::kafka::orders.created"
+      "reason": "channel::kafka::orders.created",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders.created",
+          "at": "example.com/channels/api::src/orders.ts::createOrder::producer.send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/channels/worker::src/queues.ts::onAudit",
       "provider": "example.com/channels/api::src/amqp.ts::announce::channel.publish#0",
       "contract": "channel::amqp::audit",
       "level": "exact",
-      "reason": "channel::amqp::audit binding events order.created"
+      "reason": "channel::amqp::audit binding events order.created",
+      "marks": [
+        {
+          "origin": "amqp-binding",
+          "variant": "equal",
+          "detail": "events order.created",
+          "at": "example.com/channels/worker::src/queues.ts::bind::channel.bindQueue#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/channels/worker::src/queues.ts::onJob",
       "provider": "example.com/channels/api::src/amqp.ts::dispatch::channel.publish#0",
       "contract": "channel::amqp::jobs",
       "level": "exact",
-      "reason": "channel::amqp::jobs"
+      "reason": "channel::amqp::jobs",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::amqp::jobs",
+          "at": "example.com/channels/api::src/amqp.ts::dispatch::channel.publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/channels/worker::src/queues.ts::onOrder",
       "provider": "example.com/channels/api::src/amqp.ts::queueOrder::channel.sendToQueue#0",
       "contract": "channel::amqp::orders",
       "level": "exact",
-      "reason": "channel::amqp::orders"
+      "reason": "channel::amqp::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::amqp::orders",
+          "at": "example.com/channels/api::src/amqp.ts::queueOrder::channel.sendToQueue#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/channels/worker::src/queues.ts::onShipment",
       "provider": "example.com/channels/api::src/amqp.ts::announce::channel.publish#1",
       "contract": "channel::amqp::shipments",
       "level": "inferred",
-      "reason": "channel::amqp::shipments binding events *.shipped"
+      "reason": "channel::amqp::shipments binding events *.shipped",
+      "marks": [
+        {
+          "origin": "amqp-binding",
+          "variant": "pattern",
+          "detail": "events *.shipped",
+          "at": "example.com/channels/worker::src/queues.ts::bind::channel.bindQueue#1"
+        }
+      ]
     }
   ]
 }

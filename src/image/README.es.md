@@ -10,11 +10,13 @@ Con `[[helm_env]]`, el lector extrae las entradas escalares de la clave declarad
 
 ## Invariantes
 
+Un enlazador no asigna nivel, y un lado no tiene techo: el nivel de cada lado y de cada vínculo sale de sus marcas, calculado en `meada_core::marks`. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
+
 Cuando no puede determinar las entradas del Dockerfile, el lector puede atribuir el contexto entero como evidencia inferida. Las rutas de código verificadas permanecen dentro del repositorio. `[dockerfile.rs:executions]` `[code.rs:checked]`
 
 Solo el paquete propietario del chart recibe ese entorno para resolver canales. Si todos los entornos de los charts que definen la variable coinciden en el literal, la evidencia puede alcanzar `declared`. Un valor ausente en uno de esos entornos o valores distintos limitan los resultados a `inferred`. `[environment.rs:entries]` `[environment.rs:values]` `[environment.rs:resolve]`
 
-Cada proveedor y cada ejecutor de imagen registran la marca de su par. Un lado nombrado por el entorno de una carga recibe una sola marca `workload-env` en lugar de sus marcas de valor. Su variante sigue el nivel que limita el lado, y cuando varias fuentes dan el mismo nombre, ese límite es el de la fuente más fuerte. `[environment.rs:environment_marks]` `[environment.rs:resolve]`
+Cada proveedor y cada ejecutor de imagen registran la marca de su par. Un lado nombrado por el entorno de una carga recibe una sola marca `workload-env` en lugar de sus marcas de valor. Su variante sigue el nivel que las fuentes dan al lado, y cuando varias fuentes dan el mismo nombre, ese nivel es el de la fuente más fuerte. `[environment.rs:environment_marks]` `[environment.rs:resolve]`
 
 ## Efectos secundarios
 

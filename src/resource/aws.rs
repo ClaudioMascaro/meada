@@ -397,7 +397,6 @@ impl Operation {
             fragments: Vec::new(),
             shape: None,
             lead: None,
-            cap: None,
             client: None,
             marks: Vec::new(),
             registered: None,

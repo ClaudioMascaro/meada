@@ -134,7 +134,7 @@ O export de um repositório é JSON indentado e terminado por uma quebra de linh
 | `dependencies` | `manifest`, `field`, `name`, `alias`, `range`. |
 | `imports` | `site`, `specifier`, `name`, `level`, `how`, `target`. |
 | `communities` | `name`, `members`. |
-| `links` | `consumer`, `provider`, `contract`, `level`, `reason`, `by`, `p`, `drift` (`missing`, `unchecked`). |
+| `links` | `consumer`, `provider`, `contract`, `level`, `reason`, `marks`, `by`, `p`, `drift` (`missing`, `unchecked`). |
 | `processes` | `entry_point`, `kind` (`route`, `export`, `channel` ou `program`), `label`, `steps`. |
 | `open_items` | Os itens abertos do repositório: `call`, `kind` (`ambiguous-link` ou `dynamic-url`), `candidates` (targets completos, únicos e ordenados), e `limit` quando presente. |
 | `stale_decisions` | As decisões que não se aplicam: `call`, `target`, `cause` e `expected_kind` para `wrong-kind`. |
@@ -159,7 +159,7 @@ antigo de causas precisa aceitar as novas.
 
 #### Marcas
 
-Cada provedor e cada consumidor trazem `marks`, a lista de como foram lidos, sempre escrita. Uma marca tem quatro textos:
+Cada provedor, consumidor e vínculo traz `marks`, a lista de como foi lido, sempre escrita. Uma marca tem quatro textos:
 
 | Campo | Conteúdo |
 | --- | --- |
@@ -231,6 +231,45 @@ Pares num consumidor. `sdk-call`, `resource-declaration`, `asyncapi-channel`, `a
 | `import-statement` | `literal` | `statement` | `exact` | Um import de um pacote que um manifesto declara. |
 | `alert-route` | `literal` | `statement` | `exact` | Uma rota de uma configuração de alertas. |
 | `ci-uses` | `literal` | `statement` | `exact` | Um `uses` de um workflow. |
+
+Pares num vínculo. Um vínculo traz a marca da forma pela qual os dois nomes casaram e, quando houver, a marca do seu alvo, do seu salto ou da sua escolha. Um vínculo que uma decisão salva escolheu para um item aberto traz só a marca `decision`; um vínculo de imagem cujo builder uma decisão escolheu guarda a marca da forma ao lado dela. O `level` de um vínculo é o mais fraco entre o nível que as suas marcas dão e os níveis das suas duas pontas; uma ponta que não é um registro (uma publicação, o símbolo que um salto alcança, um repositório) não impõe limite. Um vínculo fica `ambiguous`, sejam quais forem as suas marcas, quando restam dois ou mais candidatos, ou quando o único que resta veio de algo que o Meada não conseguiu resolver: uma coordenada Maven ou SwiftPM calculada, um import casado pelo nome de um símbolo porque a entrada do pacote não foi achada, um host para o qual uma segunda regra de Ingress ou um segundo Service não resolve para nada. Depois de lido, o nível de um vínculo só muda para baixo.
+
+| Origem | Variante | Fato | Nível | O que foi lido |
+| --- | --- | --- | --- | --- |
+| `host` | `literal` | `target` | `exact` | O host da URL da chamada é um que um repositório serve. |
+| `chart-pair` | `table` | `target` | `declared` | Um chart liga a variável de base da chamada ao repositório do provedor. |
+| `base-url` | `literal` | `target` | `declared` | Uma entrada `base_url` do `meada.toml` nomeia o diretório do provedor. |
+| `peer-env` | `literal` | `target` | `inferred` | O `base_url_env` de um par nomeia a variável da chamada. |
+| `match` | `path-only` | `target` | `inferred` | Só o método e o caminho casaram; nada nomeia o provedor. |
+| `kube-service` | `literal` | `target` | `inferred` | Alcançado por um Service do Kubernetes. |
+| `compose-service` | `literal` | `target` | `inferred` | Alcançado por um serviço do Compose. |
+| `ingress` | `literal` | `target` | `inferred` | Alcançado por um Ingress. |
+| `decision` | `person` | `target` | `decided` | Uma decisão salva de uma pessoa escolheu o provedor. |
+| `decision` | `model` | `target` | `decided` | Uma decisão salva de um modelo escolheu o provedor. |
+| `alertmanager-config` | `namespaced` | `target` | `inferred` | Uma rota de `AlertmanagerConfig`, que acrescenta um matcher de namespace. |
+| `name` | `equal` | `form` | `exact` | Os dois nomes são iguais. |
+| `name` | `wildcard` | `form` | `inferred` | Um nome de canal com curinga casou com o outro. |
+| `name` | `pattern` | `form` | `exact` | Um nome de imagem casou com um padrão; a dúvida fica na ponta que escreveu o curinga. |
+| `serve-gateway` | `literal` | `form` | `inferred` | Por um prefixo de gateway que o `serve` do `meada.toml` declara. |
+| `openapi-server` | `literal` | `form` | `inferred` | Por um caminho base dos `servers` de um documento OpenAPI. |
+| `ingress-path` | `literal` | `form` | `inferred` | Pelo prefixo de caminho de um Ingress. |
+| `amqp-binding` | `equal` | `form` | `exact` | Uma chave de binding AMQP igual à chave de roteamento. |
+| `amqp-binding` | `pattern` | `form` | `inferred` | Um padrão de binding AMQP casou com a chave de roteamento. |
+| `subscription` | `literal` | `form` | `exact` | Uma assinatura do tópico, lida inteira. |
+| `subscription` | `filtered` | `form` | `inferred` | A assinatura tem um filtro. |
+| `subscription` | `overridable` | `form` | `inferred` | A assinatura vem por um valor que pode ser sobrescrito. |
+| `alert-matcher` | `equal` | `form` | `exact` | Um matcher de igualdade de uma rota de alerta. |
+| `alert-matcher` | `other` | `form` | `inferred` | Qualquer outro matcher: uma expressão regular, um prefixo, um sufixo ou um trecho. |
+| `dependency` | `pattern` | `form` | `inferred` | O nome da dependência é um padrão. |
+| `dependency` | `unsourced` | `form` | `inferred` | A dependência nomeia um pacote do próprio repositório, sem uma fonte que o diga. |
+| `dependency` | `by-name` | `form` | `inferred` | Um script instala o pacote pelo nome. |
+| `import` | `resolved` | `hop` | `exact` | O import alcança um símbolo do pacote. |
+| `import` | `uncertain` | `hop` | `inferred` | O import foi resolvido por uma regra que pode errar. |
+| `console-script` | `by-package` | `hop` | `exact` | Um programa que o próprio pacote declara. |
+| `console-script` | `installed` | `hop` | `exact` | O único pacote que o declara e foi instalado antes no job de CI. |
+| `console-script` | `not-installed` | `hop` | `inferred` | Um pacote declara o programa, e nada o instalou. |
+| `workload-env` | `completed` | `value` | `inferred` | O ambiente de uma carga completou o host da URL. |
+| `runner-names` | `several` | `choice` | `inferred` | O padrão de um builder vale por vários nomes literais de executores. |
 
 Todo par desta lista conta como candidato.
 

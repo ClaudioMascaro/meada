@@ -719,259 +719,663 @@
       "provider": "example.com/pkg/shared::kit/package.json",
       "contract": "package::npm::@example/kit",
       "level": "exact",
-      "reason": "package::npm::@example/kit 2.x (local 2.1.0)"
+      "reason": "package::npm::@example/kit 2.x (local 2.1.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/kit",
+          "at": "example.com/pkg/api::package.json::dependencies::@example/kit"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/api::package.json::dependencies::@example/shared",
       "provider": "example.com/pkg/shared::package.json",
       "contract": "package::npm::@example/shared",
       "level": "exact",
-      "reason": "package::npm::@example/shared 1.1.0 (local 1.2.0), range mismatch"
+      "reason": "package::npm::@example/shared 1.1.0 (local 1.2.0), range mismatch",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/shared",
+          "at": "example.com/pkg/api::package.json::dependencies::@example/shared"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/api::package.json::optionalDependencies::@example/shared",
       "provider": "example.com/pkg/shared::package.json",
       "contract": "package::npm::@example/shared",
       "level": "exact",
-      "reason": "package::npm::@example/shared none (local 1.2.0), range unchecked"
+      "reason": "package::npm::@example/shared none (local 1.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/shared",
+          "at": "example.com/pkg/api::package.json::optionalDependencies::@example/shared"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/api::package.json::peerDependencies::@example/shared",
       "provider": "example.com/pkg/shared::package.json",
       "contract": "package::npm::@example/shared",
       "level": "exact",
-      "reason": "package::npm::@example/shared >=1.0.0 (local 1.2.0)"
+      "reason": "package::npm::@example/shared >=1.0.0 (local 1.2.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/shared",
+          "at": "example.com/pkg/api::package.json::peerDependencies::@example/shared"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/api::src/label.js::label::normalize#0",
       "provider": "example.com/pkg/shared::src/text.ts::normalize",
       "contract": "package::npm::@example/shared",
       "level": "inferred",
-      "reason": "package::npm::@example/shared 1.1.0 (local 1.2.0), range mismatch; import outDir"
+      "reason": "package::npm::@example/shared 1.1.0 (local 1.2.0), range mismatch; import outDir",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "uncertain",
+          "detail": "import outDir",
+          "at": "example.com/pkg/api::src/label.js::label::normalize#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/shared",
+          "at": "example.com/pkg/api::src/label.js::label::normalize#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/api::src/report.js::report::greet#0",
       "provider": "example.com/pkg/shared::kit/src/greet.ts::greet",
       "contract": "package::npm::@example/kit",
       "level": "exact",
-      "reason": "package::npm::@example/kit 2.x (local 2.1.0); import exports"
+      "reason": "package::npm::@example/kit 2.x (local 2.1.0); import exports",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import exports",
+          "at": "example.com/pkg/api::src/report.js::report::greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/kit",
+          "at": "example.com/pkg/api::src/report.js::report::greet#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::e2e/package.json::devDependencies::@example/kit",
       "provider": "example.com/pkg/shared::kit/package.json",
       "contract": "package::npm::@example/kit",
       "level": "exact",
-      "reason": "package::npm::@example/kit ^2.1.0 (local 2.1.0)"
+      "reason": "package::npm::@example/kit ^2.1.0 (local 2.1.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/kit",
+          "at": "example.com/pkg/web::e2e/package.json::devDependencies::@example/kit"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::e2e/smoke.ts::smoke::greet#0",
       "provider": "example.com/pkg/shared::kit/src/greet.ts::greet",
       "contract": "package::npm::@example/kit",
       "level": "exact",
-      "reason": "package::npm::@example/kit ^2.1.0 (local 2.1.0); import exports"
+      "reason": "package::npm::@example/kit ^2.1.0 (local 2.1.0); import exports",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import exports",
+          "at": "example.com/pkg/web::e2e/smoke.ts::smoke::greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/kit",
+          "at": "example.com/pkg/web::e2e/smoke.ts::smoke::greet#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::package.json::dependencies::@example/bare",
       "provider": "example.com/pkg/shared::bare/package.json",
       "contract": "package::npm::@example/bare",
       "level": "exact",
-      "reason": "package::npm::@example/bare 1.0.0 (local 1.0.0)"
+      "reason": "package::npm::@example/bare 1.0.0 (local 1.0.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/bare",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/bare"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::package.json::dependencies::@example/dts",
       "provider": "example.com/pkg/shared::dts/package.json",
       "contract": "package::npm::@example/dts",
       "level": "exact",
-      "reason": "package::npm::@example/dts 1.0.0 (local 1.0.0)"
+      "reason": "package::npm::@example/dts 1.0.0 (local 1.0.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/dts",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/dts"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::package.json::dependencies::@example/esm",
       "provider": "example.com/pkg/shared::esm/package.json",
       "contract": "package::npm::@example/esm",
       "level": "exact",
-      "reason": "package::npm::@example/esm ~1.0.0 (local 1.0.0)"
+      "reason": "package::npm::@example/esm ~1.0.0 (local 1.0.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/esm",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/esm"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::package.json::dependencies::@example/kit",
       "provider": "example.com/pkg/shared::kit/package.json",
       "contract": "package::npm::@example/kit",
       "level": "exact",
-      "reason": "package::npm::@example/kit ^2.0.0 (local 2.1.0)"
+      "reason": "package::npm::@example/kit ^2.0.0 (local 2.1.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/kit",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/kit"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::package.json::dependencies::@example/nest",
       "provider": "example.com/pkg/shared::nest/package.json",
       "contract": "package::npm::@example/nest",
       "level": "exact",
-      "reason": "package::npm::@example/nest 1.0.0 (local 1.0.0)"
+      "reason": "package::npm::@example/nest 1.0.0 (local 1.0.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/nest",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/nest"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::package.json::dependencies::@example/plain",
       "provider": "example.com/pkg/shared::plain/package.json",
       "contract": "package::npm::@example/plain",
       "level": "exact",
-      "reason": "package::npm::@example/plain 1.0.0 (local 1.0.0)"
+      "reason": "package::npm::@example/plain 1.0.0 (local 1.0.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/plain",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/plain"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::package.json::dependencies::@example/prec",
       "provider": "example.com/pkg/shared::prec/package.json",
       "contract": "package::npm::@example/prec",
       "level": "exact",
-      "reason": "package::npm::@example/prec 1.0.0 (local 1.0.0)"
+      "reason": "package::npm::@example/prec 1.0.0 (local 1.0.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/prec",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/prec"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::package.json::dependencies::@example/sealed",
       "provider": "example.com/pkg/shared::sealed/package.json",
       "contract": "package::npm::@example/sealed",
       "level": "exact",
-      "reason": "package::npm::@example/sealed 0.3.0 (local 0.3.0)"
+      "reason": "package::npm::@example/sealed 0.3.0 (local 0.3.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/sealed",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/sealed"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::package.json::dependencies::@example/shared",
       "provider": "example.com/pkg/shared::package.json",
       "contract": "package::npm::@example/shared",
       "level": "exact",
-      "reason": "package::npm::@example/shared ^1.0.0 (local 1.2.0)"
+      "reason": "package::npm::@example/shared ^1.0.0 (local 1.2.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/shared",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/shared"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::package.json::dependencies::@example/typed",
       "provider": "example.com/pkg/shared::typed/package.json",
       "contract": "package::npm::@example/typed",
       "level": "exact",
-      "reason": "package::npm::@example/typed 1.x (local 1.0.0)"
+      "reason": "package::npm::@example/typed 1.x (local 1.0.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/typed",
+          "at": "example.com/pkg/web::package.json::dependencies::@example/typed"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::package.json::devDependencies::@example/shared",
       "provider": "example.com/pkg/shared::package.json",
       "contract": "package::npm::@example/shared",
       "level": "exact",
-      "reason": "package::npm::@example/shared ~1.2.0 (local 1.2.0)"
+      "reason": "package::npm::@example/shared ~1.2.0 (local 1.2.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/shared",
+          "at": "example.com/pkg/web::package.json::devDependencies::@example/shared"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::src/app.ts::main::Client.create#0",
       "provider": "example.com/pkg/shared::kit/src/more.ts::Client.create",
       "contract": "package::npm::@example/kit",
       "level": "exact",
-      "reason": "package::npm::@example/kit ^2.0.0 (local 2.1.0); import exports"
+      "reason": "package::npm::@example/kit ^2.0.0 (local 2.1.0); import exports",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import exports",
+          "at": "example.com/pkg/web::src/app.ts::main::Client.create#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/kit",
+          "at": "example.com/pkg/web::src/app.ts::main::Client.create#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::src/app.ts::main::all.farewell#0",
       "provider": "example.com/pkg/shared::kit/src/more.ts::farewell",
       "contract": "package::npm::@example/kit",
       "level": "exact",
-      "reason": "package::npm::@example/kit ^2.0.0 (local 2.1.0); import exports"
+      "reason": "package::npm::@example/kit ^2.0.0 (local 2.1.0); import exports",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import exports",
+          "at": "example.com/pkg/web::src/app.ts::main::all.farewell#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/kit",
+          "at": "example.com/pkg/web::src/app.ts::main::all.farewell#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::src/app.ts::main::fixed#0",
       "provider": "example.com/pkg/shared::kit/src/format.ts::format",
       "contract": "package::npm::@example/kit",
       "level": "exact",
-      "reason": "package::npm::@example/kit ^2.0.0 (local 2.1.0); import exports"
+      "reason": "package::npm::@example/kit ^2.0.0 (local 2.1.0); import exports",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import exports",
+          "at": "example.com/pkg/web::src/app.ts::main::fixed#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/kit",
+          "at": "example.com/pkg/web::src/app.ts::main::fixed#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::src/app.ts::main::kit#0",
       "provider": "example.com/pkg/shared::kit/src/index.ts::kit",
       "contract": "package::npm::@example/kit",
       "level": "exact",
-      "reason": "package::npm::@example/kit ^2.0.0 (local 2.1.0); import exports"
+      "reason": "package::npm::@example/kit ^2.0.0 (local 2.1.0); import exports",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import exports",
+          "at": "example.com/pkg/web::src/app.ts::main::kit#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/kit",
+          "at": "example.com/pkg/web::src/app.ts::main::kit#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::src/app.ts::main::slugify#0",
       "provider": "example.com/pkg/shared::kit/src/utils/slug.ts::slugify",
       "contract": "package::npm::@example/kit",
       "level": "exact",
-      "reason": "package::npm::@example/kit ^2.0.0 (local 2.1.0); import exports"
+      "reason": "package::npm::@example/kit ^2.0.0 (local 2.1.0); import exports",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import exports",
+          "at": "example.com/pkg/web::src/app.ts::main::slugify#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/kit",
+          "at": "example.com/pkg/web::src/app.ts::main::slugify#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::src/app.ts::welcome::greet#0",
       "provider": "example.com/pkg/shared::kit/src/greet.ts::greet",
       "contract": "package::npm::@example/kit",
       "level": "exact",
-      "reason": "package::npm::@example/kit ^2.0.0 (local 2.1.0); import exports"
+      "reason": "package::npm::@example/kit ^2.0.0 (local 2.1.0); import exports",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import exports",
+          "at": "example.com/pkg/web::src/app.ts::welcome::greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/kit",
+          "at": "example.com/pkg/web::src/app.ts::welcome::greet#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::src/entries.ts::entries::dts#0",
       "provider": "example.com/pkg/shared::dts/index.js::dts",
       "contract": "package::npm::@example/dts",
       "level": "exact",
-      "reason": "package::npm::@example/dts 1.0.0 (local 1.0.0); import main"
+      "reason": "package::npm::@example/dts 1.0.0 (local 1.0.0); import main",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import main",
+          "at": "example.com/pkg/web::src/entries.ts::entries::dts#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/dts",
+          "at": "example.com/pkg/web::src/entries.ts::entries::dts#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::src/entries.ts::entries::esm#0",
       "provider": "example.com/pkg/shared::esm/src/index.mjs::esm",
       "contract": "package::npm::@example/esm",
       "level": "exact",
-      "reason": "package::npm::@example/esm ~1.0.0 (local 1.0.0); import module"
+      "reason": "package::npm::@example/esm ~1.0.0 (local 1.0.0); import module",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module",
+          "at": "example.com/pkg/web::src/entries.ts::entries::esm#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/esm",
+          "at": "example.com/pkg/web::src/entries.ts::entries::esm#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::src/entries.ts::entries::part#0",
       "provider": "example.com/pkg/shared::esm/lib/parts/index.ts::part",
       "contract": "package::npm::@example/esm",
       "level": "exact",
-      "reason": "package::npm::@example/esm ~1.0.0 (local 1.0.0); import path"
+      "reason": "package::npm::@example/esm ~1.0.0 (local 1.0.0); import path",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import path",
+          "at": "example.com/pkg/web::src/entries.ts::entries::part#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/esm",
+          "at": "example.com/pkg/web::src/entries.ts::entries::part#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::src/entries.ts::entries::plain#0",
       "provider": "example.com/pkg/shared::plain/index.ts::plain",
       "contract": "package::npm::@example/plain",
       "level": "exact",
-      "reason": "package::npm::@example/plain 1.0.0 (local 1.0.0); import path"
+      "reason": "package::npm::@example/plain 1.0.0 (local 1.0.0); import path",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import path",
+          "at": "example.com/pkg/web::src/entries.ts::entries::plain#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/plain",
+          "at": "example.com/pkg/web::src/entries.ts::entries::plain#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::src/entries.ts::entries::thing#0",
       "provider": "example.com/pkg/shared::bare/src/thing.ts::thing",
       "contract": "package::npm::@example/bare",
       "level": "ambiguous",
-      "reason": "package::npm::@example/bare 1.0.0 (local 1.0.0); import path"
+      "reason": "package::npm::@example/bare 1.0.0 (local 1.0.0); import path",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/bare",
+          "at": "example.com/pkg/web::src/entries.ts::entries::thing#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::src/entries.ts::entries::tool#0",
       "provider": "example.com/pkg/shared::esm/lib/tool.ts::tool",
       "contract": "package::npm::@example/esm",
       "level": "exact",
-      "reason": "package::npm::@example/esm ~1.0.0 (local 1.0.0); import path"
+      "reason": "package::npm::@example/esm ~1.0.0 (local 1.0.0); import path",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import path",
+          "at": "example.com/pkg/web::src/entries.ts::entries::tool#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/esm",
+          "at": "example.com/pkg/web::src/entries.ts::entries::tool#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::src/entries.ts::entries::typed#0",
       "provider": "example.com/pkg/shared::typed/src/index.ts::typed",
       "contract": "package::npm::@example/typed",
       "level": "exact",
-      "reason": "package::npm::@example/typed 1.x (local 1.0.0); import types"
+      "reason": "package::npm::@example/typed 1.x (local 1.0.0); import types",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import types",
+          "at": "example.com/pkg/web::src/entries.ts::entries::typed#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/typed",
+          "at": "example.com/pkg/web::src/entries.ts::entries::typed#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::src/nest.ts::nest::prec#0",
       "provider": "example.com/pkg/shared::prec/index.ts::prec",
       "contract": "package::npm::@example/prec",
       "level": "inferred",
-      "reason": "package::npm::@example/prec 1.0.0 (local 1.0.0); import outDir"
+      "reason": "package::npm::@example/prec 1.0.0 (local 1.0.0); import outDir",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "uncertain",
+          "detail": "import outDir",
+          "at": "example.com/pkg/web::src/nest.ts::nest::prec#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/prec",
+          "at": "example.com/pkg/web::src/nest.ts::nest::prec#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::src/text.ts::clean::normalize#0",
       "provider": "example.com/pkg/shared::src/text.ts::normalize",
       "contract": "package::npm::@example/shared",
       "level": "inferred",
-      "reason": "package::npm::@example/shared ^1.0.0 (local 1.2.0); import outDir"
+      "reason": "package::npm::@example/shared ^1.0.0 (local 1.2.0); import outDir",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "uncertain",
+          "detail": "import outDir",
+          "at": "example.com/pkg/web::src/text.ts::clean::normalize#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/shared",
+          "at": "example.com/pkg/web::src/text.ts::clean::normalize#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::src/text.ts::lock::seal#0",
       "provider": "example.com/pkg/shared::sealed/src/one.ts::seal",
       "contract": "package::npm::@example/sealed",
       "level": "ambiguous",
-      "reason": "package::npm::@example/sealed 0.3.0 (local 0.3.0); import main"
+      "reason": "package::npm::@example/sealed 0.3.0 (local 0.3.0); import main",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/sealed",
+          "at": "example.com/pkg/web::src/text.ts::lock::seal#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::src/text.ts::lock::seal#0",
       "provider": "example.com/pkg/shared::sealed/src/two.ts::seal",
       "contract": "package::npm::@example/sealed",
       "level": "ambiguous",
-      "reason": "package::npm::@example/sealed 0.3.0 (local 0.3.0); import main"
+      "reason": "package::npm::@example/sealed 0.3.0 (local 0.3.0); import main",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/sealed",
+          "at": "example.com/pkg/web::src/text.ts::lock::seal#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/web::src/text.ts::squash::collapse#0",
       "provider": "example.com/pkg/shared::src/utils/collapse.ts::collapse",
       "contract": "package::npm::@example/shared",
       "level": "inferred",
-      "reason": "package::npm::@example/shared ^1.0.0 (local 1.2.0); import outDir"
+      "reason": "package::npm::@example/shared ^1.0.0 (local 1.2.0); import outDir",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "uncertain",
+          "detail": "import outDir",
+          "at": "example.com/pkg/web::src/text.ts::squash::collapse#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/shared",
+          "at": "example.com/pkg/web::src/text.ts::squash::collapse#0"
+        }
+      ]
     }
   ]
 }

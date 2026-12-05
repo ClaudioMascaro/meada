@@ -128,7 +128,15 @@
       "contract": "image::ghcr.io/acme/web",
       "level": "declared",
       "reason": "image::ghcr.io/acme/web; image: deploy/web/values.yaml#image.repository (helm_image image)",
-      "root": "deploy/web"
+      "root": "deploy/web",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "image::ghcr.io/acme/web",
+          "at": "local/helm-scaffold::deploy/web/values.yaml::image.repository"
+        }
+      ]
     }
   ],
   "processes": [

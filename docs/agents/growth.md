@@ -222,7 +222,20 @@ arm carrying English, pt-BR and Spanish; 67 files under `src/` use it.
 
 ## What every stage keeps
 
-### Certain or absent
+### Marked or absent
+
+Every provider, consumer and link Meada writes carries the marks of how it was read, and its
+level is computed from them in one place, `meada_core::marks`: a reader, or the linker of a link
+(`Link`), records what it saw and names no level. A provisioning link (`Provision`) is the
+exception: `src/iac/provision.rs` names its level from the provisioner's form and the use's
+level. A new way of reading is a new row of `Pair`, with its fact and its level, and its row on
+the stability page; `exact` comes only from a row that gives it. A debug assertion in
+`Engine::export` holds each exported link that is not `ambiguous` to the level its marks and its
+two ends give. It skips a link when two records at one end have different levels, or when its
+provider's site holds records its kind's rule (`link_candidate`) reaches none of, as a dependency
+pattern's or an alert matcher's: a linker rule that reaches a provider of another name goes into
+its kind's `link_candidate` too, or its links go unchecked. `tests/it/marks.rs` holds that every
+pair is in an export golden.
 
 A link, provider or consumer Meada cannot place with certainty stays out of the map (spec #24,
 user story 22). A wrong `exact` link and a provider at a wrong path are the worst failures: an

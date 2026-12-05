@@ -52,7 +52,15 @@
       "provider": "example.com/acme/monitors::main.tf::datadog_monitor.app",
       "contract": "alert::service::app",
       "level": "inferred",
-      "reason": "alert::service::app; matchers \"tags\"=~\"service:app\"; receiver: opsgenie_team.platform; forwarding: Datadog monitor tags -> OpsGenie tags"
+      "reason": "alert::service::app; matchers \"tags\"=~\"service:app\"; receiver: opsgenie_team.platform; forwarding: Datadog monitor tags -> OpsGenie tags",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "other",
+          "detail": "\"tags\"=~\"service:app\"",
+          "at": "teams/platform/routing-rules.tf#opsgenie_team_routing_rule.app"
+        }
+      ]
     }
   ]
 }

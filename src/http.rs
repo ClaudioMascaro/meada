@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use crate::config::gateway_path;
 use crate::contract::{
-    ContractKind, Found, Lead, Level, Link, Pair, Reading, Role, Search, Site, View, shown,
+    ContractKind, Ends, Found, Lead, Level, Link, Pair, Reading, Role, Search, Site, View, shown,
 };
 use crate::entry::EntryKind;
 use crate::index::{self, Consumer, Export as IndexExport, Gateway, Indexed, Provider};
@@ -257,10 +257,12 @@ fn route(contract: &str) -> Option<(&str, &str)> {
     contract.strip_prefix("http::")?.split_once("::")
 }
 
-fn gateway_contracts(provider: &Provider) -> impl Iterator<Item = (String, &str)> {
+/// Where `meada.toml` sets the gateway a route is served behind: the `at` of its form.
+const SERVE_AT: &str = "meada.toml#serve";
+
+fn gateway_contracts(provider: &Provider) -> impl Iterator<Item = (String, &Gateway)> {
     let method = route(&provider.contract).map(|(method, _)| method);
-    (provider.gateways.iter())
-        .filter_map(move |g| Some((contract(method?, &g.path), g.reason.as_str())))
+    (provider.gateways.iter()).filter_map(move |g| Some((contract(method?, &g.path), g)))
 }
 
 fn fits(provided: &str, wanted: &str) -> bool {
@@ -503,7 +505,6 @@ fn provider(
         fragments: Vec::new(),
         shape: None,
         lead: None,
-        cap: None,
         client: None,
         marks: vec![Pair::RouteTable.read(framework, "")],
         registered: registered.map(|(path, index)| (path.into(), index)),
@@ -538,7 +539,6 @@ fn consumer_at(site: Site, read: Read, shape: Option<Shape>, callee: &str) -> Fo
         fragments: read.fragments,
         lead: read.lead,
         shape,
-        cap: None,
         client: None,
         marks: vec![Pair::CallTable.read(callee, "")],
         registered: None,
@@ -716,8 +716,8 @@ fn match_routes(
             if fits(&p.contract, contract) {
                 return Some((m, p, None));
             }
-            let (_, reason) = gateway_contracts(p).find(|(g, _)| fits(g, contract))?;
-            Some((m, p, Some(reason.to_string())))
+            let (_, gateway) = gateway_contracts(p).find(|(g, _)| fits(g, contract))?;
+            Some((m, p, Some(gateway)))
         })
         .collect();
     if via.is_none() {
@@ -729,7 +729,7 @@ fn match_routes(
             Some(owner.path.as_str())
         };
         if let Some(own) = package(&consumer.site, &from.identity) {
-            let mine = |(m, p, _): &(&Repository, &Provider, Option<String>)| {
+            let mine = |(m, p, _): &(&Repository, &Provider, Option<&Gateway>)| {
                 m.identity == from.identity && package(&p.site, &m.identity) == Some(own)
             };
             if serving.iter().any(mine) {
@@ -759,22 +759,25 @@ fn match_routes(
     let peers: Vec<&str> = var
         .map(|var| from.config.peers_reading(var).collect())
         .unwrap_or_default();
-    let (fits, level, reason): (Vec<_>, _, _) = if let Some(host) = host {
+    // The target mark: what names the provider the call reaches. It rests on the call's base, so
+    // its place is the call.
+    let target = |pair: Pair, detail: &str| pair.read(detail, &consumer.site);
+    let (fits, target, reason): (Vec<_>, _, _) = if let Some(host) = host {
         (
             serving.collect(),
-            Level::Exact,
+            target(Pair::HostLiteral, host),
             format!("host {host}{through} is served by"),
         )
     } else if let Some(chart) = chart {
         (
             serving.collect(),
-            Level::Declared,
+            target(Pair::ChartPairTable, var.unwrap_or(&chart.directory)),
             format!("{}{through}; served by", chart.reason),
         )
     } else if let (Some(var), Some(dir)) = (var, dir) {
         (
             serving.collect(),
-            Level::Declared,
+            target(Pair::BaseUrlLiteral, var),
             format!("base URL from {var}{through}, declared for {dir}/ in meada.toml; served by"),
         )
     } else if let (Some(var), false) = (var, peers.is_empty()) {
@@ -783,7 +786,7 @@ fn match_routes(
             .collect();
         (
             fits,
-            Level::Inferred,
+            target(Pair::PeerEnvLiteral, var),
             format!("base URL from {var}{through}, a base_url_env of peer"),
         )
     } else {
@@ -801,15 +804,17 @@ fn match_routes(
             1 => format!("{why}; the only repository serving it is"),
             _ => format!("{why}; served by"),
         };
-        (fits, Level::Inferred, reason)
+        let path = route(contract).map_or(contract.as_str(), |(_, path)| path);
+        (fits, target(Pair::MatchPathOnly, path), reason)
     };
     let ambiguous = fits.len() > 1;
+    let bound = meada_core::marks::level(&consumer.marks);
     fits.iter()
         .map(|(repo, provider, gateway)| {
             let n = fits.len();
             let mut reason = match (gateway, ambiguous) {
-                (Some(rewrite), true) => format!("{n} providers fit; {rewrite}"),
-                (Some(rewrite), false) => rewrite.clone(),
+                (Some(g), true) => format!("{n} providers fit; {}", g.reason),
+                (Some(g), false) => g.reason.clone(),
                 (None, true) => format!("{n} providers fit; {reason} {}", repo.identity),
                 (None, false) => format!("{reason} {}", repo.identity),
             };
@@ -820,24 +825,30 @@ fn match_routes(
                 reason.push_str("; ");
                 reason.push_str(evidence);
             }
-            let level = match (ambiguous, gateway) {
-                (true, _) => Level::Ambiguous,
-                (_, Some(_)) => Level::Inferred,
-                _ if provider.evidence.is_some() || !handler(exports, &provider.site) => {
-                    Level::Inferred
-                }
-                _ => level,
+            // The form: the two names are equal, or the route is reached through a gateway's.
+            let form = match gateway {
+                Some(g) => g.mark(),
+                None => Pair::NameEqual.read(contract, &consumer.site),
             };
-            Link::new(
+            // An overridable deployment route and a site that is no handler are the provider's
+            // marks, and reach the link through its end.
+            let ends = Ends {
+                provider: meada_core::marks::level(&provider.marks),
+                consumer: bound,
+            };
+            let marks = vec![target.clone(), form];
+            let mut link = Link::read(
                 consumer.site.clone(),
                 provider.site.clone(),
                 contract.clone(),
-                consumer.cap.map_or(level, |cap| level.max(cap)),
+                marks,
+                ends,
                 reason,
-                None,
-                None,
-                None,
-            )
+            );
+            if ambiguous {
+                link.contest();
+            }
+            link
         })
         .collect()
 }
@@ -989,9 +1000,19 @@ impl ContractKind for Http {
                         .filter_map(|p| gateway_path(Some(p), serve.strip.as_deref(), &route.path))
                         .collect(),
                 };
+                let (origin, at) = match prefixes.is_empty() {
+                    true => (Pair::ServeGatewayLiteral, SERVE_AT.to_string()),
+                    false => (Pair::OpenapiServerLiteral, format!("{}#servers", doc.path)),
+                };
                 let own = forms.entry(contract.clone()).or_default();
                 for (path, reason) in found {
-                    let form = Gateway { path, reason };
+                    let at = at.clone();
+                    let form = Gateway {
+                        path,
+                        reason,
+                        origin,
+                        at,
+                    };
                     if !own.contains(&form) {
                         own.push(form);
                     }
@@ -1098,9 +1119,12 @@ impl ContractKind for Http {
             // A document's operation is a mark of the provider that serves it, from code or not.
             p.marks
                 .extend(operations.get(&p.contract).into_iter().flatten().cloned());
-            let served = serve
-                .gateway_path(path)
-                .map(|(path, reason)| Gateway { path, reason });
+            let served = serve.gateway_path(path).map(|(path, reason)| Gateway {
+                path,
+                reason,
+                origin: Pair::ServeGatewayLiteral,
+                at: SERVE_AT.into(),
+            });
             let from_documents = forms.get(&p.contract).cloned().unwrap_or_default();
             let served =
                 served.filter(|s| code.contains(&p.contract) || from_documents.contains(s));
@@ -1495,6 +1519,8 @@ mod tests {
             gateways: vec![Gateway {
                 path: "/shop/users".into(),
                 reason: "gateway prefix /shop".into(),
+                origin: crate::contract::Pair::ServeGatewayLiteral,
+                at: "meada.toml#serve".into(),
             }],
             ..get
         };
@@ -1514,7 +1540,6 @@ mod tests {
             hops: Vec::new(),
             root: None,
             lead: None,
-            cap: None,
             client: None,
             marks: Vec::new(),
         };
@@ -1523,6 +1548,8 @@ mod tests {
             gateways: vec![Gateway {
                 path: "/shop/users".into(),
                 reason: "gateway prefix /shop".into(),
+                origin: crate::contract::Pair::ServeGatewayLiteral,
+                at: "meada.toml#serve".into(),
             }],
             ..provider("http::GET::/users")
         };

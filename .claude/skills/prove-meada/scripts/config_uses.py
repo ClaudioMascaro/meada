@@ -358,7 +358,7 @@ class Probe:
                    {'expected':exp,'got':got})
         self.check(name+' no directional graph changes',
                    all(before_added(k,h[k])==before_added(k,b[k]) for k in ('providers','consumers'))
-                   and h['links']==b['links'])
+                   and before_added('links',h['links'])==before_added('links',b['links']))
 
     def run_checks(self):
         self.comparisons = Comparisons(self.run)

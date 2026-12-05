@@ -1,6 +1,7 @@
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 
+use super::Doubt;
 use super::{
     Ecosystem, Entry, Flag, How, Install, MAX_BYTES, MAX_NAME, Manifest, Program, Provided,
     Providers, Resolution, Resolved, Summary, bare_directory, directory, holding,
@@ -435,8 +436,8 @@ impl Ecosystem for Pypi {
         }
     }
 
-    fn uncertainty(&self, via: Option<&str>) -> Option<(&'static str, Level)> {
-        (via == Some(PATTERN)).then_some(("a pattern of the name", Level::Inferred))
+    fn uncertainty(&self, via: Option<&str>) -> Option<(&'static str, Doubt)> {
+        (via == Some(PATTERN)).then_some(("a pattern of the name", Doubt::Pattern))
     }
 
     fn runs(&self, command: &[Word]) -> Option<(String, Option<Entry>)> {

@@ -27,15 +27,18 @@ the query.
 
 ## Invariants
 
+A linker assigns no level to a link between two sides (`Link`), and a side has no cap: the level of each side and each link comes from its marks, computed in `meada_core::marks`. A provisioning link (`Provision`) is the exception: `provision.rs` names its level, the weakest of the provisioner's form (a pattern, an overridable value) and the use's level, or `decided` where a decision chose it. A provider or a consumer has the level of its marks; a row of `provision_uses` (a publish an AMQP route reaches) or of `config_uses` (a name read in a configuration file) has the level it records itself: the route's, or `exact` for a literal name and `inferred` for a name taken from the key. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
+
 Each Terraform root is evaluated in its own context. Registered pure functions use only their
 arguments. Uses derived from configuration require complete, unredacted values to identify the
 contract.
 [../iac.rs:Eval](../iac.rs) [functions.rs:declare](./functions.rs) [config_uses.rs:read](./config_uses.rs)
 
-A link from a use to its provisioner respects the confidence cap on an environment-derived use.
+A link from a provider or a consumer to its provisioner reads that side's level from its marks, and an
+environment-derived use carries the `workload-env` mark.
 During CloudFormation evaluation, an intrinsic beyond 32 levels leaves that part of the name
 unknown.
-[provision.rs:directed_uses](./provision.rs) [../contract.rs:use_level](../contract.rs) [cloudformation.rs:INTRINSIC_DEPTH_MAX](./cloudformation.rs)
+[provision.rs:directed_uses](./provision.rs) [../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs) [cloudformation.rs:INTRINSIC_DEPTH_MAX](./cloudformation.rs)
 
 A cloud subscription says whether a filter made it `inferred`. An `inferred` subscription with no filter is so because of an overridable value.
 [subscription.rs:Subscription](./subscription.rs)

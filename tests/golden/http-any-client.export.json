@@ -157,14 +157,42 @@
       "provider": "example.com/acme/conformance::shop/orders/views.py::order",
       "contract": "http::DELETE::/shop/orders/{}",
       "level": "inferred",
-      "reason": "host unresolved; the only repository serving it is example.com/acme/conformance"
+      "reason": "host unresolved; the only repository serving it is example.com/acme/conformance",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/shop/orders/{}",
+          "at": "example.com/acme/client::src/client.ts::cancel::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::DELETE::/shop/orders/{}",
+          "at": "example.com/acme/client::src/client.ts::cancel::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/client::src/client.ts::ping::fetch#0",
       "provider": "example.com/acme/conformance::shop/views.py::health",
       "contract": "http::POST::/health",
       "level": "inferred",
-      "reason": "host unresolved; the only repository serving it is example.com/acme/conformance; any method"
+      "reason": "host unresolved; the only repository serving it is example.com/acme/conformance; any method",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/health",
+          "at": "example.com/acme/client::src/client.ts::ping::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/health",
+          "at": "example.com/acme/client::src/client.ts::ping::fetch#0"
+        }
+      ]
     }
   ],
   "open_items": [

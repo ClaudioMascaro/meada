@@ -458,16 +458,16 @@ mod tests {
     use crate::contract::Level;
 
     fn ambiguous(contract: &str) -> Link {
-        Link::new(
+        let mut link = Link::read(
             "r::src/a.ts::f::g#0".into(),
             "r::src/b.ts::h".into(),
             contract.into(),
-            Level::Ambiguous,
+            vec![crate::contract::Pair::MatchPathOnly.read("/", "r::src/a.ts::f::g#0")],
+            crate::contract::Ends::default(),
             String::new(),
-            None,
-            None,
-            None,
-        )
+        );
+        link.contest();
+        link
     }
 
     #[test]

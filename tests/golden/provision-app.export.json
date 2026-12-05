@@ -404,14 +404,30 @@
       "provider": "example.com/provision/app::src/producer.ts::enqueueOrder::SendMessageCommand#0",
       "contract": "channel::sqs::orders",
       "level": "exact",
-      "reason": "channel::sqs::orders"
+      "reason": "channel::sqs::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::sqs::orders",
+          "at": "example.com/provision/app::src/producer.ts::enqueueOrder::SendMessageCommand#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/provision/app::src/consumer.ts::handleRefund",
       "provider": "example.com/provision/app::src/producer.ts::enqueueRefund::enqueue#0",
       "contract": "channel::sqs::refunds",
       "level": "exact",
-      "reason": "channel::sqs::refunds"
+      "reason": "channel::sqs::refunds",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::sqs::refunds",
+          "at": "example.com/provision/app::src/producer.ts::enqueueRefund::enqueue#0"
+        }
+      ]
     }
   ],
   "provisions": [

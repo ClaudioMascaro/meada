@@ -15554,91 +15554,195 @@
       "provider": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.invoice(String)::rabbit.convertAndSend#0",
       "contract": "channel::amqp::invoices",
       "level": "inferred",
-      "reason": "channel::amqp::invoices binding billing invoice.*"
+      "reason": "channel::amqp::invoices binding billing invoice.*",
+      "marks": [
+        {
+          "origin": "amqp-binding",
+          "variant": "pattern",
+          "detail": "billing invoice.*",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing::RabbitListener#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.onRefund(String)",
       "provider": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.invoice(String)::rabbit.convertAndSend#0",
       "contract": "channel::amqp::audit",
       "level": "inferred",
-      "reason": "channel::amqp::audit binding billing invoice.#"
+      "reason": "channel::amqp::audit binding billing invoice.#",
+      "marks": [
+        {
+          "origin": "amqp-binding",
+          "variant": "pattern",
+          "detail": "billing invoice.#",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.auditBinding()::(call_expression).with#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.onRefund(String)",
       "provider": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.refund(String)::rabbit.convertAndSend#0",
       "contract": "channel::amqp::refunds",
       "level": "exact",
-      "reason": "channel::amqp::refunds"
+      "reason": "channel::amqp::refunds",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::amqp::refunds",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.refund(String)::rabbit.convertAndSend#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.onRepo(Order)",
       "provider": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.repoType(Order)::rabbit.convertAndSend#0",
       "contract": "channel::amqp::kt.repo",
       "level": "exact",
-      "reason": "channel::amqp::kt.repo"
+      "reason": "channel::amqp::kt.repo",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::amqp::kt.repo",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.repoType(Order)::rabbit.convertAndSend#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.onNotification(String)",
       "provider": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.notifyCustomer(String)::jms.convertAndSend#0",
       "contract": "channel::jms::notifications",
       "level": "exact",
-      "reason": "channel::jms::notifications"
+      "reason": "channel::jms::notifications",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::jms::notifications",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.notifyCustomer(String)::jms.convertAndSend#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.shipments()",
       "provider": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.ship(String)::sqs.sendMessage#0",
       "contract": "channel::sqs::shipments",
       "level": "exact",
-      "reason": "channel::sqs::shipments"
+      "reason": "channel::sqs::shipments",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::sqs::shipments",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.ship(String)::sqs.sendMessage#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.watch(Dispatcher)",
       "provider": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.track(String)::nats.publish#0",
       "contract": "channel::nats::delivery.*.tracked",
       "level": "inferred",
-      "reason": "channel::nats::delivery.eu.tracked wildcard delivery.*.tracked"
+      "reason": "channel::nats::delivery.eu.tracked wildcard delivery.*.tracked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "delivery.*.tracked",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Delivery.kt::example.channels.Delivery.track(String)::nats.publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.onSale(String)",
       "provider": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.created(String)::kafka.send#0",
       "contract": "channel::kafka::orders.created",
       "level": "exact",
-      "reason": "channel::kafka::orders.created"
+      "reason": "channel::kafka::orders.created",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders.created",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.created(String)::kafka.send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.onSale(String)",
       "provider": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.fromConfig(String)::this.kafka.send#0",
       "contract": "channel::kafka::orders.paid",
       "level": "exact",
-      "reason": "channel::kafka::orders.paid"
+      "reason": "channel::kafka::orders.paid",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders.paid",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.fromConfig(String)::this.kafka.send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.onSale(String)",
       "provider": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.paid(String)::kafka.send#0",
       "contract": "channel::kafka::orders.paid",
       "level": "exact",
-      "reason": "channel::kafka::orders.paid"
+      "reason": "channel::kafka::orders.paid",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders.paid",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.paid(String)::kafka.send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.onShipped(String)",
       "provider": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.shipped(String)::emit#0",
       "contract": "channel::kafka::orders.shipped",
       "level": "exact",
-      "reason": "channel::kafka::orders.shipped"
+      "reason": "channel::kafka::orders.shipped",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders.shipped",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.shipped(String)::emit#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/main/kotlin/example/channels/Streams.kt::example.channels.Streams.consume()",
       "provider": "example.com/acme/conformance::src/main/kotlin/example/channels/Streams.kt::example.channels.Streams.record(String)::jedis.xadd#0",
       "contract": "channel::redis::events",
       "level": "exact",
-      "reason": "channel::redis::events"
+      "reason": "channel::redis::events",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::redis::events",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Streams.kt::example.channels.Streams.record(String)::jedis.xadd#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::src/main/kotlin/example/channels/Streams.kt::example.channels.Streams.consume()",
       "provider": "example.com/acme/conformance::src/main/kotlin/example/channels/Streams.kt::example.channels.Streams.record(String)::lettuce.xadd#0",
       "contract": "channel::redis::audits",
       "level": "exact",
-      "reason": "channel::redis::audits"
+      "reason": "channel::redis::audits",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::redis::audits",
+          "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Streams.kt::example.channels.Streams.record(String)::lettuce.xadd#0"
+        }
+      ]
     }
   ],
   "processes": [

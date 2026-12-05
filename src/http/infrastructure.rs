@@ -1,5 +1,5 @@
 use super::{Http, PROXY_VIA, contract, fits, gateway_contracts, join, route};
-use crate::contract::{ContractKind, Level, Link, ReceiverIdentity};
+use crate::contract::{ContractKind, Ends, Level, Link, Pair, Reading, ReceiverIdentity};
 use crate::iac::Node;
 use crate::image::{Image, environment::Environments};
 use crate::index::{Consumer, Export, Gateway, Provider};
@@ -268,6 +268,8 @@ impl<'a> Routing<'a> {
                                                 node.identity(&export.repository),
                                                 ingress.prefix
                                             ),
+                                            origin: Pair::IngressPathLiteral,
+                                            at: format!("{}:{}", node.path, node.line),
                                         });
                                 }
                             }
@@ -353,18 +355,21 @@ impl<'a> Routing<'a> {
             .collect()
     }
 
+    #[expect(clippy::too_many_arguments)]
     fn through_service(
         &self,
         service_export: &Export,
         service: &Node,
         consumer: &Consumer,
-        prefix: Option<&str>,
+        prefix: Option<(&str, &str)>,
         origins: &[&str],
         reason: &str,
+        target: &Reading,
     ) -> Vec<Link> {
         let Some(wanted) = consumer.contract.as_deref() else {
             return Vec::new();
         };
+        let bound = meada_core::marks::level(&consumer.marks);
         let selected = if service.ty == "service" {
             vec![service]
         } else {
@@ -386,23 +391,24 @@ impl<'a> Routing<'a> {
                     {
                         continue;
                     }
-                    let gateway = if fits(&provider.contract, wanted) {
-                        None
-                    } else if let Some(prefix) = prefix {
+                    // The form: equal names, the Ingress prefix joined to the route, or a gateway's.
+                    let (form, gateway) = if fits(&provider.contract, wanted) {
+                        (Pair::NameEqual.read(wanted, &consumer.site), None)
+                    } else if let Some((prefix, at)) = prefix {
                         let Some((method, path)) = route(&provider.contract) else {
                             continue;
                         };
                         if !fits(&contract(method, &join(prefix, path)), wanted) {
                             continue;
                         }
-                        None
+                        (Pair::IngressPathLiteral.read(prefix, at), None)
                     } else {
-                        let Some((_, why)) =
+                        let Some((_, g)) =
                             gateway_contracts(provider).find(|(g, _)| fits(g, wanted))
                         else {
                             continue;
                         };
-                        Some(why)
+                        (g.mark(), Some(g.reason.as_str()))
                     };
                     let reason =
                         gateway.map_or_else(|| reason.into(), |why| format!("{reason}; {why}"));
@@ -446,15 +452,17 @@ impl<'a> Routing<'a> {
                         .entry((consumer.site.clone(), provider.site.clone(), wanted.into()))
                         .or_default()
                         .insert(source);
-                    candidates.push(Link::new(
+                    let ends = Ends {
+                        provider: meada_core::marks::level(&provider.marks),
+                        consumer: bound,
+                    };
+                    candidates.push(Link::read(
                         consumer.site.clone(),
                         provider.site.clone(),
                         wanted.into(),
-                        Level::Inferred,
+                        vec![target.clone(), form],
+                        ends,
                         reason,
-                        None,
-                        None,
-                        None,
                     ));
                 }
             }
@@ -542,13 +550,17 @@ impl<'a> Routing<'a> {
                             if let Some(evidence) = evidence {
                                 reason.push_str(&format!("; {evidence}"));
                             }
+                            let ingress = n.identity(&e.repository);
+                            let target = Pair::IngressLiteral.read(ingress, &consumer.site);
+                            let at = format!("{}:{}", n.path, n.line);
                             self.through_service(
                                 e,
                                 s,
                                 consumer,
-                                Some(&r.prefix),
+                                Some((&r.prefix, &at)),
                                 &[&host, &n.path, &n.root, &n.address, &r.prefix, &r.service],
                                 &reason,
+                                &target,
                             )
                         })
                         .collect::<Vec<_>>()
@@ -560,11 +572,12 @@ impl<'a> Routing<'a> {
         let routes = services
             .iter()
             .map(|(export, node)| {
-                let kind = if node.ty == "service" {
-                    "Compose service"
+                let (kind, pair) = if node.ty == "service" {
+                    ("Compose service", Pair::ComposeServiceLiteral)
                 } else {
-                    "Service"
+                    ("Service", Pair::KubeServiceLiteral)
                 };
+                let target = pair.read(node.identity(&export.repository), &consumer.site);
                 let mut reason = format!(
                     "{kind} {} (root {})",
                     node.identity(&export.repository),
@@ -573,7 +586,7 @@ impl<'a> Routing<'a> {
                 if let Some(evidence) = evidence {
                     reason.push_str(&format!("; {evidence}"));
                 }
-                self.through_service(export, node, consumer, None, &[&host], &reason)
+                self.through_service(export, node, consumer, None, &[&host], &reason, &target)
             })
             .collect();
         settle(routes)
@@ -581,11 +594,12 @@ impl<'a> Routing<'a> {
 }
 
 fn settle(routes: Vec<Vec<Link>>) -> Option<Vec<Link>> {
+    // A route that resolves to nothing is one more candidate Meada could not resolve.
     let unknown = routes.iter().any(Vec::is_empty);
     let found = (routes.into_iter().flatten())
         .map(|mut link| {
             if unknown {
-                link.level = Level::Ambiguous;
+                link.contest();
             }
             link
         })
@@ -660,7 +674,11 @@ fn collapse(mut links: Vec<Link>) -> Vec<Link> {
         let entry = grouped
             .entry(key(&link))
             .or_insert_with(|| (link.clone(), BTreeSet::new()));
-        entry.0.level = entry.0.level.min(link.level);
+        // Two ways to one link are alternatives: the stronger is kept whole, with its marks, and
+        // the one held already on a tie.
+        if link.level < entry.0.level {
+            entry.0 = link;
+        }
         entry.1.insert(reason);
     }
     let mut links = grouped
@@ -678,7 +696,7 @@ fn collapse(mut links: Vec<Link>) -> Vec<Link> {
         });
     for link in &mut links {
         if counts[&link.contract] > 1 {
-            link.level = Level::Ambiguous;
+            link.contest();
         }
     }
     links
@@ -707,7 +725,7 @@ fn compare(
             > 1;
     if competing {
         for l in &mut links {
-            l.level = Level::Ambiguous;
+            l.contest();
             conflicts.insert(key(l));
         }
     }
@@ -858,9 +876,9 @@ pub(super) fn prepare(exports: &mut [Export], repositories: &[Repository]) {
                                 Http.link(&by_host, repo, &routing.providers, exports)
                                     .into_iter()
                                     .map(|mut l| {
-                                        if l.level != Level::Ambiguous {
-                                            l.level = Level::Inferred;
-                                        }
+                                        // The base was completed from the deployment's value.
+                                        let completed = Pair::WorkloadEnvCompleted;
+                                        l.add(completed.read(variable, value.workload));
                                         l.reason.push_str(&format!("; {}", value.reason));
                                         l
                                     })

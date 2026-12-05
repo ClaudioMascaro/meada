@@ -335,91 +335,195 @@
       "provider": "github.com/acme/workflows::.github/workflows/lint.yml::.",
       "contract": "ci::github.com/acme/workflows/.github/workflows/lint.yml",
       "level": "exact",
-      "reason": "@main (indexed 2344e45)"
+      "reason": "@main (indexed 2344e45)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "ci::github.com/acme/workflows/.github/workflows/lint.yml",
+          "at": "github.com/acme/app-a::.github/workflows/ci.yml::jobs.lint"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/app-a::.github/workflows/ci.yml::jobs.publish",
       "provider": "github.com/acme/workflows::.github/workflows/publish.yml::.",
       "contract": "ci::github.com/acme/workflows/.github/workflows/publish.yml",
       "level": "exact",
-      "reason": "@main (indexed 2344e45)"
+      "reason": "@main (indexed 2344e45)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "ci::github.com/acme/workflows/.github/workflows/publish.yml",
+          "at": "github.com/acme/app-a::.github/workflows/ci.yml::jobs.publish"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/app-a::.github/workflows/ci.yml::jobs.scan",
       "provider": "github.com/acme/workflows::.github/workflows/scan.yml::.",
       "contract": "ci::github.com/acme/workflows/.github/workflows/scan.yml",
       "level": "exact",
-      "reason": "@v2 (indexed 2344e45)"
+      "reason": "@v2 (indexed 2344e45)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "ci::github.com/acme/workflows/.github/workflows/scan.yml",
+          "at": "github.com/acme/app-a::.github/workflows/ci.yml::jobs.scan"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/app-a::.github/workflows/forms.yml::jobs.actions.steps[1]",
       "provider": "github.com/acme/workflows::action.yml::.",
       "contract": "ci::github.com/acme/workflows",
       "level": "exact",
-      "reason": "@v1 (indexed 2344e45)"
+      "reason": "@v1 (indexed 2344e45)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "ci::github.com/acme/workflows",
+          "at": "github.com/acme/app-a::.github/workflows/forms.yml::jobs.actions.steps[1]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/app-a::.github/workflows/forms.yml::jobs.actions.steps[2]",
       "provider": "github.com/acme/workflows::tools/setup/action.yml::.",
       "contract": "ci::github.com/acme/workflows/tools/setup",
       "level": "exact",
-      "reason": "@v2 (indexed 2344e45)"
+      "reason": "@v2 (indexed 2344e45)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "ci::github.com/acme/workflows/tools/setup",
+          "at": "github.com/acme/app-a::.github/workflows/forms.yml::jobs.actions.steps[2]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/app-b::.github/workflows/ci.yml::jobs[\"publish-prd\"]",
       "provider": "github.com/acme/workflows::.github/workflows/publish.yml::.",
       "contract": "ci::github.com/acme/workflows/.github/workflows/publish.yml",
       "level": "exact",
-      "reason": "@v1 (indexed 2344e45), permissions mismatch: id-token write against none"
+      "reason": "@v1 (indexed 2344e45), permissions mismatch: id-token write against none",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "ci::github.com/acme/workflows/.github/workflows/publish.yml",
+          "at": "github.com/acme/app-b::.github/workflows/ci.yml::jobs[\"publish-prd\"]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/app-b::.github/workflows/ci.yml::jobs[\"publish-stg\"]",
       "provider": "github.com/acme/workflows::.github/workflows/publish.yml::.",
       "contract": "ci::github.com/acme/workflows/.github/workflows/publish.yml",
       "level": "exact",
-      "reason": "@main (indexed 2344e45)"
+      "reason": "@main (indexed 2344e45)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "ci::github.com/acme/workflows/.github/workflows/publish.yml",
+          "at": "github.com/acme/app-b::.github/workflows/ci.yml::jobs[\"publish-stg\"]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/forms.yml::jobs.local",
       "provider": "github.com/acme/workflows::.github/workflows/lint.yml::.",
       "contract": "ci::github.com/acme/workflows/.github/workflows/lint.yml",
       "level": "exact",
-      "reason": "own repository"
+      "reason": "own repository",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "ci::github.com/acme/workflows/.github/workflows/lint.yml",
+          "at": "github.com/acme/workflows::.github/workflows/forms.yml::jobs.local"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/forms.yml::jobs.rooted",
       "provider": "github.com/acme/workflows::.github/workflows/scan.yml::.",
       "contract": "ci::github.com/acme/workflows/.github/workflows/scan.yml",
       "level": "exact",
-      "reason": "own repository"
+      "reason": "own repository",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "ci::github.com/acme/workflows/.github/workflows/scan.yml",
+          "at": "github.com/acme/workflows::.github/workflows/forms.yml::jobs.rooted"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/forms.yml::jobs.steps.steps[2]",
       "provider": "github.com/acme/workflows::tools/setup/action.yml::.",
       "contract": "ci::github.com/acme/workflows/tools/setup",
       "level": "exact",
-      "reason": "own repository"
+      "reason": "own repository",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "ci::github.com/acme/workflows/tools/setup",
+          "at": "github.com/acme/workflows::.github/workflows/forms.yml::jobs.steps.steps[2]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::action.yml::runs.steps[0]",
       "provider": "github.com/acme/workflows::tools/setup/action.yml::.",
       "contract": "ci::github.com/acme/workflows/tools/setup",
       "level": "exact",
-      "reason": "own repository"
+      "reason": "own repository",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "ci::github.com/acme/workflows/tools/setup",
+          "at": "github.com/acme/workflows::action.yml::runs.steps[0]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::tools/setup/action.yml::runs.steps[0]",
       "provider": "github.com/acme/workflows::tools/login/action.yml::.",
       "contract": "ci::github.com/acme/workflows/tools/login",
       "level": "exact",
-      "reason": "@v1 (indexed 2344e45)"
+      "reason": "@v1 (indexed 2344e45)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "ci::github.com/acme/workflows/tools/login",
+          "at": "github.com/acme/workflows::tools/setup/action.yml::runs.steps[0]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/wrapper::.github/workflows/release.yml::jobs.release",
       "provider": "github.com/acme/workflows::.github/workflows/publish.yml::.",
       "contract": "ci::github.com/acme/workflows/.github/workflows/publish.yml",
       "level": "exact",
-      "reason": "@main (indexed 2344e45)"
+      "reason": "@main (indexed 2344e45)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "ci::github.com/acme/workflows/.github/workflows/publish.yml",
+          "at": "github.com/acme/wrapper::.github/workflows/release.yml::jobs.release"
+        }
+      ]
     }
   ],
   "open_items": [

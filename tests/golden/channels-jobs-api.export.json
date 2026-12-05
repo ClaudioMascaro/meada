@@ -524,56 +524,120 @@
       "provider": "example.com/jobs/api::src/bullmq.ts::sendInvoice::enqueue#0",
       "contract": "channel::bullmq::emails",
       "level": "exact",
-      "reason": "channel::bullmq::emails"
+      "reason": "channel::bullmq::emails",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::bullmq::emails",
+          "at": "example.com/jobs/api::src/bullmq.ts::sendInvoice::enqueue#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jobs/worker::src/bullmq.ts::sendEmail",
       "provider": "example.com/jobs/api::src/bullmq.ts::sendWelcome::emails.add#0",
       "contract": "channel::bullmq::emails",
       "level": "exact",
-      "reason": "channel::bullmq::emails"
+      "reason": "channel::bullmq::emails",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::bullmq::emails",
+          "at": "example.com/jobs/api::src/bullmq.ts::sendWelcome::emails.add#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jobs/worker::src/bullmq.ts::startReports.bullmq reports",
       "provider": "example.com/jobs/api::src/bullmq.ts::requestReport::reports.add#0",
       "contract": "channel::bullmq::reports",
       "level": "exact",
-      "reason": "channel::bullmq::reports"
+      "reason": "channel::bullmq::reports",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::bullmq::reports",
+          "at": "example.com/jobs/api::src/bullmq.ts::requestReport::reports.add#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jobs/worker::src/ioredis.ts::readOrders",
       "provider": "example.com/jobs/api::src/ioredis.ts::appendOrder::redis.xadd#0",
       "contract": "channel::redis::orders",
       "level": "exact",
-      "reason": "channel::redis::orders"
+      "reason": "channel::redis::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::redis::orders",
+          "at": "example.com/jobs/api::src/ioredis.ts::appendOrder::redis.xadd#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jobs/worker::src/ioredis.ts::readOrders",
       "provider": "example.com/jobs/api::src/ioredis.ts::appendRefund::redis.xadd#0",
       "contract": "channel::redis::refunds",
       "level": "exact",
-      "reason": "channel::redis::refunds"
+      "reason": "channel::redis::refunds",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::redis::refunds",
+          "at": "example.com/jobs/api::src/ioredis.ts::appendRefund::redis.xadd#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jobs/worker::src/noderedis.ts::readBoth",
       "provider": "example.com/jobs/api::src/ioredis.ts::appendOrder::redis.xadd#0",
       "contract": "channel::redis::orders",
       "level": "exact",
-      "reason": "channel::redis::orders"
+      "reason": "channel::redis::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::redis::orders",
+          "at": "example.com/jobs/api::src/ioredis.ts::appendOrder::redis.xadd#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jobs/worker::src/noderedis.ts::readBoth",
       "provider": "example.com/jobs/api::src/ioredis.ts::appendRefund::redis.xadd#0",
       "contract": "channel::redis::refunds",
       "level": "exact",
-      "reason": "channel::redis::refunds"
+      "reason": "channel::redis::refunds",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::redis::refunds",
+          "at": "example.com/jobs/api::src/ioredis.ts::appendRefund::redis.xadd#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jobs/worker::src/noderedis.ts::readShipments",
       "provider": "example.com/jobs/api::src/noderedis.ts::appendShipment::client.xAdd#0",
       "contract": "channel::redis::shipments",
       "level": "exact",
-      "reason": "channel::redis::shipments"
+      "reason": "channel::redis::shipments",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::redis::shipments",
+          "at": "example.com/jobs/api::src/noderedis.ts::appendShipment::client.xAdd#0"
+        }
+      ]
     }
   ]
 }

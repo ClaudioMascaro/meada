@@ -10,11 +10,13 @@ La consulta inversa por ubicación muestra los recursos que proporciona o consum
 
 ## Invariantes
 
+Un enlazador no asigna nivel, y un lado no tiene techo: el nivel de cada lado y de cada vínculo sale de sus marcas, calculado en `meada_core::marks`. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
+
 En JS/TS el cliente y el comando deben proceder del mismo paquete del SDK previsto para la operación. En Python la fábrica del cliente debe corresponder al servicio. `[ts.rs:sides]` `[python.rs:sides]`
 
-Al vincular un lector y un escritor, el vínculo conserva el nivel de evidencia más débil de los dos lados. Un nombre obtenido del entorno de ejecución limita el vínculo a `inferred` si el lado no registra otro límite. `[../resource.rs:link]` `[../contract.rs:environment_cap]`
+Al vincular un lector y un escritor, el vínculo queda en el nivel más débil entre su marca de forma y los dos lados, cada lado por sus marcas. Un nombre obtenido del entorno de ejecución llega al lado como la marca `workload-env`, y por ella el vínculo queda en `inferred`. `[../resource.rs:link]` `[../contract.rs:environment_link]`
 
-Un lado que un lector de SDK arma a partir de una llamada registra `sdk-call`, cualquiera que sea la rama de `Resource::use_level` que sigue. Un recurso declarado en `meada.toml` registra `resource-declaration`. Un lado nombrado por el entorno de una carga recibe `workload-env`/`value`, digan lo que digan los entornos del chart. `[../resource.rs:declare]` `[../contract/sdk.rs:marked]`
+Un lado que un lector de SDK arma a partir de una llamada registra `sdk-call`, cualquiera que sea el tipo de recurso que toma la llamada. Un recurso declarado en `meada.toml` registra `resource-declaration`. Un lado nombrado por el entorno de una carga recibe `workload-env`/`value`, digan lo que digan los entornos del chart. `[../resource.rs:declare]` `[../contract/sdk.rs:marked]`
 
 ## Efectos secundarios
 

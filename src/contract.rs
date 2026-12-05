@@ -15,7 +15,7 @@ use crate::shape::Shape;
 use crate::workspace::Repository;
 
 pub use meada_core::export::{Level, Link, Reading};
-pub use meada_core::marks::Pair;
+pub use meada_core::marks::{Ends, Pair};
 
 pub(crate) mod azure;
 pub(crate) mod gcp;
@@ -40,7 +40,6 @@ pub struct Found {
     pub shape: Option<Shape>,
     pub identity: Option<ReceiverIdentity>,
     pub lead: Option<Lead>,
-    pub cap: Option<Level>,
     pub client: Option<String>,
     /// How the reader read the side, each mark through `Pair::read`. A mark on a consumer, and a
     /// mark on a provider read from code, gives no `at`: the index writes the call in
@@ -331,10 +330,6 @@ pub trait ContractKind {
 
     fn unresolved(&self, _contract: &str) -> bool {
         false
-    }
-
-    fn use_level(&self, _via: Option<&str>, _operation: Option<&str>) -> Level {
-        Level::Exact
     }
 
     fn label(&self, contract: &str) -> String {
@@ -717,30 +712,15 @@ pub(crate) fn environment_reason(via: Option<&str>) -> Option<&str> {
     via.filter(|v| v.starts_with("workload:"))
 }
 
-pub(crate) fn environment_cap(cap: Option<Level>, via: Option<&str>) -> Option<Level> {
-    cap.or_else(|| environment_reason(via).map(|_| Level::Inferred))
-}
-
-pub(crate) fn environment_link(link: &mut Link, cap: Option<Level>, via: Option<&str>) {
-    if let Some(level) = environment_cap(cap, via) {
-        link.level = link.level.max(level);
-    }
+/// The workload's environment a side's name came through, added to a link's reason. The level
+/// comes from the side's `workload-env` mark, through the link's end.
+pub(crate) fn environment_link(link: &mut Link, via: Option<&str>) {
     if let Some(reason) = environment_reason(via) {
         let evidence = format!("; {reason}");
         if !link.reason.contains(&evidence) {
             link.reason += &evidence;
         }
     }
-}
-
-pub(crate) fn use_level(
-    contract: &str,
-    cap: Option<Level>,
-    via: Option<&str>,
-    operation: Option<&str>,
-) -> Level {
-    let level = kind_of(contract).map_or(Level::Declared, |kind| kind.use_level(via, operation));
-    environment_cap(cap, via).map_or(level, |cap| level.max(cap))
 }
 
 pub(crate) fn link_in_repository(link: &Link, repository: &str) -> bool {
@@ -959,8 +939,8 @@ impl Names {
 #[cfg(test)]
 mod tests {
     use super::{
-        Channel, ContractKind, Http, KINDS, Level, Link, Packages, Resource, Search, View, place,
-        searched, shown, typed, unresolved,
+        Channel, ContractKind, Ends, Http, KINDS, Link, Packages, Pair, Resource, Search, View,
+        place, searched, shown, typed, unresolved,
     };
     use crate::config::Config;
     use crate::decisions::Decisions;
@@ -1109,15 +1089,13 @@ mod tests {
 
     #[test]
     fn the_pass_after_links_leaves_a_link_without_shapes_alone() {
-        let mut links = vec![Link::new(
+        let mut links = vec![Link::read(
             "r::a.ts::c".into(),
             "s::b.ts::p".into(),
             "http::GET::/x".into(),
-            Level::Exact,
+            vec![Pair::HostLiteral.read("s", "r::a.ts::c")],
+            Ends::default(),
             "x".into(),
-            None,
-            None,
-            None,
         )];
         Http.after_links(&mut links, &[]);
         Channel.after_links(&mut links, &[]);
@@ -1140,7 +1118,6 @@ mod tests {
             fragments: Vec::new(),
             shape: None,
             lead: None,
-            cap: None,
             client: None,
             marks: Vec::new(),
             registered: None,

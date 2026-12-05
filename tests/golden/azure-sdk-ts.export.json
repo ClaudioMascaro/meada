@@ -1701,42 +1701,90 @@
       "provider": "local/azure-sdk-ts::worker.js::write::blob.upload#0",
       "contract": "resource::azureblob::uploads-javascript",
       "level": "exact",
-      "reason": "resource::azureblob::uploads-javascript"
+      "reason": "resource::azureblob::uploads-javascript",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::azureblob::uploads-javascript",
+          "at": "local/azure-sdk-ts::worker.js::read::(call_expression).download#0"
+        }
+      ]
     },
     {
       "consumer": "local/azure-sdk-ts::worker.js::receive",
       "provider": "local/azure-sdk-ts::worker.js::send::sender.sendMessages#0",
       "contract": "channel::servicebus::orders-javascript",
       "level": "exact",
-      "reason": "channel::servicebus::orders-javascript"
+      "reason": "channel::servicebus::orders-javascript",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::servicebus::orders-javascript",
+          "at": "local/azure-sdk-ts::worker.js::send::sender.sendMessages#0"
+        }
+      ]
     },
     {
       "consumer": "local/azure-sdk-ts::worker.js::receiveEvents",
       "provider": "local/azure-sdk-ts::worker.js::sendEvents::producer.sendBatch#0",
       "contract": "channel::eventhubs::events-javascript",
       "level": "exact",
-      "reason": "channel::eventhubs::events-javascript"
+      "reason": "channel::eventhubs::events-javascript",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::eventhubs::events-javascript",
+          "at": "local/azure-sdk-ts::worker.js::sendEvents::producer.sendBatch#0"
+        }
+      ]
     },
     {
       "consumer": "local/azure-sdk-ts::worker.ts::read::(call_expression).download#0",
       "provider": "local/azure-sdk-ts::worker.ts::write::blob.upload#0",
       "contract": "resource::azureblob::uploads-typescript",
       "level": "exact",
-      "reason": "resource::azureblob::uploads-typescript"
+      "reason": "resource::azureblob::uploads-typescript",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::azureblob::uploads-typescript",
+          "at": "local/azure-sdk-ts::worker.ts::read::(call_expression).download#0"
+        }
+      ]
     },
     {
       "consumer": "local/azure-sdk-ts::worker.ts::receive",
       "provider": "local/azure-sdk-ts::worker.ts::send::sender.sendMessages#0",
       "contract": "channel::servicebus::orders-typescript",
       "level": "exact",
-      "reason": "channel::servicebus::orders-typescript"
+      "reason": "channel::servicebus::orders-typescript",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::servicebus::orders-typescript",
+          "at": "local/azure-sdk-ts::worker.ts::send::sender.sendMessages#0"
+        }
+      ]
     },
     {
       "consumer": "local/azure-sdk-ts::worker.ts::receiveEvents",
       "provider": "local/azure-sdk-ts::worker.ts::sendEvents::producer.sendBatch#0",
       "contract": "channel::eventhubs::events-typescript",
       "level": "exact",
-      "reason": "channel::eventhubs::events-typescript"
+      "reason": "channel::eventhubs::events-typescript",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::eventhubs::events-typescript",
+          "at": "local/azure-sdk-ts::worker.ts::sendEvents::producer.sendBatch#0"
+        }
+      ]
     }
   ]
 }

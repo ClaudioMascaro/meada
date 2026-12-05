@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
+use super::Doubt;
 use super::{
     Ecosystem, Entry, Export, How, Manifest, Provided, Providers, Resolution, Resolved, Summary,
     bare_directory, folded, owner, pattern_fits, reachable, resolutions_by_ways, sourced,
@@ -392,9 +393,9 @@ impl Ecosystem for Swiftpm {
         wanted.contains('*') || wanted == provided
     }
 
-    fn uncertainty(&self, via: Option<&str>) -> Option<(&'static str, Level)> {
+    fn uncertainty(&self, via: Option<&str>) -> Option<(&'static str, Doubt)> {
         via.is_some_and(|v| v.starts_with("computed "))
-            .then_some(("computed dependency", Level::Ambiguous))
+            .then_some(("computed dependency", Doubt::Computed))
     }
 
     fn reaches(

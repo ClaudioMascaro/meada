@@ -283,112 +283,270 @@
       "provider": "example.com/jvm/gradle-client::build.gradle",
       "contract": "package::maven::example:*",
       "level": "ambiguous",
-      "reason": "7 providers fit; computed coordinate; package::maven::example:* 3 (local none), range unchecked"
+      "reason": "7 providers fit; computed coordinate; package::maven::example:* 3 (local none), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:*",
+          "at": "example.com/jvm/client::pom.xml::dependencies::example:*"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/gradle-client::build.gradle::api::example:models",
       "provider": "example.com/jvm/maven::models/pom.xml",
       "contract": "package::maven::example:models",
       "level": "exact",
-      "reason": "package::maven::example:models $version (local 1.2.0), range unchecked"
+      "reason": "package::maven::example:models $version (local 1.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/gradle-client::build.gradle::api::example:models"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/gradle-client::build.gradle::compileOnly::*:tools",
       "provider": "example.com/jvm/gradle::tools/build.gradle",
       "contract": "package::maven::*:tools",
       "level": "ambiguous",
-      "reason": "computed coordinate; package::maven::*:tools 2 (local 2.0), range unchecked"
+      "reason": "computed coordinate; package::maven::*:tools 2 (local 2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::*:tools",
+          "at": "example.com/jvm/gradle-client::build.gradle::compileOnly::*:tools"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/gradle-client::build.gradle::implementation::example:model*",
       "provider": "example.com/jvm/maven::models/pom.xml",
       "contract": "package::maven::example:model*",
       "level": "ambiguous",
-      "reason": "computed coordinate; package::maven::example:model* 1 (local 1.2.0), range unchecked"
+      "reason": "computed coordinate; package::maven::example:model* 1 (local 1.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:model*",
+          "at": "example.com/jvm/gradle-client::build.gradle::implementation::example:model*"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/gradle-client::build.gradle::runtimeOnly::example:*",
       "provider": "example.com/jvm/client::pom.xml",
       "contract": "package::maven::example:*",
       "level": "ambiguous",
-      "reason": "7 providers fit; computed coordinate; package::maven::example:* 3 (local none), range unchecked"
+      "reason": "7 providers fit; computed coordinate; package::maven::example:* 3 (local none), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:*",
+          "at": "example.com/jvm/gradle-client::build.gradle::runtimeOnly::example:*"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/gradle-client::build.gradle::runtimeOnly::example:*",
       "provider": "example.com/jvm/gradle::build.gradle.kts",
       "contract": "package::maven::example:*",
       "level": "ambiguous",
-      "reason": "7 providers fit; computed coordinate; package::maven::example:* 3 (local 2.0), range unchecked"
+      "reason": "7 providers fit; computed coordinate; package::maven::example:* 3 (local 2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:*",
+          "at": "example.com/jvm/gradle-client::build.gradle::runtimeOnly::example:*"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/gradle-client::build.gradle::runtimeOnly::example:*",
       "provider": "example.com/jvm/gradle::extras/nested/build.gradle.kts",
       "contract": "package::maven::example:*",
       "level": "ambiguous",
-      "reason": "7 providers fit; computed coordinate; package::maven::example:* 3 (local none), range unchecked"
+      "reason": "7 providers fit; computed coordinate; package::maven::example:* 3 (local none), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:*",
+          "at": "example.com/jvm/gradle-client::build.gradle::runtimeOnly::example:*"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/gradle-client::build.gradle::runtimeOnly::example:*",
       "provider": "example.com/jvm/gradle::tools/build.gradle",
       "contract": "package::maven::example:*",
       "level": "ambiguous",
-      "reason": "7 providers fit; computed coordinate; package::maven::example:* 3 (local 2.0), range unchecked"
+      "reason": "7 providers fit; computed coordinate; package::maven::example:* 3 (local 2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:*",
+          "at": "example.com/jvm/gradle-client::build.gradle::runtimeOnly::example:*"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/gradle-client::build.gradle::runtimeOnly::example:*",
       "provider": "example.com/jvm/maven::billing/pom.xml",
       "contract": "package::maven::example:*",
       "level": "ambiguous",
-      "reason": "7 providers fit; computed coordinate; package::maven::example:* 3 (local 1.2.0), range unchecked"
+      "reason": "7 providers fit; computed coordinate; package::maven::example:* 3 (local 1.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:*",
+          "at": "example.com/jvm/gradle-client::build.gradle::runtimeOnly::example:*"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/gradle-client::build.gradle::runtimeOnly::example:*",
       "provider": "example.com/jvm/maven::models/pom.xml",
       "contract": "package::maven::example:*",
       "level": "ambiguous",
-      "reason": "7 providers fit; computed coordinate; package::maven::example:* 3 (local 1.2.0), range unchecked"
+      "reason": "7 providers fit; computed coordinate; package::maven::example:* 3 (local 1.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:*",
+          "at": "example.com/jvm/gradle-client::build.gradle::runtimeOnly::example:*"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/gradle-client::build.gradle::runtimeOnly::example:*",
       "provider": "example.com/jvm/maven::pom.xml",
       "contract": "package::maven::example:*",
       "level": "ambiguous",
-      "reason": "7 providers fit; computed coordinate; package::maven::example:* 3 (local 1.2.0), range unchecked"
+      "reason": "7 providers fit; computed coordinate; package::maven::example:* 3 (local 1.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:*",
+          "at": "example.com/jvm/gradle-client::build.gradle::runtimeOnly::example:*"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.count(Order)::order.total#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Order.java::example.models.Order.total()",
       "contract": "package::maven::example:*",
       "level": "ambiguous",
-      "reason": "8 providers fit; computed coordinate; package::maven::example:* 3 (local 1.2.0), range unchecked; import package"
+      "reason": "8 providers fit; computed coordinate; package::maven::example:* 3 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.count(Order)::order.total#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:*",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.count(Order)::order.total#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.count(Order)::order.total#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Order.java::example.models.Order.total()",
       "contract": "package::maven::example:model*",
       "level": "ambiguous",
-      "reason": "computed coordinate; package::maven::example:model* 1 (local 1.2.0), range unchecked; import package"
+      "reason": "computed coordinate; package::maven::example:model* 1 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.count(Order)::order.total#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:model*",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.count(Order)::order.total#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.count(Order)::order.total#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Order.java::example.models.Order.total()",
       "contract": "package::maven::example:models",
       "level": "exact",
-      "reason": "package::maven::example:models $version (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models $version (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.count(Order)::order.total#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.count(Order)::order.total#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.run(String)::Slug.of#0",
       "provider": "example.com/jvm/gradle::tools/src/core/java/example/tools/Slug.java::example.tools.Slug.of(String)",
       "contract": "package::maven::*:tools",
       "level": "ambiguous",
-      "reason": "computed coordinate; package::maven::*:tools 2 (local 2.0), range unchecked; import package"
+      "reason": "computed coordinate; package::maven::*:tools 2 (local 2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.run(String)::Slug.of#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::*:tools",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.run(String)::Slug.of#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.run(String)::Slug.of#0",
       "provider": "example.com/jvm/gradle::tools/src/core/java/example/tools/Slug.java::example.tools.Slug.of(String)",
       "contract": "package::maven::example:*",
       "level": "ambiguous",
-      "reason": "8 providers fit; computed coordinate; package::maven::example:* 3 (local 2.0), range unchecked; import package"
+      "reason": "8 providers fit; computed coordinate; package::maven::example:* 3 (local 2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.run(String)::Slug.of#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:*",
+          "at": "example.com/jvm/gradle-client::src/main/java/example/worker/Job.java::example.worker.Job.run(String)::Slug.of#0"
+        }
+      ]
     }
   ],
   "processes": [

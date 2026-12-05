@@ -244,7 +244,7 @@ impl<'a> Environments<'a> {
             && (every.iter()).all(|(chart, environments)| {
                 (environments.iter()).all(|env| set.contains(&(*chart, env.as_str())))
             });
-        let cap = if agreed {
+        let said = if agreed {
             Level::Declared
         } else {
             Level::Inferred
@@ -257,7 +257,7 @@ impl<'a> Environments<'a> {
                     s.reason(variable),
                     s.helm
                         .as_ref()
-                        .map(|_| s.through.map_or(cap, |l| l.max(cap))),
+                        .map(|_| s.through.map_or(said, |l| l.max(said))),
                 ))
             })
             .collect()
@@ -393,11 +393,12 @@ pub(super) fn resolve(
                 type Sources = (std::collections::BTreeSet<String>, Option<Level>);
                 let mut values = std::collections::BTreeMap::<String, Sources>::new();
                 let repository = &export.repository;
-                for (value, reason, cap) in environments.values(repository, site, variable, helm) {
+                for (value, reason, level) in environments.values(repository, site, variable, helm)
+                {
                     if let Some(name) = kind.environment_name(contract, value, operation) {
                         let (reasons, side) = values.entry(name).or_default();
                         reasons.insert(reason);
-                        *side = [*side, cap].into_iter().flatten().min();
+                        *side = [*side, level].into_iter().flatten().min();
                     }
                 }
                 for (target, reason) in environments.targets(repository, site, variable, helm) {
@@ -407,11 +408,11 @@ pub(super) fn resolve(
                 }
                 let values = values
                     .into_iter()
-                    .map(|(name, (reasons, cap))| {
+                    .map(|(name, (reasons, level))| {
                         (
                             name,
                             reasons.into_iter().collect::<Vec<_>>().join("; "),
-                            cap,
+                            level,
                         )
                     })
                     .collect::<Vec<_>>();
@@ -460,13 +461,12 @@ pub(super) fn resolve(
                 None => vec![p],
                 Some(values) => values
                     .into_iter()
-                    .map(|(contract, via, cap)| {
+                    .map(|(contract, via, level)| {
                         let mut p = p.clone();
                         let resource = contract.starts_with("resource::");
-                        p.marks = environment_marks(&p.marks, cap, resource, &via, &p.site);
+                        p.marks = environment_marks(&p.marks, level, resource, &via, &p.site);
                         p.contract = contract;
                         p.via = Some(via);
-                        p.cap = cap;
                         p
                     })
                     .collect(),
@@ -479,13 +479,12 @@ pub(super) fn resolve(
                 None => vec![c],
                 Some(values) => values
                     .into_iter()
-                    .map(|(contract, via, cap)| {
+                    .map(|(contract, via, level)| {
                         let mut c = c.clone();
                         let resource = contract.starts_with("resource::");
-                        c.marks = environment_marks(&c.marks, cap, resource, &via, &c.site);
+                        c.marks = environment_marks(&c.marks, level, resource, &via, &c.site);
                         c.contract = Some(contract);
                         c.via = Some(via);
-                        c.cap = cap;
                         c
                     })
                     .collect(),
@@ -496,13 +495,13 @@ pub(super) fn resolve(
     clear_pending(exports);
 }
 
-/// A side's marks once a workload's environment names it: its marks for `value` are replaced, as
-/// its cap is, by one `workload-env` mark whose variant follows `cap`. `cap` is the strongest of
-/// the sources that give the name (`resolve`), each the weaker of what the chart's environments
-/// say and the image link the value came through. A resource side gets `value` whatever they say.
+/// A side's marks once a workload's environment names it: its marks for `value` are replaced by
+/// one `workload-env` mark whose variant follows `level`. `level` is the strongest of the sources
+/// that give the name (`resolve`), each the weaker of what the chart's environments say and the
+/// image link the value came through. A resource side gets `value` whatever they say.
 fn environment_marks(
     marks: &[Reading],
-    cap: Option<Level>,
+    level: Option<Level>,
     resource: bool,
     via: &str,
     site: &str,
@@ -514,8 +513,8 @@ fn environment_marks(
         !marks.iter().any(value),
         "the side {site} has a mark for `value` before the workload's environment names it"
     );
-    // A resource side is `inferred` whatever the environments say (`Resource::use_level`).
-    let pair = match cap {
+    // A resource side is `inferred` whatever the environments say.
+    let pair = match level {
         _ if resource => Some(Pair::WorkloadEnvValue),
         Some(Level::Exact | Level::Declared) => Some(Pair::WorkloadEnvAgreed),
         Some(Level::Decided) => Some(Pair::WorkloadEnvDecidedImage),

@@ -143,6 +143,8 @@ fn a_wildcard_under_a_declared_key_reads_inferred_and_its_link_keeps_its_level()
         .collect();
     assert_eq!(links.len(), 1, "{links:?}");
     assert_eq!(links[0]["level"], "inferred");
+    let text = Engine::open(&repo).unwrap().export().unwrap();
+    crate::common::assert_golden("helm-images.declared-wildcard.export.json", &text);
 }
 
 #[test]

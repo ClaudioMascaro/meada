@@ -1327,16 +1327,17 @@ mod tests {
         let link = |provider: &str, contract: &str| {
             let (consumer, provider) = (format!("{}@0", id("x")), id(provider));
             let reason = "2 providers fit".to_string();
-            Link::new(
+            let marks = vec![crate::contract::Pair::MatchPathOnly.read("/", &consumer)];
+            let mut link = Link::read(
                 consumer,
                 provider,
                 contract.into(),
-                Level::Ambiguous,
+                marks,
+                crate::contract::Ends::default(),
                 reason,
-                None,
-                None,
-                None,
-            )
+            );
+            link.contest();
+            link
         };
         let links = [
             link("p1", "http::GET::/a"),

@@ -218,14 +218,36 @@
       "contract": "image::ghcr.io/acme/api",
       "level": "declared",
       "reason": "image::ghcr.io/acme/api; image: charts/api/values.yaml#image.repository (helm_image image)",
-      "root": "charts/api"
+      "root": "charts/api",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "image::ghcr.io/acme/api",
+          "at": "example.com/acme/mono::charts/api/values.yaml::image.repository"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/mono::web/client.ts::items::fetch#0",
       "provider": "example.com/acme/mono::api/routes.go::orders",
       "contract": "http::GET::/api/items",
       "level": "declared",
-      "reason": "base URL from API_URL in values.yaml, chart charts/api lists h/api, image ghcr.io/acme/api built from api; served by example.com/acme/mono"
+      "reason": "base URL from API_URL in values.yaml, chart charts/api lists h/api, image ghcr.io/acme/api built from api; served by example.com/acme/mono",
+      "marks": [
+        {
+          "origin": "chart-pair",
+          "variant": "table",
+          "detail": "API_URL",
+          "at": "example.com/acme/mono::web/client.ts::items::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/items",
+          "at": "example.com/acme/mono::web/client.ts::items::fetch#0"
+        }
+      ]
     }
   ]
 }

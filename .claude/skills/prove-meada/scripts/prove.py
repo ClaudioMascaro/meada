@@ -1038,6 +1038,13 @@ def cmd_selftest(_):
     for other in ({"root": ""}, {"contract": "d"}, {"site": "t"}, {"via": "env:X"}):
         assert before_added("consumers", [dict(gained, **other)]) != key, other
     assert before_added("processes", [gained]) == [gained] and gained["marks"] == mark
+    # A link's key: `marks` alone leaves it, and every field of the link it names still differs.
+    row = {"consumer": "r::a.ts::f#0", "provider": "s::a.py::get", "contract": "http::GET /a",
+           "level": "exact", "reason": "host"}
+    assert before_added("links", [dict(row, marks=mark)]) == [row]
+    for other in ({"level": "inferred"}, {"contract": "http::GET /b"}, {"consumer": "r::b.ts::g#0"},
+                  {"provider": "s::b.py::get"}):
+        assert before_added("links", [dict(row, marks=mark, **other)]) != [row], other
     # The command over a repository: what it compares, its exit code, and what its summary names.
     import contextlib
     import io

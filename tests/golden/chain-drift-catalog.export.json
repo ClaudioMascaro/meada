@@ -2448,63 +2448,171 @@
       "provider": "example.com/chain/catalog::packages/contracts/src/receipt.ts::Tagged",
       "contract": "package::npm::@chain/contracts",
       "level": "exact",
-      "reason": "package::npm::@chain/contracts workspace:* (local 1.0.0), range unchecked; import main"
+      "reason": "package::npm::@chain/contracts workspace:* (local 1.0.0), range unchecked; import main",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import main",
+          "at": "example.com/chain/catalog::app/api/tags/route.ts::GET::(type)Tagged#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@chain/contracts",
+          "at": "example.com/chain/catalog::app/api/tags/route.ts::GET::(type)Tagged#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/catalog::package.json::dependencies::@chain/contracts",
       "provider": "example.com/chain/catalog::packages/contracts/package.json",
       "contract": "package::npm::@chain/contracts",
       "level": "exact",
-      "reason": "package::npm::@chain/contracts workspace:* (local 1.0.0), range unchecked"
+      "reason": "package::npm::@chain/contracts workspace:* (local 1.0.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@chain/contracts",
+          "at": "example.com/chain/catalog::package.json::dependencies::@chain/contracts"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/gateway::package.json::dependencies::@chain/contracts",
       "provider": "example.com/chain/catalog::packages/contracts/package.json",
       "contract": "package::npm::@chain/contracts",
       "level": "exact",
-      "reason": "package::npm::@chain/contracts ^1.0.0 (local 1.0.0)"
+      "reason": "package::npm::@chain/contracts ^1.0.0 (local 1.0.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@chain/contracts",
+          "at": "example.com/chain/gateway::package.json::dependencies::@chain/contracts"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/gateway::src/checkout.ts::createOrder::productOf#0",
       "provider": "example.com/chain/catalog::app/api/products/[id]/route.ts::GET",
       "contract": "http::GET::/api/products/{}",
       "level": "exact",
-      "reason": "host catalog.example.com is served by example.com/chain/catalog"
+      "reason": "host catalog.example.com is served by example.com/chain/catalog",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "catalog.example.com",
+          "at": "example.com/chain/gateway::src/checkout.ts::createOrder::productOf#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/products/{}",
+          "at": "example.com/chain/gateway::src/checkout.ts::createOrder::productOf#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/gateway::src/orders.ts::listOrders::productOf#0",
       "provider": "example.com/chain/catalog::app/api/products/[id]/route.ts::GET",
       "contract": "http::GET::/api/products/{}",
       "level": "exact",
-      "reason": "host catalog.example.com is served by example.com/chain/catalog"
+      "reason": "host catalog.example.com is served by example.com/chain/catalog",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "catalog.example.com",
+          "at": "example.com/chain/gateway::src/orders.ts::listOrders::productOf#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/products/{}",
+          "at": "example.com/chain/gateway::src/orders.ts::listOrders::productOf#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/gateway::src/shelves.ts::GET /api/shelves/{}::(value)SHELF#0",
       "provider": "example.com/chain/catalog::packages/contracts/src/shelf.ts::SHELF",
       "contract": "package::npm::@chain/contracts",
       "level": "exact",
-      "reason": "package::npm::@chain/contracts ^1.0.0 (local 1.0.0); import main"
+      "reason": "package::npm::@chain/contracts ^1.0.0 (local 1.0.0); import main",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import main",
+          "at": "example.com/chain/gateway::src/shelves.ts::GET /api/shelves/{}::(value)SHELF#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@chain/contracts",
+          "at": "example.com/chain/gateway::src/shelves.ts::GET /api/shelves/{}::(value)SHELF#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/gateway::src/shelves.ts::GET /api/shelves::(value)LIMITS#0",
       "provider": "example.com/chain/catalog::packages/contracts/src/shelf.ts::LIMITS",
       "contract": "package::npm::@chain/contracts",
       "level": "exact",
-      "reason": "package::npm::@chain/contracts ^1.0.0 (local 1.0.0); import main"
+      "reason": "package::npm::@chain/contracts ^1.0.0 (local 1.0.0); import main",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import main",
+          "at": "example.com/chain/gateway::src/shelves.ts::GET /api/shelves::(value)LIMITS#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@chain/contracts",
+          "at": "example.com/chain/gateway::src/shelves.ts::GET /api/shelves::(value)LIMITS#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::package.json::dependencies::@chain/contracts",
       "provider": "example.com/chain/catalog::packages/contracts/package.json",
       "contract": "package::npm::@chain/contracts",
       "level": "exact",
-      "reason": "package::npm::@chain/contracts ^1.0.0 (local 1.0.0)"
+      "reason": "package::npm::@chain/contracts ^1.0.0 (local 1.0.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@chain/contracts",
+          "at": "example.com/chain/web::package.json::dependencies::@chain/contracts"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/batches.ts::handed::fetch#0",
       "provider": "example.com/chain/catalog::app/api/batches/route.ts::GET",
       "contract": "http::GET::/api/batches",
       "level": "inferred",
-      "reason": "base URL from CATALOG_URL, a base_url_env of peer example.com/chain/catalog"
+      "reason": "base URL from CATALOG_URL, a base_url_env of peer example.com/chain/catalog",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/batches",
+          "at": "example.com/chain/web::src/batches.ts::handed::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/batches.ts::handed::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/batches.ts::ids::fetch#0",
@@ -2517,7 +2625,21 @@
           "items[].owner.email": "inferred",
           "items[].weight": "inferred"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/batches",
+          "at": "example.com/chain/web::src/batches.ts::ids::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/batches.ts::ids::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/batches.ts::pageOf::fetch#0",
@@ -2529,7 +2651,21 @@
         "missing": {
           "page.size": "inferred"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/batches",
+          "at": "example.com/chain/web::src/batches.ts::pageOf::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/batches.ts::pageOf::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/batches.ts::quantities::fetch#0",
@@ -2542,21 +2678,63 @@
           "items[].note": "inferred",
           "items[].sku": "inferred"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/batches",
+          "at": "example.com/chain/web::src/batches.ts::quantities::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/batches.ts::quantities::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/batches.ts::rebound::fetch#0",
       "provider": "example.com/chain/catalog::app/api/batches/route.ts::GET",
       "contract": "http::GET::/api/batches",
       "level": "inferred",
-      "reason": "base URL from CATALOG_URL, a base_url_env of peer example.com/chain/catalog"
+      "reason": "base URL from CATALOG_URL, a base_url_env of peer example.com/chain/catalog",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/batches",
+          "at": "example.com/chain/web::src/batches.ts::rebound::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/batches.ts::rebound::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/batches.ts::shadowed::fetch#0",
       "provider": "example.com/chain/catalog::app/api/batches/route.ts::GET",
       "contract": "http::GET::/api/batches",
       "level": "inferred",
-      "reason": "base URL from CATALOG_URL, a base_url_env of peer example.com/chain/catalog"
+      "reason": "base URL from CATALOG_URL, a base_url_env of peer example.com/chain/catalog",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/batches",
+          "at": "example.com/chain/web::src/batches.ts::shadowed::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/batches.ts::shadowed::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/comments.ts::comments::fetch#0",
@@ -2571,7 +2749,21 @@
         "unchecked": {
           "[].meta.stars": "[].meta"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/comments",
+          "at": "example.com/chain/web::src/comments.ts::comments::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/comments.ts::comments::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/comments.ts::submit::fetch#0",
@@ -2583,7 +2775,21 @@
         "missing": {
           "rating": "inferred"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/api/comments",
+          "at": "example.com/chain/web::src/comments.ts::submit::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/comments.ts::submit::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/comments.ts::summary::fetch#0",
@@ -2595,7 +2801,21 @@
         "missing": {
           "total": "inferred"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/comments/summary",
+          "at": "example.com/chain/web::src/comments.ts::summary::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/comments.ts::summary::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/declared.ts::cast::fetch#0",
@@ -2608,7 +2828,21 @@
           "items[].address.zip": "exact",
           "items[].nickname": "exact"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/profiles",
+          "at": "example.com/chain/web::src/declared.ts::cast::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/declared.ts::cast::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/declared.ts::counts::getJson#0",
@@ -2620,14 +2854,42 @@
         "missing": {
           "count": "exact"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/profiles",
+          "at": "example.com/chain/web::src/declared.ts::counts::getJson#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/declared.ts::counts::getJson#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/declared.ts::foreign::fetch#0",
       "provider": "example.com/chain/catalog::app/api/profiles/route.ts::GET",
       "contract": "http::GET::/api/profiles",
       "level": "inferred",
-      "reason": "base URL from CATALOG_URL, a base_url_env of peer example.com/chain/catalog"
+      "reason": "base URL from CATALOG_URL, a base_url_env of peer example.com/chain/catalog",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/profiles",
+          "at": "example.com/chain/web::src/declared.ts::foreign::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/declared.ts::foreign::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/declared.ts::pages::fetch#0",
@@ -2639,7 +2901,21 @@
         "missing": {
           "pages": "exact"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/profiles",
+          "at": "example.com/chain/web::src/declared.ts::pages::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/declared.ts::pages::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/declared.ts::plain::fetch#0",
@@ -2651,7 +2927,21 @@
         "missing": {
           "items[].nickname": "inferred"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/profiles",
+          "at": "example.com/chain/web::src/declared.ts::plain::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/declared.ts::plain::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/declared.ts::ranked::fetch#0",
@@ -2664,14 +2954,42 @@
           "count": "exact",
           "items[].rank": "exact"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/profiles",
+          "at": "example.com/chain/web::src/declared.ts::ranked::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/declared.ts::ranked::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/declared.ts::searched::search#0",
       "provider": "example.com/chain/catalog::app/api/profiles/route.ts::GET",
       "contract": "http::GET::/api/profiles",
       "level": "inferred",
-      "reason": "base URL from CATALOG_URL, a base_url_env of peer example.com/chain/catalog"
+      "reason": "base URL from CATALOG_URL, a base_url_env of peer example.com/chain/catalog",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/profiles",
+          "at": "example.com/chain/web::src/declared.ts::searched::search#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/declared.ts::searched::search#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/declared.ts::typedJson::fetch#0",
@@ -2683,7 +3001,21 @@
         "missing": {
           "count": "exact"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/profiles",
+          "at": "example.com/chain/web::src/declared.ts::typedJson::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/declared.ts::typedJson::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/declared.ts::viaReturn::fetchAs#0",
@@ -2695,7 +3027,21 @@
         "missing": {
           "count": "exact"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/profiles",
+          "at": "example.com/chain/web::src/declared.ts::viaReturn::fetchAs#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/declared.ts::viaReturn::fetchAs#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/declared.ts::wrapped::enveloped#0",
@@ -2707,7 +3053,21 @@
         "missing": {
           "data": "inferred"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/profiles",
+          "at": "example.com/chain/web::src/declared.ts::wrapped::enveloped#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/declared.ts::wrapped::enveloped#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/labels.ts::labels::fetch#0",
@@ -2723,21 +3083,63 @@
           "labels.other": "labels",
           "labels.title": "labels"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/labels",
+          "at": "example.com/chain/web::src/labels.ts::labels::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/labels.ts::labels::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/open.ts::ping::fetch#0",
       "provider": "example.com/chain/catalog::app/api/ping/route.ts::GET",
       "contract": "http::GET::/api/ping",
       "level": "ambiguous",
-      "reason": "2 providers fit; host unresolved; served by example.com/chain/catalog"
+      "reason": "2 providers fit; host unresolved; served by example.com/chain/catalog",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/api/ping",
+          "at": "example.com/chain/web::src/open.ts::ping::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/ping",
+          "at": "example.com/chain/web::src/open.ts::ping::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/shared.ts::annotated::(type)Receipt#0",
       "provider": "example.com/chain/catalog::packages/contracts/src/receipt.ts::Receipt",
       "contract": "package::npm::@chain/contracts",
       "level": "exact",
-      "reason": "package::npm::@chain/contracts ^1.0.0 (local 1.0.0); import main"
+      "reason": "package::npm::@chain/contracts ^1.0.0 (local 1.0.0); import main",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import main",
+          "at": "example.com/chain/web::src/shared.ts::annotated::(type)Receipt#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@chain/contracts",
+          "at": "example.com/chain/web::src/shared.ts::annotated::(type)Receipt#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/shared.ts::annotated::fetch#0",
@@ -2749,14 +3151,42 @@
         "missing": {
           "paidAt": "inferred"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/receipts",
+          "at": "example.com/chain/web::src/shared.ts::annotated::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/shared.ts::annotated::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/shared.ts::argument::(type)Receipt#0",
       "provider": "example.com/chain/catalog::packages/contracts/src/receipt.ts::Receipt",
       "contract": "package::npm::@chain/contracts",
       "level": "exact",
-      "reason": "package::npm::@chain/contracts ^1.0.0 (local 1.0.0); import main"
+      "reason": "package::npm::@chain/contracts ^1.0.0 (local 1.0.0); import main",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import main",
+          "at": "example.com/chain/web::src/shared.ts::argument::(type)Receipt#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@chain/contracts",
+          "at": "example.com/chain/web::src/shared.ts::argument::(type)Receipt#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/shared.ts::argument::getJson#0",
@@ -2768,14 +3198,42 @@
         "missing": {
           "paidAt": "inferred"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/receipts",
+          "at": "example.com/chain/web::src/shared.ts::argument::getJson#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/shared.ts::argument::getJson#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/shared.ts::inferred::(type)Quote#0",
       "provider": "example.com/chain/catalog::packages/contracts/src/quote.ts::Quote",
       "contract": "package::npm::@chain/contracts",
       "level": "exact",
-      "reason": "package::npm::@chain/contracts ^1.0.0 (local 1.0.0); import main"
+      "reason": "package::npm::@chain/contracts ^1.0.0 (local 1.0.0); import main",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import main",
+          "at": "example.com/chain/web::src/shared.ts::inferred::(type)Quote#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@chain/contracts",
+          "at": "example.com/chain/web::src/shared.ts::inferred::(type)Quote#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/shared.ts::inferred::fetch#0",
@@ -2788,7 +3246,21 @@
           "price": "inferred",
           "sku": "inferred"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/receipts",
+          "at": "example.com/chain/web::src/shared.ts::inferred::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/shared.ts::inferred::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/shared.ts::offer::fetch#0",
@@ -2800,7 +3272,21 @@
         "missing": {
           "discount": "inferred"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/offers",
+          "at": "example.com/chain/web::src/shared.ts::offer::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/shared.ts::offer::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/shared.ts::quote::fetch#0",
@@ -2812,14 +3298,42 @@
         "missing": {
           "discount": "inferred"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/quotes",
+          "at": "example.com/chain/web::src/shared.ts::quote::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/shared.ts::quote::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/shared.ts::receipt::(type)Receipt#0",
       "provider": "example.com/chain/catalog::packages/contracts/src/receipt.ts::Receipt",
       "contract": "package::npm::@chain/contracts",
       "level": "exact",
-      "reason": "package::npm::@chain/contracts ^1.0.0 (local 1.0.0); import main"
+      "reason": "package::npm::@chain/contracts ^1.0.0 (local 1.0.0); import main",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import main",
+          "at": "example.com/chain/web::src/shared.ts::receipt::(type)Receipt#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@chain/contracts",
+          "at": "example.com/chain/web::src/shared.ts::receipt::(type)Receipt#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/shared.ts::receipt::fetch#0",
@@ -2831,21 +3345,63 @@
         "missing": {
           "paidAt": "inferred"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/receipts",
+          "at": "example.com/chain/web::src/shared.ts::receipt::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/shared.ts::receipt::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/shared.ts::status::(type)Status#0",
       "provider": "example.com/chain/catalog::packages/contracts/src/receipt.ts::Status",
       "contract": "package::npm::@chain/contracts",
       "level": "exact",
-      "reason": "package::npm::@chain/contracts ^1.0.0 (local 1.0.0); import main"
+      "reason": "package::npm::@chain/contracts ^1.0.0 (local 1.0.0); import main",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import main",
+          "at": "example.com/chain/web::src/shared.ts::status::(type)Status#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@chain/contracts",
+          "at": "example.com/chain/web::src/shared.ts::status::(type)Status#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/shared.ts::status::fetch#0",
       "provider": "example.com/chain/catalog::app/api/receipts/route.ts::GET",
       "contract": "http::GET::/api/receipts",
       "level": "inferred",
-      "reason": "base URL from CATALOG_URL, a base_url_env of peer example.com/chain/catalog"
+      "reason": "base URL from CATALOG_URL, a base_url_env of peer example.com/chain/catalog",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/receipts",
+          "at": "example.com/chain/web::src/shared.ts::status::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/shared.ts::status::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/shared.ts::tags::fetch#0",
@@ -2860,7 +3416,21 @@
         "unchecked": {
           "labels.size": "labels"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/tags",
+          "at": "example.com/chain/web::src/shared.ts::tags::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/shared.ts::tags::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/shared.ts::ticket::fetch#0",
@@ -2872,14 +3442,42 @@
         "missing": {
           "row": "inferred"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/tickets",
+          "at": "example.com/chain/web::src/shared.ts::ticket::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/shared.ts::ticket::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/status.ts::health::fetch#0",
       "provider": "example.com/chain/catalog::app/api/health/route.ts::GET",
       "contract": "http::GET::/api/health",
       "level": "ambiguous",
-      "reason": "2 providers fit; host unresolved; served by example.com/chain/catalog"
+      "reason": "2 providers fit; host unresolved; served by example.com/chain/catalog",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/api/health",
+          "at": "example.com/chain/web::src/status.ts::health::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/health",
+          "at": "example.com/chain/web::src/status.ts::health::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/stock.ts::cached::fetch#0",
@@ -2893,7 +3491,21 @@
           "nothing": "",
           "user": ""
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/cached",
+          "at": "example.com/chain/web::src/stock.ts::cached::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/stock.ts::cached::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/stock.ts::one::fetch#0",
@@ -2905,7 +3517,21 @@
         "missing": {
           "error": "inferred"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/stock/{}",
+          "at": "example.com/chain/web::src/stock.ts::one::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/stock.ts::one::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/stock.ts::restock::fetch#0",
@@ -2917,7 +3543,21 @@
         "unchecked": {
           "whatever": ""
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/api/stock",
+          "at": "example.com/chain/web::src/stock.ts::restock::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/stock.ts::restock::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/stock.ts::reviews::fetch#0",
@@ -2929,7 +3569,21 @@
         "missing": {
           "votes": "inferred"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/reviews",
+          "at": "example.com/chain/web::src/stock.ts::reviews::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/stock.ts::reviews::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/chain/web::src/stock.ts::stock::fetch#0",
@@ -2944,7 +3598,21 @@
         "unchecked": {
           "history[]": "history"
         }
-      }
+      },
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/stock",
+          "at": "example.com/chain/web::src/stock.ts::stock::fetch#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "CATALOG_URL",
+          "at": "example.com/chain/web::src/stock.ts::stock::fetch#0"
+        }
+      ]
     }
   ]
 }
