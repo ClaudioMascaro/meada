@@ -235,6 +235,21 @@ impl Engine {
                 (!decided && item.repository == self.identity).then(|| item.written())
             })
             .collect();
+        if cfg!(debug_assertions) {
+            for link in all.iter().filter(|l| l.level != Level::Ambiguous) {
+                let Some(ends) = ends(link, &exports) else {
+                    continue;
+                };
+                assert_eq!(
+                    link.level,
+                    meada_core::marks::link_level(&link.marks, ends),
+                    "link {} -> {} ({}): its level is not its marks' and its ends'",
+                    link.consumer,
+                    link.provider,
+                    link.contract,
+                );
+            }
+        }
         let links = all.into_iter();
         let links = links.filter(|l| contract::link_in_repository(l, &self.identity));
         let holders: HashMap<&str, &str> = (exports.iter().flat_map(|e| &e.config_uses))
@@ -1670,6 +1685,32 @@ impl Engine {
         };
         Ok(symbol.answer(budget))
     }
+}
+
+/// The levels of a link's two ends: the consumer by its site (and root), the provider by its
+/// site among the providers the link's kind lets it reach. An end that is no record is `None`;
+/// two records at one end with different levels give no answer, and the link is not checked.
+fn ends(link: &Link, exports: &[Export]) -> Option<meada_core::marks::Ends> {
+    fn one<'s>(levels: impl Iterator<Item = &'s [contract::Reading]>) -> Option<Option<Level>> {
+        let levels: std::collections::BTreeSet<_> = levels.map(meada_core::marks::level).collect();
+        match levels.len() {
+            0 => Some(None),
+            1 => levels.into_iter().next(),
+            _ => None,
+        }
+    }
+    let at: Vec<&Consumer> = (exports.iter().flat_map(|e| &e.consumers))
+        .filter(|c| c.site == link.consumer && c.root == link.root)
+        .collect();
+    let same: Vec<&Consumer> = (at.iter().copied())
+        .filter(|c| c.contract.as_deref() == Some(link.contract.as_str()))
+        .collect();
+    let consumers = if same.is_empty() { at } else { same };
+    let consumer = one(consumers.iter().map(|c| c.marks.as_slice()))?;
+    let providers = (exports.iter().flat_map(|e| &e.providers))
+        .filter(|p| contract::link_candidate(p, link, exports));
+    let provider = one(providers.map(|p| p.marks.as_slice()))?;
+    Some(meada_core::marks::Ends { provider, consumer })
 }
 
 fn side_sites(
