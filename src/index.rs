@@ -3038,12 +3038,20 @@ pub(crate) struct Provider {
 /// A form a route is reached by through a gateway, and the place it comes from: `meada.toml`'s
 /// `serve`, a document's `servers`, or an Ingress prefix (`serve-gateway`, `openapi-server`,
 /// `ingress-path`).
-#[derive(Clone, PartialEq)]
+#[derive(Clone)]
 pub(crate) struct Gateway {
     pub(crate) path: String,
     pub(crate) reason: String,
     pub(crate) origin: Pair,
     pub(crate) at: String,
+}
+
+/// One form is its path and reason: the same form read from two places is one form, and the
+/// place it was first read from is the one its mark names.
+impl PartialEq for Gateway {
+    fn eq(&self, other: &Self) -> bool {
+        (&self.path, &self.reason) == (&other.path, &other.reason)
+    }
 }
 
 impl Gateway {
