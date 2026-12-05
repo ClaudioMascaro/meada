@@ -32,10 +32,11 @@ arguments. Uses derived from configuration require complete, unredacted values t
 contract.
 [../iac.rs:Eval](../iac.rs) [functions.rs:declare](./functions.rs) [config_uses.rs:read](./config_uses.rs)
 
-A link from a use to its provisioner respects the confidence cap on an environment-derived use.
+A link from a use to its provisioner reads the use's level from its marks, and an
+environment-derived use carries the `workload-env` mark.
 During CloudFormation evaluation, an intrinsic beyond 32 levels leaves that part of the name
 unknown.
-[provision.rs:directed_uses](./provision.rs) [../contract.rs:use_level](../contract.rs) [cloudformation.rs:INTRINSIC_DEPTH_MAX](./cloudformation.rs)
+[provision.rs:directed_uses](./provision.rs) [../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs) [cloudformation.rs:INTRINSIC_DEPTH_MAX](./cloudformation.rs)
 
 A cloud subscription says whether a filter made it `inferred`. An `inferred` subscription with no filter is so because of an overridable value.
 [subscription.rs:Subscription](./subscription.rs)

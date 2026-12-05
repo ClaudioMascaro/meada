@@ -14,7 +14,7 @@ When Dockerfile inputs cannot be determined, the reader can attribute the entire
 
 Only the package that owns the chart receives that environment for channel resolution. When every environment of every chart that sets the variable agrees on a literal, the evidence can reach `declared`. A missing value in one of those environments or differing values cap results at `inferred`. `[environment.rs:entries]` `[environment.rs:values]` `[environment.rs:resolve]`
 
-Each image provider and each runner records the mark of its pair. A side named through a workload's environment gets one `workload-env` mark in place of its marks for its value. Its variant follows the level that caps the side, and when several sources give the same name, that cap is the strongest source's. `[environment.rs:environment_marks]` `[environment.rs:resolve]`
+Each image provider and each runner records the mark of its pair. A side named through a workload's environment gets one `workload-env` mark in place of its marks for its value. Its variant follows the level the sources give the side, and when several sources give the same name, that level is the strongest source's. `[environment.rs:environment_marks]` `[environment.rs:resolve]`
 
 ## Side Effects
 

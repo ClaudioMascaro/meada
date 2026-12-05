@@ -45,7 +45,7 @@ resumen. En las URL aportadas por el entorno de una carga, la preparación vuelv
 eliminación explícita de barras finales antes de concatenar el sufijo escrito por el cliente.
 [iac.rs:IAC_HTTP_STORED_MAX](./iac.rs) [infrastructure.rs:workload_url](./infrastructure.rs)
 
-Cada lector de rutas registra la marca `route`/`table`, y cada lector de clientes la marca `call`/`table`. Una operación de un documento OpenAPI marca al proveedor que la sirve, y una ruta cuyo sitio no es un handler recibe `handler`/`absent`.
+Cada lector de rutas registra la marca `route`/`table`, y cada lector de clientes la marca `call`/`table`. Una operación de un documento OpenAPI marca al proveedor que la sirve, y una ruta cuyo sitio no es un handler recibe `handler`/`absent`. Cada vínculo HTTP registra la marca del destino por el que encontró al proveedor (`host`, `chart-pair`, `base-url`, `peer-env`, `match`, `kube-service`, `compose-service`, `ingress`) y la de su forma: `name`/`equal`, o la forma de gateway y el lugar de donde vino (`serve-gateway`, `openapi-server`, `ingress-path`). De dos caminos a un mismo vínculo, se conserva entero el más fuerte.
 [../http.rs:provider](../http.rs) [../http.rs:absent_handlers](../http.rs)
 
 ## Efectos secundarios

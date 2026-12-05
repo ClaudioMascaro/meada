@@ -134,7 +134,7 @@ El export de un repositorio es JSON con sangría y terminado en un salto de lín
 | `dependencies` | `manifest`, `field`, `name`, `alias`, `range`. |
 | `imports` | `site`, `specifier`, `name`, `level`, `how`, `target`. |
 | `communities` | `name`, `members`. |
-| `links` | `consumer`, `provider`, `contract`, `level`, `reason`, `by`, `p`, `drift` (`missing`, `unchecked`). |
+| `links` | `consumer`, `provider`, `contract`, `level`, `reason`, `marks`, `by`, `p`, `drift` (`missing`, `unchecked`). |
 | `processes` | `entry_point`, `kind` (`route`, `export`, `channel` o `program`), `label`, `steps`. |
 | `open_items` | Ítems abiertos del repositorio: `call`, `kind` (`ambiguous-link` o `dynamic-url`), `candidates` (targets completos, únicos y ordenados), y `limit` cuando está presente. |
 | `stale_decisions` | Decisiones que no se aplican: `call`, `target`, `cause` y `expected_kind` para `wrong-kind`. |
@@ -158,7 +158,7 @@ lectores que validan el conjunto de causas anterior necesitan aceptar los valore
 
 #### Marcas
 
-Cada proveedor y cada consumidor llevan `marks`, la lista de cómo se leyeron, siempre escrita. Una marca tiene cuatro textos:
+Cada proveedor, consumidor y vínculo lleva `marks`, la lista de cómo se leyó, siempre escrita. Una marca tiene cuatro textos:
 
 | Campo | Contenido |
 | --- | --- |
@@ -230,6 +230,45 @@ Pares en un consumidor. `sdk-call`, `resource-declaration`, `asyncapi-channel`, 
 | `import-statement` | `literal` | `statement` | `exact` | Un import de un paquete que un manifiesto declara. |
 | `alert-route` | `literal` | `statement` | `exact` | Una ruta de una configuración de alertas. |
 | `ci-uses` | `literal` | `statement` | `exact` | Un `uses` de un workflow. |
+
+Pares en un vínculo. Un vínculo lleva la marca de la forma por la que coincidieron sus dos nombres y, cuando la hay, la marca de su destino, su salto o su elección. El `level` de un vínculo es el más débil entre el nivel que dan sus marcas y los niveles de sus dos extremos; un extremo que no es un registro (una publicación, el símbolo que alcanza un salto, un repositorio) no impone límite. Un vínculo queda `ambiguous` cuando quedan dos o más candidatos, sean cuales sean sus marcas. Una vez leído, el nivel de un vínculo solo cambia hacia abajo.
+
+| Origen | Variante | Hecho | Nivel | Qué se leyó |
+| --- | --- | --- | --- | --- |
+| `host` | `literal` | `target` | `exact` | El host de la URL de la llamada es uno que un repositorio sirve. |
+| `chart-pair` | `table` | `target` | `declared` | Un chart une la variable de base de la llamada al repositorio del proveedor. |
+| `base-url` | `literal` | `target` | `declared` | Una entrada `base_url` de `meada.toml` nombra el directorio del proveedor. |
+| `peer-env` | `literal` | `target` | `inferred` | El `base_url_env` de un par nombra la variable de la llamada. |
+| `match` | `path-only` | `target` | `inferred` | Solo coincidieron el método y la ruta; nada nombra al proveedor. |
+| `kube-service` | `literal` | `target` | `inferred` | Alcanzado por un Service de Kubernetes. |
+| `compose-service` | `literal` | `target` | `inferred` | Alcanzado por un servicio de Compose. |
+| `ingress` | `literal` | `target` | `inferred` | Alcanzado por un Ingress. |
+| `decision` | `person` | `target` | `decided` | Una decisión guardada de una persona eligió al proveedor. |
+| `decision` | `model` | `target` | `decided` | Una decisión guardada de un modelo eligió al proveedor. |
+| `alertmanager-config` | `namespaced` | `target` | `inferred` | Una ruta de `AlertmanagerConfig`, que añade un matcher de namespace. |
+| `name` | `equal` | `form` | `exact` | Los dos nombres son iguales. |
+| `name` | `wildcard` | `form` | `inferred` | Un nombre de canal con comodín coincidió con el otro. |
+| `name` | `pattern` | `form` | `exact` | Un nombre de imagen coincidió con un patrón; la duda queda en el extremo que escribió el comodín. |
+| `serve-gateway` | `literal` | `form` | `inferred` | Por un prefijo de gateway que declara `serve` en `meada.toml`. |
+| `openapi-server` | `literal` | `form` | `inferred` | Por una ruta base de los `servers` de un documento OpenAPI. |
+| `ingress-path` | `literal` | `form` | `inferred` | Por el prefijo de ruta de un Ingress. |
+| `amqp-binding` | `equal` | `form` | `exact` | Una clave de binding AMQP igual a la clave de enrutamiento. |
+| `amqp-binding` | `pattern` | `form` | `inferred` | Un patrón de binding AMQP coincidió con la clave de enrutamiento. |
+| `subscription` | `literal` | `form` | `exact` | Una suscripción al tópico, leída entera. |
+| `subscription` | `filtered` | `form` | `inferred` | La suscripción tiene un filtro. |
+| `subscription` | `overridable` | `form` | `inferred` | La suscripción llega por un valor que puede sobrescribirse. |
+| `alert-matcher` | `equal` | `form` | `exact` | Un matcher de igualdad de una ruta de alerta. |
+| `alert-matcher` | `other` | `form` | `inferred` | Cualquier otro matcher (una expresión regular, una negación). |
+| `dependency` | `pattern` | `form` | `inferred` | El nombre de la dependencia es un patrón. |
+| `dependency` | `unsourced` | `form` | `inferred` | La dependencia nombra un paquete de su propio repositorio, sin una fuente que lo diga. |
+| `dependency` | `by-name` | `form` | `inferred` | Un script instala el paquete por su nombre. |
+| `import` | `resolved` | `hop` | `exact` | El import alcanza un símbolo del paquete. |
+| `import` | `uncertain` | `hop` | `inferred` | El import se resolvió por una regla que puede fallar. |
+| `console-script` | `by-package` | `hop` | `exact` | Un programa que el propio paquete declara. |
+| `console-script` | `installed` | `hop` | `exact` | El único paquete que lo declara y se instaló antes en el job de CI. |
+| `console-script` | `not-installed` | `hop` | `inferred` | Un paquete declara el programa, y nada lo instaló. |
+| `workload-env` | `completed` | `value` | `inferred` | El entorno de una carga completó el host de la URL. |
+| `runner-names` | `several` | `choice` | `inferred` | El patrón de un builder vale por varios nombres literales de ejecutores. |
 
 Todo par de esta lista cuenta como candidato.
 

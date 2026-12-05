@@ -12,6 +12,8 @@ En modo servidor, el motor abre índices existentes para lectura. En modo local,
 
 Cada lector registra las marcas de cómo leyó un proveedor o un consumidor, siempre mediante un par de la lista cerrada. El índice guarda las marcas en la columna `marks` de `contracts`, une las marcas de filas iguales y escribe a partir de ellas el nivel de cada lado con nombre. `[contract.rs:Found]` `[index.rs:side_level]`
 
+Un enlazador no asigna nivel, y un lado no tiene techo. Cada vínculo registra la marca de la forma por la que coincidió y, cuando la hay, la de su destino, su salto o su elección. Su nivel sale de esas marcas y de los niveles de sus dos extremos. Una vez creado, un vínculo solo cambia por `add`, que solo baja el nivel, y por `contest`, que lo pone en `ambiguous`. En builds de depuración, la exportación compara el nivel de cada vínculo con sus marcas y sus extremos. `[engine.rs:ends]` `[contract.rs:Link]`
+
 ## Efectos secundarios
 
 La indexación escribe en SQLite. El listener HTTP abre un socket y el transporte stdio usa los flujos del proceso. `[index.rs:refresh]` `[mcp.rs:listen]` `[mcp.rs:serve]`

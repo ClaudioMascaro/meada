@@ -32,10 +32,10 @@ sus argumentos. Los usos derivados de configuración requieren valores completos
 identificar el contrato.
 [../iac.rs:Eval](../iac.rs) [functions.rs:declare](./functions.rs) [config_uses.rs:read](./config_uses.rs)
 
-Al enlazar un uso con su aprovisionador, el cálculo respeta el límite de certeza del uso derivado
-del entorno. En CloudFormation, una función intrínseca más allá de 32 niveles deja esa parte del
+Al enlazar un uso con su aprovisionador, el cálculo lee el nivel del uso en sus marcas, y un uso
+derivado del entorno lleva la marca `workload-env`. En CloudFormation, una función intrínseca más allá de 32 niveles deja esa parte del
 nombre desconocida.
-[provision.rs:directed_uses](./provision.rs) [../contract.rs:use_level](../contract.rs) [cloudformation.rs:INTRINSIC_DEPTH_MAX](./cloudformation.rs)
+[provision.rs:directed_uses](./provision.rs) [../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs) [cloudformation.rs:INTRINSIC_DEPTH_MAX](./cloudformation.rs)
 
 Una suscripción de nube dice si fue un filtro lo que la dejó en `inferred`. Una suscripción `inferred` sin filtro lo es por un valor sobrescribible.
 [subscription.rs:Subscription](./subscription.rs)
