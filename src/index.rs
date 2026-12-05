@@ -3708,6 +3708,29 @@ mod tests {
     }
 
     #[test]
+    fn a_stored_side_whose_marks_this_version_cannot_read_says_how_to_rebuild_the_index() {
+        let (dir, index) = index_dir("unreadable-marks");
+        fs::create_dir_all(index.parent().unwrap()).unwrap();
+        let db = Connection::open(&index).unwrap();
+        db.execute_batch(SCHEMA).unwrap();
+        db.execute(
+            "INSERT INTO contracts (role, contract, site, path, marks) \
+             VALUES ('provider', 'http::GET::/x', 'r::a.ts::f', 'a.ts', '{\"origin\":1}')",
+            [],
+        )
+        .unwrap();
+        let error = super::contracts(&db, REPO).err().unwrap().to_string();
+        assert!(
+            error.contains("holds a value this version cannot read")
+                && error.contains(&index.display().to_string())
+                && error.contains("meada index"),
+            "{error}"
+        );
+        drop(db);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn facts_loading_scans_once_for_many_names() {
         let db = Connection::open_in_memory().unwrap();
         db.execute_batch(super::SCHEMA).unwrap();

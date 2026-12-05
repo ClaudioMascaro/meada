@@ -841,6 +841,43 @@ mod tests {
     }
 
     #[test]
+    fn two_provider_records_at_one_site_give_the_level_of_the_one_kept() {
+        use super::{Level, Pair};
+        // One call a workload's environment names twice: the record of the consumer's own name
+        // rests on the environment, the other names a topic a filtered subscription joins.
+        let mut named = provider("channel::sqs::jobs", "r::a.ts::send");
+        named.marks = vec![Pair::WorkloadEnvValue.read("JOBS", "r::chart")];
+        let mut topic = provider("channel::sns::alerts", "r::a.ts::send");
+        topic.marks = vec![Pair::ChannelCallTable.read("publish", "r::a.ts::send")];
+        let exports = [Export {
+            subscriptions: vec![crate::iac::subscription::Subscription {
+                source: "channel::sns::alerts".into(),
+                node: "aws_sns_topic_subscription.jobs".into(),
+                root: ".".into(),
+                target: "channel::sqs::jobs".into(),
+                inferred: true,
+                filtered: true,
+                reason: "a filtered subscription".into(),
+            }],
+            ..Export::default()
+        }];
+        let repo = crate::workspace::Repository {
+            identity: "r".into(),
+            root: Default::default(),
+            config: Default::default(),
+            decisions: Default::default(),
+            index: Default::default(),
+        };
+        let consumer = consumer("channel::sqs::jobs", "r::b.ts::handle");
+        for providers in [[&named, &topic], [&topic, &named]] {
+            let providers = providers.map(|p| (&repo, p));
+            let links = Channel.link(&consumer, &repo, &providers, &exports);
+            assert_eq!(links.len(), 1);
+            assert_eq!(links[0].level, Level::Inferred, "{:?}", links[0].marks);
+        }
+    }
+
+    #[test]
     fn a_channel_is_reached_through_wildcards_publishes_and_bindings() {
         let exports = workspace();
         let wildcard = "[inferred: channel::nats::orders.created wildcard orders.*]";
