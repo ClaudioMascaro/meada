@@ -226,7 +226,7 @@ impl ContractKind for Channel {
                 site: &p.site,
                 role: Role::Provider,
                 words: format!("{producer} {}", crate::render::label(&p.site)),
-                matched: Some(shown(subscribed(&p.contract, contract, &routes)?)),
+                matched: Some(shown(subscribed(&p.contract, contract, &routes)?.0)),
                 shape: p.shape.as_ref(),
             })
         });
@@ -235,11 +235,9 @@ impl ContractKind for Channel {
                 site: &c.site,
                 role: Role::Consumer,
                 words: consumer.into(),
-                matched: Some(shown(subscribed(
-                    contract,
-                    c.contract.as_deref()?,
-                    &routes,
-                )?)),
+                matched: Some(shown(
+                    subscribed(contract, c.contract.as_deref()?, &routes)?.0,
+                )),
                 shape: c.shape.as_ref(),
             })
         });
@@ -637,8 +635,10 @@ fn reaching<'p>(
         if let Some(matched) = fits(&p.contract, contract, &p.site) {
             strongest(&mut found, &p.site, side(matched));
         }
-        if let Some(matched) = subscribed(&p.contract, contract, routes) {
-            strongest(&mut found, &p.site, side(matched));
+        if let Some((matched, others)) = subscribed(&p.contract, contract, routes) {
+            let mut candidate = side(matched);
+            candidate.marks.extend(others);
+            strongest(&mut found, &p.site, candidate);
         }
     }
     for b in routes.bindings.iter().filter(|b| b.contract == contract) {
@@ -652,8 +652,10 @@ fn reaching<'p>(
     found
 }
 
-fn subscribed(source: &str, target: &str, routes: &Routes<'_>) -> Option<Met> {
-    routes
+/// The strongest subscription that joins the two names, and the marks of the others: several
+/// subscriptions are several matches of one provider, so the link holds every mark.
+fn subscribed(source: &str, target: &str, routes: &Routes<'_>) -> Option<(Met, Vec<Reading>)> {
+    let mut found: Vec<_> = routes
         .subscriptions
         .iter()
         .filter(|s| s.source == source && s.target == target)
@@ -669,8 +671,16 @@ fn subscribed(source: &str, target: &str, routes: &Routes<'_>) -> Option<Met> {
                 s.reason.clone(),
             )
         })
-        .min_by(|a, b| (a.0, &a.2).cmp(&(b.0, &b.2)))
-        .map(|(_, mark, reason)| (mark, reason))
+        .collect();
+    let at = (0..found.len()).min_by(|&a, &b| {
+        let (a, b) = (&found[a], &found[b]);
+        (a.0, &a.2).cmp(&(b.0, &b.2))
+    })?;
+    let (_, mark, reason) = found.swap_remove(at);
+    Some((
+        (mark, reason),
+        found.into_iter().map(|(_, m, _)| m).collect(),
+    ))
 }
 
 fn strongest<'k>(found: &mut BTreeMap<&'k str, Candidate>, key: &'k str, mut matched: Candidate) {
@@ -805,6 +815,29 @@ mod tests {
             pairs.sort();
             assert_eq!(pairs, ["equal", "filtered"]);
         }
+    }
+
+    #[test]
+    fn two_subscriptions_of_one_pair_give_the_strongest_and_the_other_mark() {
+        let subscription = |node: &str, filtered: bool| crate::iac::subscription::Subscription {
+            source: "channel::sns::alerts".into(),
+            node: node.into(),
+            root: ".".into(),
+            target: "channel::sqs::jobs".into(),
+            inferred: filtered,
+            filtered,
+            reason: node.into(),
+        };
+        let exports = [Export {
+            subscriptions: vec![subscription("b", true), subscription("a", false)],
+            ..Export::default()
+        }];
+        let routes = super::Routes::new(&exports);
+        let ((mark, reason), others) =
+            super::subscribed("channel::sns::alerts", "channel::sqs::jobs", &routes).unwrap();
+        assert_eq!((mark.variant.as_str(), reason.as_str()), ("literal", "a"));
+        assert_eq!(others.len(), 1);
+        assert_eq!(others[0].variant, "filtered");
     }
 
     #[test]
