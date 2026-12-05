@@ -12,7 +12,7 @@ No modo servidor, o motor abre índices existentes para leitura. No modo local, 
 
 Cada leitor registra as marcas de como leu um provedor ou um consumidor, sempre por um par da lista fechada. O índice guarda as marcas na coluna `marks` de `contracts`, junta as marcas de linhas iguais e escreve o nível de cada lado com nome a partir delas. `[contract.rs:Found]` `[index.rs:side_level]`
 
-Um ligador não atribui nível, e um lado não tem teto. Cada vínculo registra a marca da forma pela qual casou e, quando houver, a do alvo, do salto ou da escolha; um vínculo que uma decisão escolheu registra a decisão. O nível vem dessas marcas e dos níveis das duas pontas. Depois de criado, um vínculo só muda por `add`, que só baixa o nível, e por `contest`, que o põe em `ambiguous`. Em builds de depuração, a exportação confere o nível de cada vínculo com as marcas e as pontas. `[engine.rs:ends]` `[contract.rs:Link]`
+Um ligador não atribui nível a um vínculo (`Link`), e um lado não tem teto. Cada vínculo registra a marca da forma pela qual casou e, quando houver, a do alvo, do salto ou da escolha; um vínculo que uma decisão escolheu registra a decisão. O nível vem dessas marcas e dos níveis das duas pontas. Depois de criado, um vínculo só muda por `add`, que só baixa o nível, e por `contest`, que o põe em `ambiguous`. Em builds de depuração, a exportação confere o nível de cada vínculo que não é `ambiguous` com as marcas e as pontas, e pula um vínculo quando dois registros numa ponta têm níveis diferentes, ou quando o local do provedor guarda registros e a regra do tipo dele não alcança nenhum (um padrão de dependência, um matcher de alerta). `[engine.rs:ends]` `[contract.rs:Link]`
 
 ## Efeitos colaterais
 

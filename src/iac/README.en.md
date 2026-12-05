@@ -27,7 +27,7 @@ the query.
 
 ## Invariants
 
-A linker assigns no level, and a side has no cap: the level of each side and each link comes from its marks, computed in `meada_core::marks`. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
+A linker assigns no level to a link between two sides (`Link`), and a side has no cap: the level of each side and each link comes from its marks, computed in `meada_core::marks`. A provisioning link (`Provision`) is the exception: `provision.rs` names its level, the weakest of the provisioner's form (a pattern, an overridable value) and the use's level, read from its marks, or `decided` where a decision chose it. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
 
 Each Terraform root is evaluated in its own context. Registered pure functions use only their
 arguments. Uses derived from configuration require complete, unredacted values to identify the

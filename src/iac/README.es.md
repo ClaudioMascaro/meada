@@ -27,7 +27,7 @@ considera las exportaciones visibles en la consulta.
 
 ## Invariantes
 
-Un enlazador no asigna nivel, y un lado no tiene techo: el nivel de cada lado y de cada vínculo sale de sus marcas, calculado en `meada_core::marks`. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
+Un enlazador no asigna nivel a un vínculo entre dos lados (`Link`), y un lado no tiene techo: el nivel de cada lado y de cada vínculo sale de sus marcas, calculado en `meada_core::marks`. Un vínculo de aprovisionamiento (`Provision`) es la excepción: `provision.rs` le da su nivel, el más débil entre la forma del aprovisionador (un patrón, un valor sobrescribible) y el nivel del uso, leído en sus marcas, o `decided` cuando una decisión lo eligió. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
 
 Cada raíz de Terraform se evalúa en su propio contexto. Las funciones puras registradas solo usan
 sus argumentos. Los usos derivados de configuración requieren valores completos y sin censura para

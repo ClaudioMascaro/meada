@@ -232,7 +232,7 @@ Pairs on a consumer. `sdk-call`, `resource-declaration`, `asyncapi-channel`, `ap
 | `alert-route` | `literal` | `statement` | `exact` | A route of an alert configuration. |
 | `ci-uses` | `literal` | `statement` | `exact` | A `uses` of a workflow. |
 
-Pairs on a link. A link carries the mark of the form its two names met by and, where it has one, the mark of its target, its hop or its choice. A link's `level` is the weakest of the level its marks give and the levels of its two ends; an end that is no record (a publish, the symbol a hop reaches, a repository) puts no bound. A link stays `ambiguous` when two or more candidates remain, whatever its marks. The level of a link changes after it is read only to fall.
+Pairs on a link. A link carries the mark of the form its two names met by and, where it has one, the mark of its target, its hop or its choice. A link that a saved decision chose for an open item carries the `decision` mark alone; an image link whose builder a decision chose keeps its form mark beside it. A link's `level` is the weakest of the level its marks give and the levels of its two ends; an end that is no record (a publish, the symbol a hop reaches, a repository) puts no bound. A link stays `ambiguous`, whatever its marks, when two or more candidates remain, or when the one that remains came from something Meada could not resolve: a computed Maven or SwiftPM coordinate, an import found only by a file's name, a host for which a second Ingress rule or Service resolves to nothing. The level of a link changes after it is read only to fall.
 
 | Origin | Variant | Fact | Level | What was read |
 | --- | --- | --- | --- | --- |

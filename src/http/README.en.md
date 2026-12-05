@@ -45,7 +45,7 @@ summary. For URLs supplied by a workload environment, preparation reapplies any 
 trailing-slash removal before concatenating the suffix written by the client.
 [iac.rs:IAC_HTTP_STORED_MAX](./iac.rs) [infrastructure.rs:workload_url](./infrastructure.rs)
 
-Each route reader records the mark `route`/`table`, and each client reader the mark `call`/`table`. An operation of an OpenAPI document marks the provider that serves it, and a route whose site is no handler gets `handler`/`absent`. Each HTTP link records the mark of the target it found the provider through (`host`, `chart-pair`, `base-url`, `peer-env`, `match`, `kube-service`, `compose-service`, `ingress`) and the mark of its form: `name`/`equal`, or the gateway form and the place it came from (`serve-gateway`, `openapi-server`, `ingress-path`). Of two ways to one link, the stronger is kept whole.
+Each route reader records the mark `route`/`table`, and each client reader the mark `call`/`table`. An operation of an OpenAPI document marks the provider that serves it, and a route whose site is no handler gets `handler`/`absent`. Each HTTP link records the mark of the target it found the provider through (`host`, `chart-pair`, `base-url`, `peer-env`, `match`, `kube-service`, `compose-service`, `ingress`) and the mark of its form: `name`/`equal`, or the gateway form and the place it came from (`serve-gateway`, `openapi-server`, `ingress-path`). A form read from two places (`meada.toml` and a document, or two documents) is one form: its mark names `meada.toml`, or the first document read. A link a decision chose carries the `decision` mark alone. Of two ways to one link, the stronger is kept whole.
 [../http.rs:provider](../http.rs) [../http.rs:absent_handlers](../http.rs)
 
 ## Side effects

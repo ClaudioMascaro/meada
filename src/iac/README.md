@@ -27,7 +27,7 @@ exportações visíveis na consulta.
 
 ## Invariantes
 
-Um ligador não atribui nível, e um lado não tem teto: o nível de cada lado e de cada vínculo vem das suas marcas, calculado em `meada_core::marks`. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
+Um ligador não atribui nível a um vínculo entre dois lados (`Link`), e um lado não tem teto: o nível de cada lado e de cada vínculo vem das suas marcas, calculado em `meada_core::marks`. Um vínculo de provisionamento (`Provision`) é a exceção: `provision.rs` dá o nível dele, o mais fraco entre a forma do provisionador (um padrão, um valor substituível) e o nível do uso, lido nas suas marcas, ou `decided` quando uma decisão o escolheu. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
 
 Cada raiz Terraform é avaliada no seu próprio contexto. As funções puras registradas só usam
 argumentos. Usos derivados de configuração exigem valores completos e sem redação para identificar
