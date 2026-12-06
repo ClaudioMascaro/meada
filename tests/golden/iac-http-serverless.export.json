@@ -77,7 +77,21 @@
       "provider": "example.com/route-oracle/serverless::runtime.ts::inventory",
       "contract": "http::PATCH::/inventory/{}",
       "level": "exact",
-      "reason": "host inventory.example.test is served by example.com/route-oracle/serverless"
+      "reason": "host inventory.example.test is served by example.com/route-oracle/serverless",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "inventory.example.test",
+          "at": "example.com/route-oracle/consumer::client.ts::patchInventory::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::PATCH::/inventory/{}",
+          "at": "example.com/route-oracle/consumer::client.ts::patchInventory::fetch#0"
+        }
+      ]
     }
   ],
   "processes": [

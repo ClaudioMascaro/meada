@@ -83,7 +83,21 @@
       "provider": "example.com/route-oracle/terraform::runtime/index.ts::handleOrbits",
       "contract": "http::GET::/orbits/{}",
       "level": "inferred",
-      "reason": "host orbits.example.test is served by example.com/route-oracle/terraform; IaC route through an overridable value"
+      "reason": "host orbits.example.test is served by example.com/route-oracle/terraform; IaC route through an overridable value",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "orbits.example.test",
+          "at": "example.com/route-oracle/consumer::client.ts::readOrbit::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/orbits/{}",
+          "at": "example.com/route-oracle/consumer::client.ts::readOrbit::fetch#0"
+        }
+      ]
     }
   ],
   "processes": [

@@ -1,0 +1,143 @@
+{
+  "format": 1,
+  "repository": "example.com/acme/app",
+  "commit": "e9272762e6194dd96ca92b18b9aea9e307763ad9",
+  "dirty": true,
+  "files": [],
+  "symbols": [],
+  "calls": [],
+  "providers": [
+    {
+      "contract": "image::*",
+      "site": "example.com/acme/app::.github/workflows/publish.yml::jobs.push.steps[4]",
+      "at": ".github/workflows/publish.yml#jobs.push.steps[4].run",
+      "marks": [
+        {
+          "origin": "push-command",
+          "variant": "pattern",
+          "detail": "*",
+          "at": ".github/workflows/publish.yml#jobs.push.steps[4].run"
+        }
+      ]
+    },
+    {
+      "contract": "image::ghcr.io/*/part",
+      "site": "example.com/acme/app::.github/workflows/publish.yml::jobs.push.steps[3]",
+      "at": ".github/workflows/publish.yml#jobs.push.steps[3].run",
+      "marks": [
+        {
+          "origin": "push-command",
+          "variant": "pattern",
+          "detail": "ghcr.io/*/part",
+          "at": ".github/workflows/publish.yml#jobs.push.steps[3].run"
+        }
+      ],
+      "level": "inferred"
+    },
+    {
+      "contract": "image::ghcr.io/acme/built",
+      "site": "example.com/acme/app::.github/workflows/publish.yml::jobs.push.steps[2]",
+      "at": ".github/workflows/publish.yml#jobs.push.steps[2].run",
+      "marks": [
+        {
+          "origin": "push-command",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/built",
+          "at": ".github/workflows/publish.yml#jobs.push.steps[2].run"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "image::ghcr.io/acme/built-too",
+      "site": "example.com/acme/app::.github/workflows/publish.yml::jobs.push.steps[2]",
+      "at": ".github/workflows/publish.yml#jobs.push.steps[2].run",
+      "marks": [
+        {
+          "origin": "push-command",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/built-too",
+          "at": ".github/workflows/publish.yml#jobs.push.steps[2].run"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "image::ghcr.io/acme/orders",
+      "site": "example.com/acme/app::.github/workflows/publish.yml::jobs.push.steps[1]",
+      "at": ".github/workflows/publish.yml#jobs.push.steps[1].run",
+      "marks": [
+        {
+          "origin": "push-command",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/orders",
+          "at": ".github/workflows/publish.yml#jobs.push.steps[1].run"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "image::ghcr.io/acme/pushed",
+      "site": "example.com/acme/app::.github/workflows/publish.yml::jobs.push.steps[0]",
+      "at": ".github/workflows/publish.yml#jobs.push.steps[0].run",
+      "marks": [
+        {
+          "origin": "push-command",
+          "variant": "literal",
+          "detail": "ghcr.io/acme/pushed",
+          "at": ".github/workflows/publish.yml#jobs.push.steps[0].run"
+        }
+      ],
+      "level": "exact"
+    }
+  ],
+  "consumers": [],
+  "iac_nodes": [
+    {
+      "identity": "example.com/acme/app::.github/workflows/publish.yml::jobs.push.steps[0]",
+      "address": "jobs.push.steps[0]",
+      "type": "step",
+      "root": ".github/workflows/publish.yml",
+      "path": ".github/workflows/publish.yml",
+      "line": 9,
+      "end_line": 11
+    },
+    {
+      "identity": "example.com/acme/app::.github/workflows/publish.yml::jobs.push.steps[1]",
+      "address": "jobs.push.steps[1]",
+      "type": "step",
+      "root": ".github/workflows/publish.yml",
+      "path": ".github/workflows/publish.yml",
+      "line": 12,
+      "end_line": 14
+    },
+    {
+      "identity": "example.com/acme/app::.github/workflows/publish.yml::jobs.push.steps[2]",
+      "address": "jobs.push.steps[2]",
+      "type": "step",
+      "root": ".github/workflows/publish.yml",
+      "path": ".github/workflows/publish.yml",
+      "line": 15,
+      "end_line": 17
+    },
+    {
+      "identity": "example.com/acme/app::.github/workflows/publish.yml::jobs.push.steps[3]",
+      "address": "jobs.push.steps[3]",
+      "type": "step",
+      "root": ".github/workflows/publish.yml",
+      "path": ".github/workflows/publish.yml",
+      "line": 18,
+      "end_line": 18
+    },
+    {
+      "identity": "example.com/acme/app::.github/workflows/publish.yml::jobs.push.steps[4]",
+      "address": "jobs.push.steps[4]",
+      "type": "step",
+      "root": ".github/workflows/publish.yml",
+      "path": ".github/workflows/publish.yml",
+      "line": 19,
+      "end_line": 19
+    }
+  ],
+  "links": []
+}

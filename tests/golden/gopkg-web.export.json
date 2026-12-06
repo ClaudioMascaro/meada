@@ -478,35 +478,93 @@
       "provider": "example.com/gopkg/lib::go.mod",
       "contract": "package::go::example.com/shared/kit",
       "level": "exact",
-      "reason": "package::go::example.com/shared/kit v1.2.0 (local none), range unchecked"
+      "reason": "package::go::example.com/shared/kit v1.2.0 (local none), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::go::example.com/shared/kit",
+          "at": "example.com/gopkg/web::go.mod::require::example.com/shared/kit"
+        }
+      ]
     },
     {
       "consumer": "example.com/gopkg/web::main.go::connect::api.NewClient#0",
       "provider": "example.com/gopkg/lib::api/client.go::NewClient",
       "contract": "package::go::example.com/shared/kit",
       "level": "exact",
-      "reason": "package::go::example.com/shared/kit v1.2.0 (local none), range unchecked; import module path"
+      "reason": "package::go::example.com/shared/kit v1.2.0 (local none), range unchecked; import module path",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module path",
+          "at": "example.com/gopkg/web::main.go::connect::api.NewClient#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::go::example.com/shared/kit",
+          "at": "example.com/gopkg/web::main.go::connect::api.NewClient#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/gopkg/web::main.go::welcome::k.Greet#0",
       "provider": "example.com/gopkg/lib::text/text.go::Greet",
       "contract": "package::go::example.com/shared/kit",
       "level": "exact",
-      "reason": "package::go::example.com/shared/kit v1.2.0 (local none), range unchecked; import module path"
+      "reason": "package::go::example.com/shared/kit v1.2.0 (local none), range unchecked; import module path",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module path",
+          "at": "example.com/gopkg/web::main.go::welcome::k.Greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::go::example.com/shared/kit",
+          "at": "example.com/gopkg/web::main.go::welcome::k.Greet#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/gopkg/web::worker/go.mod::require::example.com/shared/extras",
       "provider": "example.com/gopkg/lib::extras/go.mod",
       "contract": "package::go::example.com/shared/extras",
       "level": "exact",
-      "reason": "package::go::example.com/shared/extras v0.0.0 (local none), range unchecked"
+      "reason": "package::go::example.com/shared/extras v0.0.0 (local none), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::go::example.com/shared/extras",
+          "at": "example.com/gopkg/web::worker/go.mod::require::example.com/shared/extras"
+        }
+      ]
     },
     {
       "consumer": "example.com/gopkg/web::worker/worker.go::Run::extras.Boost#0",
       "provider": "example.com/gopkg/lib::extras/extras.go::Boost",
       "contract": "package::go::example.com/shared/extras",
       "level": "exact",
-      "reason": "package::go::example.com/shared/extras v0.0.0 (local none), range unchecked; import module path"
+      "reason": "package::go::example.com/shared/extras v0.0.0 (local none), range unchecked; import module path",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import module path",
+          "at": "example.com/gopkg/web::worker/worker.go::Run::extras.Boost#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::go::example.com/shared/extras",
+          "at": "example.com/gopkg/web::worker/worker.go::Run::extras.Boost#0"
+        }
+      ]
     }
   ]
 }

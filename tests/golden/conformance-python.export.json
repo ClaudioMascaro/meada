@@ -12348,245 +12348,525 @@
       "provider": "example.com/acme/conformance::messages/confluent.py::produce_all::producer.produce#0",
       "contract": "channel::kafka::orders",
       "level": "exact",
-      "reason": "channel::kafka::orders"
+      "reason": "channel::kafka::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders",
+          "at": "example.com/acme/conformance::messages/confluent.py::produce_all::producer.produce#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/confluent.py::consume_orders",
       "provider": "example.com/acme/conformance::messages/confluent.py::produce_all::producer.produce#1",
       "contract": "channel::kafka::payments",
       "level": "exact",
-      "reason": "channel::kafka::payments"
+      "reason": "channel::kafka::payments",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::payments",
+          "at": "example.com/acme/conformance::messages/confluent.py::produce_all::producer.produce#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/confluent.py::consume_refunds",
       "provider": "example.com/acme/conformance::messages/confluent.py::emit_refund::emit#0",
       "contract": "channel::kafka::refunds",
       "level": "exact",
-      "reason": "channel::kafka::refunds"
+      "reason": "channel::kafka::refunds",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::refunds",
+          "at": "example.com/acme/conformance::messages/confluent.py::emit_refund::emit#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/confluent.py::consume_refunds",
       "provider": "example.com/acme/conformance::messages/confluent.py::produce_all::other.produce#0",
       "contract": "channel::kafka::refunds.eu",
       "level": "exact",
-      "reason": "channel::kafka::refunds.eu"
+      "reason": "channel::kafka::refunds.eu",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::refunds.eu",
+          "at": "example.com/acme/conformance::messages/confluent.py::produce_all::other.produce#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/kafka_python.py::listen_invoices",
       "provider": "example.com/acme/conformance::messages/kafka_python.py::Relay.forward::self.producer.send#0",
       "contract": "channel::kafka::audits",
       "level": "exact",
-      "reason": "channel::kafka::audits"
+      "reason": "channel::kafka::audits",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::audits",
+          "at": "example.com/acme/conformance::messages/kafka_python.py::Relay.forward::self.producer.send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/kafka_python.py::listen_invoices",
       "provider": "example.com/acme/conformance::messages/kafka_python.py::send_invoice::producer.send#0",
       "contract": "channel::kafka::invoices",
       "level": "exact",
-      "reason": "channel::kafka::invoices"
+      "reason": "channel::kafka::invoices",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::invoices",
+          "at": "example.com/acme/conformance::messages/kafka_python.py::send_invoice::producer.send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/kafka_python.py::listen_retries",
       "provider": "example.com/acme/conformance::messages/kafka_python.py::send_retry::producer.send#0",
       "contract": "channel::kafka::retries",
       "level": "exact",
-      "reason": "channel::kafka::retries"
+      "reason": "channel::kafka::retries",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::retries",
+          "at": "example.com/acme/conformance::messages/kafka_python.py::send_retry::producer.send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/nats_py.py::on_job",
       "provider": "example.com/acme/conformance::messages/nats_py.py::announce::nc.publish#0",
       "contract": "channel::nats::jobs.>",
       "level": "inferred",
-      "reason": "channel::nats::jobs.announced wildcard jobs.>"
+      "reason": "channel::nats::jobs.announced wildcard jobs.>",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "jobs.>",
+          "at": "example.com/acme/conformance::messages/nats_py.py::announce::nc.publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/nats_py.py::on_job",
       "provider": "example.com/acme/conformance::messages/nats_py.py::publish_all::nc.publish#0",
       "contract": "channel::nats::jobs.>",
       "level": "inferred",
-      "reason": "channel::nats::jobs.created wildcard jobs.>"
+      "reason": "channel::nats::jobs.created wildcard jobs.>",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "jobs.>",
+          "at": "example.com/acme/conformance::messages/nats_py.py::publish_all::nc.publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/nats_py.py::on_job",
       "provider": "example.com/acme/conformance::messages/nats_py.py::publish_all::nc.publish#1",
       "contract": "channel::nats::jobs.>",
       "level": "inferred",
-      "reason": "channel::nats::jobs.eu.created wildcard jobs.>"
+      "reason": "channel::nats::jobs.eu.created wildcard jobs.>",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "jobs.>",
+          "at": "example.com/acme/conformance::messages/nats_py.py::publish_all::nc.publish#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/nats_py.py::on_job",
       "provider": "example.com/acme/conformance::messages/nats_py.py::publish_all::other.publish#0",
       "contract": "channel::nats::jobs.>",
       "level": "inferred",
-      "reason": "channel::nats::jobs.audit.created wildcard jobs.>"
+      "reason": "channel::nats::jobs.audit.created wildcard jobs.>",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "jobs.>",
+          "at": "example.com/acme/conformance::messages/nats_py.py::publish_all::other.publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/nats_py.py::on_job",
       "provider": "example.com/acme/conformance::messages/nats_py.py::publish_legacy::nc.publish#0",
       "contract": "channel::nats::jobs.>",
       "level": "inferred",
-      "reason": "channel::nats::jobs.legacy wildcard jobs.>"
+      "reason": "channel::nats::jobs.legacy wildcard jobs.>",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "jobs.>",
+          "at": "example.com/acme/conformance::messages/nats_py.py::publish_legacy::nc.publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/nats_py.py::subscribe_middle",
       "provider": "example.com/acme/conformance::messages/nats_py.py::publish_all::nc.publish#0",
       "contract": "channel::nats::jobs.created",
       "level": "exact",
-      "reason": "channel::nats::jobs.created"
+      "reason": "channel::nats::jobs.created",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::nats::jobs.created",
+          "at": "example.com/acme/conformance::messages/nats_py.py::publish_all::nc.publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/nats_py.py::subscribe_middle",
       "provider": "example.com/acme/conformance::messages/nats_py.py::publish_all::nc.publish#1",
       "contract": "channel::nats::jobs.*.created",
       "level": "inferred",
-      "reason": "channel::nats::jobs.eu.created wildcard jobs.*.created"
+      "reason": "channel::nats::jobs.eu.created wildcard jobs.*.created",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "jobs.*.created",
+          "at": "example.com/acme/conformance::messages/nats_py.py::publish_all::nc.publish#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/nats_py.py::subscribe_middle",
       "provider": "example.com/acme/conformance::messages/nats_py.py::publish_all::other.publish#0",
       "contract": "channel::nats::jobs.*.created",
       "level": "inferred",
-      "reason": "channel::nats::jobs.audit.created wildcard jobs.*.created"
+      "reason": "channel::nats::jobs.audit.created wildcard jobs.*.created",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "jobs.*.created",
+          "at": "example.com/acme/conformance::messages/nats_py.py::publish_all::other.publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/nats_py.py::subscribe_middle",
       "provider": "example.com/acme/conformance::messages/nats_py.py::publish_returned::nc.publish#0",
       "contract": "channel::nats::refunds",
       "level": "exact",
-      "reason": "channel::nats::refunds"
+      "reason": "channel::nats::refunds",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::nats::refunds",
+          "at": "example.com/acme/conformance::messages/nats_py.py::publish_returned::nc.publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/nats_py.py::subscribe_one",
       "provider": "example.com/acme/conformance::messages/nats_py.py::announce::nc.publish#0",
       "contract": "channel::nats::jobs.*",
       "level": "inferred",
-      "reason": "channel::nats::jobs.announced wildcard jobs.*"
+      "reason": "channel::nats::jobs.announced wildcard jobs.*",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "jobs.*",
+          "at": "example.com/acme/conformance::messages/nats_py.py::announce::nc.publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/nats_py.py::subscribe_one",
       "provider": "example.com/acme/conformance::messages/nats_py.py::publish_all::nc.publish#0",
       "contract": "channel::nats::jobs.*",
       "level": "inferred",
-      "reason": "channel::nats::jobs.created wildcard jobs.*"
+      "reason": "channel::nats::jobs.created wildcard jobs.*",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "jobs.*",
+          "at": "example.com/acme/conformance::messages/nats_py.py::publish_all::nc.publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/nats_py.py::subscribe_one",
       "provider": "example.com/acme/conformance::messages/nats_py.py::publish_legacy::nc.publish#0",
       "contract": "channel::nats::jobs.*",
       "level": "inferred",
-      "reason": "channel::nats::jobs.legacy wildcard jobs.*"
+      "reason": "channel::nats::jobs.legacy wildcard jobs.*",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "jobs.*",
+          "at": "example.com/acme/conformance::messages/nats_py.py::publish_legacy::nc.publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/nats_py.py::subscribe_rest",
       "provider": "example.com/acme/conformance::messages/nats_py.py::publish_all::other.publish#0",
       "contract": "channel::nats::jobs.audit.>",
       "level": "inferred",
-      "reason": "channel::nats::jobs.audit.created wildcard jobs.audit.>"
+      "reason": "channel::nats::jobs.audit.created wildcard jobs.audit.>",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "jobs.audit.>",
+          "at": "example.com/acme/conformance::messages/nats_py.py::publish_all::other.publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/pika_amqp.py::Worker.on_report",
       "provider": "example.com/acme/conformance::messages/pika_amqp.py::Worker.enqueue::self.channel.basic_publish#0",
       "contract": "channel::amqp::reports",
       "level": "exact",
-      "reason": "channel::amqp::reports"
+      "reason": "channel::amqp::reports",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::amqp::reports",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::Worker.enqueue::self.channel.basic_publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/pika_amqp.py::Worker.on_report",
       "provider": "example.com/acme/conformance::messages/pika_amqp.py::enqueue_reports::queue#0",
       "contract": "channel::amqp::reports",
       "level": "exact",
-      "reason": "channel::amqp::reports"
+      "reason": "channel::amqp::reports",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::amqp::reports",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::enqueue_reports::queue#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/pika_amqp.py::listen",
       "provider": "example.com/acme/conformance::messages/pika_amqp.py::announce::channel.basic_publish#1",
       "contract": "channel::amqp::shipments",
       "level": "inferred",
-      "reason": "channel::amqp::shipments binding events *.shipped"
+      "reason": "channel::amqp::shipments binding events *.shipped",
+      "marks": [
+        {
+          "origin": "amqp-binding",
+          "variant": "pattern",
+          "detail": "events *.shipped",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::bind::channel.queue_bind#2"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/pika_amqp.py::on_alert",
       "provider": "example.com/acme/conformance::messages/pika_amqp.py::announce::channel.basic_publish#0",
       "contract": "channel::amqp::alerts",
       "level": "inferred",
-      "reason": "channel::amqp::alerts binding events order.#"
+      "reason": "channel::amqp::alerts binding events order.#",
+      "marks": [
+        {
+          "origin": "amqp-binding",
+          "variant": "pattern",
+          "detail": "events order.#",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::bind::channel.queue_bind#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/pika_amqp.py::on_alert",
       "provider": "example.com/acme/conformance::messages/pika_amqp.py::announce::channel.basic_publish#1",
       "contract": "channel::amqp::alerts",
       "level": "inferred",
-      "reason": "channel::amqp::alerts binding events order.#"
+      "reason": "channel::amqp::alerts binding events order.#",
+      "marks": [
+        {
+          "origin": "amqp-binding",
+          "variant": "pattern",
+          "detail": "events order.#",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::bind::channel.queue_bind#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/pika_amqp.py::on_audit",
       "provider": "example.com/acme/conformance::messages/pika_amqp.py::announce::channel.basic_publish#0",
       "contract": "channel::amqp::audit",
       "level": "exact",
-      "reason": "channel::amqp::audit binding events order.created"
+      "reason": "channel::amqp::audit binding events order.created",
+      "marks": [
+        {
+          "origin": "amqp-binding",
+          "variant": "equal",
+          "detail": "events order.created",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::bind::channel.queue_bind#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/pika_amqp.py::on_mail",
       "provider": "example.com/acme/conformance::messages/pika_amqp.py::send_mail::sender.basic_publish#0",
       "contract": "channel::amqp::mail",
       "level": "exact",
-      "reason": "channel::amqp::mail"
+      "reason": "channel::amqp::mail",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::amqp::mail",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::send_mail::sender.basic_publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/pika_amqp.py::on_task",
       "provider": "example.com/acme/conformance::messages/pika_amqp.py::enqueue::channel.basic_publish#0",
       "contract": "channel::amqp::tasks",
       "level": "exact",
-      "reason": "channel::amqp::tasks"
+      "reason": "channel::amqp::tasks",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::amqp::tasks",
+          "at": "example.com/acme/conformance::messages/pika_amqp.py::enqueue::channel.basic_publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/redis_streams.py::read_many",
       "provider": "example.com/acme/conformance::messages/redis_streams.py::append_all::client.xadd#0",
       "contract": "channel::redis::orders",
       "level": "exact",
-      "reason": "channel::redis::orders"
+      "reason": "channel::redis::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::redis::orders",
+          "at": "example.com/acme/conformance::messages/redis_streams.py::append_all::client.xadd#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/redis_streams.py::read_many",
       "provider": "example.com/acme/conformance::messages/redis_streams.py::append_all::pool.xadd#0",
       "contract": "channel::redis::shipments.eu",
       "level": "exact",
-      "reason": "channel::redis::shipments.eu"
+      "reason": "channel::redis::shipments.eu",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::redis::shipments.eu",
+          "at": "example.com/acme/conformance::messages/redis_streams.py::append_all::pool.xadd#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/redis_streams.py::read_orders",
       "provider": "example.com/acme/conformance::messages/redis_streams.py::append_all::client.xadd#0",
       "contract": "channel::redis::orders",
       "level": "exact",
-      "reason": "channel::redis::orders"
+      "reason": "channel::redis::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::redis::orders",
+          "at": "example.com/acme/conformance::messages/redis_streams.py::append_all::client.xadd#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/sqs_boto.py::receive_billing",
       "provider": "example.com/acme/conformance::messages/sqs_boto.py::enqueue_billing::enqueue#0",
       "contract": "channel::sqs::billing",
       "level": "exact",
-      "reason": "channel::sqs::billing"
+      "reason": "channel::sqs::billing",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::sqs::billing",
+          "at": "example.com/acme/conformance::messages/sqs_boto.py::enqueue_billing::enqueue#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/sqs_boto.py::receive_jobs",
       "provider": "example.com/acme/conformance::messages/sqs_boto.py::send_job::sqs.send_message#0",
       "contract": "channel::sqs::jobs",
       "level": "exact",
-      "reason": "channel::sqs::jobs"
+      "reason": "channel::sqs::jobs",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::sqs::jobs",
+          "at": "example.com/acme/conformance::messages/sqs_boto.py::send_job::sqs.send_message#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/sqs_boto.py::receive_mail",
       "provider": "example.com/acme/conformance::messages/sqs_boto.py::send_job::sqs.send_message#1",
       "contract": "channel::sqs::mail",
       "level": "exact",
-      "reason": "channel::sqs::mail"
+      "reason": "channel::sqs::mail",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::sqs::mail",
+          "at": "example.com/acme/conformance::messages/sqs_boto.py::send_job::sqs.send_message#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/sqs_boto.py::receive_session",
       "provider": "example.com/acme/conformance::messages/sqs_boto.py::send_session::queues.send_message#0",
       "contract": "channel::sqs::session",
       "level": "exact",
-      "reason": "channel::sqs::session"
+      "reason": "channel::sqs::session",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::sqs::session",
+          "at": "example.com/acme/conformance::messages/sqs_boto.py::send_session::queues.send_message#0"
+        }
+      ]
     }
   ],
   "processes": [

@@ -90,7 +90,15 @@
       "contract": "image::ghcr.io/independent/root-review",
       "level": "exact",
       "reason": "image::ghcr.io/independent/root-review",
-      "root": "overlays/left"
+      "root": "overlays/left",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "image::ghcr.io/independent/root-review",
+          "at": "independent.invalid/azure/roots::base/pod.yaml::Pod/common"
+        }
+      ]
     },
     {
       "consumer": "independent.invalid/azure/roots::base/pod.yaml::Pod/common",
@@ -98,7 +106,15 @@
       "contract": "image::ghcr.io/independent/root-review",
       "level": "exact",
       "reason": "image::ghcr.io/independent/root-review",
-      "root": "overlays/right"
+      "root": "overlays/right",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "image::ghcr.io/independent/root-review",
+          "at": "independent.invalid/azure/roots::base/pod.yaml::Pod/common"
+        }
+      ]
     }
   ]
 }

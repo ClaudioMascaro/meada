@@ -599,70 +599,204 @@
       "provider": "example.com/xlang-java/web::app/api/audit/route.ts::POST",
       "contract": "http::POST::/api/audit",
       "level": "exact",
-      "reason": "host web.example.com is served by example.com/xlang-java/web"
+      "reason": "host web.example.com is served by example.com/xlang-java/web",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "web.example.com",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/AuditClient.java::com.example.api.AuditClient.record()::rest.postForObject#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/api/audit",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/AuditClient.java::com.example.api.AuditClient.record()::rest.postForObject#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-java/api::src/main/java/com/example/api/CatalogClient.java::com.example.api.CatalogClient.all()",
       "provider": "example.com/xlang-java/web::app/api/catalog/route.ts::GET",
       "contract": "http::GET::/api/catalog",
       "level": "inferred",
-      "reason": "host unresolved (Feign client catalog); the only repository serving it is example.com/xlang-java/web"
+      "reason": "host unresolved (Feign client catalog); the only repository serving it is example.com/xlang-java/web",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/api/catalog",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/CatalogClient.java::com.example.api.CatalogClient.all()"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/catalog",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/CatalogClient.java::com.example.api.CatalogClient.all()"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-java/api::src/main/java/com/example/api/InventoryClient.java::com.example.api.InventoryClient.left(String)",
       "provider": "example.com/xlang-java/web::app/api/inventory/[sku]/route.ts::GET",
       "contract": "http::GET::/api/inventory/{}",
       "level": "exact",
-      "reason": "host web.example.com is served by example.com/xlang-java/web"
+      "reason": "host web.example.com is served by example.com/xlang-java/web",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "web.example.com",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/InventoryClient.java::com.example.api.InventoryClient.left(String)"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/inventory/{}",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/InventoryClient.java::com.example.api.InventoryClient.left(String)"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-java/api::src/main/java/com/example/api/OrderController.java::com.example.api.OrderController.status(String)::prices.priceOf#0",
       "provider": "example.com/xlang-java/web::app/api/prices/[sku]/route.ts::GET",
       "contract": "http::GET::/api/prices/{}",
       "level": "inferred",
-      "reason": "base URL from WEB_URL, a base_url_env of peer example.com/xlang-java/web"
+      "reason": "base URL from WEB_URL, a base_url_env of peer example.com/xlang-java/web",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/prices/{}",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/OrderController.java::com.example.api.OrderController.status(String)::prices.priceOf#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "WEB_URL",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/OrderController.java::com.example.api.OrderController.status(String)::prices.priceOf#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-java/api::src/main/java/com/example/api/PromotionClient.java::com.example.api.PromotionClient.current()::rest.getForObject#0",
       "provider": "example.com/xlang-java/web::app/api/promotions/route.ts::GET",
       "contract": "http::GET::/api/promotions",
       "level": "inferred",
-      "reason": "base URL from PROMO_URL, a base_url_env of peer example.com/xlang-java/web"
+      "reason": "base URL from PROMO_URL, a base_url_env of peer example.com/xlang-java/web",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/promotions",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/PromotionClient.java::com.example.api.PromotionClient.current()::rest.getForObject#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "PROMO_URL",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/PromotionClient.java::com.example.api.PromotionClient.current()::rest.getForObject#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-java/api::src/main/java/com/example/api/ReportClient.java::com.example.api.ReportClient.send()::(method_invocation).build#0",
       "provider": "example.com/xlang-java/web::app/api/reports/route.ts::GET",
       "contract": "http::GET::/api/reports",
       "level": "inferred",
-      "reason": "base URL from WEB_URL, a base_url_env of peer example.com/xlang-java/web"
+      "reason": "base URL from WEB_URL, a base_url_env of peer example.com/xlang-java/web",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/reports",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/ReportClient.java::com.example.api.ReportClient.send()::(method_invocation).build#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "WEB_URL",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/ReportClient.java::com.example.api.ReportClient.send()::(method_invocation).build#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-java/api::src/main/java/com/example/api/ShipmentListener.java::com.example.api.ShipmentListener.onShipment(String)",
       "provider": "example.com/xlang-java/web::src/events.ts::announceShipment::producer.send#0",
       "contract": "channel::kafka::orders.shipped",
       "level": "exact",
-      "reason": "channel::kafka::orders.shipped"
+      "reason": "channel::kafka::orders.shipped",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders.shipped",
+          "at": "example.com/xlang-java/web::src/events.ts::announceShipment::producer.send#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-java/api::src/main/java/com/example/api/StockClient.java::com.example.api.StockClient.level()::(method_invocation).uri#0",
       "provider": "example.com/xlang-java/web::app/api/stock/route.ts::GET",
       "contract": "http::GET::/api/stock",
       "level": "exact",
-      "reason": "host web.example.com is served by example.com/xlang-java/web"
+      "reason": "host web.example.com is served by example.com/xlang-java/web",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "web.example.com",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/StockClient.java::com.example.api.StockClient.level()::(method_invocation).uri#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/stock",
+          "at": "example.com/xlang-java/api::src/main/java/com/example/api/StockClient.java::com.example.api.StockClient.level()::(method_invocation).uri#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-java/web::src/orders.ts::reserveOrder::fetch#0",
       "provider": "example.com/xlang-java/api::src/main/java/com/example/api/OrderController.java::com.example.api.OrderController.reserve()",
       "contract": "http::POST::/orders/reserve",
       "level": "exact",
-      "reason": "host api.example.com is served by example.com/xlang-java/api"
+      "reason": "host api.example.com is served by example.com/xlang-java/api",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "api.example.com",
+          "at": "example.com/xlang-java/web::src/orders.ts::reserveOrder::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/orders/reserve",
+          "at": "example.com/xlang-java/web::src/orders.ts::reserveOrder::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/xlang-java/web::src/sync.ts::syncOrders::orderStatus#0",
       "provider": "example.com/xlang-java/api::src/main/java/com/example/api/OrderController.java::com.example.api.OrderController.status(String)",
       "contract": "http::GET::/orders/{}",
       "level": "inferred",
-      "reason": "base URL from API_URL, a base_url_env of peer example.com/xlang-java/api"
+      "reason": "base URL from API_URL, a base_url_env of peer example.com/xlang-java/api",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/orders/{}",
+          "at": "example.com/xlang-java/web::src/sync.ts::syncOrders::orderStatus#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "API_URL",
+          "at": "example.com/xlang-java/web::src/sync.ts::syncOrders::orderStatus#0"
+        }
+      ]
     }
   ]
 }

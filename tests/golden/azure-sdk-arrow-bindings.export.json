@@ -883,14 +883,30 @@
       "provider": "local/azure-sdk-arrow-bindings::worker.js::send::(call_expression).sendMessages#0",
       "contract": "channel::servicebus::shadowed-route-js",
       "level": "exact",
-      "reason": "channel::servicebus::shadowed-route-js"
+      "reason": "channel::servicebus::shadowed-route-js",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::servicebus::shadowed-route-js",
+          "at": "local/azure-sdk-arrow-bindings::worker.js::send::(call_expression).sendMessages#0"
+        }
+      ]
     },
     {
       "consumer": "local/azure-sdk-arrow-bindings::worker.ts::unaffected",
       "provider": "local/azure-sdk-arrow-bindings::worker.ts::send::(call_expression).sendMessages#0",
       "contract": "channel::servicebus::shadowed-route-ts",
       "level": "exact",
-      "reason": "channel::servicebus::shadowed-route-ts"
+      "reason": "channel::servicebus::shadowed-route-ts",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::servicebus::shadowed-route-ts",
+          "at": "local/azure-sdk-arrow-bindings::worker.ts::send::(call_expression).sendMessages#0"
+        }
+      ]
     }
   ]
 }

@@ -76,7 +76,15 @@
       "provider": "example.com/acme/monitoring::rules.yaml::groups[0].rules[0]",
       "contract": "alert::support::team-b",
       "level": "exact",
-      "reason": "alert::support::team-b; matchers \"support\"=\"team-b\"; receiver: team-b"
+      "reason": "alert::support::team-b; matchers \"support\"=\"team-b\"; receiver: team-b",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "equal",
+          "detail": "\"support\"=\"team-b\"",
+          "at": "alertmanager.yaml#route.routes[0]"
+        }
+      ]
     }
   ]
 }

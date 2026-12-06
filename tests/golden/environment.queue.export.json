@@ -141,7 +141,15 @@
       "contract": "image::ghcr.io/acme/environment-app",
       "level": "exact",
       "reason": "image::ghcr.io/acme/environment-app",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "image::ghcr.io/acme/environment-app",
+          "at": "example.com/acme/deploy::deployment.yaml::Deployment.apps/shop/sender"
+        }
+      ]
     }
   ],
   "provisions": [

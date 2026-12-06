@@ -404,133 +404,339 @@
       "provider": "github.com/acme/workflows::.github/workflows/publish.yml::.",
       "contract": "ci::github.com/acme/workflows/.github/workflows/publish.yml",
       "level": "exact",
-      "reason": "@main (indexed 4a0d4cd)"
+      "reason": "@main (indexed 4a0d4cd)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "ci::github.com/acme/workflows/.github/workflows/publish.yml",
+          "at": "github.com/acme/app-a::.github/workflows/ci.yml::jobs.publish"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.by_package.steps[0]",
       "provider": "github.com/acme/core-sdk::core_sdk/cli.py::main",
       "contract": "package::pypi::core-sdk",
       "level": "inferred",
-      "reason": "the name alone matched; package::pypi::core-sdk none (local 1.0.0), range unchecked; console script core-sdk, run by its package's name"
+      "reason": "the name alone matched; package::pypi::core-sdk none (local 1.0.0), range unchecked; console script core-sdk, run by its package's name",
+      "marks": [
+        {
+          "origin": "console-script",
+          "variant": "by-package",
+          "detail": "console script core-sdk, run by its package's name",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.by_package.steps[0]"
+        },
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::core-sdk",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.by_package.steps[0]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.by_package.steps[1]",
       "provider": "github.com/acme/core-sdk::core_sdk/cli.py::main",
       "contract": "package::pypi::core-sdk",
       "level": "inferred",
-      "reason": "the name alone matched; package::pypi::core-sdk none (local 1.0.0), range unchecked; console script core-sdk, run by its package's name"
+      "reason": "the name alone matched; package::pypi::core-sdk none (local 1.0.0), range unchecked; console script core-sdk, run by its package's name",
+      "marks": [
+        {
+          "origin": "console-script",
+          "variant": "by-package",
+          "detail": "console script core-sdk, run by its package's name",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.by_package.steps[1]"
+        },
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::core-sdk",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.by_package.steps[1]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.declared_twice.steps[0]",
       "provider": "github.com/acme/core-sdk::core_sdk/cli.py::health_main",
       "contract": "package::pypi::core-sdk",
       "level": "ambiguous",
-      "reason": "package::pypi::core-sdk none (local 1.0.0), range unchecked; console script core-health, 2 packages declare it"
+      "reason": "package::pypi::core-sdk none (local 1.0.0), range unchecked; console script core-health, 2 packages declare it",
+      "marks": [
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::core-sdk",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.declared_twice.steps[0]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.declared_twice.steps[0]",
       "provider": "github.com/acme/core-sdk::tools/core_tools/cli.py::health_main",
       "contract": "package::pypi::core-tools",
       "level": "ambiguous",
-      "reason": "package::pypi::core-tools none (local 0.2.0), range unchecked; console script core-health, 2 packages declare it"
+      "reason": "package::pypi::core-tools none (local 0.2.0), range unchecked; console script core-health, 2 packages declare it",
+      "marks": [
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::core-tools",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.declared_twice.steps[0]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.earlier_line.steps[0]",
       "provider": "github.com/acme/core-sdk::core_sdk/cli.py::health_main",
       "contract": "package::pypi::core-sdk",
       "level": "inferred",
-      "reason": "the name alone matched; package::pypi::core-sdk >=1.0 (local 1.0.0); console script core-health, its package installed earlier in the CI job"
+      "reason": "the name alone matched; package::pypi::core-sdk >=1.0 (local 1.0.0); console script core-health, its package installed earlier in the CI job",
+      "marks": [
+        {
+          "origin": "console-script",
+          "variant": "installed",
+          "detail": "console script core-health, its package installed earlier in the CI job",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.earlier_line.steps[0]"
+        },
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::core-sdk",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.earlier_line.steps[0]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.earlier_line.steps[0]",
       "provider": "github.com/acme/core-sdk::pyproject.toml",
       "contract": "package::pypi::core-sdk",
       "level": "inferred",
-      "reason": "the name alone matched; package::pypi::core-sdk >=1.0 (local 1.0.0)"
+      "reason": "the name alone matched; package::pypi::core-sdk >=1.0 (local 1.0.0)",
+      "marks": [
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::core-sdk",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.earlier_line.steps[0]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.earlier_step.steps[0]",
       "provider": "github.com/acme/core-sdk::tools/pyproject.toml",
       "contract": "package::pypi::core-tools",
       "level": "inferred",
-      "reason": "the name alone matched; package::pypi::core-tools none (local 0.2.0), range unchecked"
+      "reason": "the name alone matched; package::pypi::core-tools none (local 0.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::core-tools",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.earlier_step.steps[0]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.earlier_step.steps[1]",
       "provider": "github.com/acme/core-sdk::tools/core_tools/cli.py::lint_main",
       "contract": "package::pypi::core-tools",
       "level": "inferred",
-      "reason": "the name alone matched; package::pypi::core-tools none (local 0.2.0), range unchecked; console script core-lint, its package installed earlier in the CI job"
+      "reason": "the name alone matched; package::pypi::core-tools none (local 0.2.0), range unchecked; console script core-lint, its package installed earlier in the CI job",
+      "marks": [
+        {
+          "origin": "console-script",
+          "variant": "installed",
+          "detail": "console script core-lint, its package installed earlier in the CI job",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.earlier_step.steps[1]"
+        },
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::core-tools",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.earlier_step.steps[1]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.elsewhere.steps[1]",
       "provider": "github.com/acme/core-sdk::tools/core_tools/cli.py::lint_main",
       "contract": "package::pypi::core-tools",
       "level": "inferred",
-      "reason": "package::pypi::core-tools none (local 0.2.0), range unchecked; console script core-lint, no install of its package earlier in the CI job"
+      "reason": "package::pypi::core-tools none (local 0.2.0), range unchecked; console script core-lint, no install of its package earlier in the CI job",
+      "marks": [
+        {
+          "origin": "console-script",
+          "variant": "not-installed",
+          "detail": "console script core-lint, no install of its package earlier in the CI job",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.elsewhere.steps[1]"
+        },
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::core-tools",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.elsewhere.steps[1]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.later.steps[0]",
       "provider": "github.com/acme/core-sdk::core_sdk/cli.py::publish_main",
       "contract": "package::pypi::core-sdk",
       "level": "inferred",
-      "reason": "package::pypi::core-sdk none (local 1.0.0), range unchecked; console script core-publish, no install of its package earlier in the CI job"
+      "reason": "package::pypi::core-sdk none (local 1.0.0), range unchecked; console script core-publish, no install of its package earlier in the CI job",
+      "marks": [
+        {
+          "origin": "console-script",
+          "variant": "not-installed",
+          "detail": "console script core-publish, no install of its package earlier in the CI job",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.later.steps[0]"
+        },
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::core-sdk",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.later.steps[0]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.later.steps[1]",
       "provider": "github.com/acme/core-sdk::pyproject.toml",
       "contract": "package::pypi::core-sdk",
       "level": "inferred",
-      "reason": "the name alone matched; package::pypi::core-sdk none (local 1.0.0), range unchecked"
+      "reason": "the name alone matched; package::pypi::core-sdk none (local 1.0.0), range unchecked",
+      "marks": [
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::core-sdk",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.later.steps[1]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.no_install.steps[0]",
       "provider": "github.com/acme/core-sdk::tools/core_tools/cli.py::lint_main",
       "contract": "package::pypi::core-tools",
       "level": "inferred",
-      "reason": "package::pypi::core-tools none (local 0.2.0), range unchecked; console script core-lint, no install of its package earlier in the CI job"
+      "reason": "package::pypi::core-tools none (local 0.2.0), range unchecked; console script core-lint, no install of its package earlier in the CI job",
+      "marks": [
+        {
+          "origin": "console-script",
+          "variant": "not-installed",
+          "detail": "console script core-lint, no install of its package earlier in the CI job",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.no_install.steps[0]"
+        },
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::core-tools",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.no_install.steps[0]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.no_script.steps[0]",
       "provider": "github.com/acme/core-sdk::tools/pyproject.toml",
       "contract": "package::pypi::core-tools",
       "level": "inferred",
-      "reason": "the name alone matched; package::pypi::core-tools none (local 0.2.0), range unchecked"
+      "reason": "the name alone matched; package::pypi::core-tools none (local 0.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::core-tools",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.no_script.steps[0]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.picked.steps[0]",
       "provider": "github.com/acme/core-sdk::tools/core_tools/cli.py::health_main",
       "contract": "package::pypi::core-tools",
       "level": "inferred",
-      "reason": "the name alone matched; package::pypi::core-tools none (local 0.2.0), range unchecked; console script core-health, its package installed earlier in the CI job"
+      "reason": "the name alone matched; package::pypi::core-tools none (local 0.2.0), range unchecked; console script core-health, its package installed earlier in the CI job",
+      "marks": [
+        {
+          "origin": "console-script",
+          "variant": "installed",
+          "detail": "console script core-health, its package installed earlier in the CI job",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.picked.steps[0]"
+        },
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::core-tools",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.picked.steps[0]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.picked.steps[0]",
       "provider": "github.com/acme/core-sdk::tools/pyproject.toml",
       "contract": "package::pypi::core-tools",
       "level": "inferred",
-      "reason": "the name alone matched; package::pypi::core-tools none (local 0.2.0), range unchecked"
+      "reason": "the name alone matched; package::pypi::core-tools none (local 0.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::core-tools",
+          "at": "github.com/acme/workflows::.github/workflows/programs.yml::jobs.picked.steps[0]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/publish.yml::jobs.publish.steps[1]",
       "provider": "github.com/acme/core-sdk::pyproject.toml",
       "contract": "package::pypi::core-sdk",
       "level": "inferred",
-      "reason": "the name alone matched; package::pypi::core-sdk none (local 1.0.0), range unchecked"
+      "reason": "the name alone matched; package::pypi::core-sdk none (local 1.0.0), range unchecked",
+      "marks": [
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::core-sdk",
+          "at": "github.com/acme/workflows::.github/workflows/publish.yml::jobs.publish.steps[1]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/workflows::.github/workflows/publish.yml::jobs.publish.steps[2]",
       "provider": "github.com/acme/core-sdk::core_sdk/cli.py::publish_main",
       "contract": "package::pypi::core-sdk",
       "level": "inferred",
-      "reason": "the name alone matched; package::pypi::core-sdk none (local 1.0.0), range unchecked; console script core-publish, its package installed earlier in the CI job"
+      "reason": "the name alone matched; package::pypi::core-sdk none (local 1.0.0), range unchecked; console script core-publish, its package installed earlier in the CI job",
+      "marks": [
+        {
+          "origin": "console-script",
+          "variant": "installed",
+          "detail": "console script core-publish, its package installed earlier in the CI job",
+          "at": "github.com/acme/workflows::.github/workflows/publish.yml::jobs.publish.steps[2]"
+        },
+        {
+          "origin": "dependency",
+          "variant": "by-name",
+          "detail": "package::pypi::core-sdk",
+          "at": "github.com/acme/workflows::.github/workflows/publish.yml::jobs.publish.steps[2]"
+        }
+      ]
     },
     {
       "consumer": "github.com/acme/wrapper::.github/workflows/release.yml::jobs.release",
       "provider": "github.com/acme/workflows::.github/workflows/publish.yml::.",
       "contract": "ci::github.com/acme/workflows/.github/workflows/publish.yml",
       "level": "exact",
-      "reason": "@main (indexed 4a0d4cd)"
+      "reason": "@main (indexed 4a0d4cd)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "ci::github.com/acme/workflows/.github/workflows/publish.yml",
+          "at": "github.com/acme/wrapper::.github/workflows/release.yml::jobs.release"
+        }
+      ]
     }
   ]
 }

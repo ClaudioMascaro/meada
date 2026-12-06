@@ -694,7 +694,15 @@
       "contract": "image::ghcr.io/acme/gcp-worker",
       "level": "exact",
       "reason": "image::ghcr.io/acme/gcp-worker",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "image::ghcr.io/acme/gcp-worker",
+          "at": "example.com/gcp/infra::run.tf::google_cloud_run_service.v1"
+        }
+      ]
     },
     {
       "consumer": "example.com/gcp/infra::run.tf::google_cloud_run_v2_job.batch",
@@ -702,7 +710,15 @@
       "contract": "image::ghcr.io/acme/gcp-worker",
       "level": "exact",
       "reason": "image::ghcr.io/acme/gcp-worker",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "image::ghcr.io/acme/gcp-worker",
+          "at": "example.com/gcp/infra::run.tf::google_cloud_run_v2_job.batch"
+        }
+      ]
     },
     {
       "consumer": "example.com/gcp/infra::run.tf::google_cloud_run_v2_service.v2",
@@ -710,7 +726,15 @@
       "contract": "image::ghcr.io/acme/gcp-worker",
       "level": "inferred",
       "reason": "image::ghcr.io/acme/gcp-worker; image: run.tf#resource.google_cloud_run_v2_service.v2 (var.image run.tf:1)",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "image::ghcr.io/acme/gcp-worker",
+          "at": "example.com/gcp/infra::run.tf::google_cloud_run_v2_service.v2"
+        }
+      ]
     }
   ],
   "provisions": [

@@ -156,21 +156,63 @@
       "provider": "example.com/acme/backend::src/server.ts::GET /health",
       "contract": "http::GET::/health",
       "level": "inferred",
-      "reason": "host unresolved; the only repository serving it is example.com/acme/backend"
+      "reason": "host unresolved; the only repository serving it is example.com/acme/backend",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/health",
+          "at": "example.com/acme/client::src/client.ts::health::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/health",
+          "at": "example.com/acme/client::src/client.ts::health::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/client::src/client.ts::users::fetch#0",
       "provider": "example.com/acme/api::app/api/users/route.ts::GET",
       "contract": "http::GET::/api/users",
       "level": "ambiguous",
-      "reason": "2 providers fit; host unresolved; served by example.com/acme/api"
+      "reason": "2 providers fit; host unresolved; served by example.com/acme/api",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/api/users",
+          "at": "example.com/acme/client::src/client.ts::users::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/users",
+          "at": "example.com/acme/client::src/client.ts::users::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/client::src/client.ts::users::fetch#0",
       "provider": "example.com/acme/backend::src/routes/users.ts::register.GET /api/users",
       "contract": "http::GET::/api/users",
       "level": "ambiguous",
-      "reason": "2 providers fit; host unresolved; served by example.com/acme/backend"
+      "reason": "2 providers fit; host unresolved; served by example.com/acme/backend",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/api/users",
+          "at": "example.com/acme/client::src/client.ts::users::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/users",
+          "at": "example.com/acme/client::src/client.ts::users::fetch#0"
+        }
+      ]
     }
   ],
   "open_items": [

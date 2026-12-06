@@ -1,0 +1,393 @@
+{
+  "format": 1,
+  "repository": "local/image-multi-registry",
+  "commit": "8b210299edee7d83cb919a82a633b23470fb5110",
+  "dirty": false,
+  "files": [
+    {
+      "path": "apps/web/client.go",
+      "hash": "8f195c56aee8a27692aa163580adacd97d71c88587539e8d3cd520772aa53e9f"
+    },
+    {
+      "path": "services/shop/main.go",
+      "hash": "154fbfa9c715891cfa4b20222a153ee22636759836e475281bf85a0bd6d8a849"
+    }
+  ],
+  "symbols": [
+    {
+      "id": "local/image-multi-registry::apps/web/client.go::Orders",
+      "span": {
+        "path": "apps/web/client.go",
+        "start": 46,
+        "end": 154
+      },
+      "hash": "52d620b6a2947d441c41beab601c5b0e659c72fbc50700f4ad64c26ed35364ea"
+    },
+    {
+      "id": "local/image-multi-registry::services/shop/main.go::main",
+      "span": {
+        "path": "services/shop/main.go",
+        "start": 89,
+        "end": 149
+      },
+      "hash": "3862994072f4eeff851ec01cce0d50bf5ceb159dca928bf35d66ef2eb4e4b33f"
+    },
+    {
+      "id": "local/image-multi-registry::services/shop/main.go::orders",
+      "span": {
+        "path": "services/shop/main.go",
+        "start": 33,
+        "end": 87
+      },
+      "hash": "5e2b41c63f913d5930035b6cb60eda8b9e4c0ff1374e79ab9fbe99dd42510106"
+    }
+  ],
+  "calls": [
+    {
+      "id": "local/image-multi-registry::apps/web/client.go::Orders::http.Get#0",
+      "caller": "local/image-multi-registry::apps/web/client.go::Orders",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "apps/web/client.go",
+        "start": 103,
+        "end": 152
+      }
+    },
+    {
+      "id": "local/image-multi-registry::apps/web/client.go::Orders::os.Getenv#0",
+      "caller": "local/image-multi-registry::apps/web/client.go::Orders",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "apps/web/client.go",
+        "start": 112,
+        "end": 133
+      }
+    },
+    {
+      "id": "local/image-multi-registry::services/shop/main.go::main::http.HandleFunc#0",
+      "caller": "local/image-multi-registry::services/shop/main.go::main",
+      "target": null,
+      "level": null,
+      "span": {
+        "path": "services/shop/main.go",
+        "start": 104,
+        "end": 147
+      }
+    }
+  ],
+  "providers": [
+    {
+      "contract": "http::GET::/orders/{}",
+      "site": "local/image-multi-registry::services/shop/main.go::orders",
+      "marks": [
+        {
+          "origin": "route",
+          "variant": "table",
+          "detail": "net/http",
+          "at": "local/image-multi-registry::services/shop/main.go::main::http.HandleFunc#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "image::*/acme/shop",
+      "site": "local/image-multi-registry::.github/workflows/build.yml::jobs.shop",
+      "at": ".github/workflows/build.yml#jobs.shop",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "template-pattern",
+          "detail": "*/acme/shop",
+          "at": ".github/workflows/build.yml#jobs.shop"
+        }
+      ],
+      "level": "declared"
+    },
+    {
+      "contract": "package::go::example.com/acme/client",
+      "site": "local/image-multi-registry::apps/web/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/acme/client",
+          "at": "local/image-multi-registry::apps/web/go.mod"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "package::go::example.com/acme/service",
+      "site": "local/image-multi-registry::services/shop/go.mod",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "example.com/acme/service",
+          "at": "local/image-multi-registry::services/shop/go.mod"
+        }
+      ],
+      "level": "exact"
+    }
+  ],
+  "consumers": [
+    {
+      "contract": "http::GET::/orders/{}",
+      "site": "local/image-multi-registry::apps/web/client.go::Orders::http.Get#0",
+      "via": "env:SHOP_URL",
+      "marks": [
+        {
+          "origin": "call",
+          "variant": "table",
+          "detail": "http.Get",
+          "at": "local/image-multi-registry::apps/web/client.go::Orders::http.Get#0"
+        }
+      ],
+      "level": "exact"
+    },
+    {
+      "contract": "image::registry-b.example.com/acme/shop",
+      "site": "local/image-multi-registry::deploy/shop/values-prd.yaml::image.repository",
+      "via": "image: deploy/shop/values-prd.yaml#image.repository (helm_image image)",
+      "root": "deploy/shop",
+      "marks": [
+        {
+          "origin": "helm-value",
+          "variant": "declared",
+          "detail": "registry-b.example.com/acme/shop",
+          "at": "deploy/shop/values-prd.yaml#image.repository"
+        }
+      ],
+      "level": "declared"
+    },
+    {
+      "contract": "image::registry-a.example.com/acme/shop",
+      "site": "local/image-multi-registry::deploy/shop/values-stg.yaml::image.repository",
+      "via": "image: deploy/shop/values-stg.yaml#image.repository (helm_image image)",
+      "root": "deploy/shop",
+      "marks": [
+        {
+          "origin": "helm-value",
+          "variant": "declared",
+          "detail": "registry-a.example.com/acme/shop",
+          "at": "deploy/shop/values-stg.yaml#image.repository"
+        }
+      ],
+      "level": "declared"
+    }
+  ],
+  "packages": [
+    {
+      "name": "example.com/acme/client",
+      "repository": "local/image-multi-registry",
+      "directory": "apps/web",
+      "ecosystem": "go"
+    },
+    {
+      "name": "example.com/acme/service",
+      "repository": "local/image-multi-registry",
+      "directory": "services/shop",
+      "ecosystem": "go"
+    }
+  ],
+  "iac_nodes": [
+    {
+      "identity": "local/image-multi-registry::.github/workflows/build.yml::jobs.shop",
+      "address": "jobs.shop",
+      "type": "job",
+      "root": ".github/workflows/build.yml",
+      "path": ".github/workflows/build.yml",
+      "line": 4,
+      "end_line": 8
+    },
+    {
+      "identity": "local/image-multi-registry::deploy/shop/values-prd.yaml::image.repository",
+      "address": "image.repository",
+      "type": "HelmValues",
+      "root": "deploy/shop",
+      "path": "deploy/shop/values-prd.yaml",
+      "line": 1,
+      "end_line": 1
+    },
+    {
+      "identity": "local/image-multi-registry::deploy/shop/values-stg.yaml::image.repository",
+      "address": "image.repository",
+      "type": "HelmValues",
+      "root": "deploy/shop",
+      "path": "deploy/shop/values-stg.yaml",
+      "line": 1,
+      "end_line": 1
+    }
+  ],
+  "executions": [
+    {
+      "workload": "local/image-multi-registry::deploy/shop/values-prd.yaml::image.repository",
+      "root": "deploy/shop",
+      "repository": "local/image-multi-registry",
+      "path": "services/shop/Dockerfile",
+      "level": "inferred",
+      "reason": "image::registry-b.example.com/acme/shop; image: deploy/shop/values-prd.yaml#image.repository (helm_image image); pattern image::*/acme/shop on image::registry-b.example.com/acme/shop; multiple literal runner names; Dockerfile services/shop/Dockerfile"
+    },
+    {
+      "workload": "local/image-multi-registry::deploy/shop/values-prd.yaml::image.repository",
+      "root": "deploy/shop",
+      "repository": "local/image-multi-registry",
+      "path": "services/shop/go.mod",
+      "level": "inferred",
+      "reason": "image::registry-b.example.com/acme/shop; image: deploy/shop/values-prd.yaml#image.repository (helm_image image); pattern image::*/acme/shop on image::registry-b.example.com/acme/shop; multiple literal runner names; Dockerfile services/shop/Dockerfile"
+    },
+    {
+      "workload": "local/image-multi-registry::deploy/shop/values-prd.yaml::image.repository",
+      "root": "deploy/shop",
+      "repository": "local/image-multi-registry",
+      "path": "services/shop/main.go",
+      "level": "inferred",
+      "reason": "image::registry-b.example.com/acme/shop; image: deploy/shop/values-prd.yaml#image.repository (helm_image image); pattern image::*/acme/shop on image::registry-b.example.com/acme/shop; multiple literal runner names; Dockerfile services/shop/Dockerfile"
+    },
+    {
+      "workload": "local/image-multi-registry::deploy/shop/values-stg.yaml::image.repository",
+      "root": "deploy/shop",
+      "repository": "local/image-multi-registry",
+      "path": "services/shop/Dockerfile",
+      "level": "inferred",
+      "reason": "image::registry-a.example.com/acme/shop; image: deploy/shop/values-stg.yaml#image.repository (helm_image image); pattern image::*/acme/shop on image::registry-a.example.com/acme/shop; multiple literal runner names; Dockerfile services/shop/Dockerfile"
+    },
+    {
+      "workload": "local/image-multi-registry::deploy/shop/values-stg.yaml::image.repository",
+      "root": "deploy/shop",
+      "repository": "local/image-multi-registry",
+      "path": "services/shop/go.mod",
+      "level": "inferred",
+      "reason": "image::registry-a.example.com/acme/shop; image: deploy/shop/values-stg.yaml#image.repository (helm_image image); pattern image::*/acme/shop on image::registry-a.example.com/acme/shop; multiple literal runner names; Dockerfile services/shop/Dockerfile"
+    },
+    {
+      "workload": "local/image-multi-registry::deploy/shop/values-stg.yaml::image.repository",
+      "root": "deploy/shop",
+      "repository": "local/image-multi-registry",
+      "path": "services/shop/main.go",
+      "level": "inferred",
+      "reason": "image::registry-a.example.com/acme/shop; image: deploy/shop/values-stg.yaml#image.repository (helm_image image); pattern image::*/acme/shop on image::registry-a.example.com/acme/shop; multiple literal runner names; Dockerfile services/shop/Dockerfile"
+    }
+  ],
+  "links": [
+    {
+      "consumer": "local/image-multi-registry::apps/web/client.go::Orders::http.Get#0",
+      "provider": "local/image-multi-registry::services/shop/main.go::orders",
+      "contract": "http::GET::/orders/{}",
+      "level": "inferred",
+      "reason": "base URL from SHOP_URL, no peer's base_url_env; the only repository serving it is local/image-multi-registry",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/orders/{}",
+          "at": "local/image-multi-registry::apps/web/client.go::Orders::http.Get#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/orders/{}",
+          "at": "local/image-multi-registry::apps/web/client.go::Orders::http.Get#0"
+        }
+      ]
+    },
+    {
+      "consumer": "local/image-multi-registry::deploy/shop/values-prd.yaml::image.repository",
+      "provider": "local/image-multi-registry::.github/workflows/build.yml::jobs.shop",
+      "contract": "image::registry-b.example.com/acme/shop",
+      "level": "inferred",
+      "reason": "image::registry-b.example.com/acme/shop; image: deploy/shop/values-prd.yaml#image.repository (helm_image image); pattern image::*/acme/shop on image::registry-b.example.com/acme/shop; multiple literal runner names",
+      "root": "deploy/shop",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "pattern",
+          "detail": "image::*/acme/shop",
+          "at": "local/image-multi-registry::deploy/shop/values-prd.yaml::image.repository"
+        },
+        {
+          "origin": "runner-names",
+          "variant": "several",
+          "detail": "image::registry-a.example.com/acme/shop, image::registry-b.example.com/acme/shop",
+          "at": ".github/workflows/build.yml#jobs.shop"
+        }
+      ]
+    },
+    {
+      "consumer": "local/image-multi-registry::deploy/shop/values-stg.yaml::image.repository",
+      "provider": "local/image-multi-registry::.github/workflows/build.yml::jobs.shop",
+      "contract": "image::registry-a.example.com/acme/shop",
+      "level": "inferred",
+      "reason": "image::registry-a.example.com/acme/shop; image: deploy/shop/values-stg.yaml#image.repository (helm_image image); pattern image::*/acme/shop on image::registry-a.example.com/acme/shop; multiple literal runner names",
+      "root": "deploy/shop",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "pattern",
+          "detail": "image::*/acme/shop",
+          "at": "local/image-multi-registry::deploy/shop/values-stg.yaml::image.repository"
+        },
+        {
+          "origin": "runner-names",
+          "variant": "several",
+          "detail": "image::registry-a.example.com/acme/shop, image::registry-b.example.com/acme/shop",
+          "at": ".github/workflows/build.yml#jobs.shop"
+        }
+      ]
+    }
+  ],
+  "processes": [
+    {
+      "entry_point": "local/image-multi-registry::apps/web/client.go::Orders",
+      "kind": "export",
+      "label": "Orders",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "local/image-multi-registry",
+          "level": null,
+          "via": "entry",
+          "node": "local/image-multi-registry::apps/web/client.go::Orders"
+        },
+        {
+          "depth": 1,
+          "repository": "local/image-multi-registry",
+          "level": "inferred",
+          "via": "link",
+          "node": "local/image-multi-registry::services/shop/main.go::orders",
+          "reason": "base URL from SHOP_URL, no peer's base_url_env; the only repository serving it is local/image-multi-registry"
+        }
+      ]
+    },
+    {
+      "entry_point": "local/image-multi-registry::services/shop/main.go::main",
+      "kind": "program",
+      "label": "main",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "local/image-multi-registry",
+          "level": null,
+          "via": "entry",
+          "node": "local/image-multi-registry::services/shop/main.go::main"
+        }
+      ]
+    },
+    {
+      "entry_point": "local/image-multi-registry::services/shop/main.go::orders::http::GET::/orders/{}",
+      "kind": "route",
+      "label": "GET /orders/{}",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "local/image-multi-registry",
+          "level": null,
+          "via": "entry",
+          "node": "local/image-multi-registry::services/shop/main.go::orders"
+        }
+      ]
+    }
+  ]
+}

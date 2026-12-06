@@ -56,7 +56,9 @@ fn a_template_over_two_literal_names_keeps_each_link_inferred() {
     let engine = || -> Value {
         serde_json::from_str(&Engine::open(&dir).unwrap().export().unwrap()).unwrap()
     };
-    let export = engine();
+    let text = Engine::open(&dir).unwrap().export().unwrap();
+    crate::common::assert_golden("builders.template-two-names.export.json", &text);
+    let export: Value = serde_json::from_str(&text).unwrap();
     let links: Vec<_> = export["links"]
         .as_array()
         .unwrap()
@@ -184,8 +186,8 @@ fn a_template_star_over_one_literal_name_links_declared_and_expressions_are_infe
             original.replace("acme/web", &format!("'{input}'")),
         )
         .unwrap();
-        let e: Value =
-            serde_json::from_str(&Engine::open(&repo).unwrap().export().unwrap()).unwrap();
+        let text = Engine::open(&repo).unwrap().export().unwrap();
+        let e: Value = serde_json::from_str(&text).unwrap();
         let images: Vec<_> = e["consumers"]
             .as_array()
             .unwrap()
@@ -202,6 +204,9 @@ fn a_template_star_over_one_literal_name_links_declared_and_expressions_are_infe
             .collect();
         assert_eq!(links.len(), 1, "{input}: {links:?}");
         assert_eq!(links[0]["level"], want, "{input}: {links:?}");
+        if want == "declared" {
+            crate::common::assert_golden("builders.template-pattern.export.json", &text);
+        }
     }
 }
 

@@ -193,42 +193,102 @@
       "provider": "example.com/pkg/shared::kit/package.json",
       "contract": "package::npm::@example/kit",
       "level": "exact",
-      "reason": "package::npm::@example/kit 2.x (local 2.1.0)"
+      "reason": "package::npm::@example/kit 2.x (local 2.1.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/kit",
+          "at": "example.com/pkg/api::package.json::dependencies::@example/kit"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/api::package.json::dependencies::@example/shared",
       "provider": "example.com/pkg/shared::package.json",
       "contract": "package::npm::@example/shared",
       "level": "exact",
-      "reason": "package::npm::@example/shared 1.1.0 (local 1.2.0), range mismatch"
+      "reason": "package::npm::@example/shared 1.1.0 (local 1.2.0), range mismatch",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/shared",
+          "at": "example.com/pkg/api::package.json::dependencies::@example/shared"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/api::package.json::optionalDependencies::@example/shared",
       "provider": "example.com/pkg/shared::package.json",
       "contract": "package::npm::@example/shared",
       "level": "exact",
-      "reason": "package::npm::@example/shared none (local 1.2.0), range unchecked"
+      "reason": "package::npm::@example/shared none (local 1.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/shared",
+          "at": "example.com/pkg/api::package.json::optionalDependencies::@example/shared"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/api::package.json::peerDependencies::@example/shared",
       "provider": "example.com/pkg/shared::package.json",
       "contract": "package::npm::@example/shared",
       "level": "exact",
-      "reason": "package::npm::@example/shared >=1.0.0 (local 1.2.0)"
+      "reason": "package::npm::@example/shared >=1.0.0 (local 1.2.0)",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/shared",
+          "at": "example.com/pkg/api::package.json::peerDependencies::@example/shared"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/api::src/label.js::label::normalize#0",
       "provider": "example.com/pkg/shared::src/text.ts::normalize",
       "contract": "package::npm::@example/shared",
       "level": "inferred",
-      "reason": "package::npm::@example/shared 1.1.0 (local 1.2.0), range mismatch; import outDir"
+      "reason": "package::npm::@example/shared 1.1.0 (local 1.2.0), range mismatch; import outDir",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "uncertain",
+          "detail": "import outDir",
+          "at": "example.com/pkg/api::src/label.js::label::normalize#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/shared",
+          "at": "example.com/pkg/api::src/label.js::label::normalize#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/pkg/api::src/report.js::report::greet#0",
       "provider": "example.com/pkg/shared::kit/src/greet.ts::greet",
       "contract": "package::npm::@example/kit",
       "level": "exact",
-      "reason": "package::npm::@example/kit 2.x (local 2.1.0); import exports"
+      "reason": "package::npm::@example/kit 2.x (local 2.1.0); import exports",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import exports",
+          "at": "example.com/pkg/api::src/report.js::report::greet#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@example/kit",
+          "at": "example.com/pkg/api::src/report.js::report::greet#0"
+        }
+      ]
     }
   ]
 }

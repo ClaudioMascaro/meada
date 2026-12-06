@@ -90,14 +90,42 @@
       "provider": "example.com/route-oracle/sam::runtime/app.ts::orchard",
       "contract": "http::POST::/orchards",
       "level": "exact",
-      "reason": "host orchards.example.test is served by example.com/route-oracle/sam"
+      "reason": "host orchards.example.test is served by example.com/route-oracle/sam",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "orchards.example.test",
+          "at": "example.com/route-oracle/consumer::client.ts::createOrchard::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::POST::/orchards",
+          "at": "example.com/route-oracle/consumer::client.ts::createOrchard::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/route-oracle/consumer::client.ts::readOrchard::fetch#0",
       "provider": "example.com/route-oracle/sam::runtime/app.ts::orchard",
       "contract": "http::GET::/orchards/{}",
       "level": "exact",
-      "reason": "host orchards.example.test is served by example.com/route-oracle/sam"
+      "reason": "host orchards.example.test is served by example.com/route-oracle/sam",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "orchards.example.test",
+          "at": "example.com/route-oracle/consumer::client.ts::readOrchard::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/orchards/{}",
+          "at": "example.com/route-oracle/consumer::client.ts::readOrchard::fetch#0"
+        }
+      ]
     }
   ],
   "processes": [

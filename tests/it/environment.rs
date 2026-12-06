@@ -59,6 +59,58 @@ fn a_workload_environment_joins_its_code_to_the_provisioned_queue() {
 }
 
 #[test]
+fn a_publisher_named_by_a_workload_bounds_the_link_a_subscription_gives_its_queue() {
+    let (app, deploy) = workspace("environment_subscription");
+    std::fs::write(
+        app.join("publish.ts"),
+        "import { SNSClient, PublishCommand } from '@aws-sdk/client-sns';\n\
+         const sns = new SNSClient({});\n\
+         export async function publish() {\n  \
+         await sns.send(new PublishCommand({ TopicArn: process.env.TOPIC_ARN, Message: 'order' }));\n}\n",
+    )
+    .unwrap();
+    std::fs::write(
+        app.join("receive.ts"),
+        "import { SQSClient, ReceiveMessageCommand } from '@aws-sdk/client-sqs';\n\
+         const sqs = new SQSClient({});\n\
+         export async function receive() {\n  \
+         await sqs.send(new ReceiveMessageCommand({ QueueUrl: 'https://sqs.us-east-1.amazonaws.com/123456789012/jobs' }));\n}\n",
+    )
+    .unwrap();
+    std::fs::write(
+        deploy.join("topic.tf"),
+        "resource \"aws_sns_topic\" \"alerts\" { name = \"alerts\" }\n\
+         resource \"aws_sqs_queue\" \"jobs\" { name = \"jobs\" }\n\
+         resource \"aws_sns_topic_subscription\" \"jobs\" {\n  \
+         topic_arn = aws_sns_topic.alerts.arn\n  protocol = \"sqs\"\n  endpoint = aws_sqs_queue.jobs.arn\n}\n",
+    )
+    .unwrap();
+    let workload = deploy.join("deployment.yaml");
+    let manifest = std::fs::read_to_string(&workload).unwrap().replace(
+        "                  key: queue\n",
+        "                  key: queue\n            - name: TOPIC_ARN\n              \
+         value: arn:aws:sns:us-east-1:123456789012:alerts\n",
+    );
+    std::fs::write(&workload, manifest).unwrap();
+    // A debug build checks each link it exports: the provider here has another contract.
+    let export: serde_json::Value =
+        serde_json::from_str(&Engine::open(&app).unwrap().export().unwrap()).unwrap();
+    let link = (export["links"].as_array().unwrap().iter())
+        .find(|l| l["contract"] == "channel::sqs::jobs")
+        .unwrap();
+    assert!(
+        link["provider"].as_str().unwrap().contains("publish.ts"),
+        "{link}"
+    );
+    assert_eq!(link["level"], "inferred", "{link}");
+    let reason = link["reason"].as_str().unwrap();
+    assert!(
+        reason.contains("aws_sns_topic_subscription.jobs") && reason.contains("TOPIC_ARN"),
+        "{reason}"
+    );
+}
+
+#[test]
 fn env_from_and_explicit_entries_keep_container_namespace_and_secret_scope() {
     let (app, deploy) = workspace("environment_sources");
     let source = std::fs::read_to_string(app.join("send.ts")).unwrap();

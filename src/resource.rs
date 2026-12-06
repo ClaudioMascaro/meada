@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use crate::config;
-use crate::contract::{ContractKind, Found, Level, Link, Pair};
+use crate::contract::{ContractKind, Ends, Found, Link, Pair, Reading};
 use crate::index::{Consumer, Export, Indexed, Provider};
 use crate::msg::Msg;
 use crate::resolve::Code;
@@ -14,10 +14,11 @@ use crate::workspace::Repository;
 
 pub struct Resource;
 
-fn sdk_use(cap: Option<Level>, via: Option<&str>, operation: Option<&str>) -> bool {
-    via == Some("sdk:aws")
-        || operation.is_some()
-        || crate::contract::environment_cap(cap, via).is_some()
+/// A side read from an SDK call: through `sdk:aws`, with an operation named, or named by a
+/// workload's environment (its `workload-env` mark).
+fn sdk_use(marks: &[Reading], via: Option<&str>, operation: Option<&str>) -> bool {
+    let environment = Pair::WorkloadEnvValue.origin();
+    via == Some("sdk:aws") || operation.is_some() || (marks.iter()).any(|m| m.origin == environment)
 }
 
 const PREFIX: &str = "resource::";
@@ -150,16 +151,6 @@ impl ContractKind for Resource {
             .is_some_and(|rest| !rest.contains("::"))
     }
 
-    fn use_level(&self, via: Option<&str>, operation: Option<&str>) -> Level {
-        if crate::contract::environment_cap(None, via).is_some() {
-            Level::Inferred
-        } else if sdk_use(None, via, operation) {
-            Level::Exact
-        } else {
-            Level::Declared
-        }
-    }
-
     fn at_call(&self, _: &[Export], export: &Export, call: &str) -> Vec<String> {
         let provided = export
             .providers
@@ -229,7 +220,6 @@ impl ContractKind for Resource {
                         hops: Vec::new(),
                         root: None,
                         lead: None,
-                        cap: None,
                         client: None,
                         marks: vec![read],
                     });
@@ -297,35 +287,26 @@ impl ContractKind for Resource {
                 p.contract == *contract
                     && (repo.identity != from.identity
                         || (sdk_use(
-                            consumer.cap,
+                            &consumer.marks,
                             consumer.via.as_deref(),
                             consumer.method.as_deref(),
-                        ) && sdk_use(p.cap, p.via.as_deref(), p.method.as_deref())))
+                        ) && sdk_use(&p.marks, p.via.as_deref(), p.method.as_deref())))
             })
             .map(|(_, p)| {
-                let mut link = Link::new(
+                let ends = Ends {
+                    provider: meada_core::marks::level(&p.marks),
+                    consumer: meada_core::marks::level(&consumer.marks),
+                };
+                let mut link = Link::read(
                     consumer.site.clone(),
                     p.site.clone(),
                     contract.clone(),
-                    crate::contract::use_level(
-                        contract,
-                        consumer.cap,
-                        consumer.via.as_deref(),
-                        consumer.method.as_deref(),
-                    )
-                    .max(crate::contract::use_level(
-                        contract,
-                        p.cap,
-                        p.via.as_deref(),
-                        p.method.as_deref(),
-                    )),
+                    vec![Pair::NameEqual.read(contract, &consumer.site)],
+                    ends,
                     contract.clone(),
-                    None,
-                    None,
-                    None,
                 );
-                crate::contract::environment_link(&mut link, consumer.cap, consumer.via.as_deref());
-                crate::contract::environment_link(&mut link, p.cap, p.via.as_deref());
+                crate::contract::environment_link(&mut link, consumer.via.as_deref());
+                crate::contract::environment_link(&mut link, p.via.as_deref());
                 link
             })
             .collect()

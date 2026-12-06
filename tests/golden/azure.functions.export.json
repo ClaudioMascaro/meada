@@ -102,7 +102,15 @@
       "contract": "image::ghcr.io/azure/functions",
       "level": "inferred",
       "reason": "image::ghcr.io/azure/functions; image: main.tf#resource.azurerm_linux_function_app.image (var.tag main.tf:1)",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "image::ghcr.io/azure/functions",
+          "at": "example.com/azure/infra::main.tf::azurerm_linux_function_app.image"
+        }
+      ]
     }
   ],
   "provisions": [

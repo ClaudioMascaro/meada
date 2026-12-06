@@ -41,7 +41,15 @@
       "provider": "example.com/resource-via/app::values.yaml#groups[1].rules[0].labels.support",
       "contract": "resource::routing::team-b",
       "level": "declared",
-      "reason": "resource::routing::team-b"
+      "reason": "resource::routing::team-b",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::routing::team-b",
+          "at": "example.com/resource-via/infra::main.tf::opsgenie_team_routing_rule.team_b"
+        }
+      ]
     }
   ],
   "processes": [

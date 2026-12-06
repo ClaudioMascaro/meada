@@ -16029,168 +16029,360 @@
       "provider": "example.com/acme/conformance::forks/billing/go.mod",
       "contract": "package::go::example.com/acme/billing",
       "level": "exact",
-      "reason": "package::go::example.com/acme/billing v0.0.0 (local none), range unchecked"
+      "reason": "package::go::example.com/acme/billing v0.0.0 (local none), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::go::example.com/acme/billing",
+          "at": "example.com/acme/conformance::go.mod::require::example.com/acme/billing"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::go.mod::require::example.com/acme/ledger",
       "provider": "example.com/acme/ledger::go.mod",
       "contract": "package::go::example.com/acme/ledger",
       "level": "exact",
-      "reason": "package::go::example.com/acme/ledger v1.2.0 (local none), range unchecked"
+      "reason": "package::go::example.com/acme/ledger v1.2.0 (local none), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::go::example.com/acme/ledger",
+          "at": "example.com/acme/conformance::go.mod::require::example.com/acme/ledger"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/confluent.go::ConfluentConsume",
       "provider": "example.com/acme/conformance::messages/sarama.go::SaramaProduce::producer.SendMessage#1",
       "contract": "channel::kafka::payments",
       "level": "exact",
-      "reason": "channel::kafka::payments"
+      "reason": "channel::kafka::payments",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::payments",
+          "at": "example.com/acme/conformance::messages/sarama.go::SaramaProduce::producer.SendMessage#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/confluent.go::ConfluentConsume",
       "provider": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#1",
       "contract": "channel::kafka::retries",
       "level": "exact",
-      "reason": "channel::kafka::retries"
+      "reason": "channel::kafka::retries",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::retries",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/queues.go::SqsConsume",
       "provider": "example.com/acme/conformance::messages/queues.go::SqsProduce::client.SendMessage#0",
       "contract": "channel::sqs::tasks",
       "level": "exact",
-      "reason": "channel::sqs::tasks"
+      "reason": "channel::sqs::tasks",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::sqs::tasks",
+          "at": "example.com/acme/conformance::messages/queues.go::SqsProduce::client.SendMessage#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/rabbit.go::Audit",
       "provider": "example.com/acme/conformance::messages/rabbit.go::PublishAll::ch.Publish#0",
       "contract": "channel::amqp::audit",
       "level": "inferred",
-      "reason": "channel::amqp::audit binding events order.#"
+      "reason": "channel::amqp::audit binding events order.#",
+      "marks": [
+        {
+          "origin": "amqp-binding",
+          "variant": "pattern",
+          "detail": "events order.#",
+          "at": "example.com/acme/conformance::messages/rabbit.go::Audit::ch.QueueBind#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/rabbit.go::Audit",
       "provider": "example.com/acme/conformance::messages/rabbit.go::PublishAll::ch.PublishWithContext#1",
       "contract": "channel::amqp::audit",
       "level": "inferred",
-      "reason": "channel::amqp::audit binding events order.#"
+      "reason": "channel::amqp::audit binding events order.#",
+      "marks": [
+        {
+          "origin": "amqp-binding",
+          "variant": "pattern",
+          "detail": "events order.#",
+          "at": "example.com/acme/conformance::messages/rabbit.go::Audit::ch.QueueBind#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/rabbit.go::WorkJobs",
       "provider": "example.com/acme/conformance::messages/rabbit.go::PublishAll::ch.PublishWithContext#0",
       "contract": "channel::amqp::jobs",
       "level": "exact",
-      "reason": "channel::amqp::jobs"
+      "reason": "channel::amqp::jobs",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::amqp::jobs",
+          "at": "example.com/acme/conformance::messages/rabbit.go::PublishAll::ch.PublishWithContext#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/sarama.go::orderHandler.ConsumeClaim",
       "provider": "example.com/acme/conformance::messages/confluent.go::ConfluentProduce::p.Produce#0",
       "contract": "channel::kafka::orders",
       "level": "exact",
-      "reason": "channel::kafka::orders"
+      "reason": "channel::kafka::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders",
+          "at": "example.com/acme/conformance::messages/confluent.go::ConfluentProduce::p.Produce#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/sarama.go::orderHandler.ConsumeClaim",
       "provider": "example.com/acme/conformance::messages/confluent.go::ConfluentProduce::p.Produce#1",
       "contract": "channel::kafka::orders",
       "level": "exact",
-      "reason": "channel::kafka::orders"
+      "reason": "channel::kafka::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders",
+          "at": "example.com/acme/conformance::messages/confluent.go::ConfluentProduce::p.Produce#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/sarama.go::orderHandler.ConsumeClaim",
       "provider": "example.com/acme/conformance::messages/sarama.go::SaramaProduce::producer.SendMessage#0",
       "contract": "channel::kafka::orders",
       "level": "exact",
-      "reason": "channel::kafka::orders"
+      "reason": "channel::kafka::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders",
+          "at": "example.com/acme/conformance::messages/sarama.go::SaramaProduce::producer.SendMessage#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/sarama.go::orderHandler.ConsumeClaim",
       "provider": "example.com/acme/conformance::messages/sarama.go::SaramaProduce::producer.SendMessage#1",
       "contract": "channel::kafka::payments",
       "level": "exact",
-      "reason": "channel::kafka::payments"
+      "reason": "channel::kafka::payments",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::payments",
+          "at": "example.com/acme/conformance::messages/sarama.go::SaramaProduce::producer.SendMessage#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/sarama.go::orderHandler.ConsumeClaim",
       "provider": "example.com/acme/conformance::messages/segmentio.go::ProduceAll::orders.WriteMessages#0",
       "contract": "channel::kafka::orders",
       "level": "exact",
-      "reason": "channel::kafka::orders"
+      "reason": "channel::kafka::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ProduceAll::orders.WriteMessages#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/sarama.go::orderHandler.ConsumeClaim",
       "provider": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#1",
       "contract": "channel::kafka::invoices",
       "level": "exact",
-      "reason": "channel::kafka::invoices"
+      "reason": "channel::kafka::invoices",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::invoices",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/segmentio.go::ConsumeOrders",
       "provider": "example.com/acme/conformance::messages/confluent.go::ConfluentProduce::p.Produce#0",
       "contract": "channel::kafka::orders",
       "level": "exact",
-      "reason": "channel::kafka::orders"
+      "reason": "channel::kafka::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders",
+          "at": "example.com/acme/conformance::messages/confluent.go::ConfluentProduce::p.Produce#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/segmentio.go::ConsumeOrders",
       "provider": "example.com/acme/conformance::messages/confluent.go::ConfluentProduce::p.Produce#1",
       "contract": "channel::kafka::orders",
       "level": "exact",
-      "reason": "channel::kafka::orders"
+      "reason": "channel::kafka::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders",
+          "at": "example.com/acme/conformance::messages/confluent.go::ConfluentProduce::p.Produce#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/segmentio.go::ConsumeOrders",
       "provider": "example.com/acme/conformance::messages/sarama.go::SaramaProduce::producer.SendMessage#0",
       "contract": "channel::kafka::orders",
       "level": "exact",
-      "reason": "channel::kafka::orders"
+      "reason": "channel::kafka::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders",
+          "at": "example.com/acme/conformance::messages/sarama.go::SaramaProduce::producer.SendMessage#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/segmentio.go::ConsumeOrders",
       "provider": "example.com/acme/conformance::messages/segmentio.go::ProduceAll::orders.WriteMessages#0",
       "contract": "channel::kafka::orders",
       "level": "exact",
-      "reason": "channel::kafka::orders"
+      "reason": "channel::kafka::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::orders",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ProduceAll::orders.WriteMessages#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/segmentio.go::ConsumeRefunds",
       "provider": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#1",
       "contract": "channel::kafka::invoices",
       "level": "exact",
-      "reason": "channel::kafka::invoices"
+      "reason": "channel::kafka::invoices",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::invoices",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/segmentio.go::ConsumeRefunds",
       "provider": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#1",
       "contract": "channel::kafka::retries",
       "level": "exact",
-      "reason": "channel::kafka::retries"
+      "reason": "channel::kafka::retries",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::kafka::retries",
+          "at": "example.com/acme/conformance::messages/segmentio.go::ProduceMessages::bare.WriteMessages#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/streams.go::RedisConsume",
       "provider": "example.com/acme/conformance::messages/streams.go::RedisProduce::rdb.XAdd#0",
       "contract": "channel::redis::orders",
       "level": "exact",
-      "reason": "channel::redis::orders"
+      "reason": "channel::redis::orders",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::redis::orders",
+          "at": "example.com/acme/conformance::messages/streams.go::RedisProduce::rdb.XAdd#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/subjects.go::NatsSubscribe.nats orders.created",
       "provider": "example.com/acme/conformance::messages/subjects.go::NatsPublish::nc.Publish#0",
       "contract": "channel::nats::orders.created",
       "level": "exact",
-      "reason": "channel::nats::orders.created"
+      "reason": "channel::nats::orders.created",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "channel::nats::orders.created",
+          "at": "example.com/acme/conformance::messages/subjects.go::NatsPublish::nc.Publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/subjects.go::onOrder",
       "provider": "example.com/acme/conformance::messages/subjects.go::NatsPublish::nc.Publish#0",
       "contract": "channel::nats::orders.*",
       "level": "inferred",
-      "reason": "channel::nats::orders.created wildcard orders.*"
+      "reason": "channel::nats::orders.created wildcard orders.*",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "orders.*",
+          "at": "example.com/acme/conformance::messages/subjects.go::NatsPublish::nc.Publish#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/conformance::messages/subjects.go::onOrder",
       "provider": "example.com/acme/conformance::messages/subjects.go::NatsPublish::nc.Publish#1",
       "contract": "channel::nats::orders.*",
       "level": "inferred",
-      "reason": "channel::nats::orders.updated wildcard orders.*"
+      "reason": "channel::nats::orders.updated wildcard orders.*",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "wildcard",
+          "detail": "orders.*",
+          "at": "example.com/acme/conformance::messages/subjects.go::NatsPublish::nc.Publish#1"
+        }
+      ]
     }
   ],
   "processes": [

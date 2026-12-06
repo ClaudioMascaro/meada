@@ -6,6 +6,13 @@ use crate::index::{Export, Provider};
 use crate::items::{Candidate, ItemKind, NameCandidates, OpenItem};
 use crate::workspace::Workspace;
 
+/// Whether a builder's name is a wildcard a template writes in its literal text
+/// (`ci-build`/`template-pattern`): such a builder declares its names and owns no decision.
+pub(super) fn template(provider: &Provider) -> bool {
+    meada_core::marks::pairs(&provider.marks)
+        .any(|p| p == crate::contract::Pair::CiBuildTemplatePattern)
+}
+
 pub(super) struct Builder<'a> {
     export: &'a Export,
     provider: &'a Provider,
@@ -28,8 +35,7 @@ impl Builder<'_> {
     }
 
     fn ambiguous(&self) -> bool {
-        self.provider.cap != Some(crate::contract::Level::Declared)
-            && self.names().is_some_and(|names| names.distinct > 1)
+        !template(self.provider) && self.names().is_some_and(|names| names.distinct > 1)
     }
 
     fn evaluate<'a>(&self, decision: &'a Decision, exports: &[Export]) -> Result<&'a str, Cause> {
@@ -151,7 +157,7 @@ pub(super) fn active_match(exports: &[Export], provider: &Provider, contract: &s
 fn builders(export: &Export) -> Vec<Builder<'_>> {
     let mut seen = BTreeSet::new();
     // A template shares candidate names with an expression but never owns its decision.
-    let declared = |p: &&Provider| p.cap == Some(crate::contract::Level::Declared);
+    let declared = |p: &&Provider| template(p);
     export
         .providers
         .iter()
@@ -170,7 +176,7 @@ pub(super) fn builder<'a>(exports: &'a [Export], provider: &'a Provider) -> Opti
 }
 
 pub(super) fn several(exports: &[Export], provider: &Provider) -> Option<Vec<String>> {
-    if provider.cap != Some(crate::contract::Level::Declared) {
+    if !template(provider) {
         return None;
     }
     let export = exports

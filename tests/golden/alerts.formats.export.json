@@ -420,91 +420,225 @@
       "provider": "example.com/acme/monitoring::loki.yaml::groups[0].rules[0]",
       "contract": "alert::support::team-b",
       "level": "exact",
-      "reason": "alert::support::team-b; matchers \"support\"=\"team-b\"; receiver: equality"
+      "reason": "alert::support::team-b; matchers \"support\"=\"team-b\"; receiver: equality",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "equal",
+          "detail": "\"support\"=\"team-b\"",
+          "at": "alertmanager.yaml#[0].route.routes[0]"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/monitoring::alertmanager.yaml::[0].route.routes[0]",
       "provider": "example.com/acme/monitoring::rules.yaml::[0].groups[0].rules[0]",
       "contract": "alert::support::team-b",
       "level": "exact",
-      "reason": "alert::support::team-b; matchers \"support\"=\"team-b\"; receiver: equality"
+      "reason": "alert::support::team-b; matchers \"support\"=\"team-b\"; receiver: equality",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "equal",
+          "detail": "\"support\"=\"team-b\"",
+          "at": "alertmanager.yaml#[0].route.routes[0]"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/monitoring::alertmanager.yaml::[0].route.routes[0]",
       "provider": "example.com/acme/monitoring::rules.yaml::[1].spec.groups[0].rules[0]",
       "contract": "alert::support::team-b",
       "level": "exact",
-      "reason": "alert::support::team-b; matchers \"support\"=\"team-b\"; receiver: equality"
+      "reason": "alert::support::team-b; matchers \"support\"=\"team-b\"; receiver: equality",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "equal",
+          "detail": "\"support\"=\"team-b\"",
+          "at": "alertmanager.yaml#[0].route.routes[0]"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/monitoring::alertmanager.yaml::[0].route.routes[1]",
       "provider": "example.com/acme/monitoring::grafana.tf::resource.grafana_rule_group.infra.rule",
       "contract": "alert::support::team-(b|c)",
       "level": "inferred",
-      "reason": "alert::support::team-(b|c); matchers \"support\"=~\"team-(b|c)\"; receiver: regex"
+      "reason": "alert::support::team-(b|c); matchers \"support\"=~\"team-(b|c)\"; receiver: regex",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "other",
+          "detail": "\"support\"=~\"team-(b|c)\"",
+          "at": "alertmanager.yaml#[0].route.routes[1]"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/monitoring::alertmanager.yaml::[0].route.routes[1]",
       "provider": "example.com/acme/monitoring::loki.yaml::groups[0].rules[0]",
       "contract": "alert::support::team-(b|c)",
       "level": "inferred",
-      "reason": "alert::support::team-(b|c); matchers \"support\"=~\"team-(b|c)\"; receiver: regex"
+      "reason": "alert::support::team-(b|c); matchers \"support\"=~\"team-(b|c)\"; receiver: regex",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "other",
+          "detail": "\"support\"=~\"team-(b|c)\"",
+          "at": "alertmanager.yaml#[0].route.routes[1]"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/monitoring::alertmanager.yaml::[0].route.routes[1]",
       "provider": "example.com/acme/monitoring::rules.yaml::[0].groups[0].rules[0]",
       "contract": "alert::support::team-(b|c)",
       "level": "inferred",
-      "reason": "alert::support::team-(b|c); matchers \"support\"=~\"team-(b|c)\"; receiver: regex"
+      "reason": "alert::support::team-(b|c); matchers \"support\"=~\"team-(b|c)\"; receiver: regex",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "other",
+          "detail": "\"support\"=~\"team-(b|c)\"",
+          "at": "alertmanager.yaml#[0].route.routes[1]"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/monitoring::alertmanager.yaml::[0].route.routes[1]",
       "provider": "example.com/acme/monitoring::rules.yaml::[1].spec.groups[0].rules[0]",
       "contract": "alert::support::team-(b|c)",
       "level": "inferred",
-      "reason": "alert::support::team-(b|c); matchers \"support\"=~\"team-(b|c)\"; receiver: regex"
+      "reason": "alert::support::team-(b|c); matchers \"support\"=~\"team-(b|c)\"; receiver: regex",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "other",
+          "detail": "\"support\"=~\"team-(b|c)\"",
+          "at": "alertmanager.yaml#[0].route.routes[1]"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/monitoring::alertmanager.yaml::[0].route.routes[1]",
       "provider": "example.com/acme/monitoring::rules.yaml::[2].groups[0].rules[0]",
       "contract": "alert::support::team-(b|c)",
       "level": "inferred",
-      "reason": "alert::support::team-(b|c); matchers \"support\"=~\"team-(b|c)\"; receiver: regex"
+      "reason": "alert::support::team-(b|c); matchers \"support\"=~\"team-(b|c)\"; receiver: regex",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "other",
+          "detail": "\"support\"=~\"team-(b|c)\"",
+          "at": "alertmanager.yaml#[0].route.routes[1]"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/monitoring::alertmanager.yaml::[1].spec.route",
       "provider": "example.com/acme/monitoring::grafana.tf::resource.grafana_rule_group.infra.rule",
       "contract": "alert::support::team-c",
       "level": "inferred",
-      "reason": "alert::support::team-c; matchers \"support\"=\"team-c\"; receiver: grafana-team"
+      "reason": "alert::support::team-c; matchers \"support\"=\"team-c\"; receiver: grafana-team",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "equal",
+          "detail": "\"support\"=\"team-c\"",
+          "at": "alertmanager.yaml#[1].spec.route"
+        },
+        {
+          "origin": "alertmanager-config",
+          "variant": "namespaced",
+          "detail": "grafana-team",
+          "at": "example.com/acme/monitoring::alertmanager.yaml::[1].spec.route"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/monitoring::alertmanager.yaml::[1].spec.route",
       "provider": "example.com/acme/monitoring::rules.yaml::[2].groups[0].rules[0]",
       "contract": "alert::support::team-c",
       "level": "inferred",
-      "reason": "alert::support::team-c; matchers \"support\"=\"team-c\"; receiver: grafana-team"
+      "reason": "alert::support::team-c; matchers \"support\"=\"team-c\"; receiver: grafana-team",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "equal",
+          "detail": "\"support\"=\"team-c\"",
+          "at": "alertmanager.yaml#[1].spec.route"
+        },
+        {
+          "origin": "alertmanager-config",
+          "variant": "namespaced",
+          "detail": "grafana-team",
+          "at": "example.com/acme/monitoring::alertmanager.yaml::[1].spec.route"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/monitoring::alertmanager.yaml::[2].spec.route",
       "provider": "example.com/acme/monitoring::loki.yaml::groups[0].rules[0]",
       "contract": "alert::support::team-b",
       "level": "inferred",
-      "reason": "alert::support::team-b; matchers \"support\"=~\"team-b\"; receiver: legacy-team"
+      "reason": "alert::support::team-b; matchers \"support\"=~\"team-b\"; receiver: legacy-team",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "other",
+          "detail": "\"support\"=~\"team-b\"",
+          "at": "alertmanager.yaml#[2].spec.route"
+        },
+        {
+          "origin": "alertmanager-config",
+          "variant": "namespaced",
+          "detail": "legacy-team",
+          "at": "example.com/acme/monitoring::alertmanager.yaml::[2].spec.route"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/monitoring::alertmanager.yaml::[2].spec.route",
       "provider": "example.com/acme/monitoring::rules.yaml::[0].groups[0].rules[0]",
       "contract": "alert::support::team-b",
       "level": "inferred",
-      "reason": "alert::support::team-b; matchers \"support\"=~\"team-b\"; receiver: legacy-team"
+      "reason": "alert::support::team-b; matchers \"support\"=~\"team-b\"; receiver: legacy-team",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "other",
+          "detail": "\"support\"=~\"team-b\"",
+          "at": "alertmanager.yaml#[2].spec.route"
+        },
+        {
+          "origin": "alertmanager-config",
+          "variant": "namespaced",
+          "detail": "legacy-team",
+          "at": "example.com/acme/monitoring::alertmanager.yaml::[2].spec.route"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/monitoring::alertmanager.yaml::[2].spec.route",
       "provider": "example.com/acme/monitoring::rules.yaml::[1].spec.groups[0].rules[0]",
       "contract": "alert::support::team-b",
       "level": "inferred",
-      "reason": "alert::support::team-b; matchers \"support\"=~\"team-b\"; receiver: legacy-team"
+      "reason": "alert::support::team-b; matchers \"support\"=~\"team-b\"; receiver: legacy-team",
+      "marks": [
+        {
+          "origin": "alert-matcher",
+          "variant": "other",
+          "detail": "\"support\"=~\"team-b\"",
+          "at": "alertmanager.yaml#[2].spec.route"
+        },
+        {
+          "origin": "alertmanager-config",
+          "variant": "namespaced",
+          "detail": "legacy-team",
+          "at": "example.com/acme/monitoring::alertmanager.yaml::[2].spec.route"
+        }
+      ]
     }
   ]
 }

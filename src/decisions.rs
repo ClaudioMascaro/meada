@@ -414,22 +414,33 @@ impl Decision {
     }
 
     fn link(&self, provider: &str, contract: &str) -> Link {
-        let mut link = Link::new(
+        let marks = vec![mark(&self.by, &self.call)];
+        let ends = contract::Ends::default();
+        let mut link = Link::read(
             self.call.clone(),
             provider.into(),
             contract.into(),
-            Level::Decided,
+            marks,
+            ends,
             self.reason(),
-            Some(self.by.clone()),
-            self.p,
-            None,
         );
+        (link.by, link.p) = (Some(self.by.clone()), self.p);
         link.document.clone_from(&self.document);
         link
     }
 }
 
 pub use meada_core::export::{Cause, Stale};
+
+/// The mark of a saved decision on the link it chose: `person` for a person's, `model` for a
+/// model's, with who decided. `at` is the call it answers.
+pub(crate) fn mark(by: &str, at: &str) -> contract::Reading {
+    let pair = match by {
+        "human" => contract::Pair::DecisionPerson,
+        _ => contract::Pair::DecisionModel,
+    };
+    pair.read(by, at)
+}
 
 /// A decision whose target repository is a peer the workspace names and cannot find.
 #[derive(Debug)]
@@ -924,7 +935,6 @@ to = "local/api::c.ts::list"
                 lead: None,
                 hops: Vec::new(),
                 root: None,
-                cap: None,
                 client: None,
                 marks: Vec::new(),
             }],
@@ -944,6 +954,8 @@ to = "local/api::c.ts::list"
                     gateways: vec![Gateway {
                         path: "/shop/orders/{}".into(),
                         reason: "gateway prefix /shop".into(),
+                        origin: crate::contract::Pair::ServeGatewayLiteral,
+                        at: "meada.toml#serve".into(),
                     }],
                     ..Provider::default()
                 },

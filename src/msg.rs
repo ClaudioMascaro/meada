@@ -177,6 +177,10 @@ pub enum Msg<'a> {
         repo: &'a str,
         fix: Fix<'a>,
     },
+    /// An index of this schema version holding a side this version cannot read.
+    IndexValue {
+        index: &'a str,
+    },
     IndexLocked {
         repo: &'a str,
         index: &'a str,
@@ -1894,6 +1898,20 @@ impl Msg<'_> {
                     ),
                 ),
             },
+            Msg::IndexValue { index } => pick(
+                format!(
+                    "indexed by another version: {index} holds a value this version cannot \
+                     read; remove it and run meada index again"
+                ),
+                format!(
+                    "indexado por outra versão: {index} guarda um valor que esta versão não lê; \
+                     remova-o e rode meada index de novo"
+                ),
+                format!(
+                    "indexado por otra versión: {index} guarda un valor que esta versión no lee; \
+                     elimínalo y vuelve a ejecutar meada index"
+                ),
+            ),
             #[cfg(feature = "snapshot")]
             Msg::IndexNotRollback(repo) => pick(
                 format!("{repo}: index.db: not a database in rollback journal mode"),

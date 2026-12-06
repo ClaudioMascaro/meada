@@ -1,4 +1,4 @@
-use crate::contract::{ContractKind, Found, Level, Link, Pair, Related, Role};
+use crate::contract::{ContractKind, Ends, Found, Link, Pair, Reading, Related, Role};
 use crate::index::{Consumer, Export, Indexed, Provider};
 use crate::resolve::Code;
 use crate::workspace::Repository;
@@ -186,7 +186,6 @@ impl ContractKind for Alert {
                         hops: Vec::new(),
                         root: None,
                         lead: None,
-                        cap: None,
                         client: None,
                     });
                 }
@@ -668,7 +667,8 @@ fn regex_scopes(configs: &[(String, config::Summary)]) -> usize {
 struct Target<'a> {
     site: String,
     why: String,
-    matchers: Vec<(&'a Matcher, String, Level)>,
+    /// Each matcher that reaches a consumer, its contract, and the marks of a link it makes.
+    matchers: Vec<(&'a Matcher, String, Vec<Reading>)>,
 }
 fn target<'a>(
     export: &Export,
@@ -698,15 +698,16 @@ fn target<'a>(
             {
                 return None;
             }
-            Some((
-                m,
-                contract,
-                if m.op.inferred() || route.namespaced {
-                    Level::Inferred
-                } else {
-                    Level::Exact
-                },
-            ))
+            let form = match m.op.inferred() {
+                true => Pair::AlertMatcherOther,
+                false => Pair::AlertMatcherEqual,
+            };
+            let mut marks = vec![form.read(m.expression(), format!("{path}#{}", route.key))];
+            if route.namespaced {
+                let namespaced = Pair::AlertmanagerConfigNamespaced;
+                marks.push(namespaced.read(&route.receiver, &site));
+            }
+            Some((m, contract, marks))
         })
         .collect();
     Target {
@@ -731,7 +732,7 @@ fn emit(
     retained: &mut usize,
     work: &mut Work,
 ) -> Result<(), Limit> {
-    for (matcher, name, level) in &target.matchers {
+    for (matcher, name, marks) in &target.matchers {
         work.spend(1)?;
         if routing.condition(matcher).matches(event, work)? != Some(true) {
             continue;
@@ -761,15 +762,14 @@ fn emit(
             reason.push_str("; ");
             reason.push_str(forwarding);
         }
-        out.push(Link::new(
+        // An alert rule and an alert route are read whole: their ends put no bound.
+        out.push(Link::read(
             target.site.clone(),
             site.into(),
             name.clone(),
-            *level,
+            marks.clone(),
+            Ends::default(),
             reason,
-            None,
-            None,
-            None,
         ));
     }
     Ok(())

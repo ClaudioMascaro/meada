@@ -577,7 +577,8 @@ fn function_environment_fanout_is_charged_before_copying_images() {
         4,
         "{text}"
     );
-    assert!(text.len() < 16000, "{} bytes", text.len());
+    // The link's name mark repeats the 1200-byte image once; a copy per setting would add 1.2 MB.
+    assert!(text.len() < 18000, "{} bytes", text.len());
     std::fs::write(infra.join("main.tf"), source.replace(&settings, "")).unwrap();
     let text = Engine::open(&app).unwrap().export().unwrap();
     let json: Value = serde_json::from_str(&text).unwrap();

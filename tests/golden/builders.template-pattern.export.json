@@ -1,0 +1,158 @@
+{
+  "format": 1,
+  "repository": "local/ci-step-action",
+  "commit": "b60c539c3fd256bcb6f60316078a05ce63667364",
+  "dirty": true,
+  "files": [
+    {
+      "path": "apps/web/src/server.js",
+      "hash": "93ea41a1bde99719540300af730928972a435e29fa85234ac8b3ed8c826480ac"
+    }
+  ],
+  "symbols": [
+    {
+      "id": "local/ci-step-action::apps/web/src/server.js::health",
+      "span": {
+        "path": "apps/web/src/server.js",
+        "start": 7,
+        "end": 41
+      },
+      "hash": "66f1976f35958c0d1166de614098ee8187c853840e5ae8d21c82128749e80c9a"
+    }
+  ],
+  "calls": [],
+  "providers": [
+    {
+      "contract": "image::*/acme/web",
+      "site": "local/ci-step-action::.github/workflows/build.yml::jobs.build.steps[0]",
+      "at": ".github/workflows/build.yml#jobs.build.steps[0]",
+      "marks": [
+        {
+          "origin": "ci-build",
+          "variant": "template-pattern",
+          "detail": "*/acme/web",
+          "at": ".github/workflows/build.yml#jobs.build.steps[0]"
+        }
+      ],
+      "level": "declared"
+    },
+    {
+      "contract": "package::npm::web",
+      "site": "local/ci-step-action::apps/web/package.json",
+      "marks": [
+        {
+          "origin": "manifest-package",
+          "variant": "literal",
+          "detail": "web",
+          "at": "local/ci-step-action::apps/web/package.json"
+        }
+      ],
+      "level": "exact"
+    }
+  ],
+  "consumers": [
+    {
+      "contract": "image::registry.example.com/acme/web",
+      "site": "local/ci-step-action::deploy/web/values.yaml::image.repository",
+      "via": "image: deploy/web/values.yaml#image.repository (helm_image image)",
+      "root": "deploy/web",
+      "marks": [
+        {
+          "origin": "helm-value",
+          "variant": "declared",
+          "detail": "registry.example.com/acme/web",
+          "at": "deploy/web/values.yaml#image.repository"
+        }
+      ],
+      "level": "declared"
+    }
+  ],
+  "packages": [
+    {
+      "name": "web",
+      "version": "0.1.0",
+      "repository": "local/ci-step-action",
+      "directory": "apps/web"
+    }
+  ],
+  "iac_nodes": [
+    {
+      "identity": "local/ci-step-action::.github/workflows/build.yml::jobs.build.steps[0]",
+      "address": "jobs.build.steps[0]",
+      "type": "step",
+      "root": ".github/workflows/build.yml",
+      "path": ".github/workflows/build.yml",
+      "line": 6,
+      "end_line": 7
+    },
+    {
+      "identity": "local/ci-step-action::deploy/web/values.yaml::image.repository",
+      "address": "image.repository",
+      "type": "HelmValues",
+      "root": "deploy/web",
+      "path": "deploy/web/values.yaml",
+      "line": 1,
+      "end_line": 1
+    }
+  ],
+  "executions": [
+    {
+      "workload": "local/ci-step-action::deploy/web/values.yaml::image.repository",
+      "root": "deploy/web",
+      "repository": "local/ci-step-action",
+      "path": "apps/web/Dockerfile",
+      "level": "declared",
+      "reason": "image::registry.example.com/acme/web; image: deploy/web/values.yaml#image.repository (helm_image image); pattern image::*/acme/web on image::registry.example.com/acme/web; Dockerfile apps/web/Dockerfile"
+    },
+    {
+      "workload": "local/ci-step-action::deploy/web/values.yaml::image.repository",
+      "root": "deploy/web",
+      "repository": "local/ci-step-action",
+      "path": "apps/web/package.json",
+      "level": "declared",
+      "reason": "image::registry.example.com/acme/web; image: deploy/web/values.yaml#image.repository (helm_image image); pattern image::*/acme/web on image::registry.example.com/acme/web; Dockerfile apps/web/Dockerfile"
+    },
+    {
+      "workload": "local/ci-step-action::deploy/web/values.yaml::image.repository",
+      "root": "deploy/web",
+      "repository": "local/ci-step-action",
+      "path": "apps/web/src",
+      "level": "declared",
+      "reason": "image::registry.example.com/acme/web; image: deploy/web/values.yaml#image.repository (helm_image image); pattern image::*/acme/web on image::registry.example.com/acme/web; Dockerfile apps/web/Dockerfile"
+    }
+  ],
+  "links": [
+    {
+      "consumer": "local/ci-step-action::deploy/web/values.yaml::image.repository",
+      "provider": "local/ci-step-action::.github/workflows/build.yml::jobs.build.steps[0]",
+      "contract": "image::registry.example.com/acme/web",
+      "level": "declared",
+      "reason": "image::registry.example.com/acme/web; image: deploy/web/values.yaml#image.repository (helm_image image); pattern image::*/acme/web on image::registry.example.com/acme/web",
+      "root": "deploy/web",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "pattern",
+          "detail": "image::*/acme/web",
+          "at": "local/ci-step-action::deploy/web/values.yaml::image.repository"
+        }
+      ]
+    }
+  ],
+  "processes": [
+    {
+      "entry_point": "local/ci-step-action::apps/web/src/server.js::health",
+      "kind": "export",
+      "label": "health",
+      "steps": [
+        {
+          "depth": 0,
+          "repository": "local/ci-step-action",
+          "level": null,
+          "via": "entry",
+          "node": "local/ci-step-action::apps/web/src/server.js::health"
+        }
+      ]
+    }
+  ]
+}

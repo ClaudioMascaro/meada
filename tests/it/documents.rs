@@ -608,6 +608,30 @@ fn losing_one_of_two_documented_operations_reopens_with_the_other_one() {
 }
 
 #[test]
+fn a_documented_only_route_served_at_the_serve_prefix_keeps_its_gateway() {
+    let case = "document_serve_prefix";
+    let shop = repo(
+        case,
+        "shop",
+        &[
+            ("meada.toml", "[serve]\nprefix = \"/api\"\n"),
+            ("openapi.yaml", &openapi(&["/api"], &["/orders"])),
+        ],
+    );
+    let export: serde_json::Value =
+        serde_json::from_str(&Engine::open(&shop).unwrap().export().unwrap()).unwrap();
+    let provider = (export["providers"].as_array().unwrap().iter())
+        .find(|p| p["contract"] == "http::GET::/orders")
+        .unwrap();
+    assert_eq!(provider["gateway"], "/api/orders", "{provider}");
+    let web = client(case, &["/api/orders"]);
+    assert_eq!(
+        link_of(&web, "call0"),
+        Some(("inferred".into(), "gateway prefix /api".into()))
+    );
+}
+
+#[test]
 fn a_document_attests_a_code_handler_only_at_its_complete_server_url() {
     let case = "document_handler_public_url";
     let shop = repo(

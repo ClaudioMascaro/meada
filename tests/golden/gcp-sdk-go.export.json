@@ -665,7 +665,15 @@
       "provider": "local/gcp-sdk-go::worker.go::objects::object.NewWriter#0",
       "contract": "resource::gcs::uploads-go",
       "level": "exact",
-      "reason": "resource::gcs::uploads-go"
+      "reason": "resource::gcs::uploads-go",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::gcs::uploads-go",
+          "at": "local/gcp-sdk-go::worker.go::objects::object.NewReader#0"
+        }
+      ]
     }
   ]
 }

@@ -150,21 +150,63 @@
       "provider": "example.com/http-iac/server::app/orders/route.ts::GET",
       "contract": "http::GET::/orders",
       "level": "exact",
-      "reason": "host orders.example.com is served by example.com/http-iac/server"
+      "reason": "host orders.example.com is served by example.com/http-iac/server",
+      "marks": [
+        {
+          "origin": "host",
+          "variant": "literal",
+          "detail": "orders.example.com",
+          "at": "example.com/http-iac/client::client.ts::directOrders::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/orders",
+          "at": "example.com/http-iac/client::client.ts::directOrders::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/http-iac/client::client.ts::publicOrders::fetch#0",
       "provider": "example.com/http-iac/server::app/orders/route.ts::GET",
       "contract": "http::GET::/store/orders",
       "level": "inferred",
-      "reason": "Ingress example.com/http-iac/deploy::workloads.yaml::Ingress.networking.k8s.io/shop/orders (root .) prefix /store through Service example.com/http-iac/deploy::workloads.yaml::Service/shop/orders (root .)"
+      "reason": "Ingress example.com/http-iac/deploy::workloads.yaml::Ingress.networking.k8s.io/shop/orders (root .) prefix /store through Service example.com/http-iac/deploy::workloads.yaml::Service/shop/orders (root .)",
+      "marks": [
+        {
+          "origin": "ingress",
+          "variant": "literal",
+          "detail": "example.com/http-iac/deploy::workloads.yaml::Ingress.networking.k8s.io/shop/orders",
+          "at": "example.com/http-iac/client::client.ts::publicOrders::fetch#0"
+        },
+        {
+          "origin": "ingress-path",
+          "variant": "literal",
+          "detail": "/store",
+          "at": "workloads.yaml:32"
+        }
+      ]
     },
     {
       "consumer": "example.com/http-iac/client::client.ts::workloadOrders::fetch#0",
       "provider": "example.com/http-iac/server::app/orders/route.ts::GET",
       "contract": "http::GET::/orders",
       "level": "inferred",
-      "reason": "Service example.com/http-iac/deploy::workloads.yaml::Service/shop/orders (root .); workload:example.com/http-iac/deploy::workloads.yaml::Deployment.apps/shop/client (root .), env:ORDERS_URL"
+      "reason": "Service example.com/http-iac/deploy::workloads.yaml::Service/shop/orders (root .); workload:example.com/http-iac/deploy::workloads.yaml::Deployment.apps/shop/client (root .), env:ORDERS_URL",
+      "marks": [
+        {
+          "origin": "kube-service",
+          "variant": "literal",
+          "detail": "example.com/http-iac/deploy::workloads.yaml::Service/shop/orders",
+          "at": "example.com/http-iac/client::client.ts::workloadOrders::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/orders",
+          "at": "example.com/http-iac/client::client.ts::workloadOrders::fetch#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/http-iac/deploy::workloads.yaml::Deployment.apps/shop/client",
@@ -172,7 +214,15 @@
       "contract": "image::ghcr.io/http-iac/client",
       "level": "exact",
       "reason": "image::ghcr.io/http-iac/client",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "image::ghcr.io/http-iac/client",
+          "at": "example.com/http-iac/deploy::workloads.yaml::Deployment.apps/shop/client"
+        }
+      ]
     }
   ],
   "processes": [

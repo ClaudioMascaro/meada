@@ -1,5 +1,5 @@
 use crate::contract::Level;
-use crate::contract::{ContractKind, Found, Link, Pair, Role};
+use crate::contract::{ContractKind, Ends, Found, Link, Pair, Role};
 use crate::iac::actions::run::{Part, Word, literal};
 use crate::index::{Consumer, Export, Indexed, Provider};
 use crate::resolve::Code;
@@ -122,7 +122,6 @@ impl ContractKind for Image {
                     (false, false) => Pair::CiBuildLiteral,
                 };
                 export.providers.push(Provider {
-                    cap: template.then_some(Level::Declared),
                     contract: format!("image::{}", side.image),
                     site: site.unwrap_or_else(|| repo.identity.clone()),
                     at: Some(side.at.clone()),
@@ -140,7 +139,7 @@ impl ContractKind for Image {
                     (false, Some(_)) => Pair::HelmValueDeclared,
                     (false, None) => Pair::HelmValueUndeclared,
                 };
-                let mut consumer = runner(
+                let consumer = runner(
                     (pair, Some(format!("{path}#{}", side.key))),
                     &repo.identity,
                     &path,
@@ -159,7 +158,6 @@ impl ContractKind for Image {
                             .map_or_else(|| "Helm value".into(), |k| format!("helm_image {k}"))
                     )),
                 );
-                consumer.cap = side.declared.map(|_| Level::Declared);
                 export.consumers.push(consumer);
                 export.iac.push(crate::iac::Node {
                     address: side.key.clone(),
@@ -319,21 +317,12 @@ impl ContractKind for Image {
                 .chain(p.evidence.as_deref())
                 .collect::<Vec<_>>();
             let pattern = p.contract.contains('*') || contract.contains('*');
-            let runner = consumer.cap.unwrap_or(if consumer.via.is_some() {
-                Level::Inferred
-            } else {
-                Level::Exact
-            });
-            let builder_level = if p.evidence.is_some() || contract.contains('*') {
-                Level::Inferred
-            } else {
-                p.cap.unwrap_or(if p.contract.contains('*') {
-                    Level::Inferred
-                } else {
-                    Level::Exact
-                })
+            // The two names meet: a wildcard's doubt is on the end that wrote it.
+            let form = match pattern {
+                true => Pair::NamePattern,
+                false => Pair::NameEqual,
             };
-            let mut level = runner.max(builder_level);
+            let mut marks = vec![form.read(&p.contract, &consumer.site)];
             let mut reason: String = if evidence.is_empty() {
                 contract.into()
             } else {
@@ -343,8 +332,10 @@ impl ContractKind for Image {
                 reason.push_str(&format!("; pattern {} on {contract}", p.contract));
             }
             let mut attribution = None;
-            if patterns::several(exports, p).is_some() {
-                level = Level::Inferred;
+            let mut contested = false;
+            let at = p.at.clone().unwrap_or_else(|| p.site.clone());
+            if let Some(names) = patterns::several(exports, p) {
+                marks.push(Pair::RunnerNamesSeveral.read(names.join(", "), &at));
                 reason.push_str("; multiple literal runner names");
             } else if let Some(choice) = patterns::builder(exports, p) {
                 match choice.selected() {
@@ -352,26 +343,31 @@ impl ContractKind for Image {
                         if selected != contract {
                             continue;
                         }
-                        level = Level::Decided;
+                        marks.push(crate::decisions::mark(&decision.by, &consumer.site));
                         reason = decision.reason();
                         attribution = Some((decision.by.clone(), decision.p));
                     }
                     None => {
-                        level = Level::Ambiguous;
+                        contested = true;
                         reason.push_str("; multiple literal runner names");
                     }
                 }
             }
-            let mut link = Link::new(
+            let ends = Ends {
+                provider: meada_core::marks::level(&p.marks),
+                consumer: meada_core::marks::level(&consumer.marks),
+            };
+            let mut link = Link::read(
                 consumer.site.clone(),
                 p.site.clone(),
                 contract.into(),
-                level,
+                marks,
+                ends,
                 reason,
-                None,
-                None,
-                None,
             );
+            if contested {
+                link.contest();
+            }
             link.root = consumer.root.clone();
             if let Some((by, p)) = attribution {
                 link.by = Some(by);
@@ -382,7 +378,7 @@ impl ContractKind for Image {
                 p.site.clone(),
                 p.contract.clone(),
             );
-            let found = (p.evidence.is_some(), p.cap == Some(Level::Declared), link);
+            let found = (p.evidence.is_some(), patterns::template(p), link);
             let prior = candidates.entry(key).or_insert_with(|| found.clone());
             if (found.2.level, &found.2.reason) < (prior.2.level, &prior.2.reason) {
                 *prior = found;
@@ -412,7 +408,7 @@ impl ContractKind for Image {
         let mut links: Vec<Link> = candidates.into_values().map(|(_, _, link)| link).collect();
         if builders > 1 {
             for l in &mut links {
-                l.level = Level::Ambiguous;
+                l.contest();
                 l.by = None;
                 l.p = None;
                 l.reason.push_str("; multiple builder repositories");
@@ -983,7 +979,6 @@ fn runner(
         hops: Vec::new(),
         root: Some(root.into()),
         lead: None,
-        cap: None,
         client: None,
         marks,
     }

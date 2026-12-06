@@ -969,140 +969,354 @@
       "provider": "example.com/jvm/gradle::build.gradle.kts",
       "contract": "package::maven::example:kit",
       "level": "exact",
-      "reason": "package::maven::example:kit 2.0 (local 2.0), range unchecked"
+      "reason": "package::maven::example:kit 2.0 (local 2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:kit",
+          "at": "example.com/jvm/client::pom.xml::dependencies::example:kit"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::pom.xml::dependencies::example:models",
       "provider": "example.com/jvm/maven::models/pom.xml",
       "contract": "package::maven::example:models",
       "level": "exact",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/client::pom.xml::dependencies::example:models"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::src/main/java/example/web/Bulk.java::example.web.Bulk.prepared()::of#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Order.java::example.models.Order.of(int)",
       "contract": "package::maven::example:models",
       "level": "exact",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/jvm/client::src/main/java/example/web/Bulk.java::example.web.Bulk.prepared()::of#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Bulk.java::example.web.Bulk.prepared()::of#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::src/main/java/example/web/Bulk.java::example.web.Bulk.total(int)::Order.of#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Order.java::example.models.Order.of(int)",
       "contract": "package::maven::example:models",
       "level": "exact",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/jvm/client::src/main/java/example/web/Bulk.java::example.web.Bulk.total(int)::Order.of#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Bulk.java::example.web.Bulk.total(int)::Order.of#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.create()::Order#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Order.java::example.models.Order.Order(int)",
       "contract": "package::maven::example:models",
       "level": "exact",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.create()::Order#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.create()::Order#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.later()::Stamp.later#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/shared/Stamp.java::example.shared.Stamp.later()",
       "contract": "package::maven::example:models",
       "level": "ambiguous",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.later()::Stamp.later#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::Order.of#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Order.java::example.models.Order.of(int)",
       "contract": "package::maven::example:models",
       "level": "exact",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::Order.of#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::Order.of#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::order.place#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Order.java::example.models.Order.place(int,int)",
       "contract": "package::maven::example:models",
       "level": "exact",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::order.place#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::order.place#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::order.place#1",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Order.java::example.models.Order.place(String)",
       "contract": "package::maven::example:models",
       "level": "ambiguous",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::order.place#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::order.place#1",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Order.java::example.models.Order.place(int)",
       "contract": "package::maven::example:models",
       "level": "ambiguous",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::order.place#1"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::order.total#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Order.java::example.models.Order.total()",
       "contract": "package::maven::example:models",
       "level": "exact",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::order.total#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.pay(int)::order.total#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.stamp()::Stamp.now#0",
       "provider": "example.com/jvm/gradle::src/main/java/example/shared/Stamp.java::example.shared.Stamp.now()",
       "contract": "package::maven::example:kit",
       "level": "ambiguous",
-      "reason": "package::maven::example:kit 2.0 (local 2.0), range unchecked; import package"
+      "reason": "package::maven::example:kit 2.0 (local 2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:kit",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.stamp()::Stamp.now#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.stamp()::Stamp.now#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/shared/Stamp.java::example.shared.Stamp.now()",
       "contract": "package::maven::example:models",
       "level": "ambiguous",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Checkout.java::example.web.Checkout.stamp()::Stamp.now#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.coded(Event)::event.code#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Event.java::example.models.Event.code()",
       "contract": "package::maven::example:models",
       "level": "inferred",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "uncertain",
+          "detail": "import package",
+          "at": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.coded(Event)::event.code#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.coded(Event)::event.code#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.find(Repo)::repo.find#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Base.java::example.models.Base.find(long)",
       "contract": "package::maven::example:models",
       "level": "ambiguous",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.find(Repo)::repo.find#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.find(Repo)::repo.find#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Repo.java::example.models.Repo.find(String)",
       "contract": "package::maven::example:models",
       "level": "ambiguous",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.find(Repo)::repo.find#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.made()::Repo.of#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Base.java::example.models.Base.of(int)",
       "contract": "package::maven::example:models",
       "level": "ambiguous",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.made()::Repo.of#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.made()::Repo.of#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Repo.java::example.models.Repo.of(String)",
       "contract": "package::maven::example:models",
       "level": "ambiguous",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.made()::Repo.of#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.named(Repo)::repo.name#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Repo.java::example.models.Repo.name()",
       "contract": "package::maven::example:models",
       "level": "exact",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.named(Repo)::repo.name#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.named(Repo)::repo.name#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.sized(Repo)::repo.size#0",
       "provider": "example.com/jvm/maven::models/src/main/java/example/models/Base.java::example.models.Base.size()",
       "contract": "package::maven::example:models",
       "level": "exact",
-      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package"
+      "reason": "package::maven::example:models 1.2.0 (local 1.2.0), range unchecked; import package",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import package",
+          "at": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.sized(Repo)::repo.size#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::maven::example:models",
+          "at": "example.com/jvm/client::src/main/java/example/web/Family.java::example.web.Family.sized(Repo)::repo.size#0"
+        }
+      ]
     }
   ],
   "processes": [

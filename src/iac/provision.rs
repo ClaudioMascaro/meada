@@ -130,29 +130,19 @@ pub(crate) fn orphan_uses(export: &Export) -> impl Iterator<Item = (&str, &str, 
 }
 
 fn directed_uses(export: &Export) -> impl Iterator<Item = (&str, &str, Level)> {
+    // A side's level is its marks'. A side with none has no name, and no provisioner names it.
+    let level = |marks: &[meada_core::export::Reading]| {
+        meada_core::marks::level(marks).unwrap_or(Level::Exact)
+    };
     export
         .providers
         .iter()
-        .map(|p| {
-            (
-                p.site.as_str(),
-                p.contract.as_str(),
-                crate::contract::use_level(
-                    &p.contract,
-                    p.cap,
-                    p.via.as_deref(),
-                    p.method.as_deref(),
-                ),
-            )
-        })
-        .chain(export.consumers.iter().filter_map(|c| {
-            let contract = c.contract.as_deref()?;
-            Some((
-                c.site.as_str(),
-                contract,
-                crate::contract::use_level(contract, c.cap, c.via.as_deref(), c.method.as_deref()),
-            ))
-        }))
+        .map(move |p| (p.site.as_str(), p.contract.as_str(), level(&p.marks)))
+        .chain(
+            export.consumers.iter().filter_map(move |c| {
+                Some((c.site.as_str(), c.contract.as_deref()?, level(&c.marks)))
+            }),
+        )
         .chain(
             export
                 .provision_uses

@@ -1267,28 +1267,84 @@
       "provider": "example.com/acme/backend::src/handlers.ts::removeUser",
       "contract": "http::DELETE::/api/users/{}",
       "level": "inferred",
-      "reason": "base URL from BACKEND_URL, a base_url_env of peer example.com/acme/backend"
+      "reason": "base URL from BACKEND_URL, a base_url_env of peer example.com/acme/backend",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::DELETE::/api/users/{}",
+          "at": "example.com/acme/admin::src/users.ts::deleteUser::remove#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "BACKEND_URL",
+          "at": "example.com/acme/admin::src/users.ts::deleteUser::remove#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/admin::src/users.ts::listUsers::get#0",
       "provider": "example.com/acme/backend::src/routes/users.ts::register.GET /api/users",
       "contract": "http::GET::/api/users",
       "level": "inferred",
-      "reason": "base URL from BACKEND_URL, a base_url_env of peer example.com/acme/backend"
+      "reason": "base URL from BACKEND_URL, a base_url_env of peer example.com/acme/backend",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/users",
+          "at": "example.com/acme/admin::src/users.ts::listUsers::get#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "BACKEND_URL",
+          "at": "example.com/acme/admin::src/users.ts::listUsers::get#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/admin::src/users.ts::listUsersPatiently::retry#0",
       "provider": "example.com/acme/backend::src/routes/users.ts::register.GET /api/users",
       "contract": "http::GET::/api/users",
       "level": "inferred",
-      "reason": "base URL from BACKEND_URL, a base_url_env of peer example.com/acme/backend"
+      "reason": "base URL from BACKEND_URL, a base_url_env of peer example.com/acme/backend",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/users",
+          "at": "example.com/acme/admin::src/users.ts::listUsersPatiently::retry#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "BACKEND_URL",
+          "at": "example.com/acme/admin::src/users.ts::listUsersPatiently::retry#0"
+        }
+      ]
     },
     {
       "consumer": "example.com/acme/admin::src/users.ts::listUsersTyped::get#0",
       "provider": "example.com/acme/backend::src/routes/users.ts::register.GET /api/users",
       "contract": "http::GET::/api/users",
       "level": "inferred",
-      "reason": "base URL from BACKEND_URL, a base_url_env of peer example.com/acme/backend"
+      "reason": "base URL from BACKEND_URL, a base_url_env of peer example.com/acme/backend",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/users",
+          "at": "example.com/acme/admin::src/users.ts::listUsersTyped::get#0"
+        },
+        {
+          "origin": "peer-env",
+          "variant": "literal",
+          "detail": "BACKEND_URL",
+          "at": "example.com/acme/admin::src/users.ts::listUsersTyped::get#0"
+        }
+      ]
     }
   ]
 }

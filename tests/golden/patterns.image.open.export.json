@@ -41,7 +41,15 @@
       "contract": "image::ghcr.io/pattern/orders-east",
       "level": "ambiguous",
       "reason": "image::ghcr.io/pattern/orders-east; .github/workflows/build.yml#jobs.image.steps[0].with.tags; pattern image::ghcr.io/pattern/orders-* on image::ghcr.io/pattern/orders-east; multiple literal runner names",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "pattern",
+          "detail": "image::ghcr.io/pattern/orders-*",
+          "at": "example.com/pattern/infra::compose.yaml::services.east"
+        }
+      ]
     },
     {
       "consumer": "example.com/pattern/infra::compose.yaml::services.west",
@@ -49,7 +57,15 @@
       "contract": "image::ghcr.io/pattern/orders-west",
       "level": "ambiguous",
       "reason": "image::ghcr.io/pattern/orders-west; .github/workflows/build.yml#jobs.image.steps[0].with.tags; pattern image::ghcr.io/pattern/orders-* on image::ghcr.io/pattern/orders-west; multiple literal runner names",
-      "root": "."
+      "root": ".",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "pattern",
+          "detail": "image::ghcr.io/pattern/orders-*",
+          "at": "example.com/pattern/infra::compose.yaml::services.west"
+        }
+      ]
     }
   ],
   "open_items": [

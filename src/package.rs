@@ -5,7 +5,7 @@ use std::path::{Component, Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::contract::{ContractKind, Found, Hit, Level, Link, Pair, Role, Search, Site};
+use crate::contract::{ContractKind, Ends, Found, Hit, Level, Link, Pair, Role, Search, Site};
 use crate::entry;
 use crate::iac::actions::run::{self, Script, Word};
 use crate::index::{self, CallSite, Consumer, Export, Indexed, Provider};
@@ -50,7 +50,6 @@ fn import_found(site: Site, specifier: String, chain: String) -> Found {
         fragments: Vec::new(),
         shape: None,
         lead: None,
-        cap: None,
         client: None,
         marks: Vec::new(),
         registered: None,
@@ -103,7 +102,7 @@ trait Ecosystem {
         wanted == provided
     }
 
-    fn uncertainty(&self, _via: Option<&str>) -> Option<(&'static str, Level)> {
+    fn uncertainty(&self, _via: Option<&str>) -> Option<(&'static str, Doubt)> {
         None
     }
 
@@ -498,12 +497,32 @@ pub struct ExportedShape {
 
 pub use meada_core::export::How;
 
+/// What a dependency's doubt does to its link: a pattern of the name is its `form`
+/// (`dependency`/`pattern`); a coordinate computed at build time is a candidate Meada could not
+/// resolve, and the link is contested.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Doubt {
+    Pattern,
+    Computed,
+}
+
+/// A step from a package to a symbol of it. `pair` is the `hop` mark of the link it makes, `None`
+/// where several targets remain and the link is contested.
 #[derive(Clone)]
 pub struct Hop {
     pub manifest: String,
     pub target: String,
     pub how: String,
-    pub level: Level,
+    pub pair: Option<Pair>,
+}
+
+/// The `hop` pair of an import resolved at `level`: several targets leave none.
+fn import_hop(level: Level) -> Option<Pair> {
+    match level {
+        Level::Exact => Some(Pair::ImportResolved),
+        Level::Declared | Level::Inferred | Level::Decided => Some(Pair::ImportUncertain),
+        Level::Ambiguous => None,
+    }
 }
 
 pub use meada_core::export::{Dependency, Import};
@@ -1103,7 +1122,7 @@ fn import(exports: &mut [Export], providers: &Providers) {
                             manifest: site(repository, &manifest.path),
                             target,
                             how: format!("import {}", how.name()),
-                            level,
+                            pair: import_hop(level),
                         });
                     }
                 }
@@ -1120,7 +1139,6 @@ fn import(exports: &mut [Export], providers: &Providers) {
                         hops,
                         root: None,
                         lead: None,
-                        cap: None,
                         client: None,
                         marks: vec![read],
                     });
@@ -1324,7 +1342,6 @@ fn exported_shapes(code: &Code, surface: &HashSet<String>) -> Vec<Found> {
                     fragments: Vec::new(),
                     shape: Some(shape),
                     lead: None,
-                    cap: None,
                     client: None,
                     marks: Vec::new(),
                     registered: None,
@@ -1368,7 +1385,6 @@ fn consume(exports: &mut [Export], providers: &Providers) {
                         hops,
                         root: None,
                         lead: None,
-                        cap: None,
                         client: None,
                         marks: vec![pair.read(detail, &script.site)],
                     };
@@ -1411,11 +1427,11 @@ fn consume(exports: &mut [Export], providers: &Providers) {
                     let key = (ecosystem.name(), name);
                     let declared = declared.get(&key).map_or(&[][..], Vec::as_slice);
                     let text = format!("run {}", run::written(command));
-                    let hop = |d: &Declared, level, why: &str| Hop {
+                    let hop = |d: &Declared, pair, why: &str| Hop {
                         manifest: d.manifest.clone(),
                         target: d.program.clone(),
                         how: format!("console script {}, {why}", key.1),
-                        level,
+                        pair,
                     };
                     let rows: Vec<(String, Option<String>, Vec<Hop>)> = if let Some(e) = package {
                         if !provided(ecosystem, &e, None) {
@@ -1424,7 +1440,7 @@ fn consume(exports: &mut [Export], providers: &Providers) {
                         let contract = contract(ecosystem, &e.name);
                         let hops: Vec<Hop> = (declared.iter())
                             .filter(|d| d.contract == contract)
-                            .map(|d| hop(d, Level::Exact, BY_PACKAGE))
+                            .map(|d| hop(d, Some(Pair::ConsoleScriptByPackage), BY_PACKAGE))
                             .collect();
                         if hops.is_empty() {
                             if named.insert(contract.clone()) {
@@ -1444,12 +1460,13 @@ fn consume(exports: &mut [Export], providers: &Providers) {
                         }
                         let evidence = packages.keys().filter(|c| installed.contains_key(**c));
                         let evidence = evidence.count();
-                        let (level, why) = match (evidence, packages.len()) {
-                            (1, _) => (Level::Exact, INSTALLED.to_string()),
-                            (0, 1) => (Level::Inferred, NOT_INSTALLED.to_string()),
-                            (0, n) => (Level::Ambiguous, format!("{n} packages declare it")),
+                        let installed_one = Some(Pair::ConsoleScriptInstalled);
+                        let (pair, why) = match (evidence, packages.len()) {
+                            (1, _) => (installed_one, INSTALLED.to_string()),
+                            (0, 1) => (Some(Pair::ConsoleScriptNotInstalled), NOT_INSTALLED.into()),
+                            (0, n) => (None, format!("{n} packages declare it")),
                             (n, _) => (
-                                Level::Ambiguous,
+                                None,
                                 format!("{n} packages installed earlier in the CI job declare it"),
                             ),
                         };
@@ -1457,7 +1474,7 @@ fn consume(exports: &mut [Export], providers: &Providers) {
                             .filter(|(c, _)| evidence == 0 || installed.contains_key(**c))
                             .map(|(c, declared)| {
                                 let range = installed.get(*c).cloned().flatten();
-                                let hops = declared.iter().map(|d| hop(d, level, &why)).collect();
+                                let hops = declared.iter().map(|d| hop(d, pair, &why)).collect();
                                 (c.to_string(), range, hops)
                             })
                             .collect()
@@ -1509,7 +1526,6 @@ fn consume(exports: &mut [Export], providers: &Providers) {
                         hops: Vec::new(),
                         root: None,
                         lead: None,
-                        cap: None,
                         client: None,
                         marks: vec![read],
                     });
@@ -2004,7 +2020,7 @@ impl ContractKind for Packages {
                     && at.is_some_and(|manifest| ecosystem.reaches(source, from, (to, manifest)))
             })
             .collect();
-        let (uncertain, uncertain_level) = ecosystem.uncertainty(consumer.via.as_deref()).unzip();
+        let (uncertain, doubt) = ecosystem.uncertainty(consumer.via.as_deref()).unzip();
         let unsourced = match fits.as_slice() {
             [(repo, _)] if uncertain.is_none() && repo.identity == from.identity => {
                 ecosystem.unsourced(consumer.via.as_deref())
@@ -2018,12 +2034,20 @@ impl ContractKind for Packages {
                 .then_some(BY_NAME),
             _ => None,
         };
-        let (level, n) = match fits.len() {
+        let n = match fits.len() {
             0 => return Vec::new(),
-            1 if unsourced.is_some() || by_name.is_some() => (Level::Inferred, None),
-            1 => (uncertain_level.unwrap_or(Level::Exact), None),
-            n => (Level::Ambiguous, Some(n)),
+            1 => None,
+            n => Some(n),
         };
+        // The form: how the dependency's name meets the package's.
+        let form = match (doubt, unsourced, by_name) {
+            (Some(Doubt::Pattern), ..) => Pair::DependencyPattern,
+            (_, Some(_), _) => Pair::DependencyUnsourced,
+            (_, _, Some(_)) => Pair::DependencyByName,
+            _ => Pair::NameEqual,
+        };
+        let contested = n.is_some() || doubt == Some(Doubt::Computed);
+        let bound = meada_core::marks::level(&consumer.marks);
         fits.into_iter()
             .flat_map(|(_, p)| {
                 let plain = reason(contract, range, p.version.as_deref());
@@ -2035,36 +2059,52 @@ impl ContractKind for Packages {
                     Some(n) => format!("{n} providers fit; {said}"),
                     None => said,
                 };
-                let link = Link::new(
+                let form = form.read(contract, &consumer.site);
+                let ends = Ends {
+                    provider: meada_core::marks::level(&p.marks),
+                    consumer: bound,
+                };
+                let mut link = Link::read(
                     consumer.site.clone(),
                     p.site.clone(),
                     contract.clone(),
-                    level,
+                    vec![form],
+                    ends,
                     said,
-                    None,
-                    None,
-                    None,
                 );
+                if contested {
+                    link.contest();
+                }
                 if consumer.hops.is_empty() {
                     return vec![link];
                 }
                 (consumer.hops.iter())
                     .filter(|h| h.manifest == p.site)
                     .map(|h| {
+                        let exact = h.pair.is_some_and(|p| p.level() == Level::Exact);
                         let why = match by_name {
-                            Some(_) if h.level != Level::Exact => &plain,
+                            Some(_) if !exact => &plain,
                             _ => &link.reason,
                         };
-                        Link::new(
+                        let mut marks = link.marks.clone();
+                        marks.extend(h.pair.map(|p| p.read(&h.how, &consumer.site)));
+                        // The symbol a hop points at is no record, and puts no bound.
+                        let ends = Ends {
+                            provider: None,
+                            consumer: bound,
+                        };
+                        let mut hop = Link::read(
                             link.consumer.clone(),
                             h.target.clone(),
                             link.contract.clone(),
-                            link.level.max(h.level),
+                            marks,
+                            ends,
                             format!("{why}; {}", h.how),
-                            None,
-                            None,
-                            None,
-                        )
+                        );
+                        if contested || h.pair.is_none() {
+                            hop.contest();
+                        }
+                        hop
                     })
                     .collect()
             })
@@ -2120,22 +2160,19 @@ mod tests {
                 hops: Vec::new(),
                 root: None,
                 lead: None,
-                cap: None,
                 client: None,
                 marks: Vec::new(),
             }],
             calls: vec![call_site],
             ..Export::default()
         };
-        let link = Link::new(
+        let link = Link::read(
             call.into(),
             "r::kit/index.ts::greet".into(),
             contract.into(),
-            Level::Exact,
+            vec![Pair::NameEqual.read(contract, call)],
+            Ends::default(),
             format!("{contract} ^1.0.0 (local none)"),
-            None,
-            None,
-            None,
         );
         let repo = Repository {
             root: "/nonexistent".into(),
@@ -2176,15 +2213,13 @@ mod tests {
             ],
             ..Export::default()
         };
-        let link = Link::new(
+        let link = Link::read(
             "r::web/package.json::dependencies::@a/Kit".into(),
             export.packages[0].site(),
             "package::npm::@a/Kit".into(),
-            Level::Exact,
+            vec![Pair::NameEqual.read("package::npm::@a/Kit", "r")],
+            Ends::default(),
             "x".into(),
-            None,
-            None,
-            None,
         );
         let hits = Packages.own_search(&[export], &[link], "kit");
         assert_eq!(
@@ -2698,7 +2733,6 @@ mod tests {
             hops: Vec::new(),
             root: None,
             lead: None,
-            cap: None,
             client: None,
             marks: Vec::new(),
         };

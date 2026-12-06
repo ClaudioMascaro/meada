@@ -451,7 +451,15 @@
       "provider": "local/gcp-sdk-java::Worker.java::Worker.storage()::storage.create#0",
       "contract": "resource::gcs::uploads-java",
       "level": "exact",
-      "reason": "resource::gcs::uploads-java"
+      "reason": "resource::gcs::uploads-java",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "resource::gcs::uploads-java",
+          "at": "local/gcp-sdk-java::Worker.java::Worker.storage()::storage.readAllBytes#0"
+        }
+      ]
     }
   ]
 }

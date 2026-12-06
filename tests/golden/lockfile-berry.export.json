@@ -194,14 +194,36 @@
       "provider": "example.com/scope/berry::packages/a/package.json",
       "contract": "package::npm::@scope/a",
       "level": "exact",
-      "reason": "package::npm::@scope/a workspace:^ (local 1.0.0), range unchecked"
+      "reason": "package::npm::@scope/a workspace:^ (local 1.0.0), range unchecked",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@scope/a",
+          "at": "example.com/scope/berry::packages/b/package.json::dependencies::@scope/a"
+        }
+      ]
     },
     {
       "consumer": "example.com/scope/berry::packages/b/src/index.ts::g::f#0",
       "provider": "example.com/scope/berry::packages/a/src/index.ts::f",
       "contract": "package::npm::@scope/a",
       "level": "exact",
-      "reason": "package::npm::@scope/a workspace:^ (local 1.0.0), range unchecked; import main"
+      "reason": "package::npm::@scope/a workspace:^ (local 1.0.0), range unchecked; import main",
+      "marks": [
+        {
+          "origin": "import",
+          "variant": "resolved",
+          "detail": "import main",
+          "at": "example.com/scope/berry::packages/b/src/index.ts::g::f#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "package::npm::@scope/a",
+          "at": "example.com/scope/berry::packages/b/src/index.ts::g::f#0"
+        }
+      ]
     }
   ]
 }

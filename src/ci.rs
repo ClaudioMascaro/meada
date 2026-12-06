@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use meada_core::export as written;
 use meada_core::export::{Access, AllPermissions, Permissions};
 
-use crate::contract::{ContractKind, Found, Hit, Level, Link, Pair, Role, Search};
+use crate::contract::{ContractKind, Ends, Found, Hit, Link, Pair, Role, Search};
 use crate::iac::{Node, actions};
 use crate::index::{Consumer, Export, Indexed, Provider};
 use crate::msg;
@@ -364,15 +364,17 @@ fn links<'a>(
             if !above.is_empty() {
                 reason.push_str(&format!(", permissions mismatch: {}", above.join(", ")));
             }
-            links.push(Link::new(
+            let ends = Ends {
+                provider: meada_core::marks::level(&provider.marks),
+                consumer: meada_core::marks::level(&consumer.marks),
+            };
+            links.push(Link::read(
                 consumer.site.clone(),
                 provider.site.clone(),
                 contract.into(),
-                Level::Exact,
+                vec![Pair::NameEqual.read(contract, &consumer.site)],
+                ends,
                 reason,
-                None,
-                None,
-                None,
             ));
         }
     }
@@ -478,7 +480,6 @@ impl ContractKind for Ci {
                     hops: Vec::new(),
                     root: None,
                     lead: None,
-                    cap: None,
                     client: None,
                 });
             }
