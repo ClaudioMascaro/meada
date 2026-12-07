@@ -469,9 +469,23 @@ pub(crate) fn list(
                     unread = Some(unread_call(consumer, limit, coverage, candidates.len()));
                     if candidates.is_empty() {
                         let providers = exports.iter().flat_map(|e| &e.providers);
-                        cause = contract::KINDS.iter().find_map(|kind| {
-                            kind.no_candidates(consumer, &mut providers.clone(), &missing)
+                        let excluded = exports.iter().flat_map(|e| e.excluded.iter());
+                        let excluded = excluded.map(|(p, _)| p);
+                        let why = contract::KINDS.iter().find_map(|kind| {
+                            kind.no_candidates(
+                                consumer,
+                                &mut providers.clone(),
+                                &mut excluded.clone(),
+                                &missing,
+                            )
                         });
+                        if let Some((word, text)) = why {
+                            cause = Some(text);
+                            let counted = unread.as_mut().filter(|u| u.count == UnreadCount::None);
+                            if let Some(unread) = counted {
+                                unread.unmatched = Some(word);
+                            }
+                        }
                     }
                 }
             }

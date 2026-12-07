@@ -1,7 +1,7 @@
 use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 
-use meada_core::export::UnreadCause;
+use meada_core::export::{Unmatched, UnreadCause};
 
 use crate::alert::Alert;
 use crate::channel::Channel;
@@ -518,12 +518,15 @@ pub trait ContractKind {
         HashMap::new()
     }
 
+    /// Why no provider is a candidate for `consumer`: the word of the export and the text its
+    /// open item shows. `excluded` are the providers taken out as test code.
     fn no_candidates(
         &self,
         _consumer: &Consumer,
         _providers: &mut dyn Iterator<Item = &Provider>,
+        _excluded: &mut dyn Iterator<Item = &Provider>,
         _missing: &str,
-    ) -> Option<String> {
+    ) -> Option<(Unmatched, String)> {
         None
     }
 

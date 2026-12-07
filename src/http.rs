@@ -12,6 +12,7 @@ use crate::msg::Msg;
 use crate::resolve::Code;
 use crate::shape::{self, Shape};
 use crate::workspace::Repository;
+use meada_core::export::{Contradiction, Unmatched};
 
 mod csharp;
 pub(crate) mod documents;
@@ -225,6 +226,14 @@ pub(crate) fn is_test_file(path: &str) -> Option<&'static str> {
 /// The test file name the file of `site`, a site of `repository`, matches.
 pub(crate) fn test_file(site: &str, repository: &str) -> Option<&'static str> {
     path_of(site, repository).and_then(is_test_file)
+}
+
+/// The contradiction a test file name stands for.
+pub(crate) fn contradiction(pattern: &str) -> Contradiction {
+    match pattern {
+        "_test.go" => Contradiction::GoTestFile,
+        _ => Contradiction::TestFileName,
+    }
 }
 
 /// Moves each route in a test file out of `providers` into `excluded`.
@@ -1310,11 +1319,25 @@ impl ContractKind for Http {
         &self,
         consumer: &Consumer,
         providers: &mut dyn Iterator<Item = &Provider>,
+        excluded: &mut dyn Iterator<Item = &Provider>,
         missing: &str,
-    ) -> Option<String> {
-        let routes: Vec<_> = providers.filter_map(|p| route(&p.contract)).collect();
+    ) -> Option<(Unmatched, String)> {
+        let kept: Vec<&Provider> = providers.collect();
+        // A kept route can fit and still be no candidate (a document that lists no operation
+        // for it): that call fits more than what was taken out.
+        // ponytail: a call with no path read fits every route of its method, so the text of an
+        // item with only such a route taken out still speaks of "the path read"; give that case
+        // its own text when someone meets it.
+        if Iterator::any(&mut { excluded }, |p| self.candidate(consumer, p))
+            && !kept.iter().any(|p| self.candidate(consumer, p))
+        {
+            let text = crate::msg::Msg::UrlFitsExcluded.text();
+            return Some((Unmatched::FitsExcluded, text));
+        }
+        let routes: Vec<_> = kept.iter().filter_map(|p| route(&p.contract)).collect();
         if routes.is_empty() {
-            return Some(crate::msg::Msg::UrlNoRoutes(missing).text());
+            let text = crate::msg::Msg::UrlNoRoutes(missing).text();
+            return Some((Unmatched::NoRoutes, text));
         }
         let method = consumer.method.as_deref();
         let mut paths = (routes.iter())
@@ -1322,7 +1345,8 @@ impl ContractKind for Http {
             .map(|(_, path)| *path)
             .peekable();
         if paths.peek().is_none() {
-            return Some(crate::msg::Msg::UrlNoMethod(method.unwrap_or_default()).text());
+            let text = crate::msg::Msg::UrlNoMethod(method.unwrap_or_default()).text();
+            return Some((Unmatched::NoMethod, text));
         }
         let written = consumer.lead.as_ref().map(|l| l.path.as_str()).or(
             match consumer.fragments.as_slice() {
@@ -1333,7 +1357,8 @@ impl ContractKind for Http {
         let prefix = written.is_some_and(|written| {
             paths.any(|path| path != "/" && written.len() > path.len() && written.ends_with(path))
         });
-        Some(crate::msg::Msg::UrlNoPath { prefix }.text())
+        let text = crate::msg::Msg::UrlNoPath { prefix }.text();
+        Some((Unmatched::NoPath, text))
     }
 
     fn candidate(&self, consumer: &Consumer, provider: &Provider) -> bool {
@@ -1396,6 +1421,39 @@ mod tests {
     use crate::entry::EntryKind;
     use crate::index::{Consumer, Gateway, Provider};
     use crate::lang::{Limit, Part, Value};
+    use meada_core::export::Unmatched;
+
+    #[test]
+    fn a_call_that_fits_a_kept_route_never_reads_fits_excluded() {
+        let route = Provider {
+            contract: "http::GET::/orders".into(),
+            ..Provider::default()
+        };
+        let call = Consumer {
+            identity: None,
+            contract: None,
+            site: "r::a.ts::f::g#0".into(),
+            via: None,
+            shape: None,
+            method: Some("GET".into()),
+            fragments: vec!["/orders".into()],
+            hops: Vec::new(),
+            root: None,
+            lead: None,
+            client: None,
+            marks: Vec::new(),
+        };
+        let why = |kept: &[&Provider]| {
+            let (mut kept, mut excluded) = (kept.iter().copied(), std::iter::once(&route));
+            let (word, _) = Http
+                .no_candidates(&call, &mut kept, &mut excluded, "")
+                .unwrap();
+            word
+        };
+
+        assert_eq!(why(&[]), Unmatched::FitsExcluded);
+        assert_ne!(why(&[&route]), Unmatched::FitsExcluded);
+    }
 
     #[test]
     fn a_whole_file_site_lies_under_its_directory() {

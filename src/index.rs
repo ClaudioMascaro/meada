@@ -2867,10 +2867,7 @@ impl Export {
         });
         out.excluded = (excluded.into_iter())
             .map(|(p, pattern)| {
-                let contradiction = match pattern {
-                    "_test.go" => written::Contradiction::GoTestFile,
-                    _ => written::Contradiction::TestFileName,
-                };
+                let contradiction = crate::http::contradiction(pattern);
                 written::Excluded::new(written_provider(p), contradiction, pattern.to_string())
             })
             .collect();
