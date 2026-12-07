@@ -728,6 +728,27 @@ def count_mcp_affected(report, captured, keys, baseline):
     report["rows"].append(row("M10", None, None, None, None, "not comparable", None, None))
 
 
+@counted_by_compare
+def count_cost(report, captured, keys, baseline):
+    """M18: the bytes of each export and of each index as counts, and apart from the counts the
+    seconds and the peak memory of each index. An index is of a workspace: a case, a system, or on
+    `p4` a group of repositories."""
+    # ponytail: on `p4` one index holds a group of repositories, so none there has its own seconds,
+    # memory or index bytes: those rows are of the group.
+    indexes = {}
+    for entry in captured:
+        cost = entry["cost"]
+        if cost:
+            report["rows"] += [row("M18", entry["piece"], entry["entry"], None, None, f"export bytes of {name}",
+                                   size, None) for name, size in cost["export_bytes"].items()]
+            indexes[entry["piece"], cost["workspace"]] = cost
+    for (piece, workspace), cost in indexes.items():
+        report["rows"].append(row("M18", piece, workspace, None, None, "index bytes", cost["index_bytes"], None))
+        spent = report["cost"].setdefault(piece, {"index_seconds": {}, "rss_kb": {}})
+        for part, by_workspace in spent.items():
+            by_workspace[workspace] = cost[part]
+
+
 def read_baseline(root):
     """The stored report to compare with, or None where `root` holds none."""
     path = root / "baseline.json"
@@ -832,6 +853,100 @@ def exit_code(report):
     """1 when a route taken out is served or a key was refused."""
     served = any(item["measure"] == "M11" and item["n"] for item in report["rows"])
     return 1 if report["refused"] or served else 0
+
+
+PIECES = ("p1", "p2", "p4")
+
+
+def planned(piece, root, keys):
+    """What a piece indexes: its workspaces (name to the names fetched), those entries as `fetch`
+    takes them (None for the tables of the proof scripts), and each entry of the report with its
+    workspace and its exports (name of the export to name fetched)."""
+    if piece == "p4":
+        public = [name for name, (_, url, _) in prove.corpus().items() if url != "self"]
+        workspaces = release_diff.groups([*public, "boutique"])
+        return workspaces, None, {name: (group, {name: name}) for group, names in workspaces.items() for name in names}
+    entries, workspaces, layout = {}, {}, {}
+    for (of, entry), key in keys.items():
+        if of != piece or "refused" in key:
+            continue
+        if piece == "p1":
+            exports = {}
+            # ponytail: a repository of a case with a `.gitignore` gets `zz-gitignored.yaml` from
+            # `fetch`, as a probe of the proof does. No case has one.
+            for path in sorted((root / "p1" / entry / "repos").iterdir()):
+                if path.is_dir():
+                    exports[path.name] = f"{entry}-{path.name}"
+                    entries[exports[path.name]] = ([], f"probe:{path.resolve()}", "-")
+        else:
+            exports = {entry: entry}
+            entries[entry] = ([], key["url"], key["commit"])
+        workspaces[entry] = list(exports.values())
+        layout[entry] = (entry, exports)
+    return workspaces, entries, layout
+
+
+def capture_piece(piece, bin, root, keys, run, fetch):
+    """The captured entries of a piece and the version of the binary, which is None where the piece
+    has nothing to index. None for a piece with a pin that two tries could not fetch."""
+    workspaces, entries, layout = planned(piece, root, keys)
+    sources = {}
+    for name in (name for names in workspaces.values() for name in names):
+        sources[name] = run / "src" / piece / name
+        # ponytail: the second try follows at once and neither has a time limit, as `fetch` has none:
+        # a remote that stalls holds the run until the job's own limit.
+        for last in (False, True):
+            shutil.rmtree(sources[name], ignore_errors=True)
+            try:
+                fetch(name, sources[name], entries)
+                break
+            except (OSError, subprocess.CalledProcessError) as error:
+                if piece == "p1":  # a case is copied from the repository: this is the script failing
+                    raise
+                if last:
+                    why = getattr(error, "stderr", None) or error
+                    print(f"{piece} {name}: could not fetch: {why}", file=sys.stderr)
+                    return None
+        # A table of a system could name a base or a host, and its links are counted with none.
+        if piece == "p2" and (sources[name] / "meada.toml").exists():
+            raise RuntimeError(f"p2 {name}: the pinned tree holds a meada.toml")
+    if not workspaces:
+        return [], None
+    release_diff.capture(piece, bin, workspaces, sources, run, entries)
+    spent = json.loads((run / piece / "capture.json").read_text())
+    captured = []
+    for entry, (workspace, exports) in layout.items():
+        captured.append({
+            "piece": piece, "entry": entry,
+            "exports": {name: json.loads((run / piece / workspace / f"{fetched}.export.json").read_bytes())
+                        for name, fetched in exports.items()},
+            "cost": {"workspace": workspace,
+                     **{part: spent[part][workspace] for part in ("index_seconds", "rss_kb", "index_bytes")},
+                     "export_bytes": {name: spent["export_bytes"][workspace][fetched]
+                                      for name, fetched in exports.items()}}})
+    return captured, spent["version"]
+
+
+def run_report(bin, out, only, root=RULER, fetch=prove.fetch):
+    """Captures each piece of `only`, compares it with the keys and the baseline under `root`, writes
+    the report into `out`, prints its text and returns the exit code."""
+    keys = {name: key for name, key in read_keys(root).items() if name[0] in only}
+    captured, not_run, version = [], {}, None
+    with tempfile.TemporaryDirectory(prefix="ruler-run-") as run:
+        for piece in only:
+            held = capture_piece(piece, str(Path(bin).resolve()), root, keys, Path(run), fetch)
+            if held is None:
+                not_run[piece] = "not run: could not fetch"
+            else:
+                captured += held[0]
+                version = held[1] or version
+    report = compare(captured, keys, read_baseline(root))
+    report["meada"] = version
+    # Added after `compare`, so a piece that did not run is out of the baseline's lists.
+    report["pieces"].update(not_run)
+    write_report(report, out)
+    print((out / "report.txt").read_text(), end="")
+    return exit_code(report)
 
 
 def run_selftest():
@@ -1682,7 +1797,13 @@ def report_runs_a_case():
         tmp = Path(tmp)
         root, out = case_root(tmp), tmp / "out"
         put(root, "p2/store/key.json", p2_key(recorded="c2"))  # a refused key of a piece not asked for
-        words = ["report", "--bin", str(stand_in(tmp)), "--out", str(out), "--only", "p1"]
+        words = ["report", "--bin", str(stand_in(tmp)), "--out", str(out), "--only", "p1,p1"]
+        try:
+            quietly(main, [*words[:-1], "p3"], root)
+        except SystemExit as refused:
+            assert refused.code == 2, refused
+        else:
+            raise AssertionError("a piece nobody defines was asked for")
         code, text = quietly(main, words, root)
         report = written(out)
         assert (code, report["refused"], report["pieces"]) == (0, [], {"p1": "run"}), (code, report)
@@ -1809,12 +1930,26 @@ def repository_keys():
         assert repository_key_problems(Path(tmp))
 
 
-def main():
+def main(argv=None, root=RULER):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--selftest", action="store_true", help="run the rules on small stored inputs")
-    if not parser.parse_args().selftest:
-        parser.error("only --selftest is built so far")
-    return run_selftest()
+    report = parser.add_subparsers(dest="command").add_parser("report", help="print the report")
+    report.add_argument("--bin", required=True, help="the meada binary to measure")
+    report.add_argument("--out", type=Path, help="where report.json and report.txt are written")
+    report.add_argument("--only", default=",".join(PIECES), help="the pieces to run (default: %(default)s)")
+    arguments = parser.parse_args(argv)
+    if arguments.selftest:
+        return run_selftest()
+    if arguments.command is None:
+        parser.error("give a command or --selftest")
+    asked = arguments.only.split(",")
+    if set(asked) - set(PIECES):
+        parser.error(f"--only takes {', '.join(PIECES)}")
+    out = arguments.out
+    if out is None:
+        out = Path(tempfile.mkdtemp(prefix="ruler-report-"))
+        print(f"the report is in {out}", file=sys.stderr)
+    return run_report(arguments.bin, out, [piece for piece in PIECES if piece in asked], root)
 
 
 if __name__ == "__main__":
