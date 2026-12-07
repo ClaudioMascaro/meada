@@ -1,4 +1,5 @@
 use crate::common;
+use crate::manifest::{MANIFEST, list};
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -174,24 +175,33 @@ fn a_consumer_in_a_test_file_is_marked_and_no_other_is() {
 
     let web_export = export(&web);
 
-    let consumers = web_export["consumers"].as_array().unwrap();
-    let in_file = |file: &str| -> Vec<&Value> {
-        let prefix = format!("example.com/test-routes/web::{file}::");
-        let found: Vec<&Value> = (consumers.iter())
-            .filter(|c| c["site"].as_str().unwrap().starts_with(&prefix))
-            .collect();
-        assert!(!found.is_empty(), "{file}: {consumers:#?}");
-        found
-    };
-    for consumer in in_file("client/client_test.go") {
-        assert!(consumer["contract"].is_null(), "{consumers:#?}");
-        assert_eq!(consumer["test"], true, "{consumers:#?}");
-    }
-    for file in ["client/client.go", "src/orders.ts"] {
-        for consumer in in_file(file) {
-            assert!(consumer.get("test").is_none(), "{consumers:#?}");
-        }
-    }
+    let consumers: Vec<(&str, Option<&str>, Option<bool>)> = web_export["consumers"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| {
+            let site = c["site"].as_str().unwrap();
+            let site = site.strip_prefix("example.com/test-routes/web::").unwrap();
+            let test = c.get("test").map(|t| t.as_bool().unwrap());
+            (site, c["contract"].as_str(), test)
+        })
+        .collect();
+    assert_eq!(
+        consumers,
+        [
+            ("client/client.go::Client.Orders::http.Get#0", None, None),
+            (
+                "client/client_test.go::Client.probe::http.Get#0",
+                None,
+                Some(true)
+            ),
+            (
+                "src/orders.ts::listOrders::fetch#0",
+                Some("http::GET::/orders"),
+                None
+            ),
+        ]
+    );
 }
 
 #[test]
@@ -232,17 +242,36 @@ fn status_counts_the_routes_taken_out_by_contradiction() {
     let (web, _) = pair("test_routes_status");
     let (kept_web, kept_api) = pair("test_routes_status_kept");
     keep_test_routes(&kept_web, &kept_api);
-    let taken_out = |web: &Path| -> Vec<String> {
+    let status = |web: &Path| -> String {
         Engine::open(web).unwrap().export().unwrap();
-        let status = meada::engine::status(web).unwrap();
-        (status.lines().filter(|l| l.contains("taken out")))
-            .map(str::to_string)
-            .collect()
+        meada::engine::status(web).unwrap()
     };
+    let repositories = |web_path: &str, under_web: &str| {
+        format!(
+            "workspace: 2 repositories\n\
+             example.com/test-routes/web ({web_path}) indexed, 4 files\n\
+             {under_web}\
+             example.com/test-routes/api (../test-routes-api) indexed, 2 files\n"
+        )
+    };
+    let hint = "  wrong conclusion? report it: \
+                https://github.com/ClaudioMascaro/meada/issues/new?template=inference.yml\n";
+    let line = "routes taken out as test code: 3 (go-test-file: 2, test-file-name: 1)\n";
 
+    assert_eq!(status(&web), repositories(".", hint) + line);
+    assert_eq!(status(&kept_web), repositories(".", ""));
+
+    let dir = web.parent().unwrap();
+    let listed = [
+        ("example.com/test-routes/web", "test-routes-web"),
+        ("example.com/test-routes/api", "test-routes-api"),
+    ];
+    list(dir, &listed, false);
+    let manifest = dir.join(MANIFEST);
+    let problems = meada::engine::index_workspace(&manifest).unwrap();
+    assert_eq!(problems, Vec::<String>::new());
     assert_eq!(
-        taken_out(&web),
-        ["routes taken out as test code: 3 (go-test-file: 2, test-file-name: 1)"]
+        meada::engine::status_workspace(&manifest).unwrap(),
+        repositories("../test-routes-web", hint) + line
     );
-    assert_eq!(taken_out(&kept_web), Vec::<String>::new());
 }
