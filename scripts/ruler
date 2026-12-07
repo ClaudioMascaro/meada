@@ -1228,20 +1228,20 @@ def unlocked(repos):
 def record_case(where, wait):
     """The key of the case at `where`, from running each repository as its `case.toml` says."""
     hashed = case_hash(where / "repos")  # before any command can write there
-    repos = sorted(tomllib.loads((where / "case.toml").read_text())["repo"], key=lambda repo: repo["name"])
-    names = [repo["name"] for repo in repos]
+    entries = tomllib.loads((where / "case.toml").read_text())["repo"]
+    repos = {repo["name"]: repo for repo in entries}
     held = sorted(path.name for path in (where / "repos").iterdir() if path.is_dir())
-    if names != held:
-        raise RuntimeError(f"case.toml names {names} and repos/ holds {held}")
-    idle = [repo["name"] for repo in repos if "run" not in repo and "serve" not in repo]
+    if len(repos) < len(entries) or set(repos) - set(held):
+        raise RuntimeError(f"case.toml names {sorted(repo['name'] for repo in entries)} and repos/ holds {held}")
+    idle = [name for name, repo in repos.items() if "run" not in repo and "serve" not in repo]
     if idle:
         raise RuntimeError(f"neither run nor serve for {idle}")
     refused = unlocked(where / "repos")
     if refused:
         raise RuntimeError(f"a dependency is named and no lockfile is beside it: {', '.join(refused)}")
     services, calls = [], Counter()
-    for repo in repos:
-        name, directory, routes = repo["name"], where / "repos" / repo["name"], set()
+    for name in held:  # a repository with no entry is a service with no routes and no calls
+        repo, directory, routes = repos.get(name, {}), where / "repos" / name, set()
         if "run" in repo:
             seen = {base: [] for base in repo.get("bases", [])}
             with contextlib.ExitStack() as servers:
