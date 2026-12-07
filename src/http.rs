@@ -12,7 +12,7 @@ use crate::msg::Msg;
 use crate::resolve::Code;
 use crate::shape::{self, Shape};
 use crate::workspace::Repository;
-use meada_core::export::{Contradiction, Unmatched};
+use meada_core::export::Unmatched;
 
 mod csharp;
 pub(crate) mod documents;
@@ -226,14 +226,6 @@ pub(crate) fn is_test_file(path: &str) -> Option<&'static str> {
 /// The test file name the file of `site`, a site of `repository`, matches.
 pub(crate) fn test_file(site: &str, repository: &str) -> Option<&'static str> {
     path_of(site, repository).and_then(is_test_file)
-}
-
-/// The contradiction a test file name stands for.
-pub(crate) fn contradiction(pattern: &str) -> Contradiction {
-    match pattern {
-        "_test.go" => Contradiction::GoTestFile,
-        _ => Contradiction::TestFileName,
-    }
 }
 
 /// Moves each route in a test file out of `providers` into `excluded`.

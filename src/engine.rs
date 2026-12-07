@@ -2341,7 +2341,7 @@ fn state_text(state: State, other: Msg) -> String {
 fn routes_taken_out(exports: &[Export]) -> Option<String> {
     let (mut go_test_file, mut test_file_name) = (0, 0);
     for (_, pattern) in exports.iter().flat_map(|e| &e.excluded) {
-        match crate::http::contradiction(pattern) {
+        match index::contradiction(pattern) {
             Contradiction::GoTestFile => go_test_file += 1,
             _ => test_file_name += 1,
         }

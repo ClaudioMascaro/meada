@@ -2867,7 +2867,7 @@ impl Export {
         });
         out.excluded = (excluded.into_iter())
             .map(|(p, pattern)| {
-                let contradiction = crate::http::contradiction(pattern);
+                let contradiction = contradiction(pattern);
                 written::Excluded::new(written_provider(p), contradiction, pattern.to_string())
             })
             .collect();
@@ -3021,6 +3021,14 @@ fn unnamed(contract: &str) -> Option<written::Unread> {
     let cause = crate::contract::unread_cause(contract)?;
     let count = written::UnreadCount::NotCounted;
     Some(written::Unread::new(cause, count))
+}
+
+/// The contradiction a test file name stands for.
+pub(crate) fn contradiction(pattern: &str) -> written::Contradiction {
+    match pattern {
+        "_test.go" => written::Contradiction::GoTestFile,
+        _ => written::Contradiction::TestFileName,
+    }
 }
 
 /// The level a side's marks give, `None` for a side with no name: no contract, or one its kind
