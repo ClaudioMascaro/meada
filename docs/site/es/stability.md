@@ -125,8 +125,9 @@ El export de un repositorio es JSON con sangría y terminado en un salto de lín
 | `files` | `path`, `hash`. |
 | `symbols` | `id`, `span` (`path`, `start`, `end`), `hash`. |
 | `calls` | `id`, `caller`, `target`, `level`, `candidates`, `span`, `narrowed`, `decorates`. |
-| `providers` | `contract`, `site`, `gateway`, `shape`, `marks`, `level`. |
-| `consumers` | `contract`, `site`, `via`, `shape`, `marks`, `level`; en el consumidor de un contrato de CI, también `ref`, `with` y `secrets`, cada uno omitido cuando está vacío, y `absent` (`true`, omitido en los demás casos) cuando ningún repositorio del workspace provee el contrato en su commit indexado; en el consumidor en un job de CI, también `permissions`, el bloque declarado que rige el job (el suyo, si no el del pipeline: una palabra o un mapa de niveles), omitido cuando ninguno está declarado o leído. |
+| `providers` | `contract`, `site`, `gateway`, `shape`, `marks`, `level`, `unread`. |
+| `excluded` | Las rutas HTTP retiradas de `providers` por estar en un archivo de prueba: los campos del proveedor, más `contradiction` y `pattern`. |
+| `consumers` | `contract`, `site`, `via`, `shape`, `marks`, `level`, `unread`, `test` (`true` en un archivo de prueba, omitido en los demás casos); en el consumidor de un contrato de CI, también `ref`, `with` y `secrets`, cada uno omitido cuando está vacío, y `absent` (`true`, omitido en los demás casos) cuando ningún repositorio del workspace provee el contrato en su commit indexado; en el consumidor en un job de CI, también `permissions`, el bloque declarado que rige el job (el suyo, si no el del pipeline: una palabra o un mapa de niveles), omitido cuando ninguno está declarado o leído. |
 | `bindings` | `contract`, `exchange`, `pattern`, `site`. |
 | `documents` | `path`, `format` (`openapi` o `asyncapi`), `version`, `contracts`. |
 | `publishes` | `exchange`, `key`, `site`. |
@@ -149,7 +150,14 @@ Los campos de `shape` (`source`, `fields`, `open`, `scalars`, `declared`, `optio
 - `imports[].how`: `exports`, `types`, `module`, `main`, `path`, `outDir`, `moduleName`, `topLevel`, `crateName`, `modulePath`, `package` y `namespace`;
 - `steps[].via`: `entry`, `call` y `link`;
 - `steps[].mark`: `cycle`, `seen`, `ambiguous`, `unresolved`, `no-provider`, `produces`, `consumes` y `depth-limit`;
+- `unread.cause`: `returned-value`, `parameter`, `client-base` y `other-part` en una llamada HTTP; `name-not-read` en un canal o recurso; `pattern-not-supported` en una imagen; `composite-action`, `reusable-checkout`, `no-checkout` y `checkout-elsewhere` en un paso de CI; `open-install` en un script que instala un paquete;
+- `unread.count`: `no-path-read`, `none`, `one`, `several` y `not-counted`;
+- `unread.unmatched`: `no-routes`, `no-method`, `no-path` y `fits-excluded`;
+- `excluded[].contradiction`: `go-test-file` (el nombre termina en `_test.go`) y `test-file-name` (los otros siete nombres);
+- `excluded[].pattern`: `_test.go`, `.test.`, `.spec.`, `test_*.py`, `*_test.py`, `tests/`, `__tests__/` y `src/test/`; un archivo que coincide con dos nombres toma el primero de este orden;
 - Los valores de `stale_decisions[].cause` son `call-gone`, `item-not-open`, `wrong-kind`, `unknown-repository`, `target-gone`, `no-candidates`, `not-candidate`.
+
+Un proveedor o consumidor sin `level` lleva en su lugar `unread`, que dice por qué no se leyó el nombre, y `format` sigue en 1. `unread` tiene `cause`, dónde paró la lectura, y `count`: en una llamada HTTP, cuántos proveedores podrían responder (`no-path-read` cuando no se leyó nada de la ruta); en los demás casos, `not-counted`. `detail` es el nombre que la causa lleva (la función de `returned-value`, el parámetro de `parameter`). Solo una llamada HTTP tiene los otros tres: `path`, lo que se leyó de la ruta, con `{}` por cada parte no leída, omitido cuando no se leyó nada; `whole`, `true` cuando solo puede faltar una base delante (cuando es `false`, una parte no leída al principio o al final puede quedar sin su `{}`); y `unmatched`, cuando `count` es `none`, el motivo (`fits-excluded`: la llamada solo coincide con una ruta de `excluded`). Con `test_routes = true`, el repositorio no retira ninguna ruta.
 
 Las nuevas variantes de `meada_core::export::Cause` requieren una versión principal de la crate
 pública: llegaron con `meada-core` 2.0.0 (Meada 1.6.0). Los clientes Rust con coincidencias exhaustivas necesitan contemplar las nuevas variantes.

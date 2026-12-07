@@ -1092,6 +1092,10 @@ the unlinked resources, the `via` entries that match no symbol, IaC node or key,
 waiting on a peer, and each source file a language pack dropped for going over its budget. Peers
 that were not found appear as `missing peer`.
 
+When some HTTP route of the workspace was taken out for being in a test file, one line after the
+repositories counts those routes by what spoke against them: `routes taken out as test code: 2
+(go-test-file: 1, test-file-name: 1)`.
+
 #### `meada export`
 
 ```sh

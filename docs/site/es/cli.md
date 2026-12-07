@@ -11,7 +11,9 @@ En la raíz del repositorio:
   bajo cada repositorio cuando todo repositorio del workspace está indexado en esta versión, y
   entonces actualiza los índices como una consulta. Si no, o cuando un índice no abre o no se
   actualiza, una línea dice que no las evaluó y por qué (`ejecuta meada index`, o el repositorio y
-  el error), y el código de salida no cambia;
+  el error), y el código de salida no cambia. Cuando evalúa y alguna ruta HTTP del workspace fue
+  retirada por estar en un archivo de prueba, una línea después de los repositorios cuenta esas
+  rutas (`rutas retiradas por ser código de prueba: 2 (go-test-file: 1, test-file-name: 1)`);
 - `meada export` imprime todo el índice como JSON ordenado, útil para comparar dos ejecuciones
   con `diff`;
 - `meada decide` resuelve enlaces ambiguos y URLs dinámicas, ver Decisiones;

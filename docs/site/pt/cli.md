@@ -10,7 +10,10 @@ Na raiz do repositório:
   aos seus arquivos). Ele não cria índice: só avalia as decisões e as linhas sob cada repositório
   quando todo repositório do workspace está indexado nesta versão, e então atualiza os índices como
   uma consulta. Senão, ou quando um índice não abre ou não se atualiza, uma linha diz que não as
-  avaliou e por quê (`rode meada index`, ou o repositório e o erro), e o código de saída não muda;
+  avaliou e por quê (`rode meada index`, ou o repositório e o erro), e o código de saída não muda.
+  Quando avalia e alguma rota HTTP do workspace foi retirada por estar num arquivo de teste, uma
+  linha depois dos repositórios conta essas rotas
+  (`rotas retiradas por serem código de teste: 2 (go-test-file: 1, test-file-name: 1)`);
 - `meada export` imprime o índice inteiro em JSON ordenado, bom para `diff` entre duas execuções;
 - `meada decide` resolve ligações ambíguas e URLs dinâmicas, veja Decisões, e
   `meada decide --list` mostra o tipo aceito pelo TOML, por exemplo `kind = "ambiguous-link"`;

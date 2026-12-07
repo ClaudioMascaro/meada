@@ -9,7 +9,10 @@ At the root of the repository:
   that gives its files too many usings). It creates no index: it evaluates the decisions and the lines under each
   repository only when every repository of the workspace is indexed at this version, and then refreshes the indexes
   as a query does. Otherwise, or when an index fails to open or refresh, one line says it did not evaluate them and
-  why (`run meada index`, or the repository and the error), and the exit code does not change;
+  why (`run meada index`, or the repository and the error), and the exit code does not change.
+  When it evaluates and some HTTP route of the workspace was taken out for being in a test file,
+  one line after the repositories counts those routes
+  (`routes taken out as test code: 2 (go-test-file: 1, test-file-name: 1)`);
 - `meada export` prints the whole index as sorted JSON, good for diffing two runs;
 - `meada decide` resolves ambiguous links and dynamic URLs, see Decisions.
   `meada decide --list` shows the kind the TOML takes, for example `kind = "ambiguous-link"`;

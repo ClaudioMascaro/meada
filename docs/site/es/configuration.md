@@ -52,7 +52,7 @@ la clave en la raíz de `meada.toml`:
 test_routes = true                       # opcional: las rutas registradas en archivos de prueba sirven
 ```
 
-La clave solo cuenta en el `meada.toml` del propio repositorio (una entrada del manifiesto de workspace no la tiene) y solo para rutas HTTP; una ruta es de prueba por el archivo donde se define su handler.
+La clave solo cuenta en el `meada.toml` del propio repositorio (una entrada del manifiesto de workspace no la tiene) y solo para rutas HTTP; una ruta es de prueba por el archivo donde se define su handler. Cada ruta retirada aparece en `meada export`, en la lista `excluded`, y `meada status` cuenta esas rutas.
 
 Meada encuentra los pares por su remoto git, aunque el clon esté en otra ruta en cada máquina.
 Una clave desconocida o mal escrita da un error con el archivo, la línea y la clave. Sin

@@ -1096,6 +1096,10 @@ recursos sem ligação, os `via` que não correspondem a nenhum símbolo, nó Ia
 espera de um par e cada arquivo-fonte que um language pack descartou por passar do seu
 orçamento. Os pares que não foram encontrados aparecem como `missing peer`.
 
+Quando alguma rota HTTP do workspace foi retirada por estar num arquivo de teste, uma linha depois
+dos repositórios conta essas rotas pelo que pesou contra elas: `rotas retiradas por serem código de
+teste: 2 (go-test-file: 1, test-file-name: 1)`.
+
 #### `meada export`
 
 ```sh

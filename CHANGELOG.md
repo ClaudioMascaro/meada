@@ -8,6 +8,7 @@ All notable changes to Meada are recorded here. The format follows
 
 ### Added
 
+- The export says why a provider or a consumer has no name, in `unread`, marks a consumer in a test file with `test`, and lists in `excluded` each HTTP route taken out for being in a test file. `meada status` counts those routes, and an open item whose path fits only one of them says so. No level or link changes, and the export stays format 1 (#989).
 - Every link of the export records how it was read, in `marks`: the form it matched by and, where there is one, its target, hop or choice, or the decision that chose it. Its `level` is the one those marks and the levels of its two ends give, so a linker no longer names a level. No link changes level, the export stays format 1, and the index drops a column, so the first index after the upgrade rebuilds (#988).
 - Every provider and consumer of the export records how it was read, in `marks`: an origin, a variant, a detail and the place to check it. A provider or consumer with a name also writes `level`, the level its marks give. The export stays format 1, no link changes, and the first index after the upgrade rebuilds. The stability page lists every pair and how a reader treats a pair it does not know (#985).
 - HTTP decisions can select a documented OpenAPI operation by its file, method and path. Replay retains this distinction when a source handler appears (#978).

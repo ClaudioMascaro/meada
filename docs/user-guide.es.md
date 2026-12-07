@@ -1108,6 +1108,10 @@ los recursos sin enlace, los `via` que no corresponden a ningún símbolo, nodo 
 o a la espera de un par y cada archivo fuente que un language pack descartó por pasar de su
 presupuesto. Los pares que no se encontraron aparecen como `missing peer`.
 
+Cuando alguna ruta HTTP del workspace fue retirada por estar en un archivo de prueba, una línea
+después de los repositorios cuenta esas rutas según lo que pesó contra ellas: `rutas retiradas por
+ser código de prueba: 2 (go-test-file: 1, test-file-name: 1)`.
+
 #### `meada export`
 
 ```sh
