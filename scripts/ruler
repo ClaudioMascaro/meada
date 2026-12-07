@@ -9,6 +9,7 @@
 
 import argparse
 import contextlib
+import gzip
 import hashlib
 import http.client
 import importlib.util
@@ -2661,6 +2662,218 @@ def case_that_cannot_run():
         assert not any((where / "key.json").exists() for where in (fails, ghost, idle, twice))
         services = json.loads((quiet / "key.json").read_bytes())["services"]
         assert [(item["name"], item["routes"]["items"]) for item in services] == [("api", []), ("web", [])], services
+
+
+def demo_span(service, span, kind, parent=None, tags=(), trace="t1"):
+    """A span as the demo's capture writes it, in OTLP JSON, with the service of its resource."""
+    held = {"traceId": trace, "spanId": span, "kind": kind, "attributes": [
+        {"key": key, "value": {"intValue": str(value)} if isinstance(value, int) else {"stringValue": value}}
+        for key, value in dict(tags).items()]}
+    if parent:
+        held["parentSpanId"] = parent
+    return service, held
+
+
+def demo_spans(*spans):
+    """What `capture_spans` reads from a capture of those spans, one document a line."""
+    lines = [json.dumps({"resourceSpans": [{
+        "resource": {"attributes": [{"key": "service.name", "value": {"stringValue": service}}]},
+        "scopeSpans": [{"spans": [span]}]}]}) + "\n" for service, span in spans]
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "traces.jsonl.gz").write_bytes(gzip.compress("".join(lines).encode()))
+        return capture_spans(Path(tmp))
+
+
+def rpc(system, **fields):
+    return {system: "grpc", **{f"rpc.{name}": value for name, value in fields.items()}}
+
+
+def web(route, method="GET", path=None, **more):
+    return {"http.route": route, "http.request.method": method, "url.path": path or route, **more}
+
+
+def over_http(from_, to, method, path, seen=1):
+    return {"from": from_, "to": to, "protocol": "http", "method": method, "path": path, "seen": seen}
+
+
+def over_grpc(from_, to, rpc_service, method, seen=1):
+    return {"from": from_, "to": to, "protocol": "grpc", "rpc_service": rpc_service, "method": method, "seen": seen}
+
+
+def http_item(method, path):
+    return {"protocol": "http", "method": method, "path": path}
+
+
+def grpc_item(rpc_service, method):
+    return {"protocol": "grpc", "rpc_service": rpc_service, "method": method}
+
+
+FLAGS = grpc_item("flagd.evaluation.v2.Service", "ResolveBoolean")
+FLAGD = {"rpc.system": "connect_rpc", "rpc.service": FLAGS["rpc_service"], "rpc.method": FLAGS["method"]}
+
+
+@selftest("rule 1: a span belongs to the service it names, and the browser is no service")
+def rule_service():
+    spans = demo_spans(
+        demo_span("frontend-web", "w1", 3, tags={"http.request.method": "GET"}),
+        demo_span("frontend-proxy", "p1", 2, "w1",
+                  {"http.method": "GET", "http.url": "http://frontend-proxy:8080/", "http.status_code": "200"}),
+        demo_span("frontend-proxy", "p2", 3, "p1"),
+        demo_span("frontend", "f1", 2, "p2", web("/api/cart")),
+        demo_span("frontend-web", "w2", 2, "p2", web("/cart")))
+    assert [item["service"] for item in spans] == ["frontend-web", "frontend-proxy", "frontend-proxy", "frontend",
+                                                   "frontend-web"], spans
+    held = calls_and_routes(spans, {"frontend-proxy", "frontend"})
+    assert held == ([over_http("frontend-proxy", "frontend", "GET", "/api/cart")],
+                    {"frontend": [http_item("GET", "/api/cart")]}), held
+
+
+@selftest("rule 2: two serving spans of one service, one inside the other, are one request")
+def rule_one_request():
+    spans = demo_spans(
+        # The inner spans come first: the order of a capture is not the order of a request.
+        demo_span("flagd", "s3", 2, "s2"),
+        demo_span("flagd", "s2", 2, "s1"),
+        demo_span("cart", "c1", 3, tags=rpc("rpc.system", service="x", method="y")),
+        demo_span("flagd", "s1", 2, "c1", FLAGD),
+        demo_span("frontend", "i1", 2, "o1", {"http.route": "/api/data", "http.method": "GET",
+                                              "http.target": "/api/data", "http.status_code": "200"}),
+        demo_span("frontend-proxy", "c2", 3),
+        demo_span("frontend", "o1", 2, "c2", {"http.request.method": "GET", "url.path": "/api/data/"}),
+        demo_span("shipping", "x1", 2, "s1", web("/get-quote", "POST")))
+    services = {"cart", "flagd", "frontend", "frontend-proxy", "shipping"}
+    held = requests_of(spans, services)
+    assert sorted(item["service"] for item in held) == ["flagd", "frontend", "shipping"], held
+    held = calls_and_routes(spans, services)
+    assert held == ([over_grpc("cart", "flagd", "flagd.evaluation.v2.Service", "ResolveBoolean"),
+                     over_http("frontend-proxy", "frontend", "GET", "/api/data")],
+                    {"flagd": [FLAGS], "frontend": [http_item("GET", "/api/data")],
+                     "shipping": [http_item("POST", "/get-quote")]}), held
+
+
+@selftest("rule 3: a call is a serving span under a calling span of another service")
+def rule_one_call():
+    cart = web("/oteldemo.CartService/GetCart", "POST")
+    spans = demo_spans(
+        *(each for trace in ("t1", "t2") for each in (
+            demo_span("frontend", "c1", 3, tags=rpc("rpc.system", service="oteldemo.CartService", method="GetCart"),
+                      trace=trace),
+            demo_span("cart", "s1", 2, "c1", cart, trace=trace))),
+        demo_span("product-catalog", "d1", 3, tags={"server.address": "astronomy-db", "db.system.name": "postgresql"}),
+        demo_span("frontend", "n1", 1),  # an internal span above a serving one makes no call
+        demo_span("flagd", "s2", 2, "n1", FLAGD),
+        demo_span("quote", "c3", 3),  # a service that calls itself
+        demo_span("quote", "s3", 2, "c3", web("/getquote", "POST")),
+        demo_span("email", "s4", 2, "s3", web("/send_order_confirmation", "POST")))  # under a serving span
+    held, _ = calls_and_routes(spans, {"frontend", "cart", "product-catalog", "flagd", "quote", "email"})
+    assert held == [over_grpc("frontend", "cart", "oteldemo.CartService", "GetCart", seen=2)], held
+
+
+@selftest("rule 4: each of the six ways gives its route")
+def rule_six_ways():
+    product = web("/api/products/[productId]/index", path="/api/products/9SIQT8TOJO")
+    given = [
+        # 1: the service and the method apart, whatever the RPC system.
+        (rpc("rpc.system", service="oteldemo.AdService", method="GetAds"), grpc_item("oteldemo.AdService", "GetAds")),
+        (FLAGD, FLAGS),
+        # 2: the whole name in the method, under either name of the system.
+        (rpc("rpc.system.name", method="oteldemo.CheckoutService/PlaceOrder"),
+         grpc_item("oteldemo.CheckoutService", "PlaceOrder")),
+        # 3: a gRPC method reported as HTTP. The same route with another method, or no package, is not.
+        (web("/oteldemo.CartService/GetCart", "POST"), grpc_item("oteldemo.CartService", "GetCart")),
+        (web("/oteldemo.CartService/GetCart"), http_item("GET", "/oteldemo.CartService/GetCart")),
+        (web("/orders/{id}", "POST", "/orders/1"), http_item("POST", "/orders/{}")),
+        # 4: the template, cut to the segments of the path received.
+        (product, http_item("GET", "/api/products/{}")),
+        ({"http.route": "/api/products/[productId]/index", "http.method": "GET",
+          "http.target": "/api/products/9SIQT8TOJO?currencyCode=a/b"}, http_item("GET", "/api/products/{}")),
+        (web("/api/products/index", path="/api/products"), http_item("GET", "/api/products")),
+        (web("/api/data", path="/api/data/"), http_item("GET", "/api/data")),
+        (web("/"), http_item("GET", "/")),
+        ({"http.route": "/api/products/[productId]/index", "http.request.method": "GET"},
+         http_item("GET", "/api/products/{}")),
+        (web("/files/index", path="/files/index"), http_item("GET", "/files/index")),
+        ({"http.route": "/a/:id/<int:n>/{path:.*}/**", "http.request.method": "GET"},
+         http_item("GET", "/a/{}/{}/{}/{}")),
+        # 5: HTTP with no template.
+        ({"http.method": "GET", "http.url": "http://frontend-proxy:8080/"}, None),
+        # 6: the Java system's two tags.
+        ({"method": "GET", "uri": "/owners/*/pets/{petId}/visits", "status": "200"},
+         http_item("GET", "/owners/{}/pets/{}/visits")),
+        ({"method": "GET", "uri": "UNKNOWN", "status": "200"}, None),
+    ]
+    for tags, route in given:
+        assert route_named(tags) == route, (tags, route_named(tags))
+
+
+@selftest("rule 5: a request answered 404 or 405 names no route")
+def rule_failed_request():
+    answered = [("404", 404), ("405", 405), ("503", 503)]
+    spans = demo_spans(*(each for trace, status in answered for each in (
+        demo_span("checkout", "c1", 3, trace=trace),
+        demo_span("shipping", "s1", 2, "c1",
+                  web("/get-quote", "POST", **{"http.response.status_code": status}), trace=trace))))
+    held = calls_and_routes(spans, {"checkout", "shipping"})
+    assert held == ([over_http("checkout", "shipping", "POST", "/get-quote"),
+                     over_http("checkout", "shipping", "POST", None, seen=2)],
+                    {"shipping": [http_item("POST", "/get-quote")]}), held
+    # The names the other two conventions give the status.
+    assert route_named({"http.route": "/status", "http.method": "GET", "http.status_code": "404"}) is None
+    assert route_named({"method": "GET", "uri": "/vets", "status": "405"}) is None
+    assert route_named({"method": "GET", "uri": "/fallback", "status": "503"}) == http_item("GET", "/fallback")
+
+
+@selftest("both captures are read into one form")
+def one_form():
+    attributes = [
+        {"key": "rpc.method", "value": {"stringValue": "GetCart"}},
+        {"key": "http.response.status_code", "value": {"intValue": "200"}},
+        {"key": "app.cart.cached", "value": {"boolValue": False}},
+        {"key": "app.quote.cost", "value": {"doubleValue": 8.5}},
+        {"key": "app.products", "value": {"arrayValue": {"values": [{"stringValue": "9SIQT8TOJO"}]}}},
+        {"key": "app.none", "value": {"arrayValue": {}}}]
+    spans = demo_spans(
+        ("cart", {"traceId": "t", "spanId": "a", "kind": 3, "attributes": attributes, "status": {}}),
+        ("checkout", {"traceId": "t", "spanId": "b", "parentSpanId": "a", "kind": 4}),
+        ("accounting", {"traceId": "t", "spanId": "c", "parentSpanId": "b", "kind": 5}),
+        ("accounting", {"traceId": "t", "spanId": "d", "parentSpanId": "c", "kind": 1}))
+    tags = {"rpc.method": "GetCart", "http.response.status_code": 200, "app.cart.cached": False,
+            "app.quote.cost": 8.5, "app.products": ["9SIQT8TOJO"], "app.none": []}
+    form = lambda service, id_, parent, does, tags=None, trace="t": {
+        "service": service, "trace": trace, "id": id_, "parent": parent, "does": does, "tags": tags or {}}
+    assert spans == [form("cart", "a", None, "calls", tags), form("checkout", "b", "a", "produces"),
+                     form("accounting", "c", "b", "consumes"), form("accounting", "d", "c", None)], spans
+    served = {"method": "GET", "uri": "/pets/visits", "http.url": "/pets/visits", "status": "200"}
+    local = {"serviceName": "visits-service"}
+    traces = [[{"traceId": "z", "id": "1", "kind": "SERVER", "localEndpoint": local, "tags": served},
+               {"traceId": "z", "id": "2", "parentId": "1", "kind": "CLIENT", "localEndpoint": local}],
+              [{"traceId": "y", "id": "3", "kind": "PRODUCER", "localEndpoint": local},
+               {"traceId": "y", "id": "4", "kind": "CONSUMER", "localEndpoint": local},
+               {"traceId": "y", "id": "5", "localEndpoint": local}]]
+    with tempfile.TemporaryDirectory() as tmp:
+        put(Path(tmp), "zipkin-traces.json", traces)
+        spans = capture_spans(Path(tmp))
+    assert spans == [
+        form("visits-service", "1", None, "serves", served, "z"), form("visits-service", "2", "1", "calls", trace="z"),
+        form("visits-service", "3", None, "produces", trace="y"),
+        form("visits-service", "4", None, "consumes", trace="y"),
+        form("visits-service", "5", None, None, trace="y")], spans
+
+
+@selftest("a call that names no route is no link and is still a caller")
+def call_with_no_route():
+    # `b` calls `gw` with no route named, and `gw` calls the route of `a`: `b` is a caller through `gw`.
+    key = shop(call("gw", "a", "GET", "/one"), call("b", "gw", "GET", None))
+    export = one_route()
+    export["links"] = [to("gw", "/x", caller="b", file="x.ts")]
+    with tempfile.TemporaryDirectory() as tmp:
+        held, report, seen = affected_run(Path(tmp), key, export, affected_answer("a/A.java"), {"a/A.java": JAVA})
+    assert len(seen) == 1, seen
+    assert held["http", "ts", "callers found"] == (0, 1), held  # `b`
+    assert ("http", "go", "edit not seen") not in held, held  # no route of `gw` was asked about
+    assert counts(report, "M3") == {("http", "go", "links found"): (0, 1)}, report["rows"]
+    not_linked = {name: held for name, held in counts(report, "M8").items() if name[2].startswith("key calls")}
+    assert not_linked == {("http", "go", "key calls not linked: no consumer"): (1, 1)}, not_linked
 
 
 @selftest("every key of the repository has its form")
