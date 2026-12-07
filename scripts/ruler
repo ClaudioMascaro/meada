@@ -735,7 +735,7 @@ def beside_baseline(report, captured, refused, baseline):
     names of the baseline that the run does not report. Only of what ran: not a refused entry, and
     not a piece left out."""
     def ran(item):
-        return item["piece"] in report["pieces"] and (item["piece"], item["entry"]) not in refused
+        return report["pieces"].get(item["piece"]) == "run" and (item["piece"], item["entry"]) not in refused
 
     then = {row_key(item): {"n": item["n"], "of": item["of"]} for item in baseline["rows"]}
     now = {row_key(item) for item in report["rows"]}
