@@ -8,8 +8,11 @@
 """
 
 import argparse
+import hashlib
 import importlib.util
+import json
 import sys
+import tempfile
 from pathlib import Path
 
 PROOF = Path(__file__).resolve().parent.parent / ".claude/skills/prove-meada/scripts"
@@ -48,6 +51,171 @@ def run_selftest():
 @selftest("the proof scripts load")
 def proof_scripts_load():
     assert prove.fetch and prove.MEASURE and release_diff.capture
+
+
+def put(root, name, data):
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data if isinstance(data, bytes) else json.dumps(data).encode())
+
+
+def p2_key(**changes):
+    route = {"protocol": "http", "method": "GET", "path": "/owners/{}"}
+    return {
+        "system": "shop", "url": "https://github.com/example/shop", "commit": "c1", "recorded": "c1",
+        "run": "https://github.com/example/shop/actions/runs/1", "entry": "gateway",
+        "services": [{"name": "owners", "directory": None, "routes": {"from": "list", "items": [dict(route)]},
+                      "not_of_the_system": [{"method": "GET", "path": "/error"}]}],
+        "calls": [{"from": "gateway", "to": "owners", **route, "seen": 10}],
+        "served_with_no_caller": [{"service": "owners", **route, "seen": 10}],
+        "topics": [{"topic": "orders", "producers": ["owners"], "consumers": ["gateway"], "seen": 1}],
+        **changes,
+    }
+
+
+def p1_key(hash_):
+    return {
+        "case": "orders", "hash": hash_,
+        "services": [{"name": "client", "directory": "client", "routes": {"from": "probe", "items": []}}],
+        "calls": [{"from": "client", "base": "ORDERS_URL", "protocol": "http", "method": "GET", "path": "/orders/1",
+                   "seen": 1}],
+    }
+
+
+@selftest("a key whose pin and recorded commit differ is refused")
+def pin_and_recording_differ():
+    where = Path("p2/shop")
+    assert key_problems(p2_key(), where) == []
+    assert key_problems(p2_key(recorded="c2"), where) == ["commit and recorded differ"]
+
+
+@selftest("a key with a pin and no recording is refused for one reason")
+def pin_with_no_recording():
+    key = p2_key(recorded=None, run=None, entry=None, services=[], calls=[], served_with_no_caller=[], topics=[])
+    problems = key_problems(key, Path("p2/shop"))
+    assert problems == ["commit and recorded differ"], problems
+
+
+@selftest("a key that lacks a field is refused with the field named")
+def lacking_field():
+    where = Path("p2/shop")
+    key = p2_key()
+    del key["recorded"], key["services"][0]["routes"]["items"][0]["path"], key["calls"][0]["to"]
+    problems = key_problems(key, where)
+    assert problems == ["lacks recorded", "lacks services[0].routes.items[0].path", "lacks calls[0].to"], problems
+    grpc = {"from": "gateway", "to": "owners", "protocol": "grpc", "seen": 1}
+    assert key_problems(p2_key(calls=[grpc]), where) == []
+    assert key_problems([], where) == ["key.json is not an object"]
+    with tempfile.TemporaryDirectory() as tmp:
+        case = Path(tmp) / "p1/orders"
+        put(case, "repos/client/main.go", b"package main\n")
+        key = p1_key(case_hash(case / "repos"))
+        assert key_problems(key, case) == []
+        del key["calls"][0]["base"]
+        assert key_problems(key, case) == ["lacks calls[0].base"]
+
+
+@selftest("a case whose files changed since its key is refused")
+def changed_case():
+    with tempfile.TemporaryDirectory() as tmp:
+        case = Path(tmp) / "p1/orders"
+        put(case, "repos/client/main.go", b"package main\n")
+        put(case, "repos/api/main.go", b"package main\n")
+        key = p1_key(case_hash(case / "repos"))
+        assert key_problems(key, case) == []
+        put(case, "repos/api/main.go", b"package maim\n")
+        assert key_problems(key, case) == ["hash does not match the files under repos/"]
+
+
+@selftest("the hash of a case reads each path and its bytes, in path order")
+def hash_order():
+    with tempfile.TemporaryDirectory() as tmp:
+        repos = Path(tmp)
+        # As strings "a-b" sorts before "a/z"; part by part it would sort after.
+        for name, data in (("b", b"3"), ("a/z", b"2"), ("a-b", b"1")):
+            put(repos, name, data)
+        assert case_hash(repos) == hashlib.sha256(b"a-b\0" b"1" b"a/z\0" b"2" b"b\0" b"3").hexdigest()
+
+
+@selftest("a symbolic link in a case is refused")
+def linked_case():
+    for target in ("main.go", "."):  # a link to a file, and one to a directory
+        with tempfile.TemporaryDirectory() as tmp:
+            case = Path(tmp) / "p1/orders"
+            put(case, "repos/client/main.go", b"package main\n")
+            (case / "repos/client/link").symlink_to(target)
+            problems = key_problems(p1_key("any"), case)
+            assert problems == ["repos/ holds a symbolic link: client/link"], problems
+
+
+@selftest("a case with no key is refused")
+def case_with_no_key():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        put(root, "p1/bare/repos/client/main.go", b"package main\n")
+        put(root, "p1/broken/key.json", b"{")
+        keys = read_keys(root)
+        assert keys == {("p1", "bare"): {"refused": ["no key.json"]},
+                        ("p1", "broken"): {"refused": ["key.json is not JSON"]}}, keys
+
+
+@selftest("a refused key is named and the run goes on")
+def refused_key():
+    entries = [{"piece": "p2", "entry": name, "exports": {}, "cost": None} for name in ("shop", "store")]
+    seen = []
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        put(root, "p2/shop/key.json", p2_key())
+        put(root, "p2/store/key.json", p2_key(recorded="c2"))
+        MEASURES.append(lambda report, captured, keys, baseline: seen.append(
+            ([item["entry"] for item in captured], list(keys))))
+        try:
+            report = compare(entries, read_keys(root), None)
+        finally:
+            MEASURES.pop()
+        assert report["refused"] == [{"piece": "p2", "entry": "store", "why": "commit and recorded differ"}]
+        assert seen == [(["shop"], [("p2", "shop")])], seen
+        assert report["pieces"] == {"p2": "run"} and exit_code(report) == 1
+        put(root, "p2/store/key.json", p2_key())
+        report = compare(entries, read_keys(root), None)
+        assert report["refused"] == [] and exit_code(report) == 0
+
+
+@selftest("a served route taken out fails the run")
+def served_route_taken_out():
+    for taken, code in ((0, 0), (1, 1)):
+        report = compare([], {}, None)
+        report["rows"] = [row("M11", "p1", "orders", "http", "ts", "served routes taken out", taken, None)]
+        assert exit_code(report) == code
+
+
+@selftest("the same input gives the same report")
+def same_report():
+    rows = [row("M1", "p1", "b", "http", "ts", "routes found", 1, 2),
+            row("M1", "p1", "a", "http", "ts", "routes found", 2, 2),
+            row("M18", "p1", "a", "http", "ts", "export bytes", 7, None),
+            row("M18", "p1", "a", None, None, "index bytes", 5, None)]
+    first = {**compare([], {}, None), "rows": rows}
+    second = {name: first[name] for name in reversed(list(first))}
+    second["rows"] = [{name: item[name] for name in reversed(list(item))} for item in reversed(rows)]
+    with tempfile.TemporaryDirectory() as tmp:
+        for report, name in ((first, "first"), (second, "second")):
+            write_report(report, Path(tmp) / name)
+        for file in ("report.json", "report.txt"):
+            assert (Path(tmp) / "first" / file).read_bytes() == (Path(tmp) / "second" / file).read_bytes(), file
+        written = json.loads((Path(tmp) / "first/report.json").read_text())
+        assert written["rows"] == [rows[1], rows[0], rows[3], rows[2]], written["rows"]
+        text = (Path(tmp) / "first/report.txt").read_text()
+        assert "M1 p1 b http ts routes found: 1 of 2\n" in text, text
+        assert "M18 p1 a - - index bytes: 5\n" in text, text
+
+
+@selftest("every key of the repository has its form")
+def repository_keys():
+    assert repository_key_problems(RULER) == []
+    with tempfile.TemporaryDirectory() as tmp:
+        put(Path(tmp), "p2/shop/key.json", {"system": "shop"})
+        assert repository_key_problems(Path(tmp))
 
 
 def main():
