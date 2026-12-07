@@ -15,6 +15,7 @@ import io
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -2287,6 +2288,212 @@ def one_lockfile():
         assert counts(report, "M18")[None, None, "affected tokens of lockfile b/go.sum"][0], report["rows"]
         held, _, _ = affected_run(tmp, shop(), one_route(), affected_answer(), tree)
         assert held == {(None, None, "edit not seen"): (1, 1)}, held
+
+
+def a_case(root, name, *repos):
+    """A case of Python stand-ins: each of `repos` is the fields of its entry in `case.toml`."""
+    for repo in repos:
+        put(root, f"p1/{name}/repos/{repo['name']}/main.py", b"\n")
+    entries = ("".join(f"{field} = {json.dumps(value)}\n" for field, value in repo.items()) for repo in repos)
+    put(root, f"p1/{name}/case.toml", "".join(f"[[repo]]\n{entry}" for entry in entries).encode())
+    return root / "p1" / name
+
+
+def python(code):
+    return [sys.executable, "-c", code]
+
+
+def sends(*requests):
+    """Code that sends each `(variable, method, path)` to the address the variable holds."""
+    return f"""import http.client, os
+for variable, method, path in {list(requests)!r}:
+    held = http.client.HTTPConnection(os.environ[variable].removeprefix("http://"), timeout=10)
+    held.request(method, path, b"{{}}" if method == "POST" else None)
+    answer = held.getresponse()
+    assert (answer.status, answer.read()) == (200, b"{{}}"), answer.status
+"""
+
+
+def answers(statuses):
+    """Code of a server on `PORT` that answers each `(method, path)` with its status, and 404 elsewhere."""
+    return f"""import http.server, os
+class Handler(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response({statuses!r}.get((self.command, self.path.split("?")[0]), 404))
+        self.send_header("Location", "/nope")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+    do_POST = do_DELETE = do_GET
+    def log_message(self, *words):
+        pass
+http.server.HTTPServer(("127.0.0.1", int(os.environ["PORT"])), Handler).serve_forever()
+"""
+
+
+def starts_a_child(code, pid):
+    """Code that runs `code` in a child and waits for it, as `go run` does, and writes the child's pid."""
+    return f"""import subprocess, sys
+print("starting the child", flush=True)
+child = subprocess.Popen([sys.executable, "-c", {code!r}])
+open({str(pid)!r}, "w").write(str(child.pid))
+child.wait()
+"""
+
+
+def gone(pid):
+    """Whether the process whose pid the file holds ends within five seconds. One that does not is killed,
+    so a failed case leaves nothing behind."""
+    held = int(pid.read_text())
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        try:
+            if Path(f"/proc/{held}/stat").read_text().rsplit(")", 1)[1].split()[0] == "Z":
+                return True
+        except FileNotFoundError:
+            return True
+        time.sleep(0.05)
+    os.kill(held, signal.SIGKILL)
+    return False
+
+
+def spoken(function, *arguments):
+    """What `function` returns, and what it printed to each stream."""
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        result = function(*arguments)
+    return result, out.getvalue(), err.getvalue()
+
+
+@selftest("a case is recorded from the wire")
+def recorded_from_the_wire():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        pid = tmp / "pid"
+        where = a_case(tmp / "ruler", "orders",
+                       {"name": "client", "bases": ["ORDERS_URL", "BILLING_URL"],
+                        "run": python(sends(("ORDERS_URL", "GET", "/orders/1?page=2"),
+                                            ("BILLING_URL", "POST", "/orders"),
+                                            ("ORDERS_URL", "GET", "/orders/1")))},
+                       {"name": "api", "serve": python(starts_a_child(answers({("GET", "/health"): 200}), pid)),
+                        "probe": [["GET", "/health"], ["GET", "/nope"]]})
+        try:
+            code, out, err = spoken(main, ["record", "p1", "orders"], tmp / "ruler")
+        except SystemExit as refused:
+            raise AssertionError(f"the command line has no `record p1`: {refused}") from None
+        assert code == 0, err
+        assert gone(pid), "what the server started is still running"
+        assert out.splitlines() == ["recorded p1/orders: 2 calls, 1 route"], out
+        key = json.loads((where / "key.json").read_bytes())
+        assert key_problems(key, where) == [], key_problems(key, where)
+        route = {"protocol": "http", "method": "GET", "path": "/health"}
+        assert key == {
+            "case": "orders", "hash": case_hash(where / "repos"),
+            "services": [{"name": "api", "directory": "api", "routes": {"from": "probe", "items": [route]}},
+                         {"name": "client", "directory": "client", "routes": {"from": "probe", "items": []}}],
+            "calls": [{"from": "client", "base": "BILLING_URL", "protocol": "http", "method": "POST",
+                       "path": "/orders", "seen": 1},
+                      {"from": "client", "base": "ORDERS_URL", "protocol": "http", "method": "GET",
+                       "path": "/orders/1", "seen": 2}],
+        }, key
+
+
+@selftest("a second recording of the same case writes the same key")
+def second_recording():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        root, ran = tmp / "ruler", tmp / "ran"
+        calls = [("ORDERS_URL", "GET", "/b"), ("ORDERS_URL", "GET", "/a")]
+        # The second run sends its calls the other way round, as threads of a client can.
+        code = f"""import os
+turn = os.path.exists({str(ran)!r})
+open({str(ran)!r}, "a").write("run\\n")
+exec({sends(*calls)!r} if not turn else {sends(*calls[::-1])!r})
+"""
+        where = a_case(root, "orders", {"name": "client", "bases": ["ORDERS_URL"], "run": python(code)})
+        assert spoken(record_p1, [], root)[0] == 0, "a case with no key was not recorded"
+        first = (where / "key.json").read_bytes()
+        code, out, _ = spoken(record_p1, [], root)
+        assert (code, out, ran.read_text()) == (0, "no case is stale\n", "run\n"), (out, ran.read_text())
+        assert spoken(record_p1, ["orders"], root)[0] == 0
+        assert ran.read_text() == "run\nrun\n" and (where / "key.json").read_bytes() == first
+        put(where, "repos/client/main.py", b"changed\n")
+        assert spoken(record_p1, [], root)[0] == 0
+        assert ran.read_text() == "run\n" * 3 and (where / "key.json").read_bytes() != first
+
+
+@selftest("a manifest that names a dependency and no lockfile is refused")
+def dependency_with_no_lockfile():
+    manifests = {
+        "go.mod": (b"module shop\n\nrequire (\n\texample.com/a v1.0.0\n)\n", "go.sum"),
+        "package.json": (b'{"dependencies": {"a": "1"}}', "package-lock.json"),
+        "web/package.json": (b'{"devDependencies": {"a": "1"}}', "web/package-lock.json"),
+    }
+    with tempfile.TemporaryDirectory() as tmp:
+        for number, (manifest, (data, lockfile)) in enumerate(manifests.items()):
+            at = Path(tmp) / str(number)
+            root, ran = at / "ruler", at / "ran"
+            where = a_case(root, "orders", {"name": "api", "run": python(f"open({str(ran)!r}, 'w')")})
+            put(where / "repos/api", manifest, data)
+            if "/" in manifest:  # a lockfile elsewhere is not the one beside it
+                put(where / "repos/api", "package-lock.json", b"{}")
+            code, _, err = spoken(record_p1, ["orders"], root)
+            assert code == 1 and manifest in err and not ran.exists(), (manifest, code, err)
+            assert not (where / "key.json").exists(), manifest
+            put(where / "repos/api", lockfile, b"")
+            assert spoken(record_p1, ["orders"], root)[0] == 0 and ran.exists(), manifest
+        root = Path(tmp) / "none"
+        where = a_case(root, "orders", {"name": "api", "run": python("pass")})
+        put(where / "repos/api", "go.mod", b"module shop\n\ngo 1.22\n")
+        put(where / "repos/api", "package.json", b'{"name": "shop", "dependencies": {}}')
+        assert spoken(record_p1, ["orders"], root)[0] == 0, "a manifest with no dependency was refused"
+
+
+@selftest("a server that never answers fails the case and writes no key")
+def server_never_answers():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        root, pid = tmp / "ruler", tmp / "pid"
+        where = a_case(root, "orders", {"name": "api", "probe": [["GET", "/health"]],
+                                        "serve": python(starts_a_child("import time; time.sleep(60)", pid))})
+        code, _, err = spoken(record_p1, ["orders"], root, 2)
+        assert gone(pid), "what the server started is still running"
+        assert code == 1 and "starting the child" in err and not (where / "key.json").exists(), (code, err)
+        a_case(root, "orders", {"name": "api", "probe": [], "serve": python("print('no port'); raise SystemExit(3)")})
+        started_at = time.monotonic()
+        code, _, err = spoken(record_p1, ["orders"], root, 30)
+        assert code == 1 and "no port" in err and time.monotonic() - started_at < 15, (code, err)
+
+
+@selftest("every answer but 404 and 405 is a route")
+def answers_that_are_routes():
+    statuses = {("GET", "/health"): 200, ("GET", "/moved"): 301, ("POST", "/orders"): 500, ("GET", "/search"): 200,
+                ("DELETE", "/health"): 405}
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        probe = [["POST", "/orders"], ["GET", "/search?q=1"], ["GET", "/moved"], ["DELETE", "/health"],
+                 ["GET", "/nope"], ["GET", "/health"], ["GET", "/health"]]
+        where = a_case(root, "orders", {"name": "api", "serve": python(answers(statuses)), "probe": probe})
+        code, _, err = spoken(record_p1, ["orders"], root)
+        assert code == 0, err
+        items = json.loads((where / "key.json").read_bytes())["services"][0]["routes"]["items"]
+        assert [(item["method"], item["path"]) for item in items] == [
+            ("GET", "/health"), ("GET", "/moved"), ("GET", "/search"), ("POST", "/orders")], items
+
+
+@selftest("a case that cannot be run writes no key and the others are recorded")
+def case_that_cannot_run():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        fails = a_case(root, "fails", {"name": "api", "run": python("print('boom'); raise SystemExit(3)")})
+        unsaid = a_case(root, "unsaid", {"name": "api", "run": python("pass")})
+        put(unsaid, "repos/web/main.py", b"\n")  # a repository `case.toml` does not name
+        idle = a_case(root, "idle", {"name": "api"})
+        good = a_case(root, "good", {"name": "api", "run": python("pass")})
+        code, out, err = spoken(record_p1, [], root)
+        assert code == 1 and out.splitlines() == ["recorded p1/good: 0 calls, 0 routes"], (code, out, err)
+        assert "boom" in err and all(f"p1/{name}: not recorded" in err for name in ("fails", "idle", "unsaid")), err
+        assert (good / "key.json").exists()
+        assert not any((where / "key.json").exists() for where in (fails, idle, unsaid))
 
 
 @selftest("every key of the repository has its form")
