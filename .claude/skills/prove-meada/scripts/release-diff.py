@@ -81,9 +81,9 @@ def groups(names):
     return out
 
 
-def identity(name):
+def identity(name, entries=None):
     """The repository identity Meada reads from the `origin` that `prove.fetch` sets (lowercase)."""
-    url = table()[name][1]
+    url = (table() if entries is None else entries)[name][1]
     if url == "self":
         return "github.com/claudiomascaro/meada"
     if url.startswith("probe:"):
@@ -109,7 +109,7 @@ def meada(bin, cwd, log, *words, stdout):
     return round(spent["seconds"], 1), spent["rss_kb"]
 
 
-def capture(side, bin, workspaces, sources, run):
+def capture(side, bin, workspaces, sources, run, entries=None):
     """Each workspace indexed by `bin` from its own copies: exports per repository and `status`; and the cost,
     index seconds, the peak RSS of the index and export commands, the bytes of `indexes/` and of each export."""
     seconds, rss, index_bytes, export_bytes = {}, {}, {}, {}
@@ -120,7 +120,7 @@ def capture(side, bin, workspaces, sources, run):
         for name in names:
             repo = run / "work" / side / ws / name
             shutil.copytree(sources[name], repo, symlinks=True)
-            manifest += ["", "[[repository]]", f'repo = "{identity(name)}"', f"path = {json.dumps(str(repo))}"]
+            manifest += ["", "[[repository]]", f'repo = "{identity(name, entries)}"', f"path = {json.dumps(str(repo))}"]
         (folder / "workspace.toml").write_text("\n".join(manifest) + "\n")
         seconds[ws], rss[ws] = meada(bin, folder, "index", "index", "--workspace", "workspace.toml",
                                      stdout=folder / "index.stdout")
@@ -128,7 +128,7 @@ def capture(side, bin, workspaces, sources, run):
         for name in names:
             export = folder / f"{name}.export.json"
             _, peak = meada(bin, folder, f"{name}.export", "export", "--workspace", "workspace.toml",
-                            "--repo", identity(name), stdout=export)
+                            "--repo", identity(name, entries), stdout=export)
             rss[ws] = max(rss[ws], peak)
             export_bytes[ws][name] = export.stat().st_size
         meada(bin, folder, "status", "status", "--workspace", "workspace.toml", stdout=folder / "status.txt")
@@ -643,6 +643,11 @@ def selftest_verdict(tmp):
 def selftest_entries(tmp):
     """`identity` and `capture` over entries neither table holds, with a stand-in for the binary."""
     assert identity("x", {"x": (["go"], "https://github.com/Acme/X", "0" * 40)}) == "github.com/acme/x"
+    try:
+        identity("meada", {})
+        raise AssertionError("a table was read beside the entries given")
+    except KeyError:
+        pass
     source = tmp / "source"
     source.mkdir(parents=True)
     stand_in = tmp / "meada"

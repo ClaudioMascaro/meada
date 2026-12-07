@@ -98,9 +98,10 @@ def infra():
     return corpus("infra.tsv")
 
 
-def fetch(name, into):
-    """A clean git checkout of corpus or infra entry `name` at `into`."""
-    _, url, sha = {**infra(), **corpus()}[name]
+def fetch(name, into, entries=None):
+    """A clean git checkout of entry `name` at `into`: of `entries` (name -> (packs, url, sha)) when given, else
+    of the corpus and infra tables."""
+    _, url, sha = ({**infra(), **corpus()} if entries is None else entries)[name]
     if url.startswith("probe:"):
         shutil.copytree(HERE / url[len("probe:"):], into, symlinks=True)
         if (into / ".gitignore").is_file():
@@ -1232,6 +1233,11 @@ Resources:
         fetch("x", into, entries={"x": ([], f"probe:{source}", "-")})
         assert (into / "a.txt").read_text() == "a\n" and (into / ".git").is_dir()
         assert git("config", "remote.origin.url", cwd=into).strip() == "https://github.com/zz-prove/x.git"
+        try:
+            fetch("meada", Path(tmp, "table"), entries={})
+            raise AssertionError("a table was read beside the entries given")
+        except KeyError:
+            pass
     try:
         import tf_oracle as tf
     except ImportError:
