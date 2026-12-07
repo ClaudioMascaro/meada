@@ -1,6 +1,9 @@
 //! The three records an export may carry: an unread name (`unread`), a consumer in a test file
 //! (`test`) and a route taken out (`excluded`).
 
+use std::collections::BTreeSet;
+use std::path::Path;
+
 use meada::engine::Engine;
 use serde_json::{Value, json};
 
@@ -258,4 +261,106 @@ fn an_unread_call_carries_where_it_stopped_its_path_and_its_count() {
             assert_eq!(item["limit"], limit_text(&consumer["unread"]), "{consumer}");
         }
     }
+}
+
+/// Every export golden, by file name: a JSON golden with a `format`, whatever its suffix.
+fn export_goldens() -> Vec<(String, Value)> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden");
+    let mut names: Vec<String> = (std::fs::read_dir(&dir).unwrap())
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .filter(|n| n.ends_with(".json"))
+        .collect();
+    names.sort();
+    (names.into_iter())
+        .filter_map(|name| {
+            let text = std::fs::read_to_string(dir.join(&name)).unwrap();
+            let export: Value = serde_json::from_str(&text).unwrap();
+            export.get("format").is_some().then_some((name, export))
+        })
+        .collect()
+}
+
+/// The causes the `unread` of this side may carry: its contract names the family, and a side with
+/// no contract takes it from the origin of its mark.
+fn causes_of(side: &Value) -> &'static [&'static str] {
+    match side["contract"].as_str() {
+        Some(c) if c.starts_with("channel::") || c.starts_with("resource::") => &["name-not-read"],
+        Some(c) if c.starts_with("image::") => &["pattern-not-supported"],
+        Some(_) => &[],
+        None => {
+            let origins: BTreeSet<&str> = (side["marks"].as_array().into_iter().flatten())
+                .filter_map(|mark| mark["origin"].as_str())
+                .collect();
+            match origins.into_iter().collect::<Vec<_>>()[..] {
+                ["ci-uses"] => &[
+                    "composite-action",
+                    "reusable-checkout",
+                    "no-checkout",
+                    "checkout-elsewhere",
+                ],
+                ["script-install"] => &["open-install"],
+                ["call"] => &["returned-value", "parameter", "client-base", "other-part"],
+                _ => &[],
+            }
+        }
+    }
+}
+
+#[test]
+fn every_side_has_a_level_or_an_unread_record_and_never_both() {
+    let mut wrong = Vec::new();
+    let mut unread = 0;
+    for (golden, export) in export_goldens() {
+        for section in ["providers", "consumers"] {
+            for side in rows(&export, section) {
+                let right = match (side.get("level"), side.get("unread")) {
+                    (Some(_), None) => true,
+                    (None, Some(record)) => {
+                        unread += 1;
+                        (record["cause"].as_str())
+                            .is_some_and(|cause| causes_of(side).contains(&cause))
+                    }
+                    _ => false,
+                };
+                if !right {
+                    wrong.push(format!("{golden} {section}: {side}"));
+                }
+            }
+        }
+        for route in export["excluded"].as_array().into_iter().flatten() {
+            if route.get("level").is_none() {
+                wrong.push(format!("{golden} excluded: {route}"));
+            }
+        }
+    }
+
+    let first: Vec<&String> = wrong.iter().take(20).collect();
+    assert!(wrong.is_empty(), "{} rows, first {first:#?}", wrong.len());
+    assert!(unread > 0, "no golden holds an unread side");
+}
+
+#[test]
+fn the_cause_and_the_text_of_limit_agree_on_every_open_item() {
+    let mut limits = 0;
+    for (golden, export) in export_goldens() {
+        for item in export["open_items"].as_array().into_iter().flatten() {
+            let limit = item.get("limit");
+            if limit.is_none() && item["kind"] != "dynamic-url" {
+                continue;
+            }
+            let call = item["call"].as_str().unwrap();
+            let consumers: Vec<&Value> = (rows(&export, "consumers").iter())
+                .filter(|c| c["contract"].is_null() && c["site"] == call)
+                .collect();
+            assert_eq!(consumers.len(), 1, "{golden} {call}: {consumers:#?}");
+            let unread = &consumers[0]["unread"];
+            assert!(unread.is_object(), "{golden} {call}: {}", consumers[0]);
+            if let Some(limit) = limit {
+                assert_eq!(*limit, limit_text(unread), "{golden} {call}");
+                limits += 1;
+            }
+        }
+    }
+
+    assert!(limits > 0, "no golden holds an open item with a limit");
 }
