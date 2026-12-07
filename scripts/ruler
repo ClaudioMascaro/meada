@@ -218,9 +218,14 @@ def http_route(side):
     return tuple(contract.split("::", 2)[1:]) if contract.startswith("http::") else None
 
 
+def same_method(a, b):
+    """`ANY` on either side is any method: a provider's, or a route of a list that names none."""
+    return "ANY" in (a, b) or a == b
+
+
 def meets(provided, route):
     """Whether a provider's `(method, path)` serves a key's."""
-    return provided[0] in (route[0], "ANY") and same_path(provided[1], route[1])
+    return same_method(provided[0], route[0]) and same_path(provided[1], route[1])
 
 
 def routes_of(key, name):
@@ -256,7 +261,7 @@ def providers_of(key, exports, item):
             if not route or service_of(provider["site"], key) != item["name"]:
                 continue
             # `/{}` meets `/error` by position, so a route the key holds as written is of the system.
-            written = any(route[0] in (method, "ANY") and route[1] == path for method, path in routes)
+            written = any(same_method(route[0], method) and route[1] == path for method, path in routes)
             yield (provider, route, language(path_of(provider["site"])),
                    not written and any(meets(route, held) for held in apart))
 
@@ -1344,6 +1349,11 @@ def parameter(segment):
             or (segment[0] + segment[-1]) in ("[]", "<>"))
 
 
+def key_path(segments):
+    """The path of a template's segments as a key writes it."""
+    return "/" + "/".join("{}" if parameter(segment) else segment for segment in segments)
+
+
 def route_named(tags):
     """The route a serving span names, as a key writes it, or None."""
     if str(first_tag(tags, "http.response.status_code", "http.status_code", "status")) in ("404", "405"):
@@ -1371,8 +1381,7 @@ def route_named(tags):
         segments = segments_of(tags["uri"])
     else:
         return None
-    path = "/" + "/".join("{}" if parameter(segment) else segment for segment in segments)
-    return {"protocol": "http", "method": method, "path": path}
+    return {"protocol": "http", "method": method, "path": key_path(segments)} if method else None
 
 
 def requests_of(spans, services):
@@ -1417,6 +1426,144 @@ def calls_and_routes(spans, services):
             calls[json.dumps({"from": request["caller"], "to": request["service"], **named}, sort_keys=True)] += 1
     return ([{**json.loads(held), "seen": seen} for held, seen in sorted(calls.items())],
             {name: [json.loads(route) for route in sorted(held)] for name, held in sorted(routes.items())})
+
+
+def reflected(capture):
+    """The `(rpc_service, method)` pairs each service listed to a request for its gRPC list. A service
+    that gave no list is not there."""
+    # ponytail: a list names no class, so none of it is set apart: health and reflection are routes too.
+    path = capture / "grpc-reflection.txt"
+    lists, name = {}, None
+    for line in path.read_text().splitlines() if path.is_file() else []:
+        if line.startswith("== "):
+            name = line[3:].rsplit(":", 1)[0]
+        elif line.startswith("no list:"):  # what follows is the tool's own output
+            name = None
+        elif name and (listed := re.fullmatch(r"  ([\w.]+)\.(\w+)", line)):
+            lists.setdefault(name, set()).add(listed.groups())
+    return lists
+
+
+def declared_types(directory):
+    """`<package>.<Type>` for each type the Java files under `directory` declare."""
+    # ponytail: Java alone, the one language of a list that names classes. A declaration written in a
+    # comment counts, a nested type is named as one of the package, and a file with no package gives
+    # nothing. A handler a shared module outside the directory declares is set apart.
+    declared = set()
+    for path in directory.rglob("*.java"):
+        text = path.read_text(errors="replace")
+        package = re.search(r"(?m)^\s*package\s+([\w.]+)\s*;", text)
+        if package:
+            declared.update(f"{package[1]}.{name}"
+                            for name in re.findall(r"\b(?:class|interface|enum|record)\s+(\w+)", text))
+    return declared
+
+
+def mapped_routes(listed, declared):
+    """The `(method, path)` of a Java service's list of routes, apart: those of a handler's class the
+    service declares, and the others. A route that names no method is of `ANY`."""
+    own, others = set(), set()
+    for context in listed["contexts"].values():
+        for part in ("dispatcherServlets", "dispatcherHandlers"):  # a servlet service, a reactive one
+            for entry in (entry for held in context["mappings"].get(part, {}).values() for entry in held):
+                details = entry.get("details") or {}
+                handler, asked = details.get("handlerMethod"), details.get("requestMappingConditions")
+                # ponytail: a resource handler and a route registered as a function name no method of
+                # a class and no pattern, so neither list gets them.
+                if not handler or not asked:
+                    continue
+                parts = handler["className"].replace("$", ".").split(".")
+                held = own if any(".".join(parts[:end]) in declared for end in range(1, len(parts) + 1)) else others
+                held.update((method, key_path(segments_of(pattern)))
+                            for method in asked["methods"] or ["ANY"] for pattern in asked["patterns"])
+    return own, others
+
+
+def service_directory(name, build, run):
+    """The directory of a service under the checkout: the one the job gives, else the one its build
+    reads. None for a service that builds nothing, and for what is not below the checkout."""
+    root = os.path.realpath(run["root"])
+    held = run.get("directories", {}).get(name)
+    if held is not None:
+        held = os.path.join(root, held)
+    elif build:
+        held = build["context"]
+        if os.path.realpath(held) == root:
+            # ponytail: a Dockerfile at the root itself gives no directory.
+            held = os.path.dirname(os.path.join(held, build.get("dockerfile", "Dockerfile")))
+    else:
+        return None
+    below = os.path.relpath(os.path.realpath(held), root)
+    return None if below.split(os.sep)[0] in (".", "..") else Path(below).as_posix()
+
+
+def topics_of(spans, services):
+    """Each topic a producing or a consuming span of the `services` names, with the number of such
+    spans seen."""
+    # ponytail: the attribute of the public convention alone. No span of a broker has been captured.
+    named = [(span["tags"]["messaging.destination.name"], span["does"], span["service"]) for span in spans
+             if span["does"] in ("produces", "consumes") and span["service"] in services
+             and "messaging.destination.name" in span["tags"]]
+    return [{"topic": topic,
+             "producers": sorted({service for of, does, service in named if of == topic and does == "produces"}),
+             "consumers": sorted({service for of, does, service in named if of == topic and does == "consumes"}),
+             "seen": sum(of == topic for of, _, _ in named)}
+            for topic in sorted({of for of, _, _ in named})]
+
+
+def system_key(system, capture, pin):
+    """The key of a system from a capture of its run. It parses JSON and text, reads the checkout's
+    source for the classes it declares, and runs nothing."""
+    run = json.loads((capture / "ruler.json").read_bytes())
+    for name, pinned in (("system", system), ("commit", pin["commit"])):
+        if run[name] != pinned:
+            raise RuntimeError(f"the capture's {name} is {run[name]}, and the pin's is {pinned}")
+    compose = json.loads((capture / "compose-config.json").read_bytes())["services"]
+    spans = capture_spans(capture)
+    calls, traced = calls_and_routes(spans, set(compose))
+    lists = reflected(capture)
+    services = []
+    for name in sorted(compose):
+        directory = service_directory(name, compose[name].get("build"), run)
+        source, items, apart = "trace", traced.get(name, []), []
+        mappings = capture / f"{name}-actuator-mappings.json"
+        if mappings.is_file():
+            declared = declared_types(Path(run["root"]) / directory) if directory else set()
+            if not declared:  # every route of the service would be set apart
+                raise RuntimeError(f"{name} has a list of routes and no Java type is declared in its directory")
+            own, others = mapped_routes(json.loads(mappings.read_bytes()), declared)
+            source = "list"
+            items = [{"protocol": "http", "method": method, "path": path} for method, path in sorted(own)]
+            apart = [{"method": method, "path": path} for method, path in sorted(others)]
+        elif name in lists:
+            source = "list"
+            items = [{"protocol": "grpc", "rpc_service": of, "method": method} for of, method in sorted(lists[name])]
+        services.append({"name": name, "directory": directory, "routes": {"from": source, "items": items},
+                         "not_of_the_system": apart})
+    # ponytail: a serving span whose parent the capture lacks has a caller nobody can name, and is not
+    # listed as one with no caller.
+    alone = Counter(json.dumps({"service": request["service"], **request["route"]}, sort_keys=True)
+                    for request in requests_of(spans, set(compose))
+                    if request["route"] and request["root"]["parent"] is None and request["service"] != run["entry"])
+    return {"system": system, "url": pin["url"], "commit": pin["commit"], "recorded": run["commit"],
+            "run": run["run"], "entry": run["entry"], "services": services, "calls": calls,
+            "served_with_no_caller": [{**json.loads(held), "seen": seen} for held, seen in sorted(alone.items())],
+            "topics": topics_of(spans, set(compose))}
+
+
+def record_p2(system, capture, root):
+    """Writes the key of a system over its pin, from a capture of its run. Returns 1 when it cannot,
+    which leaves the key as it was."""
+    path = root / "p2" / system / "key.json"
+    try:
+        key = system_key(system, capture, json.loads(path.read_bytes()))
+    except Exception as error:
+        print(f"p2/{system}: not recorded: {error}", file=sys.stderr)
+        return 1
+    path.write_text(json.dumps(key, indent=2, sort_keys=True) + "\n")
+    print(f"recorded p2/{system}: {len(key['calls'])} calls, "
+          f"{sum(len(item['routes']['items']) for item in key['services'])} routes, {len(key['topics'])} topics")
+    return 0
 
 
 def run_selftest():
@@ -2947,6 +3094,8 @@ def rule_six_ways():
         ({"method": "GET", "uri": "/owners/*/pets/{petId}/visits", "status": "200"},
          http_item("GET", "/owners/{}/pets/{}/visits")),
         ({"method": "GET", "uri": "UNKNOWN", "status": "200"}, None),
+        # A template with no method names no route: a key orders its routes by method.
+        ({"http.route": "/status"}, None),
     ]
     for tags, route in given:
         assert route_named(tags) == route, (tags, route_named(tags))
@@ -3084,11 +3233,15 @@ def rule_no_caller():
 
 REFLECTION = """== catalog:3550
 shop.CatalogService
+  shop.CatalogService.UpdateProduct
   shop.CatalogService.ListProducts
   shop.CatalogService.GetProduct
+  shop.CatalogService.SearchProducts
+  shop.CatalogService.AddProduct
+  shop.CatalogService.DeleteProduct
 == cart:7070
 no list: Unable to find image 'tool:1' locally
-  1.0: Pulling.from.noise
+  pulled.from.noise
 Failed to list services: server does not support the reflection API
 == datastore:6379
 datastore.Service
@@ -3130,8 +3283,8 @@ def rule_own_list():
             for item in key["services"]}
     assert held == {
         "cart": ("trace", [http_item("POST", "/cart")], []),
-        "catalog": ("list", [grpc_item("shop.CatalogService", "GetProduct"),
-                             grpc_item("shop.CatalogService", "ListProducts")], []),
+        "catalog": ("list", [grpc_item("shop.CatalogService", name) for name in (
+            "AddProduct", "DeleteProduct", "GetProduct", "ListProducts", "SearchProducts", "UpdateProduct")], []),
         "customers": ("list", [http_item("GET", "/petTypes"), http_item("GET", "/vets"),
                                http_item("GET", "/vets/{}"), http_item("PUT", "/owners/{}/pets/{}")],
                       [{"method": "ANY", "path": "/error"}, {"method": "GET", "path": "/actuator/health/{}"},
@@ -3246,12 +3399,17 @@ def main(argv=None, root=RULER):
     record = commands.add_parser("record", help="write answer keys").add_subparsers(dest="piece", required=True)
     cases = record.add_parser("p1", help="run the cases, write their keys")
     cases.add_argument("cases", nargs="*", help="the cases to record (default: each whose key is stale)")
+    captured = record.add_parser("p2", help="turn a capture of a run into a key")
+    captured.add_argument("--system", required=True, help="the system under tests/ruler/p2/")
+    captured.add_argument("--capture", required=True, type=Path, help="the directory the recording job wrote")
     arguments = parser.parse_args(argv)
     if arguments.selftest:
         return run_selftest()
     if arguments.command is None:
         parser.error("give a command or --selftest")
     if arguments.command == "record":
+        if arguments.piece == "p2":
+            return record_p2(arguments.system, arguments.capture, root)
         return record_p1(arguments.cases, root)
     asked = arguments.only.split(",")
     if set(asked) - set(PIECES):
