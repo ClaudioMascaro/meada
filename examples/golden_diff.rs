@@ -7,6 +7,7 @@ const KEYED: &[&str] = &[
     "symbols",
     "calls",
     "providers",
+    "excluded",
     "consumers",
     "packages",
     "links",
@@ -50,7 +51,7 @@ fn key(section: &str, v: &Value) -> String {
         "provisions" => &["side", "provisioner", "root", "contract", "at"],
         "uses" => &["contract", "site", "at"],
         "subscriptions" => &["source", "target", "node", "root"],
-        "providers" | "consumers" => &["contract", "site"],
+        "providers" | "excluded" | "consumers" => &["contract", "site"],
         _ => return v.to_string(),
     };
     parts
@@ -268,6 +269,15 @@ mod tests {
                 "    + app | infra::queue | . | channel::sqs::orders | one.yaml#queue\n",
                 "    + app | infra::queue | . | channel::sqs::orders | two.yaml#queue\n",
             )
+        );
+    }
+
+    #[test]
+    fn a_route_taken_out_shows_by_its_contract_and_site() {
+        let head = json!({"excluded": [{"contract": "http::GET::/health", "site": "app"}]});
+        assert_eq!(
+            diff_docs(&json!({}), &head),
+            "  excluded: +1 -0 ~0\n    + http::GET::/health | app\n"
         );
     }
 
