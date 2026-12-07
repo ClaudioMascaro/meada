@@ -744,9 +744,9 @@ def count_cost(report, captured, keys, baseline):
             indexes[entry["piece"], cost["workspace"]] = cost
     for (piece, workspace), cost in indexes.items():
         report["rows"].append(row("M18", piece, workspace, None, None, "index bytes", cost["index_bytes"], None))
-        spent = report["cost"].setdefault(piece, {"index_seconds": {}, "rss_kb": {}})
-        for part, by_workspace in spent.items():
-            by_workspace[workspace] = cost[part]
+        spent = report["cost"].setdefault(piece, {})  # another measure may add its own part
+        for part in ("index_seconds", "rss_kb"):
+            spent.setdefault(part, {})[workspace] = cost[part]
 
 
 def read_baseline(root):
@@ -1912,7 +1912,7 @@ def cost_apart():
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         root, reports = case_root(tmp), []
-        for number, spent in enumerate(((0, 0), (0.3, 60_000_000))):
+        for number, spent in enumerate(((0, 0), (1, 60_000_000))):
             out = tmp / f"out{number}"
             quietly(run_report, stand_in(tmp, *spent), out, ["p1"], root)
             reports.append(written(out))
