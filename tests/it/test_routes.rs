@@ -98,12 +98,7 @@ fn test_code_is_still_indexed() {
 #[test]
 fn test_routes_keeps_them_as_providers() {
     let (web, api) = pair("test_routes_kept");
-    fs::write(api.join("meada.toml"), "test_routes = true\n").unwrap();
-    fs::write(
-        web.join("meada.toml"),
-        "test_routes = true\n\n[[peer]]\nrepo = \"example.com/test-routes/api\"\n",
-    )
-    .unwrap();
+    keep_test_routes(&web, &api);
 
     let (web_export, api_export) = (export(&web), export(&api));
 
@@ -121,4 +116,80 @@ fn test_routes_keeps_them_as_providers() {
             "example.com/test-routes/api::main_test.go::TestMain.GET /test",
         ]
     );
+}
+
+fn keep_test_routes(web: &Path, api: &Path) {
+    fs::write(api.join("meada.toml"), "test_routes = true\n").unwrap();
+    fs::write(
+        web.join("meada.toml"),
+        "test_routes = true\n\n[[peer]]\nrepo = \"example.com/test-routes/api\"\n",
+    )
+    .unwrap();
+}
+
+#[test]
+fn routes_taken_out_are_listed_with_their_contradiction_and_pattern() {
+    let (web, api) = pair("test_routes_excluded");
+    let (kept_web, kept_api) = pair("test_routes_excluded_kept");
+    keep_test_routes(&kept_web, &kept_api);
+
+    let (go, named) = (("go-test-file", "_test.go"), ("test-file-name", ".test."));
+    let cases = [
+        (
+            export(&web),
+            export(&kept_web),
+            vec![
+                ("web::client/client_test.go::stubUpstream.GET /orders", go),
+                ("web::src/orders.test.ts::buildApp.GET /orders", named),
+            ],
+        ),
+        (
+            export(&api),
+            export(&kept_api),
+            vec![("api::main_test.go::TestMain.GET /test", go)],
+        ),
+    ];
+    for (taken_out, kept, expected) in cases {
+        assert!(kept.get("excluded").is_none(), "{kept}");
+        let entries = taken_out["excluded"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        assert_eq!(entries.len(), expected.len(), "{taken_out}");
+        for (mut entry, (site, (contradiction, pattern))) in entries.into_iter().zip(expected) {
+            let fields = entry.as_object_mut().unwrap();
+            assert_eq!(fields.remove("contradiction").unwrap(), contradiction);
+            assert_eq!(fields.remove("pattern").unwrap(), pattern);
+            assert_eq!(entry["site"], format!("example.com/test-routes/{site}"));
+            let row = (kept["providers"].as_array().unwrap().iter())
+                .find(|p| p["site"] == entry["site"] && p["contract"] == entry["contract"]);
+            assert_eq!(Some(&entry), row);
+        }
+    }
+}
+
+#[test]
+fn a_consumer_in_a_test_file_is_marked_and_no_other_is() {
+    let (web, _) = pair("test_routes_marked");
+
+    let web_export = export(&web);
+
+    let consumers = web_export["consumers"].as_array().unwrap();
+    let in_file = |file: &str| -> Vec<&Value> {
+        let prefix = format!("example.com/test-routes/web::{file}::");
+        let found: Vec<&Value> = (consumers.iter())
+            .filter(|c| c["site"].as_str().unwrap().starts_with(&prefix))
+            .collect();
+        assert!(!found.is_empty(), "{file}: {consumers:#?}");
+        found
+    };
+    for consumer in in_file("client/client_test.go") {
+        assert!(consumer["contract"].is_null(), "{consumers:#?}");
+        assert_eq!(consumer["test"], true, "{consumers:#?}");
+    }
+    for file in ["client/client.go", "src/orders.ts"] {
+        for consumer in in_file(file) {
+            assert!(consumer.get("test").is_none(), "{consumers:#?}");
+        }
+    }
 }
