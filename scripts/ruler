@@ -144,7 +144,7 @@ def repository_key_problems(root):
 
 
 ROW_KEY = ("measure", "piece", "entry", "kind", "language", "count")
-LISTED = ("calls of a case", "served with no caller", "links the key lacks", "channel links")
+LISTED = ("calls of a case", "served with no caller", "links the key lacks", "channel links", "no longer reported")
 # One function a measure, called as `(report, captured, keys, baseline)`, which adds to the report.
 MEASURES = []
 
@@ -271,13 +271,47 @@ def add_rows(report, measure, entry, counted):
     report["rows"] += [row(measure, entry["piece"], entry["entry"], *name, n, of) for name, (n, of) in totals.items()]
 
 
-def identity_of(measure, entry, export, side, under):
+def starts_of(exports):
+    """The start of the span of each call and symbol, by its id."""
+    return {item["id"]: item["span"]["start"] for export in exports for item in export["symbols"] + export["calls"]}
+
+
+def identity_of(measure, entry, starts, kind, site, contract, under):
     """One item named in the report: its place in the source, and its site for a person to read."""
-    spans = export["symbols"] + export["calls"]
-    return {"measure": measure, "piece": entry["piece"], "entry": entry["entry"], "kind": kind_of(side),
-            "path": path_of(side["site"]),
-            "start": next((item["span"]["start"] for item in spans if item["id"] == side["site"]), None),
-            "site": side["site"], "contract": side["contract"], "under": under}
+    return {"measure": measure, "piece": entry["piece"], "entry": entry["entry"], "kind": kind,
+            "path": path_of(site), "start": starts.get(site), "site": site, "contract": contract, "under": under}
+
+
+def place(identity):
+    """What makes an item the same one across commits: where its call or its symbol starts, and its
+    site and contract where it has no span. A site's text is left out of the first: a pack that reads
+    one more call renumbers the calls after it."""
+    # ponytail: two items at one place are one, such as two reads in one function whose site is a
+    # symbol, or a file of one path in two repositories of a case. One of them can go unlisted.
+    # ponytail: an item with no span that gets a name changes its contract, so it is listed as gone.
+    where = ("site", "contract") if identity["start"] is None else ("path", "start")
+    return tuple(identity[name] for name in ("measure", "piece", "entry", "kind", *where))
+
+
+def add_split(report, measure, entry, counted, baseline):
+    """`add_rows` over `(kind, language, count, hit, identity)`. With a baseline, each row whose items
+    have an identity also gets `new`: the same count over those the baseline does not hold."""
+    before = len(report["rows"])
+    add_rows(report, measure, entry, [item[:4] for item in counted])
+    if baseline is None:
+        return
+    seen = {place(identity) for identity in baseline["identities"]}
+    fresh = {"rows": []}
+    add_rows(fresh, measure, entry, [item[:4] for item in counted if item[4] and place(item[4]) not in seen])
+    new = {row_key(item): {"n": item["n"], "of": item["of"]} for item in fresh["rows"]}
+    named = {item[:3] for item in counted if item[4]}
+    for item in report["rows"][before:]:
+        if (item["kind"], item["language"], item["count"]) in named:
+            item["new"] = new.get(row_key(item), {"n": 0, "of": None if item["of"] is None else 0})
+
+
+def row_key(item):
+    return tuple(item[name] for name in ROW_KEY)
 
 
 def counted_by_compare(function):
@@ -332,7 +366,8 @@ def count_taken_out(report, captured, keys, baseline):
                 counted.append(("http", language(path_of(taken["site"])),
                                 f"taken out and served: {taken['contradiction']}", served))
                 if served:
-                    report["identities"].append(identity_of("M11", entry, export, taken, taken["contradiction"]))
+                    report["identities"].append(identity_of("M11", entry, starts_of([export]), "http", taken["site"],
+                                                            taken["contract"], taken["contradiction"]))
         add_rows(report, "M11", entry, counted)
 
 
@@ -356,8 +391,9 @@ def held_route(consumer):
 
 
 def takes(consumers, calls):
-    """Which call each consumer takes: index of the call to `(site, named)`. One consumer takes one
-    call and one call is taken once, so a second site of a route adds nothing. Every consumer that
+    """Which call each consumer takes: index of the call to `(number, named)`. One consumer takes one
+    call and one call is taken once, so a second site of a route adds nothing. A consumer is told by
+    its number in `consumers`, since two can share a site. Every consumer that
     names a free call takes it first, then each other one takes the first free call it finds."""
     taken, used = {}, set()
     for naming in (True, False):
@@ -368,10 +404,22 @@ def takes(consumers, calls):
                 if index in taken or held["from"] != caller or method not in (None, held["method"], "ANY"):
                     continue
                 if (same_path if naming else ends)(held["path"], path):
-                    taken[index] = (site, naming)
+                    taken[index] = (number, naming)
                     used.add(number)
                     break
     return taken
+
+
+def matched(key, exports):
+    """The HTTP calls of a key in their order, and which consumer takes each: index of the call to
+    `(consumer, named)`."""
+    calls = sorted((held for held in key["calls"] if held["protocol"] == "http"),
+                   key=lambda held: (held["path"].count("/"), held["path"], held["method"], held["from"],
+                                     str(held.get("base"))))
+    found = sorted((item for export in exports for item in export["consumers"] if held_route(item)),
+                   key=lambda item: (item["site"], str(held_route(item))))
+    taken = takes([(item["site"], service_of(item["site"], key), held_route(item)) for item in found], calls)
+    return calls, {index: (found[number], named) for index, (number, named) in taken.items()}
 
 
 @counted_by_compare
@@ -382,22 +430,17 @@ def count_calls(report, captured, keys, baseline):
             continue
         exports = entry["exports"].values()
         languages = service_languages(key, exports)
-        calls = sorted((held for held in key["calls"] if held["protocol"] == "http"),
-                       key=lambda held: (held["path"].count("/"), held["path"], held["method"], held["from"],
-                                         str(held["base"])))
-        consumers = sorted(((item["site"], service_of(item["site"], key), held_route(item))
-                            for export in exports for item in export["consumers"] if held_route(item)),
-                           key=lambda held: (held[0], str(held[2])))
-        taken = takes(consumers, calls)
+        calls, taken = matched(key, exports)
         counted = []
         for index, held in enumerate(calls):
-            site, named = taken.get(index, (None, False))
+            consumer, named = taken.get(index, (None, False))
             in_language = languages.get(held["from"], "other")
             counted += [("http", in_language, "calls found", index in taken),
                         ("http", in_language, "calls named", named)]
             report["listed"]["calls of a case"].append({
                 "piece": entry["piece"], "entry": entry["entry"], "from": held["from"], "base": held["base"],
-                "method": held["method"], "path": held["path"], "site": site, "found": index in taken, "named": named})
+                "method": held["method"], "path": held["path"], "site": consumer and consumer["site"],
+                "found": index in taken, "named": named})
         add_rows(report, "M2", entry, counted)
 
 
@@ -525,10 +568,15 @@ def judged(entry, key):
 def count_pairs(report, captured, keys, baseline):
     """M12, each judged item as right or wrong under each pair of origin and variant of its marks."""
     for entry, key in keyed(captured, keys):
-        add_rows(report, "M12", entry, [
-            ("http", language(path_of(site)), f"{what} right under {origin}/{variant}", right)
-            for what, record, site, right in judged(entry, key)
-            for origin, variant in {(mark["origin"], mark["variant"]) for mark in record["marks"]}])
+        starts = starts_of(entry["exports"].values())
+        counted = []
+        for what, record, site, right in judged(entry, key):
+            for origin, variant in {(mark["origin"], mark["variant"]) for mark in record["marks"]}:
+                count = f"{what} right under {origin}/{variant}"
+                name = identity_of("M12", entry, starts, "http", site, record["contract"], count)
+                report["identities"].append(name)
+                counted.append(("http", language(path_of(site)), count, right, name))
+        add_split(report, "M12", entry, counted, baseline)
 
 
 @counted_by_compare
@@ -587,6 +635,128 @@ def count_no_table(report, captured, keys, baseline):
         add_rows(report, "M16", entry, counted)
 
 
+def linking(exports):
+    """Whether a consumer has a link: one of its site and its contract, and of its site alone for a
+    consumer with no contract, which a person's decision links."""
+    # ponytail: a link does not say which consumer of a site it is, so one with no contract takes any.
+    links = {(record["consumer"], record["contract"]) for export in exports for record in export["links"]}
+    sites = {site for site, _ in links}
+    return lambda side: (side["site"], side["contract"]) in links if side["contract"] else side["site"] in sites
+
+
+def open_kind(export, item):
+    """The kind of an open item: its first candidate is `<repository>::<contract>`."""
+    if item["candidates"]:
+        return item["candidates"][0].split("::")[1]
+    return next((kind_of(side) for side in export["consumers"] if side["site"] == item["call"]), "other")
+
+
+def still_open(exports):
+    """Each name that is not linked: `(kind, site, contract, under, real doubt, of a test)`. A side
+    with an unread name, a consumer with a name and no link, and a link with several candidates."""
+    # ponytail: every such consumer is an orphan, also an HTTP call whose base was read to no name.
+    linked = linking(exports)
+    for export in exports:
+        for role in ("providers", "consumers"):
+            for side in export[role]:
+                if role == "consumers" and linked(side):
+                    continue
+                unread = side.get("unread")
+                if unread:
+                    under = " / ".join(unread[name] for name in ("cause", "count", "unmatched") if unread.get(name))
+                elif role == "consumers":
+                    under = "orphan"
+                else:
+                    continue
+                yield (kind_of(side), side["site"], side["contract"], under,
+                       bool(unread) and unread.get("count") == "several", side.get("test", False))
+        tests = {}
+        for side in export["consumers"]:
+            tests[side["site"]] = tests.get(side["site"], True) and side.get("test", False)
+        for item in export.get("open_items", []):
+            # `dynamic-url` is the item of a call with no contract, counted as a side above.
+            if item["kind"] != "dynamic-url":
+                yield (open_kind(export, item), item["call"], None, item["kind"], True,
+                       tests.get(item["call"], False))
+
+
+@counted_by_compare
+def count_unlinked(report, captured, keys, baseline):
+    """M8, what is not linked, as real doubt and everything else, and the calls of a key that are not
+    linked, by cause."""
+    for entry in captured:
+        exports = list(entry["exports"].values())
+        starts = starts_of(exports)
+        counted = []
+        for kind, site, contract, under, doubt, of_test in still_open(exports):
+            in_language = language(path_of(site))
+            if of_test:
+                counted.append((kind, in_language, "not linked, of a test", None, None))
+                continue
+            name = identity_of("M8", entry, starts, kind, site, contract, under)
+            report["identities"].append(name)
+            counted += [(kind, in_language, count, None, name)
+                        for count in ("real doubt" if doubt else "still not linked", under)]
+        add_split(report, "M8", entry, counted, baseline)
+        key = keys.get((entry["piece"], entry["entry"]))
+        if not key:
+            continue
+        languages, linked = service_languages(key, exports), linking(exports)
+        calls, taken = matched(key, exports)
+        # ponytail: a call is judged by the one consumer that takes it, so a second call site of its
+        # route that is linked does not count. A consumer in a test file, or whose path was not read
+        # whole, takes no call: its call is under `no consumer`. So is the second of two calls a
+        # system's key holds with one caller, method and path and two targets.
+        causes = []
+        for index, held in enumerate(calls):
+            consumer = taken.get(index, (None,))[0]
+            why = "no consumer" if consumer is None else None if linked(consumer) else (
+                consumer["unread"]["cause"] if consumer.get("unread") else "named, no link")
+            causes.append((languages.get(held["from"], "other"), why))
+        add_rows(report, "M8", entry, [("http", in_language, f"key calls not linked: {name}", why == name)
+                                       for name in {why for _, why in causes if why}
+                                       for in_language, why in causes])
+
+
+@counted_by_compare
+def count_mcp_affected(report, captured, keys, baseline):
+    """M10: `trace` over MCP gives no tiers, so its affected set cannot be compared."""
+    report["rows"].append(row("M10", None, None, None, None, "not comparable", None, None))
+
+
+def read_baseline(root):
+    """The stored report to compare with, or None where `root` holds none."""
+    path = root / "baseline.json"
+    return json.loads(path.read_bytes()) if path.is_file() else None
+
+
+def beside_baseline(report, captured, refused, baseline):
+    """Each count beside its value in the baseline, one the run no longer counts as zero, and the
+    names of the baseline that the run does not report. Only of what ran: not a refused entry, and
+    not a piece left out."""
+    def ran(item):
+        return item["piece"] in report["pieces"] and (item["piece"], item["entry"]) not in refused
+
+    then = {row_key(item): {"n": item["n"], "of": item["of"]} for item in baseline["rows"]}
+    now = {row_key(item) for item in report["rows"]}
+    report["rows"] += [row(*row_key(item), 0, None if item["of"] is None else 0)
+                       for item in baseline["rows"] if row_key(item) not in now and ran(item)]
+    for item in report["rows"]:
+        item["baseline"] = then.get(row_key(item))
+    # Reported is in the export at all: a name that got linked is still there.
+    reported = set()
+    for entry in captured:
+        exports = list(entry["exports"].values())
+        starts = starts_of(exports)
+        names = [(kind_of(side), side["site"], side["contract"])
+                 for export in exports for side in export["providers"] + export["consumers"]]
+        names += [(open_kind(export, item), item["call"], None)
+                  for export in exports for item in export.get("open_items", [])]
+        reported |= {place(identity_of("M8", entry, starts, *name, None)) for name in names}
+    report["listed"]["no longer reported"] = [item for item in baseline["identities"]
+                                              if item["measure"] == "M8" and ran(item) and place(item) not in reported]
+
+
 def compare(captured, keys, baseline):
     """The report, from exports and keys already read: no file and no process."""
     refused = {name: key["refused"] for name, key in keys.items() if "refused" in key}
@@ -606,6 +776,8 @@ def compare(captured, keys, baseline):
     keys = {name: key for name, key in keys.items() if name not in refused}
     for measure in MEASURES:
         measure(report, captured, keys, baseline)
+    if baseline is not None:
+        beside_baseline(report, captured, refused, baseline)
     return report
 
 
@@ -617,16 +789,29 @@ def row_order(item):
     return [(item[name] is not None, item[name] or "") for name in ROW_KEY]  # null before any word
 
 
+def numbers_of(count):
+    return f"{count['n']}" + ("" if count["of"] is None else f" of {count['of']}")
+
+
 def report_text(report):
     lines = [f"meada: {report['meada']}"]
     lines += [f"{piece}: {state}" for piece, state in sorted(report["pieces"].items())]
     lines += [f"refused {item['piece']} {item['entry']}: {item['why']}" for item in report["refused"]]
     for item in report["rows"]:
         name = " ".join("-" if item[part] is None else item[part] for part in ROW_KEY)
-        of = "" if item["of"] is None else f" of {item['of']}"
-        lines.append(f"{name}: {item['n']}{of}")
+        if item["n"] is None:
+            lines.append(name)
+            continue
+        beside = []
+        if "baseline" in item:
+            beside.append(f"baseline {'-' if item['baseline'] is None else numbers_of(item['baseline'])}")
+        if "new" in item:
+            beside.append(f"new {numbers_of(item['new'])}")
+        lines.append(f"{name}: {numbers_of(item)}" + (f" ({', '.join(beside)})" if beside else ""))
     lines += [f"taken out and served {item['piece']} {item['entry']}: {item['contract']} at {item['site']}"
               f" ({item['under']})" for item in report["identities"] if item["measure"] == "M11"]
+    lines += [f"no longer reported {item['piece']} {item['entry']}: {item['site']} ({item['under']})"
+              for item in report["listed"].get("no longer reported", [])]
     return "".join(line + "\n" for line in lines)
 
 
@@ -1273,7 +1458,7 @@ def split(report, measure, count):
     held = [item for item in report["rows"] if item["measure"] == measure and item["count"] == count]
     assert len(held) == 1, (count, held)
     pair = lambda value: value if value is None else (value["n"], value["of"])
-    return (held[0]["n"], held[0]["of"]), pair(held[0]["new"]), pair(held[0]["baseline"])
+    return (held[0]["n"], held[0]["of"]), pair(held[0].get("new")), pair(held[0]["baseline"])
 
 
 @selftest("real doubt is a call with several candidates")
@@ -1384,7 +1569,7 @@ def count_beside_baseline():
     text = report_text(report)
     assert "M8 p4 shop http go orphan: 2 (baseline 2, new 1)\n" in text, text
     assert "M8 p4 shop http go other-part / one: 1 (baseline -, new 1)\n" in text, text
-    assert "M10 - - - - not comparable (baseline -)\n" not in text, text
+    assert "M10 - - - - not comparable\n" in text, text
     key = shop(call("gw", "a", "GET", "/r"))
     before = reported("p2", key, system(to("a", "/r")))
     report = reported("p2", key, system(to("a", "/r"), to("b", "/r", site="g")), baseline=as_baseline(before))
