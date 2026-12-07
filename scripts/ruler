@@ -53,7 +53,8 @@ def selftest(name):
 
 # The fields each form of key holds. A name in braces opens the fields under it. A field is lacking
 # when its name is not there: a null is a value.
-# ponytail: `method` and `path` are asked of an HTTP route or call alone, no other protocol has a fixed form yet.
+# ponytail: `method` and `path` are asked of an HTTP route or call alone. A gRPC one holds `rpc_service`
+# and `method`, which nothing checks.
 ROUTE = ["method", "path"]
 P2_KEY = {
     "system": None, "url": None, "commit": None, "recorded": None, "run": None, "entry": None,
@@ -426,7 +427,7 @@ def takes(consumers, calls):
 def matched(key, exports):
     """The HTTP calls of a key in their order, and which consumer takes each: index of the call to
     `(consumer, named)`."""
-    calls = sorted((held for held in key["calls"] if held["protocol"] == "http"),
+    calls = sorted((held for held in key["calls"] if held["protocol"] == "http" and held["path"] is not None),
                    key=lambda held: (held["path"].count("/"), held["path"], held["method"], held["from"],
                                      str(held.get("base"))))
     found = sorted((item for export in exports for item in export["consumers"] if held_route(item)),
@@ -460,7 +461,7 @@ def count_calls(report, captured, keys, baseline):
 def key_links(key):
     """The HTTP links of a key: `(from, to, method, path)`, each once."""
     return {(held["from"], held["to"], held["method"], held["path"]) for held in key["calls"]
-            if held["protocol"] == "http"}
+            if held["protocol"] == "http" and held["path"] is not None}
 
 
 def given(links, caller, route):
@@ -609,8 +610,7 @@ def table_read(provider):
 
 def grpc_routes(key, item):
     """The gRPC routes of a service, listed or served with no caller, each once."""
-    # ponytail: no form of a gRPC route is fixed, so two are one when every field but the owner and
-    # the number seen is equal.
+    # Two are one when every field but the owner and the number seen is equal.
     alone = [route for route in key.get("served_with_no_caller", []) if route["service"] == item["name"]]
     return {json.dumps({name: value for name, value in route.items() if name not in ("service", "seen")},
                        sort_keys=True)
@@ -743,8 +743,8 @@ def route_of(held):
     """The route a call of a key shows as called: `(service, protocol, name)`."""
     if held["protocol"] == "http":
         return held["to"], "http", f"{held['method']} {held['path']}"
-    # ponytail: no form of a gRPC route is fixed, so two calls are of one route when every field but
-    # the caller and the number seen is equal.
+    # Of another protocol, two calls are of one route when every field but the caller and the number
+    # seen is equal.
     rest = {name: value for name, value in held.items() if name not in ("from", "to", "protocol", "seen")}
     return held["to"], held["protocol"], json.dumps(rest, sort_keys=True)
 
@@ -820,7 +820,9 @@ def ask_affected(bin, repo, logs, key, export):
     shows as called, and one of a lockfile, each with the answer of `trace --affected`."""
     started = time.monotonic()
     routes = []
-    for route, held in sorted({route_of(item): item for item in key["calls"]}.items()):
+    # A call with a null path names no route: there is no handler of it to edit.
+    asked_of = {route_of(item): item for item in key["calls"] if item.get("path", "") is not None}
+    for route, held in sorted(asked_of.items()):
         served, span = handler_of(key, export, held)
         asked = ask(bin, repo, logs, span["path"], lambda before: with_comment(before, span)) if span else None
         routes.append({"route": route, "asked": asked, "no span": served and not span})
@@ -1282,6 +1284,136 @@ def record_p1(names, root, wait=60):
         print(f"recorded p1/{name}: {len(key['calls'])} call{'s' * (len(key['calls']) != 1)}, "
               f"{routes} route{'s' * (routes != 1)}")
     return failed
+
+
+# What a span does, by the number of its kind in the demo's capture and its word in the Java system's.
+DOES = {2: "serves", 3: "calls", 4: "produces", 5: "consumes",
+        "SERVER": "serves", "CLIENT": "calls", "PRODUCER": "produces", "CONSUMER": "consumes"}
+
+
+def otlp_value(value):
+    """The value of an attribute in OTLP JSON, which writes a whole number as text."""
+    kind, held = next(iter(value.items()), (None, None))
+    if kind == "arrayValue":
+        return [otlp_value(item) for item in held.get("values", [])]
+    return int(held) if kind == "intValue" else held
+
+
+def otlp_tags(attributes):
+    return {item["key"]: otlp_value(item["value"]) for item in attributes}
+
+
+def one_span(service, trace, id_, parent, kind, tags):
+    return {"service": service, "trace": trace, "id": id_, "parent": parent or None, "does": DOES.get(kind),
+            "tags": tags}
+
+
+def capture_spans(capture):
+    """The spans of a capture of a system in one form, from whichever of the two files it holds."""
+    zipkin = capture / "zipkin-traces.json"
+    if zipkin.is_file():
+        return [one_span(span.get("localEndpoint", {}).get("serviceName"), span["traceId"], span["id"],
+                         span.get("parentId"), span.get("kind"), span.get("tags", {}))
+                for trace in json.loads(zipkin.read_bytes()) for span in trace]
+    spans = []
+    with gzip.open(capture / "traces.jsonl.gz", "rt", encoding="utf-8") as lines:
+        for line in lines:
+            for resource in json.loads(line)["resourceSpans"]:
+                service = otlp_tags(resource["resource"]["attributes"]).get("service.name")
+                spans += [one_span(service, span["traceId"], span["spanId"], span.get("parentSpanId"),
+                                   span.get("kind"), otlp_tags(span.get("attributes", [])))
+                          for scope in resource["scopeSpans"] for span in scope["spans"]]
+    return spans
+
+
+def first_tag(tags, *names):
+    return next((tags[name] for name in names if name in tags), None)
+
+
+def method_of(tags):
+    return first_tag(tags, "http.request.method", "http.method", "method")
+
+
+def segments_of(path):
+    return [segment for segment in path.split("?")[0].split("/") if segment]
+
+
+def parameter(segment):
+    """Whether a segment of a template is a parameter, in any framework's form."""
+    return (segment[0] in ":*" or ("{" in segment and "}" in segment)
+            or (segment[0] + segment[-1]) in ("[]", "<>"))
+
+
+def route_named(tags):
+    """The route a serving span names, as a key writes it, or None."""
+    if str(first_tag(tags, "http.response.status_code", "http.status_code", "status")) in ("404", "405"):
+        return None
+    if first_tag(tags, "rpc.system", "rpc.system.name") and "rpc.method" in tags:
+        # ponytail: every RPC system is written as gRPC, such as `connect_rpc`.
+        service, method = ((tags["rpc.service"], tags["rpc.method"]) if "rpc.service" in tags
+                           else tags["rpc.method"].rpartition("/")[::2])
+        return {"protocol": "grpc", "rpc_service": service, "method": method} if service else None
+    method, template = method_of(tags), tags.get("http.route")
+    if template:
+        # ponytail: a POST to an HTTP path of this shape is read as gRPC too.
+        called = method == "POST" and re.fullmatch(r"/(\w+(?:\.\w+)+)/(\w+)", template)
+        if called:
+            return {"protocol": "grpc", "rpc_service": called[1], "method": called[2]}
+        segments, received = segments_of(template), first_tag(tags, "url.path", "http.target")
+        # A template can name a file and not a path, as `/api/products/index` for `/api/products`.
+        if received is not None:
+            segments = segments[:len(segments_of(received))]
+        elif segments[-1:] == ["index"]:
+            segments.pop()
+    elif tags.get("uri", "UNKNOWN") != "UNKNOWN":
+        segments = segments_of(tags["uri"])
+    else:
+        return None
+    path = "/" + "/".join("{}" if parameter(segment) else segment for segment in segments)
+    return {"protocol": "http", "method": method, "path": path}
+
+
+def requests_of(spans, services):
+    """The requests the `services` served. Serving spans of one service, one inside the other, are
+    one request: it has the route the outermost of them that names one gives, and its `caller` is the
+    other service whose calling span the outermost is under, or None."""
+    # ponytail: a span is told by its trace and its id, so a client and a server span that share one,
+    # which Zipkin allows, are one span. Neither system writes them so.
+    held = {(span["trace"], span["id"]): span for span in spans}
+    inside = {}
+    for span in spans:
+        if span["does"] != "serves" or span["service"] not in services:
+            continue
+        root, depth = span, 0
+        # The bound ends a capture whose parents go round.
+        while (depth < len(spans) and (up := held.get((root["trace"], root["parent"])))
+               and up["does"] == "serves" and up["service"] == root["service"]):
+            root, depth = up, depth + 1
+        inside.setdefault((root["trace"], root["id"]), (root, []))[1].append((depth, span["id"], span["tags"]))
+    requests = []
+    for root, group in inside.values():
+        tags = [item[2] for item in sorted(group, key=lambda item: item[:2])]
+        up = held.get((root["trace"], root["parent"]))
+        called = up and up["does"] == "calls" and up["service"] != root["service"] and up["service"] in services
+        requests.append({"service": root["service"], "root": root, "caller": up["service"] if called else None,
+                         "method": next(filter(None, map(method_of, tags)), None),
+                         "route": next(filter(None, map(route_named, tags)), None)})
+    return requests
+
+
+def calls_and_routes(spans, services):
+    """The calls between two of the `services`, each with the number of requests seen, and the routes
+    the serving spans of each service name. A call that names no route has a null path."""
+    calls, routes = Counter(), {}
+    for request in requests_of(spans, services):
+        route = request["route"]
+        if route:
+            routes.setdefault(request["service"], set()).add(json.dumps(route, sort_keys=True))
+        if request["caller"]:
+            named = route or {"protocol": "http", "method": request["method"], "path": None}
+            calls[json.dumps({"from": request["caller"], "to": request["service"], **named}, sort_keys=True)] += 1
+    return ([{**json.loads(held), "seen": seen} for held, seen in sorted(calls.items())],
+            {name: [json.loads(route) for route in sorted(held)] for name, held in sorted(routes.items())})
 
 
 def run_selftest():
@@ -2740,14 +2872,17 @@ def rule_one_request():
                                               "http.target": "/api/data", "http.status_code": "200"}),
         demo_span("frontend-proxy", "c2", 3),
         demo_span("frontend", "o1", 2, "c2", {"http.request.method": "GET", "url.path": "/api/data/"}),
-        demo_span("shipping", "x1", 2, "s1", web("/get-quote", "POST")))
-    services = {"cart", "flagd", "frontend", "frontend-proxy", "shipping"}
+        demo_span("shipping", "x1", 2, "s1", web("/get-quote", "POST")),
+        demo_span("email", "e2", 2, "e1", web("/inner")),  # both name a route: the outer one's stands
+        demo_span("email", "e1", 2, tags=web("/outer")))
+    services = {"cart", "email", "flagd", "frontend", "frontend-proxy", "shipping"}
     held = requests_of(spans, services)
-    assert sorted(item["service"] for item in held) == ["flagd", "frontend", "shipping"], held
+    assert sorted(item["service"] for item in held) == ["email", "flagd", "frontend", "shipping"], held
     held = calls_and_routes(spans, services)
     assert held == ([over_grpc("cart", "flagd", "flagd.evaluation.v2.Service", "ResolveBoolean"),
                      over_http("frontend-proxy", "frontend", "GET", "/api/data")],
-                    {"flagd": [FLAGS], "frontend": [http_item("GET", "/api/data")],
+                    {"email": [http_item("GET", "/outer")], "flagd": [FLAGS],
+                     "frontend": [http_item("GET", "/api/data")],
                      "shipping": [http_item("POST", "/get-quote")]}), held
 
 
@@ -2783,6 +2918,7 @@ def rule_six_ways():
         (web("/oteldemo.CartService/GetCart", "POST"), grpc_item("oteldemo.CartService", "GetCart")),
         (web("/oteldemo.CartService/GetCart"), http_item("GET", "/oteldemo.CartService/GetCart")),
         (web("/orders/{id}", "POST", "/orders/1"), http_item("POST", "/orders/{}")),
+        (web("/cart/checkout", "POST"), http_item("POST", "/cart/checkout")),
         # 4: the template, cut to the segments of the path received.
         (product, http_item("GET", "/api/products/{}")),
         ({"http.route": "/api/products/[productId]/index", "http.method": "GET",
@@ -2793,6 +2929,8 @@ def rule_six_ways():
         ({"http.route": "/api/products/[productId]/index", "http.request.method": "GET"},
          http_item("GET", "/api/products/{}")),
         (web("/files/index", path="/files/index"), http_item("GET", "/files/index")),
+        ({"http.route": "/files/index", "http.method": "GET", "http.target": "/files/index?a=1"},
+         http_item("GET", "/files/index")),
         ({"http.route": "/a/:id/<int:n>/{path:.*}/**", "http.request.method": "GET"},
          http_item("GET", "/a/{}/{}/{}/{}")),
         # 5: HTTP with no template.
