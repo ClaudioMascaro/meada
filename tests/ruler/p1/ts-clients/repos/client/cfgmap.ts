@@ -10,10 +10,8 @@ interface PerEnv {
 
 export class CfgMap {
   private readonly perEnv: Record<EnvName, PerEnv>;
-  private readonly opts: { config: Config };
 
-  constructor(opts: { config: Config }) {
-    this.opts = opts;
+  constructor(private readonly opts: { config: Config }) {
     const envs = opts.config.getConfig('app.cfgmap.environments');
     this.perEnv = {
       sandbox: {

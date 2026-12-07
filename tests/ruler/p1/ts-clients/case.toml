@@ -1,7 +1,7 @@
 # TypeScript clients, each with its base read in its own way, and calls whose name Meada does not read.
 [[repo]]
 name = "client"
-run = ["node", "exercise.ts"]
+run = ["node", "--experimental-transform-types", "exercise.ts"]
 bases = [
   "ENVDIRECT_API_URL",
   "ENVFIELD_API_URL",
