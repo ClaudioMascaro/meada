@@ -8,10 +8,14 @@
 """
 
 import argparse
+import contextlib
 import hashlib
 import importlib.util
+import io
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 from collections import Counter
@@ -1622,6 +1626,179 @@ def equals_baseline():
     assert {item["measure"] for item in split_rows} == {"M8", "M12"}, split_rows
     assert all(item["new"]["n"] == 0 and not item["new"]["of"] for item in split_rows), split_rows
     assert report["listed"]["no longer reported"] == []
+
+
+def stand_in(tmp, index_seconds=0, held=0):
+    """A `meada` that writes an index of seven bytes and, for each repository, an export with one
+    named call and one unread one. `index` can be made to take longer and hold more memory."""
+    path = tmp / "meada"
+    path.write_text(f"""#!{sys.executable}
+import json, os, sys, time
+words = sys.argv[1:]
+if words == ["--version"]:
+    print("meada stand-in")
+elif words[0] == "index":
+    memory = b"x" * {held}
+    time.sleep({index_seconds})
+    os.mkdir("indexes")
+    open("indexes/index", "w").write("7 bytes")
+elif words[0] == "export":
+    repository = words[words.index("--repo") + 1]
+    named = {{"contract": "http::GET::/orders/1", "site": repository + "::main.go::named",
+             "marks": [{{"origin": "http-call", "variant": "literal"}}]}}
+    unread = {{"contract": None, "site": repository + "::main.go::unread", "marks": [],
+              "unread": {{"cause": "parameter", "count": "none"}}}}
+    print(json.dumps({{"repository": repository, "files": [{{"path": "main.go"}}], "symbols": [], "calls": [],
+                      "providers": [], "consumers": [named, unread], "links": []}}))
+""")
+    path.chmod(0o755)
+    return path
+
+
+def case_root(tmp):
+    """A root with one case and its key: two repositories, one of them with a `meada.toml`."""
+    root = tmp / "ruler"
+    put(root, "p1/orders/repos/client/main.go", b"package main\n")
+    put(root, "p1/orders/repos/api/meada.toml", b"test_routes = true\n")
+    put(root, "p1/orders/key.json", p1_key(case_hash(root / "p1/orders/repos")))
+    return root
+
+
+def quietly(function, *arguments):
+    """What `function` returns, and what it printed."""
+    printed = io.StringIO()
+    with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(io.StringIO()):
+        result = function(*arguments)
+    return result, printed.getvalue()
+
+
+def written(out):
+    return json.loads((out / "report.json").read_text())
+
+
+@selftest("the report runs a case with a stand-in binary")
+def report_runs_a_case():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        root, out = case_root(tmp), tmp / "out"
+        put(root, "p2/store/key.json", p2_key(recorded="c2"))  # a refused key of a piece not asked for
+        words = ["report", "--bin", str(stand_in(tmp)), "--out", str(out), "--only", "p1"]
+        code, text = quietly(main, words, root)
+        report = written(out)
+        assert (code, report["refused"], report["pieces"]) == (0, [], {"p1": "run"}), (code, report)
+        assert report["meada"] == "meada stand-in" and text == (out / "report.txt").read_text(), text
+        assert counts(report, "M2")["http", "go", "calls named"] == (1, 1), report["rows"]
+        sizes = counts(report, "M18")
+        assert sizes[None, None, "index bytes"] == (7, None), sizes
+        assert {name for _, _, name in sizes} == {"index bytes", "export bytes of api", "export bytes of client"}
+        shutil.copy(out / "report.json", root / "baseline.json")
+        code, _ = quietly(main, words, root)
+        again = written(out)
+        assert code == 0 and all(item["baseline"] == {"n": item["n"], "of": item["of"]} for item in again["rows"]), again
+        new = [item["new"]["n"] for item in again["rows"] if "new" in item]
+        assert new and not any(new), again["rows"]
+        assert again["listed"]["no longer reported"] == []
+
+
+@selftest("a piece that cannot be fetched is not run and does not fail")
+def piece_not_fetched():
+    asked = []
+
+    def fetch(name, into, entries=None):
+        if entries[name][1].startswith("probe:"):
+            return prove.fetch(name, into, entries)
+        asked.append(name)
+        if name == "store" or asked.count(name) == 1:  # `store` never comes, the other on the second try
+            put(into, "half", b"")
+            raise subprocess.CalledProcessError(128, "git fetch")
+        into.mkdir(parents=True)  # fails over what the first try left
+
+    def broken(name, into, entries=None):
+        raise OSError("no space left")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        root, out, meada = case_root(tmp), tmp / "out", stand_in(tmp)
+        put(root, "p2/petclinic/key.json", p2_key(system="petclinic"))
+        put(root, "p2/store/key.json", p2_key(system="store"))
+        gone = {"measure": "M8", "piece": "p2", "entry": "petclinic", "kind": "http", "path": "a.go", "start": 1,
+                "site": "a", "contract": None, "under": "orphan"}
+        put(root, "baseline.json", {"rows": [row("M8", "p2", "petclinic", "http", "go", "still not linked", 1, None)],
+                                    "identities": [gone]})
+        code, _ = quietly(run_report, meada, out, ["p1", "p2"], root, fetch)
+        report = written(out)
+        assert code == 0 and report["pieces"] == {"p1": "run", "p2": "not run: could not fetch"}, (code, report)
+        assert not [item for item in report["rows"] if item["piece"] == "p2"], report["rows"]
+        assert report["listed"]["no longer reported"] == [], report["listed"]
+        assert asked == ["petclinic", "petclinic", "store", "store"], asked
+        shutil.rmtree(root / "p2/store")
+        asked.clear()
+        quietly(run_report, meada, out, ["p2"], root, fetch)
+        report = written(out)
+        assert report["pieces"] == {"p2": "run"} and asked == ["petclinic", "petclinic"], (report, asked)
+        # The repository is the one of the key's URL, not of the corpus row of the same name.
+        assert {item["site"].split("::")[0] for item in report["identities"]} == {"github.com/example/shop"}, report
+        try:
+            quietly(run_report, meada, out, ["p1"], root, broken)
+        except OSError:
+            return
+        raise AssertionError("a case that could not be copied was left out in silence")
+
+
+@selftest("a pinned tree that holds a meada.toml fails the report")
+def tree_with_a_config():
+    asked = []
+
+    def fetch(name, into, entries=None):
+        asked.append(name)
+        put(into, "meada.toml", b"")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        root = tmp / "ruler"
+        put(root, "p2/old/key.json", p2_key(system="old", recorded="c2"))  # refused, so never fetched
+        put(root, "p2/shop/key.json", p2_key())
+        try:
+            quietly(run_report, stand_in(tmp), tmp / "out", ["p2"], root, fetch)
+        except RuntimeError as error:
+            assert "p2 shop" in str(error) and "meada.toml" in str(error), error
+        else:
+            raise AssertionError("the report ran")
+        assert asked == ["shop"], asked
+
+
+@selftest("p4 is the public repositories of the corpus and boutique")
+def public_repositories():
+    asked = {}
+
+    def fetch(name, into, entries=None):
+        asked[name] = entries
+        put(into, "meada.toml", b"")  # a repository with no key may hold one
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        code, _ = quietly(run_report, stand_in(tmp), tmp / "out", ["p4"], tmp / "ruler", fetch)
+        report = written(tmp / "out")
+        assert code == 0 and report["pieces"] == {"p4": "run"}, report
+        public = {name for name, (_, url, _) in prove.corpus().items() if url != "self"}
+        assert set(asked) == public | {"boutique"} and set(asked.values()) == {None}, asked
+        indexes = sorted(item["entry"] for item in report["rows"] if item["count"] == "index bytes")
+        assert indexes == ["code", "infra"] == sorted(report["cost"]["p4"]["index_seconds"]), (indexes, report["cost"])
+
+
+@selftest("the cost is apart from the counts")
+def cost_apart():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        root, reports = case_root(tmp), []
+        for number, spent in enumerate(((0, 0), (0.3, 60_000_000))):
+            out = tmp / f"out{number}"
+            quietly(run_report, stand_in(tmp, *spent), out, ["p1"], root)
+            reports.append(written(out))
+        first, second = reports
+        for part in ("index_seconds", "rss_kb"):
+            assert first["cost"]["p1"][part]["orders"] < second["cost"]["p1"][part]["orders"], (part, reports)
+        assert {**first, "cost": None} == {**second, "cost": None}, reports
 
 
 @selftest("every key of the repository has its form")
