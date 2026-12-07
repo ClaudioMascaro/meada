@@ -14,6 +14,7 @@ import json
 import os
 import sys
 import tempfile
+from collections import Counter
 from pathlib import Path
 
 PROOF = Path(__file__).resolve().parent.parent / ".claude/skills/prove-meada/scripts"
@@ -153,6 +154,166 @@ def row(measure, piece, entry, kind, language, count, n, of):
             "n": n, "of": of}
 
 
+LANGUAGES = {".go": "go", ".ts": "ts", ".tsx": "ts", ".js": "ts", ".jsx": "ts", ".mjs": "ts", ".cjs": "ts",
+             ".py": "python", ".java": "java", ".kt": "kotlin", ".kts": "kotlin", ".cs": "csharp", ".swift": "swift",
+             ".rs": "rust"}
+# The kind of a consumer with no contract, by its cause.
+CAUSE_KINDS = {"returned-value": "http", "parameter": "http", "client-base": "http", "other-part": "http",
+               "composite-action": "ci", "reusable-checkout": "ci", "no-checkout": "ci", "checkout-elsewhere": "ci",
+               "open-install": "package"}
+
+
+def path_of(site):
+    """The path of a site, its second part up to a `#`, or None for a site of one part."""
+    parts = site.split("::")
+    return parts[1].split("#")[0] if len(parts) > 1 else None
+
+
+def language(path):
+    return LANGUAGES.get(os.path.splitext(path or "")[1], "other")
+
+
+def kind_of(side):
+    return side["contract"].split("::")[0] if side["contract"] else CAUSE_KINDS[side["unread"]["cause"]]
+
+
+def service_of(site, key):
+    """The name of the service a site belongs to, or None. In a case a service is a repository,
+    elsewhere it is the one of the longest directory that holds the site's path."""
+    held = [item for item in key["services"] if item["directory"] is not None]
+    if "case" in key:
+        # The identity the capture gives a repository of a case: `<case>-<repository>`.
+        repository = site.split("::")[0]
+        return next((item["name"] for item in held
+                     if repository == f"github.com/zz-prove/{key['case']}-{item['name']}"), None)
+    path = path_of(site) or ""
+    holding = [item for item in held if path.startswith(item["directory"] + "/")]
+    return max(holding, key=lambda item: len(item["directory"]))["name"] if holding else None
+
+
+def same_path(a, b):
+    """Whether two paths are equal by position, `{}` equal to any one segment."""
+    a, b = a.split("/"), b.split("/")
+    return len(a) == len(b) and all(x == y or (x == "{}" and y != "") or (y == "{}" and x != "") for x, y in zip(a, b))
+
+
+def http_route(side):
+    """The `(method, path)` of a side of the HTTP kind that has a contract, or None."""
+    contract = side["contract"] or ""
+    return tuple(contract.split("::", 2)[1:]) if contract.startswith("http::") else None
+
+
+def meets(provided, route):
+    """Whether a provider's `(method, path)` serves a key's."""
+    return provided[0] in (route[0], "ANY") and same_path(provided[1], route[1])
+
+
+def routes_of(key, name):
+    """The HTTP routes a key holds for a service, listed or served with no caller, each once."""
+    listed = [route for item in key["services"] if item["name"] == name for route in item["routes"]["items"]]
+    alone = [route for route in key.get("served_with_no_caller", []) if route["service"] == name]
+    return sorted({(route["method"], route["path"]) for route in listed + alone if route["protocol"] == "http"})
+
+
+def service_languages(key, exports):
+    """The language most files of each service have, the first in the alphabet on a tie."""
+    files = {}
+    for export in exports:
+        for file in export["files"]:
+            name = service_of(f"{export['repository']}::{file['path']}", key)
+            files.setdefault(name, Counter())[language(file["path"])] += 1
+    return {item["name"]: min(files.get(item["name"], {"other": 0}).items(), key=lambda held: (-held[1], held[0]))[0]
+            for item in key["services"]}
+
+
+def keyed(captured, keys):
+    """Each captured entry that has a key, with it."""
+    return [(entry, keys[entry["piece"], entry["entry"]]) for entry in captured
+            if (entry["piece"], entry["entry"]) in keys]
+
+
+def add_rows(report, measure, entry, counted):
+    """One row for each `(kind, language, count)` of `counted`. `hit` says whether an item is in the
+    `n` of the row's `of`; None counts it in an `n` with no `of`."""
+    totals = {}
+    for kind, in_language, count, hit in counted:
+        n, of = totals.get((kind, in_language, count), (0, None))
+        totals[kind, in_language, count] = (n + 1, None) if hit is None else (n + hit, (of or 0) + 1)
+    report["rows"] += [row(measure, entry["piece"], entry["entry"], *name, n, of) for name, (n, of) in totals.items()]
+
+
+def identity_of(measure, entry, export, side, under):
+    """One item named in the report: its place in the source, and its site for a person to read."""
+    spans = export["symbols"] + export["calls"]
+    return {"measure": measure, "piece": entry["piece"], "entry": entry["entry"], "kind": kind_of(side),
+            "path": path_of(side["site"]),
+            "start": next((item["span"]["start"] for item in spans if item["id"] == side["site"]), None),
+            "site": side["site"], "contract": side["contract"], "under": under}
+
+
+def counted_by_compare(function):
+    MEASURES.append(function)
+    return function
+
+
+@counted_by_compare
+def count_routes(report, captured, keys, baseline):
+    """M1, the routes of each service of a key against its providers, and the sides under no service."""
+    for entry, key in keyed(captured, keys):
+        exports = entry["exports"].values()
+        languages = service_languages(key, exports)
+        provided = [(service_of(item["site"], key), http_route(item), language(path_of(item["site"])))
+                    for export in exports for item in export["providers"] if http_route(item)]
+        counted = []
+        for item in key["services"]:
+            name = item["name"]
+            routes = routes_of(key, name)
+            apart = [(route["method"], route["path"]) for route in item.get("not_of_the_system", [])]
+            own = []
+            for owner, provider, in_language in provided:
+                if owner != name:
+                    continue
+                # `/{}` meets `/error` by position, so a route the key holds as written is of the system.
+                written = any(provider[0] in (method, "ANY") and provider[1] == path for method, path in routes)
+                if not written and any(meets(provider, route) for route in apart):
+                    counted.append(("http", in_language, f"providers not of the system in {name}", None))
+                else:
+                    own.append((provider, in_language))
+            counted += [("http", languages[name], f"routes found in {name}",
+                         any(meets(provider, route) for provider, _ in own)) for route in routes]
+            if item["routes"]["from"] in ("list", "probe"):
+                counted += [("http", in_language, f"providers served in {name}",
+                             any(meets(provider, route) for route in routes)) for provider, in_language in own]
+        if "case" not in key:
+            counted += [(kind_of(item), language(path_of(item["site"])), f"{sides} outside every service", None)
+                        for export in exports for sides in ("providers", "consumers") for item in export[sides]
+                        if service_of(item["site"], key) is None]
+        add_rows(report, "M1", entry, counted)
+        for route in key.get("served_with_no_caller", []):
+            if route["protocol"] == "http":
+                report["listed"]["served with no caller"].append({
+                    "piece": entry["piece"], "entry": entry["entry"], "service": route["service"],
+                    "method": route["method"], "path": route["path"],
+                    "matched": any(owner == route["service"] and meets(provider, (route["method"], route["path"]))
+                                   for owner, provider, _ in provided)})
+
+
+@counted_by_compare
+def count_taken_out(report, captured, keys, baseline):
+    """M11, the routes taken out as test code that a key serves, by contradiction."""
+    for entry, key in keyed(captured, keys):
+        counted = []
+        for export in entry["exports"].values():
+            for taken in export.get("excluded", []):
+                name = service_of(taken["site"], key)
+                served = any(meets(http_route(taken), route) for route in routes_of(key, name))
+                counted.append(("http", language(path_of(taken["site"])),
+                                f"taken out and served: {taken['contradiction']}", served))
+                if served:
+                    report["identities"].append(identity_of("M11", entry, export, taken, taken["contradiction"]))
+        add_rows(report, "M11", entry, counted)
+
+
 def compare(captured, keys, baseline):
     """The report, from exports and keys already read: no file and no process."""
     refused = {name: key["refused"] for name, key in keys.items() if "refused" in key}
@@ -191,6 +352,8 @@ def report_text(report):
         name = " ".join("-" if item[part] is None else item[part] for part in ROW_KEY)
         of = "" if item["of"] is None else f" of {item['of']}"
         lines.append(f"{name}: {item['n']}{of}")
+    lines += [f"taken out and served {item['piece']} {item['entry']}: {item['contract']} at {item['site']}"
+              f" ({item['under']})" for item in report["identities"] if item["measure"] == "M11"]
     return "".join(line + "\n" for line in lines)
 
 
@@ -359,7 +522,7 @@ def refused_key():
 def served_route_taken_out():
     for taken, code in ((0, 0), (1, 1)):
         report = compare([], {}, None)
-        report["rows"] = [row("M11", "p1", "orders", "http", "ts", "served routes taken out", taken, None)]
+        report["rows"] = [row("M11", "p1", "orders", "http", "ts", "taken out and served: test-file-name", taken, 1)]
         assert exit_code(report) == code
 
 
@@ -370,11 +533,12 @@ def same_report():
             row("M18", "p1", "a", "http", "ts", "export bytes", 7, None),
             row("M18", "p1", "a", None, None, "index bytes", 5, None)]
     two = [{"entry": "a"}, {"entry": "b"}]
+    named = [{"measure": "M8", **item} for item in two]
     first = {**compare([], {}, None), "rows": rows, "refused": [{"piece": "p1", "why": "x", **item} for item in two],
-             "identities": two, "listed": {"channel links": two}}
+             "identities": named, "listed": {"channel links": two}}
     second = {name: first[name] for name in reversed(list(first))}
     second.update(rows=[{name: item[name] for name in reversed(list(item))} for item in reversed(rows)],
-                  refused=first["refused"][::-1], identities=two[::-1], listed={"channel links": two[::-1]})
+                  refused=first["refused"][::-1], identities=named[::-1], listed={"channel links": two[::-1]})
     with tempfile.TemporaryDirectory() as tmp:
         for report, name in ((first, "first"), (second, "second")):
             write_report(report, Path(tmp) / name)
@@ -471,7 +635,8 @@ def not_of_the_system():
     key = p2_key(services=[service("a", "a", ("GET", "/{}"), apart=[("GET", "/error")]),
                            service("b", "b", ("GET", "/{}"), apart=[("GET", "/error")])], served_with_no_caller=[])
     export = exported("r", files=["a/a.go", "b/b.go"],
-                      providers=[side("http::GET::/{}", "r::a/a.go::any"), side("http::GET::/error", "r::a/a.go::error"),
+                      providers=[side("http::GET::/{}", "r::a/a.go::any"),
+                                 side("http::GET::/error", "r::a/a.go::error"),
                                  side("http::GET::/error", "r::b/b.go::error")])
     held = counts(reported("p2", key, export), "M1")
     assert held == {
@@ -517,6 +682,9 @@ def outside_every_service():
         ("http", "go", "routes found in a"): (1, 1),
         ("http", "go", "providers served in a"): (1, 1),
     }, held
+    # A case has no such count, even for an export of a repository its key does not name.
+    held = counts(reported("p1", p1_key("any"), export), "M1")
+    assert not any(count.endswith("outside every service") for _, _, count in held), held
 
 
 @selftest("a route taken out that its key serves fails the report")
