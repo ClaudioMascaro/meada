@@ -1099,7 +1099,7 @@ def link_right():
                call("gw", "a", "GET", "/items"), call("gw", "a", "GET", "/missing"),
                call("gw", "a", "GET", "/both"), call("gw", "b", "GET", "/both"))
     export = system(
-        to("a", "/orders/{}"), to("a", "/orders/{}", site="g"),  # two call sites, one link
+        to("a", "/orders/{}"), to("a", "/orders/{}", file="a.go"),  # two call sites, one link
         to("b", "/items"),
         to("b", "/both"),
         to("a", "/nope"),
@@ -1109,7 +1109,8 @@ def link_right():
     report = reported("p2", key, export)
     assert counts(report, "M3") == {
         ("http", "go", "links found"): (2, 5),  # the language of the calling service of the key
-        ("http", "ts", "links at the key's service"): (2, 3),  # and of the consumer's file in the export
+        ("http", "ts", "links at the key's service"): (1, 2),  # and of the consumer's file in the export
+        ("http", "go", "links at the key's service"): (1, 1),  # the first in the alphabet of a link's two
     }, report["rows"]
     lacked = ordered([(item["from"], item["to"], item["contract"], item["consumer"], item["provider"])
                       for item in report["listed"]["links the key lacks"]])
