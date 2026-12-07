@@ -80,6 +80,7 @@ def proof_driver(path):
 
 def fixture(path):
     return (path.startswith(("tests/fixtures/", "tests/golden/"))
+            or re.match(r"tests/ruler/p1/[^/]+/repos/", path)
             or (path.startswith((".claude/skills/prove-meada/scripts/", ".agents/skills/prove-meada/scripts/"))
                 and len(Path(path).parts) > 5))
 
@@ -355,6 +356,8 @@ def static(args, paths, tree):
         bounded(sys.executable, "scripts/check", "--selftest")
     if PROVE_CI_INPUTS.intersection(paths) and Path("scripts/prove-ci").exists():
         bounded(sys.executable, "scripts/prove-ci", "--selftest")
+    if any(p == "scripts/ruler" or p.startswith("tests/ruler/") for p in paths) and Path("scripts/ruler").exists():
+        run(sys.executable, "scripts/ruler", "--selftest")
     print(f"Static checks passed for {len(paths)} changed paths.", flush=True)
 
 

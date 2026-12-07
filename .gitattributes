@@ -1,6 +1,8 @@
 # Fixtures and golden files are compared byte for byte (BLAKE3 hashes, byte ranges).
 tests/fixtures/** -text
 tests/golden/** -text
+# A ruler case's key holds a hash of its source's bytes.
+tests/ruler/p1/*/repos/** -text
 # The vendored Kotlin grammar is compiled byte for byte as upstream wrote it (PROVENANCE.md).
 vendor/tree-sitter-kotlin-ng/** -text
 # Generated grammar sources: GitHub collapses them in diffs and leaves them out of language stats.

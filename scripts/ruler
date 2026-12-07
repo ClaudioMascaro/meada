@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""The ruler: compare a meada binary's exports with answer keys recorded from running systems.
+
+  scripts/ruler report --bin <meada> [--out <dir>] [--only p1,p2,p4]   print the report
+  scripts/ruler record p1 [<case>...]                                   run the cases, write their keys
+  scripts/ruler record p2 --system <name> --capture <dir>               turn a capture of a run into a key
+  scripts/ruler --selftest                                              the rules on small stored inputs
+"""
+
+import argparse
+import importlib.util
+import sys
+from pathlib import Path
+
+PROOF = Path(__file__).resolve().parent.parent / ".claude/skills/prove-meada/scripts"
+sys.path.insert(0, str(PROOF))  # release-diff.py imports prove by its plain name
+import prove
+
+_spec = importlib.util.spec_from_file_location("release_diff", PROOF / "release-diff.py")
+release_diff = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(release_diff)
+
+CASES = []
+
+
+def selftest(name):
+    """Registers a case of the self-check. A case uses no network, `meada`, Go or Node, and its
+    inputs are written in this script."""
+    def register(case):
+        CASES.append((name, case))
+        return case
+    return register
+
+
+def run_selftest():
+    failed = 0
+    for name, case in CASES:
+        try:
+            case()
+        except Exception as error:
+            failed += 1
+            print(f"FAILED {name}: {error!r}")
+        else:
+            print(f"ok {name}")
+    return 1 if failed else 0
+
+
+@selftest("the proof scripts load")
+def proof_scripts_load():
+    assert prove.fetch and prove.MEASURE and release_diff.capture
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--selftest", action="store_true", help="run the rules on small stored inputs")
+    if not parser.parse_args().selftest:
+        parser.error("only --selftest is built so far")
+    return run_selftest()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
