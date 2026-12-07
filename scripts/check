@@ -462,6 +462,9 @@ def selftest():
     assert scopes(["ui/src/local.ts"])["accounts"]
     assert scopes(["deploy/compose/console.yml"])["deploy"]
     assert scopes(["Dockerfile"])["container"]
+    assert fixture("tests/ruler/p1/a/repos/client/main.go")
+    assert not fixture("tests/ruler/p1/a/case.toml") and not fixture("tests/ruler/p1/a/key.json")
+    assert scopes(["scripts/ruler"])["product"] and scopes(["tests/ruler/p1/a/case.toml"])["product"]
     assert "accounts" in cloud_features(["src/ui/accounts/administration.rs"])
     assert "generation-pointer" in cloud_features(["src/snapshot/generations.rs"])
     item = "- one change\n" + "  more\n" * CHANGELOG_ITEM_LINES
@@ -519,6 +522,14 @@ def selftest():
                 assert Path("ran").is_file(), input_path
                 Path("ran").unlink()
             Path("scripts/prove-ci").unlink()
+            write("scripts/ruler", 'from pathlib import Path\nPath("ran").touch()\n')
+            for changed in ("scripts/ruler", "tests/ruler/p1/a/case.toml"):
+                static([], [changed], None)
+                assert Path("ran").is_file(), changed
+                Path("ran").unlink()
+            static([], ["README.md"], None)
+            assert not Path("ran").exists()
+            Path("scripts/ruler").unlink()
             write("README.md", "base\n")
             refused(local_selection)
             git("add", ".")
