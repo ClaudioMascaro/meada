@@ -139,7 +139,11 @@
           "detail": "./tools/setup",
           "at": ".github/workflows/forms.yml:14"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "reusable-checkout",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "ci::github.com/acme/workflows/tools/setup",
@@ -180,7 +184,11 @@
           "detail": "./tools/setup",
           "at": "action.yml:7"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "composite-action",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "ci::github.com/acme/workflows/tools/login",
