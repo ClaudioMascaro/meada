@@ -10,17 +10,23 @@
 import argparse
 import contextlib
 import hashlib
+import http.client
 import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+import tomllib
 from collections import Counter
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 PROOF = Path(__file__).resolve().parent.parent / ".claude/skills/prove-meada/scripts"
@@ -1121,6 +1127,160 @@ def run_report(bin, out, only, root=RULER, fetch=prove.fetch):
     write_report(report, out)
     print((out / "report.txt").read_text(), end="")
     return exit_code(report)
+
+
+@contextlib.contextmanager
+def recording_server(seen):
+    """A server on a port of its own that adds to `seen` the `(method, path)` of each request, without
+    the query, and answers 200 with `{}`. Gives its address."""
+    # ponytail: a request whose sender does not wait for the answer can come after the key is built.
+    class Handler(BaseHTTPRequestHandler):
+        def answer(self):
+            # ponytail: a chunked body is not read, so the connection can reset before its sender reads.
+            self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            seen.append((self.command, self.path.split("?")[0]))
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", "2")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(b"{}")
+
+        def __getattr__(self, name):  # every method is answered
+            if name.startswith("do_"):
+                return self.answer
+            raise AttributeError(name)
+
+        def log_message(self, *words):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        yield f"http://127.0.0.1:{server.server_port}"
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+@contextlib.contextmanager
+def started(command, directory, variables):
+    """`command` running in `directory` in a process group of its own, which is killed at the end. A
+    failure inside is raised with what the command printed."""
+    with tempfile.TemporaryFile() as output:
+        process = subprocess.Popen(command, cwd=directory, env={**os.environ, **variables}, stdin=subprocess.DEVNULL,
+                                   stdout=output, stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            yield process
+        except Exception as error:
+            output.seek(0)
+            raise RuntimeError(f"{error}\n{output.read().decode(errors='replace')}") from None
+        finally:
+            # ponytail: what starts a session of its own leaves the group and outlives the recording.
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(process.pid, signal.SIGKILL)
+            process.wait()
+
+
+def probed(command, directory, requests, wait):
+    """The `(method, path)` of each of `requests` that the server `command` starts answers with neither
+    404 nor 405. The server is told its port by `PORT` and has `wait` seconds to answer on it."""
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        port = free.getsockname()[1]
+    routes = set()
+    # ponytail: the port is free when picked and another process can take it before the server does.
+    with started(command, directory, {"PORT": str(port)}) as server:
+        deadline = time.monotonic() + wait
+        while True:
+            try:
+                # ponytail: a server that listens on `::1` alone is not seen.
+                socket.create_connection(("127.0.0.1", port), timeout=1).close()
+                break
+            except OSError:
+                if server.poll() is not None:
+                    raise RuntimeError(f"the server exited {server.returncode} before port {port} answered")
+                if time.monotonic() > deadline:
+                    raise RuntimeError(f"nothing answered on port {port} in {wait} seconds")
+                time.sleep(0.1)
+        for method, path in requests:
+            connection = http.client.HTTPConnection("127.0.0.1", port, timeout=wait)
+            connection.request(method, path)
+            if connection.getresponse().status not in (404, 405):
+                routes.add((method, path.split("?")[0]))
+            connection.close()
+    return routes
+
+
+def unlocked(repos):
+    """The manifests under `repos` that name a dependency and have no lockfile beside them."""
+    # ponytail: Go and npm alone, the two ecosystems a case is written in.
+    held = [manifest for manifest in repos.rglob("go.mod")
+            if re.search(r"(?m)^\s*require\b", manifest.read_text()) and not manifest.with_name("go.sum").is_file()]
+    for manifest in repos.rglob("package.json"):
+        named = json.loads(manifest.read_bytes())
+        if (any(named.get(f"{of}ependencies") for of in ("d", "devD", "optionalD", "peerD"))
+                and not manifest.with_name("package-lock.json").is_file()):
+            held.append(manifest)
+    return sorted(manifest.relative_to(repos).as_posix() for manifest in held)
+
+
+def record_case(where, wait):
+    """The key of the case at `where`, from running each repository as its `case.toml` says."""
+    hashed = case_hash(where / "repos")  # before any command can write there
+    repos = sorted(tomllib.loads((where / "case.toml").read_text())["repo"], key=lambda repo: repo["name"])
+    names = [repo["name"] for repo in repos]
+    held = sorted(path.name for path in (where / "repos").iterdir() if path.is_dir())
+    if names != held:
+        raise RuntimeError(f"case.toml names {names} and repos/ holds {held}")
+    idle = [repo["name"] for repo in repos if "run" not in repo and "serve" not in repo]
+    if idle:
+        raise RuntimeError(f"neither run nor serve for {idle}")
+    refused = unlocked(where / "repos")
+    if refused:
+        raise RuntimeError(f"a dependency is named and no lockfile is beside it: {', '.join(refused)}")
+    services, calls = [], Counter()
+    for repo in repos:
+        name, directory, routes = repo["name"], where / "repos" / repo["name"], set()
+        if "run" in repo:
+            seen = {base: [] for base in repo.get("bases", [])}
+            with contextlib.ExitStack() as servers:
+                addresses = {base: servers.enter_context(recording_server(seen[base])) for base in seen}
+                with started(repo["run"], directory, addresses) as client:
+                    if client.wait(timeout=prove.TIMEOUT):
+                        raise RuntimeError(f"the run of {name} exited {client.returncode}")
+            calls.update((name, base, *request) for base, requests in seen.items() for request in requests)
+        if "serve" in repo:
+            routes = probed(repo["serve"], directory, repo["probe"], wait)
+        services.append({"name": name, "directory": name, "routes": {"from": "probe", "items": [
+            {"protocol": "http", "method": method, "path": path} for method, path in sorted(routes)]}})
+    return {"case": where.name, "hash": hashed, "services": services, "calls": [
+        {"from": name, "base": base, "protocol": "http", "method": method, "path": path, "seen": seen}
+        for (name, base, method, path), seen in sorted(calls.items())]}
+
+
+def record_p1(names, root, wait=60):
+    """Writes the key of each case named, or with none named of each case whose key is refused, and
+    returns 1 when one could not be recorded, which leaves its key as it was."""
+    # ponytail: the hash is of repos/ alone, so after a change to `case.toml` the case has to be named.
+    if not names:
+        names = [entry for (piece, entry), key in read_keys(root).items() if piece == "p1" and "refused" in key]
+        if not names:
+            print("no case is stale")
+    failed = 0
+    for name in names:
+        where = root / "p1" / name
+        try:
+            key = record_case(where, wait)
+        except Exception as error:
+            failed = 1
+            print(f"p1/{name}: not recorded: {error}", file=sys.stderr)
+            continue
+        (where / "key.json").write_text(json.dumps(key, indent=2, sort_keys=True) + "\n")
+        routes = sum(len(item["routes"]["items"]) for item in key["services"])
+        print(f"recorded p1/{name}: {len(key['calls'])} call{'s' * (len(key['calls']) != 1)}, "
+              f"{routes} route{'s' * (routes != 1)}")
+    return failed
 
 
 def run_selftest():
@@ -2331,12 +2491,11 @@ http.server.HTTPServer(("127.0.0.1", int(os.environ["PORT"])), Handler).serve_fo
 
 
 def starts_a_child(code, pid):
-    """Code that runs `code` in a child and waits for it, as `go run` does, and writes the child's pid."""
+    """Code that runs `code` in a child and waits for it, as `go run` does. The child writes its pid first."""
+    code = f"import os\nopen({str(pid)!r}, 'w').write(str(os.getpid()))\n{code}"
     return f"""import subprocess, sys
 print("starting the child", flush=True)
-child = subprocess.Popen([sys.executable, "-c", {code!r}])
-open({str(pid)!r}, "w").write(str(child.pid))
-child.wait()
+subprocess.Popen([sys.executable, "-c", {code!r}]).wait()
 """
 
 
@@ -2349,7 +2508,7 @@ def gone(pid):
         try:
             if Path(f"/proc/{held}/stat").read_text().rsplit(")", 1)[1].split()[0] == "Z":
                 return True
-        except FileNotFoundError:
+        except (FileNotFoundError, ProcessLookupError):  # gone before the read, or during it
             return True
         time.sleep(0.05)
     os.kill(held, signal.SIGKILL)
@@ -2373,9 +2532,10 @@ def recorded_from_the_wire():
                        {"name": "client", "bases": ["ORDERS_URL", "BILLING_URL"],
                         "run": python(sends(("ORDERS_URL", "GET", "/orders/1?page=2"),
                                             ("BILLING_URL", "POST", "/orders"),
-                                            ("ORDERS_URL", "GET", "/orders/1")))},
+                                            ("ORDERS_URL", "GET", "/orders/1")) + "open('built', 'w')")},
                        {"name": "api", "serve": python(starts_a_child(answers({("GET", "/health"): 200}), pid)),
                         "probe": [["GET", "/health"], ["GET", "/nope"]]})
+        before = case_hash(where / "repos")
         try:
             code, out, err = spoken(main, ["record", "p1", "orders"], tmp / "ruler")
         except SystemExit as refused:
@@ -2384,10 +2544,11 @@ def recorded_from_the_wire():
         assert gone(pid), "what the server started is still running"
         assert out.splitlines() == ["recorded p1/orders: 2 calls, 1 route"], out
         key = json.loads((where / "key.json").read_bytes())
+        (where / "repos/client/built").unlink()  # what a run wrote is in no checkout of the case
         assert key_problems(key, where) == [], key_problems(key, where)
         route = {"protocol": "http", "method": "GET", "path": "/health"}
         assert key == {
-            "case": "orders", "hash": case_hash(where / "repos"),
+            "case": "orders", "hash": before,
             "services": [{"name": "api", "directory": "api", "routes": {"from": "probe", "items": [route]}},
                          {"name": "client", "directory": "client", "routes": {"from": "probe", "items": []}}],
             "calls": [{"from": "client", "base": "BILLING_URL", "protocol": "http", "method": "POST",
@@ -2507,15 +2668,21 @@ def repository_keys():
 def main(argv=None, root=RULER):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--selftest", action="store_true", help="run the rules on small stored inputs")
-    report = parser.add_subparsers(dest="command").add_parser("report", help="print the report")
+    commands = parser.add_subparsers(dest="command")
+    report = commands.add_parser("report", help="print the report")
     report.add_argument("--bin", required=True, help="the meada binary to measure")
     report.add_argument("--out", type=Path, help="where report.json and report.txt are written")
     report.add_argument("--only", default=",".join(PIECES), help="the pieces to run (default: %(default)s)")
+    record = commands.add_parser("record", help="write answer keys").add_subparsers(dest="piece", required=True)
+    cases = record.add_parser("p1", help="run the cases, write their keys")
+    cases.add_argument("cases", nargs="*", help="the cases to record (default: each whose key is stale)")
     arguments = parser.parse_args(argv)
     if arguments.selftest:
         return run_selftest()
     if arguments.command is None:
         parser.error("give a command or --selftest")
+    if arguments.command == "record":
+        return record_p1(arguments.cases, root)
     asked = arguments.only.split(",")
     if set(asked) - set(PIECES):
         parser.error(f"--only takes {', '.join(PIECES)}")
