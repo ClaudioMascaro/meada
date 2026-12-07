@@ -107,6 +107,9 @@ pub struct Export {
     pub symbols: Vec<Symbol>,
     pub calls: Vec<CallSite>,
     pub providers: Vec<Provider>,
+    /// The routes taken out of `providers`, each with what spoke against it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub excluded: Vec<Excluded>,
     pub consumers: Vec<Consumer>,
     /// The RabbitMQ bindings the repository declares (spec #20), neither side of a channel.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -181,6 +184,7 @@ impl Default for Export {
             symbols: Vec::new(),
             calls: Vec::new(),
             providers: Vec::new(),
+            excluded: Vec::new(),
             consumers: Vec::new(),
             bindings: Vec::new(),
             documents: Vec::new(),
@@ -290,6 +294,9 @@ pub struct Provider {
     /// The level the marks give (`crate::marks::level`), left out for a side with no name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub level: Option<Level>,
+    /// Where the reading of the side's name stopped, when it did.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unread: Option<Unread>,
 }
 
 /// The consumer side of a contract: a call site that uses it, or the symbol that reads a
@@ -333,6 +340,138 @@ pub struct Consumer {
     /// The level the marks give (`crate::marks::level`), left out for a side with no name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub level: Option<Level>,
+    /// Where the reading of the side's name stopped, when it did.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unread: Option<Unread>,
+    /// Whether the name of the site's file is that of a test file.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub test: bool,
+}
+
+/// Where the reading of an unread name stopped.
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(rename_all = "kebab-case")]
+pub enum UnreadCause {
+    /// The base is the return value of a call that is not evaluated.
+    ReturnedValue,
+    /// The base is a parameter no call site binds.
+    Parameter,
+    /// The base of a client was not read.
+    ClientBase,
+    /// Another part of an HTTP call was not read.
+    OtherPart,
+    /// A channel or resource side names its broker alone.
+    NameNotRead,
+    /// An image name has a pattern no link can use.
+    PatternNotSupported,
+    /// A composite action runs in the workspace of its caller.
+    CompositeAction,
+    /// A checkout in a reusable pipeline is of its caller's repository.
+    ReusableCheckout,
+    /// No checkout comes before the CI step.
+    NoCheckout,
+    /// A checkout before the CI step names `repository` or `path`.
+    CheckoutElsewhere,
+    /// The name of the package a script installs is not a literal.
+    OpenInstall,
+}
+
+/// What the count of the providers that could answer an unread name says.
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(rename_all = "kebab-case")]
+pub enum UnreadCount {
+    /// No part of the path was read, so every route of the method fits.
+    NoPathRead,
+    /// No provider fits.
+    None,
+    /// One provider fits.
+    One,
+    /// Two or more providers fit.
+    Several,
+    /// The kind of the contract counts no candidates.
+    NotCounted,
+}
+
+/// Why no provider is a candidate for an unread name.
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(rename_all = "kebab-case")]
+pub enum Unmatched {
+    /// No repository serves a route.
+    NoRoutes,
+    /// No route has the method of the call.
+    NoMethod,
+    /// No route of the method has the path of the call.
+    NoPath,
+    /// The call fits a route that was taken out, and no route that was kept.
+    FitsExcluded,
+}
+
+/// The record of a name that was not read. A field added later is optional.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct Unread {
+    pub cause: UnreadCause,
+    /// The name the cause carries: the callee of a returned value, or the parameter.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
+    /// For an HTTP call, the path that was read, with `{}` for each part that was not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+    /// For an HTTP call, whether that path is whole, so that only a base can be missing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub whole: Option<bool>,
+    pub count: UnreadCount,
+    /// When `count` is `none`, why.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unmatched: Option<Unmatched>,
+}
+
+impl Unread {
+    /// The record with a cause and a count; every other field starts empty and is set after.
+    pub fn new(cause: UnreadCause, count: UnreadCount) -> Self {
+        Self {
+            cause,
+            detail: None,
+            path: None,
+            whole: None,
+            count,
+            unmatched: None,
+        }
+    }
+}
+
+/// What speaks against a route that was taken out.
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(rename_all = "kebab-case")]
+pub enum Contradiction {
+    /// The language's own rule: the name of the file ends in `_test.go`.
+    GoTestFile,
+    /// A naming convention for test files.
+    TestFileName,
+}
+
+/// A route taken out: the provider as it would have been written, what speaks against it and
+/// the name that matched.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct Excluded {
+    #[serde(flatten)]
+    pub provider: Provider,
+    pub contradiction: Contradiction,
+    /// The test file name that matched, such as `_test.go`.
+    pub pattern: String,
+}
+
+impl Excluded {
+    /// Every current field, in declaration order. A field added later is optional: it starts
+    /// empty and is set after `new`.
+    pub fn new(provider: Provider, contradiction: Contradiction, pattern: String) -> Self {
+        Self {
+            provider,
+            contradiction,
+            pattern,
+        }
+    }
 }
 
 /// A `permissions` block as a pipeline file declares it: one of the words
