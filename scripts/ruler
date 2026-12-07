@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -722,6 +723,170 @@ def count_unlinked(report, captured, keys, baseline):
                                        for in_language, why in causes])
 
 
+# The tiers of an answer of `trace --affected`, the strongest first.
+TIERS = ("certain", "inferred", "model", "ambiguous")
+# ponytail: the lockfiles of the common package managers by name, one of another name is not edited.
+LOCKFILES = {"Cargo.lock", "Gemfile.lock", "Package.resolved", "composer.lock", "go.sum", "gradle.lockfile",
+             "npm-shrinkwrap.json", "package-lock.json", "packages.lock.json", "pnpm-lock.yaml", "poetry.lock",
+             "uv.lock", "yarn.lock"}
+
+
+def route_of(held):
+    """The route a call of a key shows as called: `(service, protocol, name)`."""
+    if held["protocol"] == "http":
+        return held["to"], "http", f"{held['method']} {held['path']}"
+    # ponytail: no form of a gRPC route is fixed, so two calls are of one route when every field but
+    # the caller and the number seen is equal.
+    rest = {name: value for name, value in held.items() if name not in ("from", "to", "protocol", "seen")}
+    return held["to"], held["protocol"], json.dumps(rest, sort_keys=True)
+
+
+def callers_of(key, route):
+    """The services that call a route, those that call any route of one of these, and so on."""
+    found, new = set(), {held["from"] for held in key["calls"] if route_of(held) == route}
+    while new:
+        found |= new
+        new = {held["from"] for held in key["calls"] if held["to"] in new} - found
+    return found
+
+
+def handler_of(key, export, held):
+    """Whether a provider serves the route of a call, and the span of the symbol to edit for it, None
+    where there is none. Of the providers of the serving service, those with the path as written come
+    first, then those with the method as written."""
+    if held["protocol"] != "http":
+        return False, None
+    route = held["method"], held["path"]
+
+    def rank(provider):
+        method, path = http_route(provider)
+        return path != route[1], method != route[0]
+
+    serving = sorted((item for item in export["providers"] if http_route(item)
+                      and service_of(item["site"], key) == held["to"] and meets(http_route(item), route)),
+                     key=lambda item: item["site"])
+    if not serving:
+        return False, None
+    best = min(map(rank, serving))
+    spans = {item["id"]: item["span"] for item in export["symbols"]}
+    # ponytail: of several handlers as close as each other, the first by site alone is edited.
+    return True, next((spans[item["site"]] for item in serving if rank(item) == best and item["site"] in spans), None)
+
+
+def with_comment(data, span):
+    """`data` with one comment line more inside `span`, before the span's last line."""
+    comment = b"# ruler\n" if language(span["path"]) == "python" else b"// ruler\n"
+    at = data.rfind(b"\n", span["start"], span["end"] - 1) + 1
+    if not at:
+        # ponytail: a span of one line is split before its last byte, which in a language with no
+        # braces cuts an expression.
+        at, comment = span["end"] - 1, b"\n" + comment
+    return data[:at] + comment + data[at:]
+
+
+def ask(bin, repo, logs, path, edit):
+    """`trace --affected` over the copy `repo` while its file `path` is edited: the answer and the
+    bytes it printed. The file comes back whatever the command does."""
+    file = repo / path
+    before = file.read_bytes()
+    try:
+        file.write_bytes(edit(before))
+        # The log and the output are named by absolute path: nothing is written into the copy.
+        release_diff.meada(bin, repo, str(logs / "affected"), "trace", "--affected", "--changes", "uncommitted",
+                           stdout=logs / "affected.json")
+    finally:
+        file.write_bytes(before)
+    printed = (logs / "affected.json").read_bytes()
+    return {"path": path, "bytes": len(printed), "answer": json.loads(printed)}
+
+
+def lockfile_of(repo):
+    """The lockfile of a tree to edit, the nearest its root and then the first by path, or None."""
+    held = [path.relative_to(repo) for path in repo.rglob("*")
+            if path.name in LOCKFILES and path.is_file() and not path.is_symlink()]
+    return min(((len(path.parts), path.as_posix()) for path in held), default=(None, None))[1]
+
+
+def ask_affected(bin, repo, logs, key, export):
+    """The step of M9 over the copy of a system: one edit inside the handler of each route its key
+    shows as called, and one of a lockfile, each with the answer of `trace --affected`."""
+    started = time.monotonic()
+    routes = []
+    for route, held in sorted({route_of(item): item for item in key["calls"]}.items()):
+        served, span = handler_of(key, export, held)
+        asked = ask(bin, repo, logs, span["path"], lambda before: with_comment(before, span)) if span else None
+        routes.append({"route": route, "asked": asked, "no span": served and not span})
+    lockfile = lockfile_of(repo)
+    # ponytail: a newline more moves no dependency, so the answer may be smaller than a real change gets.
+    asked = ask(bin, repo, logs, lockfile, lambda before: before + b"\n") if lockfile else None
+    return {"routes": routes, "lockfile": asked, "seconds": time.monotonic() - started}
+
+
+def seen_edit(asked):
+    return asked["path"] in {item["path"] for item in asked["answer"]["changed"]}
+
+
+def tiers_of(key, asked):
+    """Each service with a file in an answer, with the strongest tier of its files."""
+    tiers = {}
+    for file in asked["answer"]["files"] if asked else []:
+        name = service_of(f"{file['repo']}::{file['path']}", key)
+        if name is not None:
+            tiers[name] = min(file["tier"], tiers.get(name, file["tier"]), key=TIERS.index)
+    return tiers
+
+
+@counted_by_compare
+def count_affected(report, captured, keys, baseline):
+    """M9, for each route a key of a system shows as called: which of its callers the answer to an
+    edit of its handler holds, how many changes were answered "everything", and how many services of
+    the answers call it. The size of each answer is a row of M18."""
+    for entry, key in keyed(captured, keys):
+        step = entry.get("affected")
+        if not step:
+            continue
+        languages = service_languages(key, entry["exports"].values())
+        counted, sizes = [], []
+        for item in step["routes"]:
+            service, protocol, name = item["route"]
+            asked, served_in = item["asked"], languages.get(service, "other")
+            unseen = bool(asked) and not seen_edit(asked)
+            counted += [(protocol, served_in, "edit not seen", unseen),
+                        (protocol, served_in, "no span to edit", item["no span"])]
+            if asked:
+                sizes.append((f"{service} {name}", asked["bytes"]))
+            if unseen or item["no span"]:
+                continue
+            callers, tiers = callers_of(key, item["route"]), tiers_of(key, asked)
+            for caller in callers:
+                at = tiers.get(caller)
+                found = [("callers found", at is not None)]
+                found += [(f"callers found at {tier}", at == tier) for tier in TIERS]
+                counted += [(protocol, languages.get(caller, "other"), count, hit) for count, hit in found]
+            if asked:
+                # ponytail: no answer of `trace` says "everything" today, so none is read as one.
+                counted.append((protocol, served_in, "changes answered everything", False))
+                # ponytail: the service edited is in its own answer and counts there as one that does
+                # not call, unless the key shows it calling.
+                counted += [(protocol, languages[at], "services of the answers that call", at in callers)
+                            for at in tiers]
+        asked = step["lockfile"]
+        if asked is None:
+            report["rows"].append(row("M9", entry["piece"], entry["entry"], None, None, "no lockfile to edit",
+                                      None, None))
+        else:
+            sizes.append((f"lockfile {asked['path']}", asked["bytes"]))
+            counted.append((None, None, "edit not seen", not seen_edit(asked)))
+            if seen_edit(asked):
+                counted.append((None, None, "changes answered everything", False))
+        add_rows(report, "M9", entry, counted)
+        # Four bytes a token, rounded up, as the product estimates them.
+        report["rows"] += [row("M18", entry["piece"], entry["entry"], None, None, f"affected tokens of {what}",
+                               (size + 3) // 4, None) for what, size in sizes]
+        spent = report["cost"].setdefault(entry["piece"], {})
+        spent["affected_seconds"] = round(spent.get("affected_seconds", 0) + step["seconds"], 3)
+
+
 @counted_by_compare
 def count_mcp_affected(report, captured, keys, baseline):
     """M10: `trace` over MCP gives no tiers, so its affected set cannot be compared."""
@@ -931,15 +1096,23 @@ def run_report(bin, out, only, root=RULER, fetch=prove.fetch):
     """Captures each piece of `only`, compares it with the keys and the baseline under `root`, writes
     the report into `out`, prints its text and returns the exit code."""
     keys = {name: key for name, key in read_keys(root).items() if name[0] in only}
+    bin = str(Path(bin).resolve())
     captured, not_run, version = [], {}, None
     with tempfile.TemporaryDirectory(prefix="ruler-run-") as run:
         for piece in only:
-            held = capture_piece(piece, str(Path(bin).resolve()), root, keys, Path(run), fetch)
+            held = capture_piece(piece, bin, root, keys, Path(run), fetch)
             if held is None:
                 not_run[piece] = "not run: could not fetch"
             else:
                 captured += held[0]
                 version = held[1] or version
+                for item in held[0] if piece == "p2" else []:
+                    system = item["entry"]
+                    # The copy `capture` indexed: a git checkout alone in its directory, so the
+                    # workspace `trace` finds from it is that one repository.
+                    item["affected"] = ask_affected(bin, Path(run) / "work" / piece / system / system,
+                                                    Path(run) / piece / system, keys[piece, system],
+                                                    item["exports"][system])
     report = compare(captured, keys, read_baseline(root))
     report["meada"] = version
     # Added after `compare`, so a piece that did not run is out of the baseline's lists.
