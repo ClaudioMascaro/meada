@@ -553,12 +553,25 @@ def same_report():
 
 
 def side(contract, site, **more):
-    return {"contract": contract, "site": site, **more}
+    return {"contract": contract, "site": site, "marks": [], **more}
 
 
 def exported(repository, providers=(), consumers=(), files=(), **more):
     return {"repository": repository, "files": [{"path": path} for path in files], "symbols": [], "calls": [],
-            "providers": list(providers), "consumers": list(consumers), **more}
+            "providers": list(providers), "consumers": list(consumers), "links": [], **more}
+
+
+def marks(*pairs):
+    """Marks as a side or a link holds them, each pair written `origin/variant`."""
+    return [dict(zip(("origin", "variant"), pair.split("/"))) for pair in pairs]
+
+
+def link(consumer, provider, contract, *pairs):
+    return {"consumer": consumer, "provider": provider, "contract": contract, "marks": marks(*pairs)}
+
+
+def call(from_, to, method, path, **more):
+    return {"from": from_, "to": to, "protocol": "http", "method": method, "path": path, "seen": 1, **more}
 
 
 def service(name, directory, *routes, source="list", apart=()):
@@ -718,6 +731,239 @@ def taken_out_and_served():
         ("http", "go", "taken out and served: go-test-file"): (1, 1),
         ("http", "go", "taken out and served: test-file-name"): (0, 1),
     }
+
+
+def client_case(*calls, consumers, api_consumers=()):
+    """The report of a case of two repositories, `client` in Go and `api` in TypeScript."""
+    key = p1_key("any")
+    key["services"] = [service("client", "client", source="probe"), service("api", "api", source="probe")]
+    key["calls"] = list(calls)
+    exports = [exported(f"github.com/zz-prove/orders-{name}", files=[file],
+                        consumers=[{**item, "site": f"github.com/zz-prove/orders-{name}::{item['site']}"}
+                                   for item in items])
+               for name, file, items in (("client", "main.go", consumers), ("api", "a.ts", api_consumers))]
+    return reported("p1", key, *exports)
+
+
+def received(method, path, from_="client", base="ORDERS_URL"):
+    """A call as the key of a case holds it."""
+    return {"from": from_, "base": base, "protocol": "http", "method": method, "path": path, "seen": 1}
+
+
+def unread(site, path, whole=True, count="one", **more):
+    return side(None, site, unread={"cause": "other-part", "path": path, "whole": whole, "count": count}, **more)
+
+
+@selftest("a call is found by its path and named by its contract")
+def call_found_and_named():
+    calls = [received("GET", path) for path in ("/api/orders", "/api/items/7", "/carts", "/users", "/jobs", "/notes",
+                                                  "/", "/y")]
+    report = client_case(
+        *calls, received("GET", "/ping", from_="api"), {"from": "client", "base": "B", "protocol": "grpc", "seen": 1},
+        consumers=[
+            side("http::GET::/api/orders", "main.go::orders"),
+            unread("main.go::items", "/items/{}"),  # the end of the path received, a prefix of its base missing
+            unread("main.go::carts", "/carts", whole=False),
+            side("http::GET::/users", "main.go::users"),
+            side("http::GET::/users", "main.go::users-again"),
+            side("http::GET::/jobs", "main_test.go::jobs", test=True),
+            side("http::PUT::/notes", "main.go::notes"),
+            unread("main.go::root", "/", count="no-path-read"),
+            unread("main.go::longer", "/x/y"),
+            side("http::GET::/ping", "main.go::ping"),  # the call is of the other service
+            side("channel::kafka::orders", "main.go::read"),
+        ])
+    assert counts(report, "M2") == {
+        ("http", "go", "calls found"): (3, 8),
+        ("http", "go", "calls named"): (2, 8),
+        ("http", "ts", "calls found"): (0, 1),
+        ("http", "ts", "calls named"): (0, 1),
+    }, report["rows"]
+
+
+@selftest("each call of a case is listed with what found it")
+def calls_listed():
+    calls = [received("GET", "/v2/orders", base="V2_URL"), received("GET", "/orders"), received("GET", "/gone"),
+             {"from": "client", "base": "B", "protocol": "grpc", "seen": 1}]
+    consumers = [unread("main.go::a", "/orders"), side("http::GET::/orders", "main.go::b"),
+                 side("http::GET::/orders", "main.go::c")]
+
+    def listed(report):
+        return ordered([(item["from"], item["base"], item["method"], item["path"], item["site"], item["found"],
+                         item["named"]) for item in report["listed"]["calls of a case"]])
+
+    site = "github.com/zz-prove/orders-client::main.go::"
+    held = listed(client_case(*calls, consumers=consumers))
+    # `b` names `/orders`, so `a`, first by its site, is left the other call, and `c` none.
+    assert held == ordered([("client", "ORDERS_URL", "GET", "/orders", site + "b", True, True),
+                            ("client", "V2_URL", "GET", "/v2/orders", site + "a", True, False),
+                            ("client", "ORDERS_URL", "GET", "/gone", None, False, False)]), held
+    # A consumer takes one call, the one with the shortest path received.
+    held = listed(client_case(*calls, consumers=consumers[:1]))
+    assert [item[3] for item in held if item[5]] == ["/orders"], held
+    report = client_case(*calls, consumers=consumers)
+    assert {(item["piece"], item["entry"]) for item in report["listed"]["calls of a case"]} == {("p1", "shop")}
+
+
+def shop(*calls, **more):
+    """A key of a system of three services in one repository: `gw`, `a` and `b`, each its directory."""
+    return p2_key(services=[service(name, name) for name in ("gw", "a", "b")], calls=list(calls),
+                  served_with_no_caller=[], topics=[], **more)
+
+
+def system(*links, **more):
+    """The export of `shop`: each service mostly Go."""
+    return exported("r", files=["gw/a.go", "gw/b.go", "gw/c.ts", "a/a.go", "b/b.go"], links=list(links), **more)
+
+
+def to(provider, path, *pairs, caller="gw", file="c.ts", site="f", method="GET"):
+    return link(f"r::{caller}/{file}::{site}", f"r::{provider}/{provider}.go::h", f"http::{method}::{path}",
+                *(pairs or ("host/literal", "name/equal")))
+
+
+@selftest("a link is right when its key holds its call and its target")
+def link_right():
+    key = shop(call("gw", "a", "GET", "/orders/{}"), call("gw", "a", "GET", "/orders/{}", seen=2),
+               call("gw", "a", "GET", "/items"), call("gw", "a", "GET", "/missing"),
+               call("gw", "a", "GET", "/both"), call("gw", "b", "GET", "/both"))
+    export = system(
+        to("a", "/orders/{}"), to("a", "/orders/{}", site="g"),  # two call sites, one link
+        to("b", "/items"),
+        to("b", "/both"),
+        to("a", "/nope"),
+        to("b", "/orders/{}", caller="a", file="a.go"),  # the key holds this route for another caller
+        link("r::gw/c.ts::f", "r::a/a.go::h", "channel::kafka::orders", "name/equal"))
+    report = reported("p2", key, export)
+    assert counts(report, "M3") == {
+        ("http", "go", "links found"): (2, 5),  # the language of the calling service of the key
+        ("http", "ts", "links at the key's service"): (2, 3),  # and of the consumer's file in the export
+    }, report["rows"]
+    lacked = ordered([(item["from"], item["to"], item["contract"], item["consumer"], item["provider"])
+                      for item in report["listed"]["links the key lacks"]])
+    assert lacked == ordered([("gw", "a", "http::GET::/nope", "r::gw/c.ts::f", "r::a/a.go::h"),
+                              ("a", "b", "http::GET::/orders/{}", "r::a/a.go::f", "r::b/b.go::h")]), lacked
+
+
+@selftest("a link is counted by what names its target")
+def link_by_target():
+    named = ("host/literal", "chart-pair/table", "base-url/literal", "peer-env/literal", "kube-service/literal",
+             "compose-service/literal", "ingress/literal")
+    links = [to("a", f"/named/{number}", pair) for number, pair in enumerate(named)]
+    links += [
+        to("a", "/path", "match/path-only", "serve-gateway/literal"),
+        to("a", "/person", "decision/person"),
+        to("a", "/mixed", "match/path-only", "decision/person"),
+        to("a", "/form", "name/equal"),  # no mark of its target at all
+        to("a", "/union", "match/path-only"), to("a", "/union", "host/literal", site="g"),  # one link, named
+    ]
+    key = shop(call("gw", "a", "GET", "/held"), call("gw", "a", "GET", "/astray"))
+    held = counts(reported("p2", key, system(*links)), "M7")
+    assert held == {
+        ("http", "ts", "links with a named target"): (8, 12),
+        ("http", "ts", "links by path alone"): (1, 12),
+        ("http", "ts", "other links"): (3, 12),
+    }, held
+    held = counts(reported("p2", key, system(*links, to("a", "/held"), to("b", "/astray"))), "M7")
+    assert held == {
+        ("http", "ts", "links with a named target"): (10, 14),
+        ("http", "ts", "links by path alone"): (1, 14),
+        ("http", "ts", "other links"): (3, 14),
+        ("http", "ts", "links with a named target at the key's service"): (1, 2),
+    }, held
+
+
+def route_side(path, site, *pairs):
+    return side(f"http::GET::{path}", site, marks=marks(*pairs))
+
+
+@selftest("an item is counted under each pair of its marks")
+def item_under_each_pair():
+    key = shop(call("gw", "a", "GET", "/r"), call("gw", "a", "GET", "/s"))
+    key["services"] = [service("gw", "gw", source="trace"), service("a", "a", ("GET", "/r"), apart=[("GET", "/error")]),
+                       service("b", "b")]
+    export = system(
+        to("a", "/r"), to("b", "/s"), to("a", "/unheld"),
+        providers=[route_side("/r", "r::a/a.go::h", "route/table", "handler/absent"),
+                   route_side("/wrong", "r::a/a.go::w", "route/table", "route/table"),
+                   route_side("/error", "r::a/a.go::e", "route/table"),
+                   route_side("/traced", "r::gw/a.go::t", "route/table")])
+    held = counts(reported("p2", key, export), "M12")
+    assert held == {
+        ("http", "go", "providers right under route/table"): (1, 2),
+        ("http", "go", "providers right under handler/absent"): (1, 1),
+        ("http", "ts", "links right under host/literal"): (1, 2),
+        ("http", "ts", "links right under name/equal"): (1, 2),
+    }, held
+
+    def called(contract, site, *pairs, **more):
+        return side(contract, site, marks=marks(*pairs), **more)
+
+    report = client_case(received("GET", "/orders"), consumers=[
+        called("http::GET::/orders", "main.go::a", "call/table", "import/resolved"),
+        called("http::GET::/orders", "main.go::b", "call/table"),  # a second site of the route is right too
+        called("http::GET::/v1/orders", "main.go::c", "call/table"),
+        called("http::GET::/orders", "main_test.go::d", "call/table", test=True),
+        unread("main.go::e", "/orders"),
+    ])
+    assert counts(report, "M12") == {
+        ("http", "go", "consumers right under call/table"): (2, 3),
+        ("http", "go", "consumers right under import/resolved"): (1, 1),
+    }, report["rows"]
+
+
+@selftest("every gRPC call of a key is counted as unread")
+def grpc_calls_unread():
+    grpc = [{"from": caller, "to": "b", "protocol": "grpc", "seen": 1} for caller in ("gw", "gw", "web")]
+    report = reported("p2", shop(*grpc, call("gw", "a", "GET", "/r")), system())
+    assert counts(report, "M15") == {
+        ("grpc", "go", "gRPC calls read"): (0, 2),
+        ("grpc", "other", "gRPC calls read"): (0, 1),  # a caller the key lists no service for
+    }, report["rows"]
+
+
+@selftest("the pairs of a topic are listed with whether the export links them")
+def topic_pairs_listed():
+    key = shop()
+    key["topics"] = [{"topic": "orders", "producers": ["a", "b"], "consumers": ["gw"], "seen": 1}]
+    export = system(
+        link("r::gw/a.go::read", "r::a/a.go::publish", "channel::kafka::orders", "name/equal"),
+        link("r::b/b.go::read", "r::gw/a.go::publish", "channel::kafka::orders", "name/equal"),  # the other way round
+        link("r::gw/a.go::call", "r::b/b.go::get", "http::GET::/orders", "host/literal"))
+    listed = ordered(reported("p2", key, export)["listed"]["channel links"])
+    assert listed == ordered([{"piece": "p2", "entry": "shop", "topic": "orders", "producer": producer,
+                               "consumer": "gw", "linked": linked} for producer, linked in (("a", True), ("b", False))
+                              ]), listed
+
+
+@selftest("the routes of a service no table reads are counted")
+def routes_no_table_reads():
+    key = p2_key(
+        services=[service("tabled", "t", ("GET", "/t")), service("bare", "s", ("GET", "/s")),
+                  service("empty", "e", ("GET", "/e"))],
+        served_with_no_caller=[{"service": "bare", "protocol": "http", "method": "GET", "path": "/alone", "seen": 1},
+                               {"service": "bare", "protocol": "grpc", "name": "Get", "seen": 1}])
+    key["services"][1]["routes"]["items"] += [{"protocol": "grpc", "name": "Get"}, {"protocol": "grpc", "name": "Put"}]
+    export = exported("r", files=["t/t.go", "s/s.ts"], providers=[
+        route_side("/t", "r::t/t.go::h", "route/table"),
+        route_side("/s", "r::s/s.ts::h", "openapi-operation/literal"),
+        side("channel::kafka::orders", "r::s/s.ts::publish", marks=marks("channel-call/table"))])
+    held = counts(reported("p2", key, export), "M16")
+    assert held == {
+        ("http", "go", "routes in a service no table reads"): (0, 1),
+        ("http", "ts", "routes in a service no table reads"): (2, 2),
+        ("http", "other", "routes in a service with no file read"): (1, None),
+        ("grpc", "ts", "gRPC routes"): (2, None),
+    }, held
+    # On P4 there is no key: the repository is the service.
+    for files, providers, expected in (
+            (["a.py", "b.py", "c.go"], [], {("http", "python", "repositories no table reads"): (1, 1)}),
+            (["a.py"], [route_side("/a", "r::a.py::h", "route/table")],
+             {("http", "python", "repositories no table reads"): (0, 1)}),
+            ([], [], {("http", "other", "repositories with no file read"): (1, None)})):
+        entry = {"piece": "p4", "entry": "flask", "cost": None,
+                 "exports": {"flask": exported("r", files=files, providers=providers)}}
+        held = counts(compare([entry], {}, None), "M16")
+        assert held == expected, held
 
 
 @selftest("every key of the repository has its form")
