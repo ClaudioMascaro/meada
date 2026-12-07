@@ -1359,6 +1359,8 @@ def route_named(tags):
         called = method == "POST" and re.fullmatch(r"/(\w+(?:\.\w+)+)/(\w+)", template)
         if called:
             return {"protocol": "grpc", "rpc_service": called[1], "method": called[2]}
+        # ponytail: the catch-all a framework registers for what it does not serve, as ASP.NET's for gRPC,
+        # is written as a route, `/{}/{}`.
         segments, received = segments_of(template), first_tag(tags, "url.path", "http.target")
         # A template can name a file and not a path, as `/api/products/index` for `/api/products`.
         if received is not None:
@@ -1410,6 +1412,7 @@ def calls_and_routes(spans, services):
         if route:
             routes.setdefault(request["service"], set()).add(json.dumps(route, sort_keys=True))
         if request["caller"]:
+            # ponytail: a call that names no route is written as HTTP, a gRPC one answered 404 too.
             named = route or {"protocol": "http", "method": request["method"], "path": None}
             calls[json.dumps({"from": request["caller"], "to": request["service"], **named}, sort_keys=True)] += 1
     return ([{**json.loads(held), "seen": seen} for held, seen in sorted(calls.items())],
