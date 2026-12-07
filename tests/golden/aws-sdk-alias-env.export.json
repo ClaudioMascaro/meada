@@ -686,7 +686,11 @@
           "detail": "aws",
           "at": "local/aws-sdk-alias-env::Aliases.cs::Aliases.Use()::client.PutObjectAsync#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::s3",
@@ -699,7 +703,11 @@
           "detail": "aws",
           "at": "local/aws-sdk-alias-env::aliases.go::use::client.PutObject#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     }
   ],
   "consumers": [
@@ -714,7 +722,11 @@
           "detail": "aws",
           "at": "local/aws-sdk-alias-env::Aliases.cs::Aliases.Use()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::s3",
@@ -727,7 +739,11 @@
           "detail": "aws",
           "at": "local/aws-sdk-alias-env::Aliases.cs::Aliases.Use()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::dynamodb",
@@ -740,7 +756,11 @@
           "detail": "aws",
           "at": "local/aws-sdk-alias-env::ImportShadow.java::ImportShadow.read()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::dynamodb",
@@ -753,7 +773,11 @@
           "detail": "aws",
           "at": "local/aws-sdk-alias-env::ParameterShadow.java::ParameterShadow.read(Root)"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::dynamodb",
@@ -766,7 +790,11 @@
           "detail": "aws",
           "at": "local/aws-sdk-alias-env::TypeShadow.java::TypeShadow.read()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::s3",
@@ -779,7 +807,11 @@
           "detail": "aws",
           "at": "local/aws-sdk-alias-env::aliases.go::use"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::s3",
@@ -792,7 +824,11 @@
           "detail": "aws",
           "at": "local/aws-sdk-alias-env::aliases.go::use"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     }
   ],
   "links": []

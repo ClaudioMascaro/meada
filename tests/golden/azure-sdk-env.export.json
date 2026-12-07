@@ -2329,7 +2329,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::Worker.cs::EnvWorker.Unread()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::unaffected-java",
@@ -2556,7 +2560,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::Worker.java::EnvWorker.unread()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "image::ghcr.io/probe/azure-sdk-worker",
@@ -2798,7 +2806,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.go::unread"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::unaffected-javascript",
@@ -2925,7 +2937,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.js::mutablePair"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::blocked/subscriptions/secret",
@@ -3038,7 +3054,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.js::unread"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::unaffected-python",
@@ -3265,7 +3285,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.py::unread"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -3278,7 +3302,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.ts::invalidName"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::unaffected-typescript",

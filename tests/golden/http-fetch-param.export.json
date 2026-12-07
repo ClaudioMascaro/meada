@@ -318,7 +318,12 @@
           "detail": "fetch",
           "at": "example.com/acme/portal::src/client.ts::mirrors::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::POST::/reports",

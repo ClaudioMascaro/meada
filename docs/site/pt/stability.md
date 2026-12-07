@@ -125,8 +125,9 @@ O export de um repositório é JSON indentado e terminado por uma quebra de linh
 | `files` | `path`, `hash`. |
 | `symbols` | `id`, `span` (`path`, `start`, `end`), `hash`. |
 | `calls` | `id`, `caller`, `target`, `level`, `candidates`, `span`, `narrowed`, `decorates`. |
-| `providers` | `contract`, `site`, `gateway`, `shape`, `marks`, `level`. |
-| `consumers` | `contract`, `site`, `via`, `shape`, `marks`, `level`; no consumidor de um contrato de CI, também `ref`, `with` e `secrets`, cada um omitido quando vazio, e `absent` (`true`, omitido nos demais casos) quando nenhum repositório do workspace provê o contrato no commit indexado; no consumidor em um job de CI, também `permissions`, o bloco declarado que rege o job (o dele, senão o do pipeline: uma palavra ou um mapa de níveis), omitido quando nenhum é declarado ou lido. |
+| `providers` | `contract`, `site`, `gateway`, `shape`, `marks`, `level`, `unread`. |
+| `excluded` | As rotas HTTP retiradas de `providers` por estarem num arquivo de teste: cada entrada traz o provedor como estava quando saiu, mais `contradiction` e `pattern`. Nenhum passo posterior alcança a entrada (um documento de API, uma forma de gateway, a marca `handler`/`absent`), e um documento que lista a mesma rota ainda dá um provedor desse contrato. |
+| `consumers` | `contract`, `site`, `via`, `shape`, `marks`, `level`, `unread`, `test` (`true` num arquivo de teste, omitido nos demais casos); no consumidor de um contrato de CI, também `ref`, `with` e `secrets`, cada um omitido quando vazio, e `absent` (`true`, omitido nos demais casos) quando nenhum repositório do workspace provê o contrato no commit indexado; no consumidor em um job de CI, também `permissions`, o bloco declarado que rege o job (o dele, senão o do pipeline: uma palavra ou um mapa de níveis), omitido quando nenhum é declarado ou lido. |
 | `bindings` | `contract`, `exchange`, `pattern`, `site`. |
 | `documents` | `path`, `format` (`openapi` ou `asyncapi`), `version`, `contracts`. |
 | `publishes` | `exchange`, `key`, `site`. |
@@ -149,7 +150,14 @@ Os campos de `shape` (`source`, `fields`, `open`, `scalars`, `declared`, `option
 - `imports[].how`: `exports`, `types`, `module`, `main`, `path`, `outDir`, `moduleName`, `topLevel`, `crateName`, `modulePath`, `package` e `namespace`;
 - `steps[].via`: `entry`, `call` e `link`;
 - `steps[].mark`: `cycle`, `seen`, `ambiguous`, `unresolved`, `no-provider`, `produces`, `consumes` e `depth-limit`;
+- `unread.cause`: `returned-value`, `parameter`, `client-base` e `other-part` numa chamada HTTP; `name-not-read` num canal ou recurso; `pattern-not-supported` numa imagem; `composite-action`, `reusable-checkout`, `no-checkout` e `checkout-elsewhere` num passo de CI; `open-install` num script que instala um pacote;
+- `unread.count`: `no-path-read`, `none`, `one`, `several` e `not-counted`;
+- `unread.unmatched`: `no-routes`, `no-method`, `no-path` e `fits-excluded`;
+- `excluded[].contradiction`: `go-test-file` (o nome termina em `_test.go`) e `test-file-name` (os outros sete nomes);
+- `excluded[].pattern`: `_test.go`, `.test.`, `.spec.`, `test_*.py`, `*_test.py`, `tests/`, `__tests__/` e `src/test/`; um arquivo que corresponde a dois nomes leva o primeiro desta ordem;
 - Os valores de `stale_decisions[].cause` são `call-gone`, `item-not-open`, `wrong-kind`, `unknown-repository`, `target-gone`, `no-candidates`, `not-candidate`.
+
+Um provedor ou consumidor sem `level` traz no lugar dele `unread`, que diz por que o nome não foi lido, e `format` continua 1. `unread` tem `cause`, onde a leitura parou, e `count`: numa chamada HTTP, quantos provedores poderiam responder (`no-path-read` quando nada do caminho foi lido); nos demais casos, `not-counted`. `detail` é o nome que a causa carrega (a função de `returned-value`, o parâmetro de `parameter`). Só uma chamada HTTP tem os outros três: `path`, o que se leu do caminho, com `{}` por parte não lida, omitido só quando `whole` é `false` e nada foi lido (é `/` quando um caminho inteiro não tem nada depois da base); `whole`, `true` quando só pode faltar uma base antes dele (quando é `false`, uma parte não lida no começo ou no fim pode ficar sem o seu `{}`); e `unmatched`, quando `count` é `none`, o motivo (`fits-excluded`: a chamada corresponde só a uma rota de `excluded`). Com `test_routes = true`, o repositório não retira rota nenhuma.
 
 As novas variantes de `meada_core::export::Cause` exigem uma versão principal da crate pública:
 vieram com o `meada-core` 2.0.0 (Meada 1.6.0).

@@ -576,7 +576,11 @@
           "detail": "consumer.subscribe",
           "at": "example.com/channels/worker::src/pattern.ts::watchOrders::consumer.subscribe#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::amqp::events",

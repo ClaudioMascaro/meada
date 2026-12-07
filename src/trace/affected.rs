@@ -928,7 +928,7 @@ pub(crate) fn answer<'g>(
                 path: path.to_string(),
                 manifest: n == 0 && package.as_ref().is_some_and(|p| closure.contains(p)),
                 package,
-                test: crate::http::is_test_file(path),
+                test: crate::http::is_test_file(path).is_some(),
                 tier: key.tier,
                 level: e.level,
                 by: e.by.map(str::to_string),

@@ -7,6 +7,7 @@ use crate::index::{self, Binding, Consumer, Export, Indexed, Provider, Publish};
 use crate::resolve::Code;
 use crate::shape::Shape;
 use crate::workspace::Repository;
+use meada_core::export::UnreadCause;
 use meada_core::marks::Fact;
 
 mod aws;
@@ -250,8 +251,8 @@ impl ContractKind for Channel {
             .collect()
     }
 
-    fn unresolved(&self, contract: &str) -> bool {
-        matches!(parse(contract), Some((_, None)))
+    fn unread_cause(&self, contract: &str) -> Option<UnreadCause> {
+        matches!(parse(contract), Some((_, None))).then_some(UnreadCause::NameNotRead)
     }
 
     fn parts<'c>(&self, contract: &'c str) -> (Option<&'c str>, Option<&'c str>) {
@@ -939,8 +940,10 @@ mod tests {
 
     #[test]
     fn a_side_with_only_its_broker_prefix_is_unresolved() {
-        assert!(Channel.unresolved("channel::kafka"));
-        assert!(!Channel.unresolved("channel::kafka::orders.created"));
+        assert!(crate::contract::unresolved("channel::kafka"));
+        assert!(!crate::contract::unresolved(
+            "channel::kafka::orders.created"
+        ));
     }
 
     #[test]

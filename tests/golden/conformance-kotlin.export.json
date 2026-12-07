@@ -12824,7 +12824,11 @@
           "detail": "kafka.send",
           "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.computed(String)::kafka.send#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka",
@@ -12836,7 +12840,11 @@
           "detail": "kafka.send",
           "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales.suffixed(String,String)::kafka.send#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka::orders.created",
@@ -13639,7 +13647,11 @@
           "detail": "KafkaListener",
           "at": "example.com/acme/conformance::src/main/kotlin/example/channels/Sales.kt::example.channels.Sales::KafkaListener#1"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka::orders.created",
@@ -13778,7 +13790,12 @@
           "detail": "orders.get",
           "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.builder()::orders.get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/users",
@@ -13861,7 +13878,12 @@
           "detail": "orders.get",
           "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.lookup()::orders.get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -13874,7 +13896,12 @@
           "detail": "orders.get",
           "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Client.kt::example.clients.reassigned()::orders.get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::DELETE::/orders/1",
@@ -14139,7 +14166,14 @@
           "detail": "(call_expression).get",
           "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Local.kt::example.clients.varBase()::(call_expression).get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/var-base",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "http::PUT::/block-named",
@@ -14166,7 +14200,14 @@
           "detail": "orders.request",
           "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.blockValue(HttpRequestBuilder.()->Unit)::orders.request#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/block",
+        "whole": false,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "http::PATCH::/api/m",
@@ -14193,7 +14234,14 @@
           "detail": "orders.request",
           "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.conditional(Boolean)::orders.request#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/cond",
+        "whole": false,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "http::POST::/named",
@@ -14220,7 +14268,14 @@
           "detail": "orders.request",
           "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.nested()::orders.request#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/nested",
+        "whole": false,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -14233,7 +14288,14 @@
           "detail": "orders.request",
           "at": "example.com/acme/conformance::src/main/kotlin/example/clients/Methods.kt::example.clients.parsed()::orders.request#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/parse",
+        "whole": false,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "http::DELETE::/users/1",
@@ -14414,7 +14476,14 @@
           "detail": "retrofit",
           "at": "example.com/acme/conformance::src/main/kotlin/example/declarative/Archive.kt::example.declarative.Notes.save()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/notes",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "http::GET::/entries/{}",
@@ -14553,7 +14622,13 @@
           "detail": "retrofit",
           "at": "example.com/acme/conformance::src/main/kotlin/example/declarative/Qualified.kt::example.declarative.Qualified.a()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/a",
+        "whole": true,
+        "count": "several"
+      }
     },
     {
       "contract": null,
@@ -14566,7 +14641,14 @@
           "detail": "rest.getForObject",
           "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Assigned.kt::example.jvm.Assigned.send()::rest.getForObject#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/d",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "http::GET::/hidden/own",
@@ -14957,7 +15039,12 @@
           "detail": "rest.getForObject",
           "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Rest.kt::example.jvm.Rest.lookup()::rest.getForObject#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/rest/{}",
@@ -15026,7 +15113,14 @@
           "detail": "(call_expression).uri",
           "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Typed.kt::example.jvm.Shadowing.hidden()::(call_expression).uri#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/persons/hidden",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -15039,7 +15133,14 @@
           "detail": "(call_expression).uri",
           "at": "example.com/acme/conformance::src/main/kotlin/example/jvm/Typed.kt::example.jvm.Typed.typed()::(call_expression).uri#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/persons/typed",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     }
   ],
   "bindings": [

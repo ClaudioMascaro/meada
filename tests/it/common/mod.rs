@@ -339,14 +339,17 @@ pub fn assert_golden_but_indexed_commit(name: &str, actual: &str) {
     );
 }
 
-/// Sides with the marks and the level they were read at taken out: an assertion on what a reader
-/// found compares the rest, and the export goldens hold the marks.
+/// Sides with the records of how they were read taken out (the marks, the level, `unread` and
+/// `test`): an assertion on what a reader found compares the rest, and the export goldens hold
+/// those records.
 pub fn without_marks(sides: &serde_json::Value) -> serde_json::Value {
     let mut sides = sides.clone();
     for side in sides.as_array_mut().into_iter().flatten() {
         if let Some(side) = side.as_object_mut() {
             side.remove("marks");
             side.remove("level");
+            side.remove("unread");
+            side.remove("test");
         }
     }
     sides

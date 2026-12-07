@@ -51,7 +51,7 @@ raiz do `meada.toml`:
 test_routes = true                       # opcional: rotas registradas em arquivos de teste servem
 ```
 
-A chave vale só no `meada.toml` do repositório (uma entrada de manifesto de workspace não a tem) e só para rotas HTTP; a rota conta pelo arquivo onde o handler é definido.
+A chave vale só no `meada.toml` do repositório (uma entrada de manifesto de workspace não a tem) e só para rotas HTTP; a rota conta pelo arquivo onde o handler é definido. Cada rota retirada aparece no `meada export`, na lista `excluded`, e o `meada status` conta essas rotas.
 
 Meada acha os pares pelo remoto git, mesmo que o clone fique em outro caminho em cada máquina.
 Uma chave desconhecida ou mal escrita dá um erro com o arquivo, a linha e a chave. Sem

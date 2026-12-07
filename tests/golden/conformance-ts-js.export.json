@@ -4717,7 +4717,11 @@
           "detail": "dynamic.add",
           "at": "example.com/acme/conformance::src/messages/bullmq.ts::enqueueAll::dynamic.add#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::bullmq::jobs",
@@ -4872,7 +4876,11 @@
           "detail": "ioredis.xadd",
           "at": "example.com/acme/conformance::src/messages/redis.ts::appendDynamic::ioredis.xadd#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::redis::billing",
@@ -5004,7 +5012,11 @@
           "detail": "Worker",
           "at": "example.com/acme/conformance::src/messages/bullmq.ts::startDynamic::Worker#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::bullmq::jobs",

@@ -27,6 +27,7 @@ use crate::{
     render, repo, trace,
 };
 use meada_core::context::{self, shape_lines};
+use meada_core::export::Contradiction;
 use meada_core::search;
 
 #[doc(hidden)]
@@ -228,9 +229,12 @@ impl Engine {
             &self.workspace.missing,
             false,
         );
-        let open_items = self
-            .items_from(&exports, items, &all)
-            .into_iter()
+        let items = self.items_from(&exports, items, &all);
+        // Every item, decided or not: a decision does not make the name read.
+        let unread = (items.iter())
+            .filter_map(|(item, _)| Some((item.id.clone(), item.unread.clone()?)))
+            .collect();
+        let open_items = (items.into_iter())
             .filter_map(|(item, decided)| {
                 (!decided && item.repository == self.identity).then(|| item.written())
             })
@@ -271,6 +275,7 @@ impl Engine {
             .collect();
         let mut export = exports.swap_remove(0);
         export.provisions = provisions;
+        export.unread = unread;
         export.processes = processes;
         export.links = links.collect();
         export.stale_decisions = evaluations.swap_remove(0).stale;
@@ -494,10 +499,11 @@ impl Engine {
     /// passing a budget and the shape drift's.
     pub fn status_report(&self) -> Result<Report> {
         self.refresh()?;
-        self.report()
+        Ok(self.report()?.0)
     }
 
-    fn report(&self) -> Result<Report> {
+    /// `status_report`'s report, then the status lines of the workspace as a whole.
+    fn report(&self) -> Result<(Report, Vec<String>)> {
         let exports = self.exports()?;
         let (links, evaluations) = self.links_and_decisions(&exports);
         let repos = &self.workspace.repos;
@@ -556,7 +562,8 @@ impl Engine {
             },
         )
         .collect();
-        Ok((evaluations, lines))
+        let taken_out = routes_taken_out(&exports).into_iter().collect();
+        Ok(((evaluations, lines), taken_out))
     }
 
     /// The decisions of the repository where Meada runs that are stale or waiting.
@@ -2041,7 +2048,7 @@ pub fn status(dir: &Path) -> Result<String> {
     Ok(status_lines(heads, report, &workspace.missing))
 }
 
-fn fresh_report(dir: &Path) -> Result<Report> {
+fn fresh_report(dir: &Path) -> Result<(Report, Vec<String>)> {
     let fresh = |r: &Repository| -> Result<Connection> {
         let db = index::open(&r.index, &r.root, &r.identity, &r.config.serve);
         db.and_then(|db| {
@@ -2113,7 +2120,10 @@ fn status_listed(listed: &Manifest, manifest: &Path) -> String {
     let report = match (indexed, first) {
         (true, Some(first)) => (listed.clone().workspace(&first, &|_| true))
             .and_then(|workspace| Engine::read(workspace, Fix::Index(&shown)))
-            .and_then(|engine| engine.status_report())
+            .and_then(|engine| {
+                engine.refresh()?;
+                engine.report()
+            })
             .map_err(|e| Msg::EvaluationFailed(&e.to_string()).text()),
         (true, None) => Ok(Default::default()),
         (false, _) => Err(Msg::UnevaluatedWorkspace.text()),
@@ -2327,14 +2337,34 @@ fn state_text(state: State, other: Msg) -> String {
     }
 }
 
+/// The line that counts the routes taken out as test code, when there is one.
+fn routes_taken_out(exports: &[Export]) -> Option<String> {
+    let (mut go_test_file, mut test_file_name) = (0, 0);
+    for (_, pattern) in exports.iter().flat_map(|e| &e.excluded) {
+        match index::contradiction(pattern) {
+            Contradiction::GoTestFile => go_test_file += 1,
+            _ => test_file_name += 1,
+        }
+    }
+    (go_test_file + test_file_name > 0).then(|| {
+        Msg::RoutesTakenOut {
+            go_test_file,
+            test_file_name,
+        }
+        .text()
+    })
+}
+
 fn status_lines(
     heads: impl ExactSizeIterator<Item = (String, String)>,
-    report: std::result::Result<Report, String>,
+    report: std::result::Result<(Report, Vec<String>), String>,
     missing: &[Missing],
 ) -> String {
-    let (evaluations, status_lines, unevaluated) = match report {
-        Ok((evaluations, status_lines)) => (evaluations, status_lines, None),
-        Err(line) => (vec![], vec![], Some(line)),
+    let (evaluations, status_lines, workspace_lines, unevaluated) = match report {
+        Ok(((evaluations, status_lines), workspace_lines)) => {
+            (evaluations, status_lines, workspace_lines, None)
+        }
+        Err(line) => (vec![], vec![], vec![], Some(line)),
     };
     let mut lines = vec![Msg::Repositories(heads.len()).text()];
     for (n, (identity, head)) in heads.enumerate() {
@@ -2344,6 +2374,7 @@ fn status_lines(
         }
         lines.extend((status_lines.get(n).into_iter().flatten()).map(|l| format!("  {l}")));
     }
+    lines.extend(workspace_lines);
     lines.extend(unevaluated);
     lines.extend(missing.iter().map(Missing::text));
     lines.iter().map(|l| format!("{l}\n")).collect()

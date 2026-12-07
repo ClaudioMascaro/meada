@@ -346,7 +346,12 @@
           "detail": "fetch",
           "at": "example.com/chain/web::src/status.ts::track::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     }
   ],
   "communities": [

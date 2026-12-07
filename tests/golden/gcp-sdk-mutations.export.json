@@ -1878,7 +1878,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.go::AliasSelected::client.AccessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager",
@@ -1891,7 +1895,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.go::AliasWrite::client.AccessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager::before-write",
@@ -1918,7 +1926,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.go::DirectWrite::client.AccessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager",
@@ -1931,7 +1943,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.go::HelperWrite::client.AccessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager::late-helper",
@@ -1958,7 +1974,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.go::OpaqueAlias::client.AccessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager::other-field",
@@ -2013,7 +2033,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.js::AliasSelected::client.accessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager",
@@ -2026,7 +2050,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.js::AliasWrite::client.accessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager::before-write",
@@ -2053,7 +2081,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.js::DeleteWrite::client.accessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager",
@@ -2066,7 +2098,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.js::DirectWrite::client.accessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager",
@@ -2079,7 +2115,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.js::HelperOpaque::client.accessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager",
@@ -2092,7 +2132,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.js::HelperWrite::client.accessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager::late-helper-opaque",
@@ -2133,7 +2177,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.js::MappingWrite::client.accessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager",
@@ -2146,7 +2194,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.js::OpaqueAlias::client.accessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager::other-field",
@@ -2187,7 +2239,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.js::PatternWrite::client.accessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager::steady-token",
@@ -2214,7 +2270,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.py::AliasSelected::client.access_secret_version#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager",
@@ -2227,7 +2287,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.py::AliasWrite::client.access_secret_version#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager::before-write",
@@ -2254,7 +2318,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.py::DeleteWrite::client.access_secret_version#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager",
@@ -2267,7 +2335,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.py::DirectWrite::client.access_secret_version#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager",
@@ -2280,7 +2352,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.py::HelperWrite::client.access_secret_version#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager::late-helper",
@@ -2307,7 +2383,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.py::MappingWrite::client.access_secret_version#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager",
@@ -2320,7 +2400,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.py::OpaqueAlias::client.access_secret_version#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager::other-field",
@@ -2375,7 +2459,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.ts::AliasSelected::client.accessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager",
@@ -2388,7 +2476,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.ts::AliasWrite::client.accessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager::before-write",
@@ -2415,7 +2507,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.ts::DeleteWrite::client.accessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager",
@@ -2428,7 +2524,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.ts::DirectWrite::client.accessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager",
@@ -2441,7 +2541,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.ts::HelperOpaque::client.accessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager",
@@ -2454,7 +2558,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.ts::HelperWrite::client.accessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager::late-helper-opaque",
@@ -2495,7 +2603,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.ts::MappingWrite::client.accessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager",
@@ -2508,7 +2620,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.ts::OpaqueAlias::client.accessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager::other-field",
@@ -2549,7 +2665,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-mutations::scene.ts::PatternWrite::client.accessSecretVersion#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::gcpsecretmanager::steady-token",

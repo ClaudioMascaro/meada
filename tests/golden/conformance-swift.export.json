@@ -5898,7 +5898,12 @@
           "detail": "URLSession.shared.data",
           "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::mutated(id:)::URLSession.shared.data#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -5911,7 +5916,12 @@
           "detail": "URLSession.shared.data",
           "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::mutated(id:)::URLSession.shared.data#1"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/headers",
@@ -5938,7 +5948,14 @@
           "detail": "URLSession.shared.data",
           "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::mutated(id:)::URLSession.shared.data#3"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/global",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "http::GET::/ping",
@@ -6077,7 +6094,12 @@
           "detail": "URLSession.shared.data",
           "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::unresolved(path:flag:)::URLSession.shared.data#1"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -6090,7 +6112,12 @@
           "detail": "URLSession.shared.data",
           "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::unresolved(path:flag:)::URLSession.shared.data#2"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -6103,7 +6130,14 @@
           "detail": "URLSession.shared.data",
           "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::unresolved(path:flag:)::URLSession.shared.data#3"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/maybe",
+        "whole": false,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -6116,7 +6150,14 @@
           "detail": "URLSession.shared.data",
           "at": "example.com/acme/conformance::Sources/Checkout/Clients.swift::unresolved(path:flag:)::URLSession.shared.data#4"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/twice",
+        "whole": false,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "http::GET::/direct",

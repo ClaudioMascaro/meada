@@ -18,7 +18,11 @@
           "detail": "*",
           "at": ".github/workflows/publish.yml#jobs.push.steps[4].run"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "pattern-not-supported",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "image::ghcr.io/*/part",

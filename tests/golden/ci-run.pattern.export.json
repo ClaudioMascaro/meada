@@ -320,7 +320,11 @@
           "detail": "",
           "at": "example.com/pkg/pyweb::.github/workflows/ci.yml::jobs.build.steps[2]"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "open-install",
+        "count": "not-counted"
+      }
     },
     {
       "contract": null,
@@ -333,7 +337,11 @@
           "detail": "",
           "at": "example.com/pkg/pyweb::.github/workflows/ci.yml::jobs.build.steps[3]"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "open-install",
+        "count": "not-counted"
+      }
     },
     {
       "contract": null,
@@ -346,7 +354,11 @@
           "detail": "",
           "at": "example.com/pkg/pyweb::.github/workflows/ci.yml::jobs.build.steps[4]"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "open-install",
+        "count": "not-counted"
+      }
     },
     {
       "contract": null,
@@ -359,7 +371,11 @@
           "detail": "",
           "at": "example.com/pkg/pyweb::.github/workflows/ci.yml::jobs.build.steps[5]"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "open-install",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "package::pypi::shared-*",
@@ -527,7 +543,8 @@
           "at": "example.com/pkg/pyweb::tests/test_api.py::test_greet::greet#0"
         }
       ],
-      "level": "exact"
+      "level": "exact",
+      "test": true
     },
     {
       "contract": "package::pypi::shared-tools",

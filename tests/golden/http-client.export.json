@@ -106,7 +106,14 @@
           "detail": "fetch",
           "at": "example.com/acme/client::src/client.ts::dynamic::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "parameter",
+        "detail": "endpoint",
+        "path": "/",
+        "whole": true,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/health",
@@ -133,7 +140,13 @@
           "detail": "fetch",
           "at": "example.com/acme/client::src/client.ts::origin::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/health",
+        "whole": true,
+        "count": "one"
+      }
     },
     {
       "contract": "http::GET::/api/users",

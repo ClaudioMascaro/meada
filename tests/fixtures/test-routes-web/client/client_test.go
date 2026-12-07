@@ -21,3 +21,5 @@ func TestOrders(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func (c *Client) probe() (*http.Response, error) { return http.Get(c.base + "/test") }

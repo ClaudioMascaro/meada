@@ -448,7 +448,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-values-env::worker.ts::wrongHub::(new_expression).sendBatch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::eventhubs::events-env",
@@ -532,7 +536,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-values-env::worker.ts::missingSecret::secrets.getSecret#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::keyvault",
@@ -545,7 +553,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-values-env::worker.ts::privateSecret::secrets.getSecret#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::azureblob::uploads-env",
@@ -618,7 +630,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-values-env::worker.ts::wrongBlob::(call_expression).download#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::keyvault",
@@ -631,7 +647,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-values-env::worker.ts::wrongSecret::secrets.getSecret#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     }
   ],
   "communities": [

@@ -1598,7 +1598,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-overloads::Worker.cs::Worker.ExactFactories()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::csharp-factory",
@@ -1625,7 +1629,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-overloads::Worker.cs::Worker.Hidden.HiddenOptions()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::csharp-inline",
@@ -1680,7 +1688,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-overloads::Worker.cs::Worker.Reassigned()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::subscription:csharp-topic/audit",
@@ -1721,7 +1733,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-overloads::Worker.cs::Worker.UnknownOptions(ServiceBusReceiverOptions)"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::javascript-fields",
@@ -1748,7 +1764,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-overloads::worker.js::exactFactories"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::javascript-factory",
@@ -1775,7 +1795,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-overloads::worker.js::hiddenUndefined"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::javascript-inline",
@@ -1816,7 +1840,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-overloads::worker.js::reassigned"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::subscription:javascript-topic/audit",
@@ -1871,7 +1899,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-overloads::worker.js::unknownOptions"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::typescript-fields",
@@ -1898,7 +1930,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-overloads::worker.ts::exactFactories"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::typescript-factory",
@@ -1925,7 +1961,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-overloads::worker.ts::hiddenUndefined"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::typescript-inline",
@@ -1966,7 +2006,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-overloads::worker.ts::reassigned"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::subscription:typescript-topic/audit",
@@ -2021,7 +2065,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-overloads::worker.ts::unknownOptions"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     }
   ],
   "communities": [

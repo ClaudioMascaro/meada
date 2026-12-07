@@ -151,7 +151,11 @@
           "detail": "aws",
           "at": "local/aws-sdk-csharp::Sends.cs::Sends.Use()::sns.PublishAsync#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::sns",
@@ -164,7 +168,11 @@
           "detail": "aws",
           "at": "local/aws-sdk-csharp::Sends.cs::Sends.Use()::sns.PublishAsync#1"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     }
   ],
   "consumers": [

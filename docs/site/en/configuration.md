@@ -49,7 +49,7 @@ with its calls and symbols. To keep those routes as providers, set the key at th
 test_routes = true                       # optional: routes registered in test files serve
 ```
 
-The key counts only in the repository's own `meada.toml` (a workspace manifest entry has none) and only for HTTP routes; a route is a test's by the file where its handler is defined.
+The key counts only in the repository's own `meada.toml` (a workspace manifest entry has none) and only for HTTP routes; a route is a test's by the file where its handler is defined. Each route taken out is listed by `meada export`, in `excluded`, and `meada status` counts them.
 
 Meada finds peers by their git remote, even when the clone sits at a different path on each
 machine. An unknown or misspelled key gives an error naming the file, the line and the key.

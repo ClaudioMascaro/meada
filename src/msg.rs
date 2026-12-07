@@ -1495,6 +1495,12 @@ pub enum Msg<'a> {
     UrlNoPath {
         prefix: bool,
     },
+    UrlFitsExcluded,
+    /// The routes of the workspace taken out as test code, by contradiction.
+    RoutesTakenOut {
+        go_test_file: usize,
+        test_file_name: usize,
+    },
     DecidePrompt(usize),
     DecideRetry(usize),
     DecideNothing,
@@ -5589,6 +5595,20 @@ impl Msg<'_> {
                 "nenhuma rota do método corresponde ao caminho lido".into(),
                 "ninguna ruta del método coincide con la ruta leída".into(),
             ),
+            Msg::UrlFitsExcluded => pick(
+                "the path read fits only a route taken out as test code. Set test_routes = true on its repository to keep it".into(),
+                "o caminho lido só corresponde a uma rota retirada por ser código de teste. Configure test_routes = true no repositório dela para mantê-la".into(),
+                "la ruta leída solo coincide con una ruta retirada por ser código de prueba. Configura test_routes = true en su repositorio para mantenerla".into(),
+            ),
+            Msg::RoutesTakenOut { go_test_file, test_file_name } => {
+                let total = go_test_file + test_file_name;
+                let by = format!("(go-test-file: {go_test_file}, test-file-name: {test_file_name})");
+                pick(
+                    format!("routes taken out as test code: {total} {by}"),
+                    format!("rotas retiradas por serem código de teste: {total} {by}"),
+                    format!("rutas retiradas por ser código de prueba: {total} {by}"),
+                )
+            }
             Msg::ItemLimit(limit) => {
                 use crate::lang::Limit;
                 let (pt, es) = match limit {

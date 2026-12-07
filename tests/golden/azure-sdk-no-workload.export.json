@@ -2114,7 +2114,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralSub()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2127,7 +2131,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::Worker.cs::EnvWorker.LiteralTopic()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2140,7 +2148,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::Worker.cs::EnvWorker.Queue()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2153,7 +2165,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::Worker.cs::EnvWorker.Receive()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2166,7 +2182,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::Worker.cs::EnvWorker.Unread()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::unaffected-java",
@@ -2193,7 +2213,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::Worker.java::EnvWorker.literalSub()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2206,7 +2230,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::Worker.java::EnvWorker.literalTopic()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2219,7 +2247,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::Worker.java::EnvWorker.queue()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2232,7 +2264,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::Worker.java::EnvWorker.receive()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2245,7 +2281,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::Worker.java::EnvWorker.unread()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::unaffected-go",
@@ -2272,7 +2312,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.go::literalSub"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2285,7 +2329,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.go::literalTopic"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2298,7 +2346,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.go::queue"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2311,7 +2363,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.go::receive"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2324,7 +2380,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.go::unread"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::unaffected-javascript",
@@ -2351,7 +2411,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.js::literalSub"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2364,7 +2428,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.js::literalTopic"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2377,7 +2445,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.js::mutablePair"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2390,7 +2462,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.js::queue"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2403,7 +2479,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.js::receive"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2416,7 +2496,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.js::unread"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::unaffected-python",
@@ -2443,7 +2527,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.py::literal_sub"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2456,7 +2544,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.py::literal_topic"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2469,7 +2561,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.py::queue"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2482,7 +2578,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.py::receive"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2495,7 +2595,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.py::unread"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2508,7 +2612,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.ts::invalidName"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::unaffected-typescript",
@@ -2535,7 +2643,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.ts::queue"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -2548,7 +2660,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-env::worker.ts::receive"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     }
   ],
   "communities": [

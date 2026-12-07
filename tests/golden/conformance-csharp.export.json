@@ -7900,7 +7900,11 @@
           "detail": "_producer.Produce",
           "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaSales.Dynamic()::_producer.Produce#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka::orders.created",
@@ -7964,7 +7968,11 @@
           "detail": "_constructed.SendMessageAsync",
           "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Constructed(ServiceBusMessage)::_constructed.SendMessageAsync#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -7976,7 +7984,11 @@
           "detail": "_replaced.SendMessageAsync",
           "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Replaced(ServiceBusMessage)::_replaced.SendMessageAsync#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -7988,7 +8000,11 @@
           "detail": "_swapped.SendMessageAsync",
           "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Swapped(ServiceBusMessage)::_swapped.SendMessageAsync#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -8000,7 +8016,11 @@
           "detail": "outbox.SendMessageAsync",
           "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Twice(ServiceBusMessage)::outbox.SendMessageAsync#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -8012,7 +8032,11 @@
           "detail": "outbox.SendMessageAsync",
           "at": "example.com/acme/conformance::src/Acme.Api/Channels.Writes.cs::Acme.Api.Channels.BusRewritten.Twice(ServiceBusMessage)::outbox.SendMessageAsync#1"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -8024,7 +8048,11 @@
           "detail": "sender.SendMessageAsync",
           "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.BusDispatch.Dynamic(ServiceBusMessage)::sender.SendMessageAsync#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::dispatch",
@@ -8632,7 +8660,11 @@
           "detail": "consumer.Subscribe",
           "at": "example.com/acme/conformance::src/Acme.Api/Channels.cs::Acme.Api.Channels.KafkaFeed.OnMissing(IConsumer<string,string>)::consumer.Subscribe#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka::orders.created",
@@ -9051,7 +9083,12 @@
           "detail": "http.GetAsync",
           "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Run(bool)::http.GetAsync#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -9064,7 +9101,12 @@
           "detail": "http.SendAsync",
           "at": "example.com/acme/conformance::src/Acme.Api/Clients.cs::Acme.Api.Clients.Reassigned.Run(bool)::http.SendAsync#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/swapped",
@@ -9455,7 +9497,14 @@
           "detail": "refit",
           "at": "example.com/acme/conformance::src/Acme.Api/Remote.cs::Acme.Api.Remote.IReportsApi.All()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/reports",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "http::GET::/built",

@@ -120,7 +120,12 @@ impl<'c, 'a> Clients<'c, 'a> {
     ) -> Vec<Client<'a>> {
         if let Value::Ref(name) = value
             && let Some(field) = self.code.field(path, scope, name)
-            && let Some(held) = self.held(field, depth, request, crate::http::is_test_file(path))
+            && let Some(held) = self.held(
+                field,
+                depth,
+                request,
+                crate::http::is_test_file(path).is_some(),
+            )
         {
             return held;
         }

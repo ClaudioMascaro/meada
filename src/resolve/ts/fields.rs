@@ -26,7 +26,7 @@ impl<'a> Writes<'a> {
     pub(in crate::resolve) fn index(r: &Resolver<'a>) -> Self {
         let mut result = Self::default();
         for (&path, &facts) in r.files {
-            let test = crate::http::is_test_file(path);
+            let test = crate::http::is_test_file(path).is_some();
             let Some(writes) = &facts.member_writes else {
                 result.incomplete[usize::from(test)] = true;
                 continue;
@@ -251,7 +251,7 @@ impl<'a> Code<'a> {
         else {
             return None;
         };
-        if r.ts_field_written(class, field, crate::http::is_test_file(path)) {
+        if r.ts_field_written(class, field, crate::http::is_test_file(path).is_some()) {
             return None;
         }
         let (ctor, _) =
@@ -315,7 +315,7 @@ impl<'a> Code<'a> {
             return Some(Value::Unknown);
         };
         if r.ts_any_heir(class.name, |_| true)
-            || r.ts_field_written(class, field, crate::http::is_test_file(path))
+            || r.ts_field_written(class, field, crate::http::is_test_file(path).is_some())
         {
             return Some(Value::Unknown);
         }

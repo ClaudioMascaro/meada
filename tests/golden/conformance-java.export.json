@@ -5454,7 +5454,11 @@
           "detail": "kafka.send",
           "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Sales.java::example.channels.Sales.dynamic(String)::kafka.send#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka::orders.created",
@@ -6155,7 +6159,11 @@
           "detail": "KafkaListener",
           "at": "example.com/acme/conformance::maven/api/src/main/java/example/channels/Sales.java::example.channels.Sales::KafkaListener#1"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka::orders.created",
@@ -6224,7 +6232,14 @@
           "detail": "rest.getForObject",
           "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Assigned.java::example.clients.Assigned.send()::rest.getForObject#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/d",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "http::GET::/api/client",
@@ -6377,7 +6392,13 @@
           "detail": "rest.exchange",
           "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/OwnEnum.java::example.clients.OwnEnum.get()::rest.exchange#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/api/orders",
+        "whole": false,
+        "count": "several"
+      }
     },
     {
       "contract": "http::PATCH::/orders/1/flag",
@@ -6418,7 +6439,14 @@
           "detail": "rest.getForObject",
           "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Reassigned.java::example.clients.Reassigned.send(String)::rest.getForObject#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/api/reassigned",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "http::POST::/api/orders/new",
@@ -6487,7 +6515,12 @@
           "detail": "rest.getForObject",
           "at": "example.com/acme/conformance::maven/api/src/main/java/example/clients/Rest.java::example.clients.Rest.lookup()::rest.getForObject#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/api/orders/{}",
@@ -6626,7 +6659,14 @@
           "detail": "retrofit",
           "at": "example.com/acme/conformance::maven/api/src/main/java/example/declarative/Qualified.java::example.declarative.Qualified.a()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/ja",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     }
   ],
   "bindings": [

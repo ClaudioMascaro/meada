@@ -85,6 +85,7 @@ mod processes;
 mod provision;
 mod pypi;
 mod query;
+mod records;
 mod refresh_lock;
 mod resources;
 mod self_index;

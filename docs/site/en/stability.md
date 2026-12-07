@@ -125,8 +125,9 @@ A repository's export is indented JSON ending in a newline, with every list sort
 | `files` | `path`, `hash`. |
 | `symbols` | `id`, `span` (`path`, `start`, `end`), `hash`. |
 | `calls` | `id`, `caller`, `target`, `level`, `candidates`, `span`, `narrowed`, `decorates`. |
-| `providers` | `contract`, `site`, `gateway`, `shape`, `marks`, `level`. |
-| `consumers` | `contract`, `site`, `via`, `shape`, `marks`, `level`; on a consumer of a CI contract, also `ref`, `with` and `secrets`, each left out when empty, and `absent` (`true`, left out otherwise) when no repository of the workspace provides the contract at its indexed commit; on a consumer at a CI job, also `permissions`, the declared block that governs the job (its own, else its pipeline's: a word or a map of levels), left out when none is declared or read. |
+| `providers` | `contract`, `site`, `gateway`, `shape`, `marks`, `level`, `unread`. |
+| `excluded` | The HTTP routes taken out of `providers` for being in a test file: each entry holds the provider as it was when taken out, plus `contradiction` and `pattern`. No later pass reaches the entry (an API document, a gateway form, the mark `handler`/`absent`), and a document that lists the same route still gives a provider of that contract. |
+| `consumers` | `contract`, `site`, `via`, `shape`, `marks`, `level`, `unread`, `test` (`true` in a test file, left out otherwise); on a consumer of a CI contract, also `ref`, `with` and `secrets`, each left out when empty, and `absent` (`true`, left out otherwise) when no repository of the workspace provides the contract at its indexed commit; on a consumer at a CI job, also `permissions`, the declared block that governs the job (its own, else its pipeline's: a word or a map of levels), left out when none is declared or read. |
 | `bindings` | `contract`, `exchange`, `pattern`, `site`. |
 | `documents` | `path`, `format` (`openapi` or `asyncapi`), `version`, `contracts`. |
 | `publishes` | `exchange`, `key`, `site`. |
@@ -149,7 +150,14 @@ The fields of `shape` (`source`, `fields`, `open`, `scalars`, `declared`, `optio
 - `imports[].how`: `exports`, `types`, `module`, `main`, `path`, `outDir`, `moduleName`, `topLevel`, `crateName`, `modulePath`, `package` and `namespace`;
 - `steps[].via`: `entry`, `call` and `link`;
 - `steps[].mark`: `cycle`, `seen`, `ambiguous`, `unresolved`, `no-provider`, `produces`, `consumes` and `depth-limit`;
+- `unread.cause`: `returned-value`, `parameter`, `client-base` and `other-part` on an HTTP call; `name-not-read` on a channel or a resource; `pattern-not-supported` on an image; `composite-action`, `reusable-checkout`, `no-checkout` and `checkout-elsewhere` on a CI step; `open-install` on a script that installs a package;
+- `unread.count`: `no-path-read`, `none`, `one`, `several` and `not-counted`;
+- `unread.unmatched`: `no-routes`, `no-method`, `no-path` and `fits-excluded`;
+- `excluded[].contradiction`: `go-test-file` (the name ends in `_test.go`) and `test-file-name` (the other seven names);
+- `excluded[].pattern`: `_test.go`, `.test.`, `.spec.`, `test_*.py`, `*_test.py`, `tests/`, `__tests__/` and `src/test/`; a file two names match takes the first in this order;
 - The values of `stale_decisions[].cause` are `call-gone`, `item-not-open`, `wrong-kind`, `unknown-repository`, `target-gone`, `no-candidates`, `not-candidate`.
+
+A provider or a consumer with no `level` carries `unread` in its place, which says why the name was not read, and `format` stays 1. `unread` has `cause`, where the reading stopped, and `count`: on an HTTP call, how many providers could answer (`no-path-read` when nothing of the path was read); otherwise, `not-counted`. `detail` is the name the cause carries (the callee of `returned-value`, the parameter of `parameter`). Only an HTTP call has the other three: `path`, what was read of the path, with `{}` for each part that was not, left out only when `whole` is `false` and nothing was read (it is `/` when a whole path has nothing after the base); `whole`, `true` when only a base can be missing in front of it (when it is `false`, an unread part at the start or the end can lack its `{}`); and `unmatched`, when `count` is `none`, the reason (`fits-excluded`: the call fits only a route of `excluded`). With `test_routes = true`, the repository takes no route out.
 
 The new `meada_core::export::Cause` variants require a major version of the public crate:
 they came with `meada-core` 2.0.0 (Meada 1.6.0). Rust

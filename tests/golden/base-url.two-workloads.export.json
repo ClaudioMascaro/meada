@@ -1147,7 +1147,8 @@
           "at": "example.com/acme/mono::svc-b/router_test.go::TestRun::http.NewRequest#0"
         }
       ],
-      "level": "exact"
+      "level": "exact",
+      "test": true
     },
     {
       "contract": "http::POST::/api/api/run",

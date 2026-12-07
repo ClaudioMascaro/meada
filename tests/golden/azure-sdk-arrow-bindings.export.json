@@ -699,7 +699,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-arrow-bindings::worker.js::asynchronous"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -712,7 +716,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-arrow-bindings::worker.js::bare"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::builtin-js",
@@ -739,7 +747,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-arrow-bindings::worker.js::commented"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -752,7 +764,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-arrow-bindings::worker.js::parenthesized"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::shadowed-route-js",
@@ -779,7 +795,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-arrow-bindings::worker.ts::asynchronous"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -792,7 +812,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-arrow-bindings::worker.ts::bare"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::builtin-ts",
@@ -819,7 +843,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-arrow-bindings::worker.ts::commented"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -832,7 +860,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-arrow-bindings::worker.ts::parenthesized"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::shadowed-route-ts",

@@ -236,6 +236,7 @@ pub(super) fn items(exports: &[Export]) -> Vec<(OpenItem, bool)> {
                     cause: None,
                     literal_coverage: None,
                     limit: None,
+                    unread: None,
                 },
                 selected,
             ));

@@ -1108,6 +1108,10 @@ los recursos sin enlace, los `via` que no corresponden a ningún símbolo, nodo 
 o a la espera de un par y cada archivo fuente que un language pack descartó por pasar de su
 presupuesto. Los pares que no se encontraron aparecen como `missing peer`.
 
+Cuando alguna ruta HTTP del workspace fue retirada por estar en un archivo de prueba, una línea
+después de los repositorios cuenta esas rutas según lo que pesó contra ellas: `rutas retiradas por
+ser código de prueba: 2 (go-test-file: 1, test-file-name: 1)`.
+
 #### `meada export`
 
 ```sh
@@ -1200,8 +1204,9 @@ Las listas vacías se omiten, salvo `files`, `symbols`, `calls`, `providers`, `c
 | `files` | Los archivos leídos: `path` y `hash` |
 | `symbols` | Los símbolos: `id`, `span` (`path`, `start`, `end`, desplazamientos en bytes) y `hash` (BLAKE3 en hexadecimal de los bytes del span) |
 | `calls` | Los call sites: `id`, `caller`, `target` y `level` (vacíos mientras no resuelve), `candidates` (si es ambigua), `span`, `narrowed` y `decorates` |
-| `providers` | El lado proveedor de cada contrato: `contract`, `site`, y si los hay `gateway` y `shape` |
-| `consumers` | El lado consumidor: `contract` (nulo si la URL no se evaluó), `site`, `via` (cómo nombra al repositorio del proveedor, como `host:api.example.com` o `env:API_URL`) y `shape`. En el consumidor de un contrato de CI, `via` es el `uses` como está escrito, con los campos opcionales `ref` (el ref Git después del `@`), `with` (las claves pasadas, ordenadas) `secrets` (las claves, o la palabra `inherit`), `absent` (`true` cuando ningún repositorio del workspace provee el contrato en su commit indexado) y, en el consumidor en un job de CI, `permissions` (el bloque declarado que rige el job) |
+| `providers` | El lado proveedor de cada contrato: `contract`, `site`, y si los hay `gateway` y `shape`; `unread` cuando el nombre no se leyó (dice por qué) |
+| `excluded` | Las rutas HTTP retiradas de `providers` por estar en un archivo de prueba: el proveedor como estaba al salir, más `contradiction` (`go-test-file` o `test-file-name`) y `pattern`; un documento que lista la misma ruta aún da un proveedor de ese contrato. Lo que la entrada no recibe y los valores de `unread` y de `pattern` están en [estabilidad](site/es/stability.md) |
+| `consumers` | El lado consumidor: `contract` (nulo si la URL no se evaluó), `site`, `via` (cómo nombra al repositorio del proveedor, como `host:api.example.com` o `env:API_URL`) y `shape`. En el consumidor de un contrato de CI, `via` es el `uses` como está escrito, con los campos opcionales `ref` (el ref Git después del `@`), `with` (las claves pasadas, ordenadas) `secrets` (las claves, o la palabra `inherit`), `absent` (`true` cuando ningún repositorio del workspace provee el contrato en su commit indexado) y, en el consumidor en un job de CI, `permissions` (el bloque declarado que rige el job). `unread` cuando el nombre no se leyó, y `test` (`true`) en un archivo de prueba |
 | `links` | Los enlaces: `consumer`, `provider`, `contract`, `level`, `reason`, y si los hay `by`, `p` y `drift` |
 | `bindings`, `publishes` | Los bindings (`contract`, `exchange`, `pattern`, `site`) y las publicaciones (`exchange`, `key`, `site`) de RabbitMQ que el repositorio declara |
 | `documents` | Los documentos OpenAPI y AsyncAPI leídos: `path`, `format`, `version` y `contracts` |

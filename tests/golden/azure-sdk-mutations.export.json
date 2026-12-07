@@ -265,7 +265,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-mutations::worker.ts::alias"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -278,7 +282,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-mutations::worker.ts::mapping"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -291,7 +299,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-mutations::worker.ts::memo"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::subscription:memo/audit",

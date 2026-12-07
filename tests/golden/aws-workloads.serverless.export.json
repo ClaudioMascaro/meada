@@ -267,7 +267,11 @@
           "detail": "SendMessageCommand",
           "at": "example.com/acme/serverless::outside.ts::dispatch::SendMessageCommand#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::sqs::orders",

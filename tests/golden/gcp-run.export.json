@@ -430,7 +430,11 @@
           "detail": "SendMessageCommand",
           "at": "example.com/gcp/app::worker.ts::duplicate::SendMessageCommand#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::sqs",
@@ -442,7 +446,11 @@
           "detail": "SendMessageCommand",
           "at": "example.com/gcp/app::worker.ts::secret::SendMessageCommand#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::sqs",
@@ -454,7 +462,11 @@
           "detail": "SendMessageCommand",
           "at": "example.com/gcp/app::worker.ts::sidecar::SendMessageCommand#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::sqs",
@@ -466,7 +478,11 @@
           "detail": "SendMessageCommand",
           "at": "example.com/gcp/app::worker.ts::unknown::SendMessageCommand#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::sqs",
@@ -478,7 +494,11 @@
           "detail": "SendMessageCommand",
           "at": "example.com/gcp/app::worker.ts::v2secret::SendMessageCommand#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::sqs",
@@ -490,7 +510,11 @@
           "detail": "SendMessageCommand",
           "at": "example.com/gcp/app::worker.ts::wrongKind::SendMessageCommand#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::sqs::tasks-job",

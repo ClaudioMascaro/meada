@@ -606,7 +606,11 @@
           "detail": "aws",
           "at": "local/helm-env-root::svc/consumer.go::Read"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka",
@@ -619,7 +623,11 @@
           "detail": "kafka.NewReader",
           "at": "local/helm-env-root::svc/nested/reader.go::Nested::kafka.NewReader#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     }
   ],
   "packages": [

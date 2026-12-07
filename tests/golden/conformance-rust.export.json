@@ -15017,7 +15017,11 @@
           "detail": "channel.basic_publish",
           "at": "example.com/acme/conformance::crates/worker/src/rabbit.rs::publish_unknown::channel.basic_publish#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::amqp::jobs",
@@ -15042,7 +15046,11 @@
           "detail": "FutureRecord.to",
           "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::produce_unknown::FutureRecord.to#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka::audits",
@@ -15132,7 +15140,11 @@
           "detail": "client.publish",
           "at": "example.com/acme/conformance::crates/worker/src/subjects.rs::publish_with_options::client.publish#1"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::nats::audit.login",
@@ -15196,7 +15208,11 @@
           "detail": "con.xadd",
           "at": "example.com/acme/conformance::crates/worker/src/streams.rs::append_all::con.xadd#3"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::redis::events.audit",
@@ -15260,7 +15276,11 @@
           "detail": "(call_expression).queue_url",
           "at": "example.com/acme/conformance::crates/worker/src/queues.rs::send_unknown::(call_expression).queue_url#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::sqs::audit",
@@ -16723,7 +16743,14 @@
           "detail": "reqwest.get",
           "at": "example.com/acme/conformance::crates/worker/src/derived.rs::shadowed::reqwest.get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/loop",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -16736,7 +16763,14 @@
           "detail": "reqwest.get",
           "at": "example.com/acme/conformance::crates/worker/src/derived.rs::shadowed::reqwest.get#1"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/closure",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -16749,7 +16783,14 @@
           "detail": "reqwest.get",
           "at": "example.com/acme/conformance::crates/worker/src/derived.rs::shadowed::reqwest.get#2"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/outer",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -16762,7 +16803,12 @@
           "detail": "reqwest.get",
           "at": "example.com/acme/conformance::crates/worker/src/dynamic.rs::looped::reqwest.get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/spec/{}",
@@ -16789,7 +16835,12 @@
           "detail": "reqwest.get",
           "at": "example.com/acme/conformance::crates/worker/src/dynamic.rs::unresolved::reqwest.get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/dotenv",
@@ -16942,7 +16993,14 @@
           "detail": "reqwest.get",
           "at": "example.com/acme/conformance::crates/worker/src/env.rs::optional::reqwest.get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/optional",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -16955,7 +17013,14 @@
           "detail": "reqwest.get",
           "at": "example.com/acme/conformance::crates/worker/src/env.rs::two_reads::reqwest.get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/two",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -16968,7 +17033,14 @@
           "detail": "reqwest.get",
           "at": "example.com/acme/conformance::crates/worker/src/env.rs::two_reads::reqwest.get#1"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/macro-fallback",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "channel::kafka::orders",
@@ -17009,7 +17081,11 @@
           "detail": "consumer.subscribe",
           "at": "example.com/acme/conformance::crates/worker/src/kafka.rs::consume_pattern::consumer.subscribe#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka::audits",
@@ -17134,7 +17210,15 @@
           "detail": "reqwest.get",
           "at": "example.com/acme/conformance::crates/worker/src/not_env.rs::foreign.read::reqwest.get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "returned-value",
+        "detail": "var",
+        "path": "/foreign",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -17147,7 +17231,14 @@
           "detail": "reqwest.get",
           "at": "example.com/acme/conformance::crates/worker/src/not_env.rs::foreign.read::reqwest.get#1"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/macro",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -17160,7 +17251,12 @@
           "detail": "reqwest.get",
           "at": "example.com/acme/conformance::crates/worker/src/not_env.rs::foreign.read::reqwest.get#2"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -17173,7 +17269,15 @@
           "detail": "reqwest.get",
           "at": "example.com/acme/conformance::crates/worker/src/not_env.rs::hidden.closure::reqwest.get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "returned-value",
+        "detail": "var",
+        "path": "/closure",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -17186,7 +17290,15 @@
           "detail": "reqwest.get",
           "at": "example.com/acme/conformance::crates/worker/src/not_env.rs::hidden.parameter::reqwest.get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "returned-value",
+        "detail": "var",
+        "path": "/parameter",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -17199,7 +17311,14 @@
           "detail": "reqwest.get",
           "at": "example.com/acme/conformance::crates/worker/src/not_env.rs::other.bare::reqwest.get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/bare",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "http::GET::/OWN_URL/own",
@@ -17254,7 +17373,11 @@
           "detail": "channel.basic_consume",
           "at": "example.com/acme/conformance::crates/worker/src/rabbit.rs::audit::channel.basic_consume#1"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::amqp::audit",
@@ -17337,7 +17460,11 @@
           "detail": "con.xread_options",
           "at": "example.com/acme/conformance::crates/worker/src/streams.rs::read_unknown::con.xread_options#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::nats::orders.*",

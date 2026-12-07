@@ -5544,7 +5544,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-variants::worker.js::unknownHub::(new_expression).sendBatch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::eventhubs",
@@ -5556,7 +5560,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-variants::worker.ts::unknownHub::(new_expression).sendBatch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::eventhubs::aio-hub-python",
@@ -5711,7 +5719,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-variants::worker.js::wrongService::(call_expression).sendMessages#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -5723,7 +5735,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-variants::worker.ts::wrongService::(call_expression).sendMessages#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus::aio-python",
