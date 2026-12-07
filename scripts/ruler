@@ -1743,9 +1743,11 @@ def equals_baseline():
     assert report["listed"]["no longer reported"] == []
 
 
-def stand_in(tmp, index_seconds=0, held=0):
+def stand_in(tmp, index_seconds=0, held=0, export=None, answer=None, fails=False):
     """A `meada` that writes an index of seven bytes and, for each repository, an export with one
-    named call and one unread one. `index` can be made to take longer and hold more memory."""
+    named call and one unread one, or `export` when given. `index` can be made to take longer and hold
+    more memory. `trace` keeps in `seen/` the words and the files it was run over, prints `answer` and
+    exits 1 when `fails`."""
     path = tmp / "meada"
     path.write_text(f"""#!{sys.executable}
 import json, os, sys, time
@@ -1763,8 +1765,18 @@ elif words[0] == "export":
              "marks": [{{"origin": "http-call", "variant": "literal"}}]}}
     unread = {{"contract": None, "site": repository + "::main.go::unread", "marks": [],
               "unread": {{"cause": "parameter", "count": "none"}}}}
-    print(json.dumps({{"repository": repository, "files": [{{"path": "main.go"}}], "symbols": [], "calls": [],
-                      "providers": [], "consumers": [named, unread], "links": []}}))
+    given = {json.dumps(export)!r}
+    print(json.dumps(json.loads(given) or {{"repository": repository, "files": [{{"path": "main.go"}}],
+                      "symbols": [], "calls": [], "providers": [], "consumers": [named, unread], "links": []}}))
+elif words[0] == "trace":
+    seen = {str(tmp / "seen")!r}
+    os.makedirs(seen, exist_ok=True)
+    files = {{os.path.relpath(os.path.join(at, name)): open(os.path.join(at, name), "rb").read().decode()
+             for at, _, names in os.walk(".") for name in names}}
+    with open(os.path.join(seen, f"{{len(os.listdir(seen)):03}}.json"), "w") as out:
+        json.dump({{"words": words, "files": files}}, out)
+    print({json.dumps(answer)!r})
+    sys.exit({int(fails)})
 """)
     path.chmod(0o755)
     return path
@@ -1920,6 +1932,188 @@ def cost_apart():
         for part in ("index_seconds", "rss_kb"):
             assert first["cost"]["p1"][part]["orders"] < second["cost"]["p1"][part]["orders"], (part, reports)
         assert {**first, "cost": None} == {**second, "cost": None}, reports
+
+
+def seen_by(tmp):
+    """What each `trace` of the stand-in under `tmp` was run with, in order."""
+    return [json.loads(path.read_text()) for path in sorted((tmp / "seen").glob("*.json"))]
+
+
+def affected_answer(*changed, **tiers):
+    """An answer of `trace --affected`: the changed files, and under each tier the files of the set."""
+    return {"changed": [{"repo": "r", "path": path, "change": "lines"} for path in changed],
+            "files": [{"repo": "r", "path": path, "tier": tier} for tier, paths in tiers.items() for path in paths]}
+
+
+def affected_run(tmp, key, export, answer, tree):
+    """The M9 rows and the whole report of one system whose pinned tree is `tree`, a value that is a
+    path being a symbolic link to it, and what each `trace` saw."""
+    root = tmp / "ruler"
+    put(root, "p2/shop/key.json", key)
+
+    def fetch(name, into, entries=None):
+        into.mkdir(parents=True)
+        for path, data in tree.items():
+            if isinstance(data, Path):
+                (into / path).symlink_to(data)
+            else:
+                put(into, path, data)
+
+    quietly(run_report, stand_in(tmp, export=export, answer=answer), tmp / "out", ["p2"], root, fetch)
+    report = written(tmp / "out")
+    return counts(report, "M9"), report, seen_by(tmp)
+
+
+def symbol(site, path, data, first, last):
+    """A symbol whose span runs from the first `first` of `data` to the end of the first `last` after it."""
+    start = data.index(first)
+    return {"id": site, "span": {"path": path, "start": start, "end": data.index(last, start) + len(last)}}
+
+
+JAVA = b"class A {\n    Object one() {\n        return null;\n    }\n}\n"
+
+
+def one_route(provider_site="r::a/A.java::A.one", *providers, symbols=()):
+    """The export of a system whose service `a` serves `GET /one` in `A.java`."""
+    return exported("r", files=["gw/a.go", "gw/b.go", "gw/c.ts", "a/A.java", "b/x.ts"],
+                    providers=[*providers, route_side("/one", provider_site, "route/table")],
+                    symbols=[symbol("r::a/A.java::A.one", "a/A.java", JAVA, b"Object", b"    }"), *symbols])
+
+
+@selftest("the edit is one comment line inside the span, and the file comes back")
+def edit_inside_the_span():
+    tree = {"a/A.java": JAVA,
+            "b/two.go": b"package b\n\nfunc Two() {\n\twork()\n}\n",
+            "b/one.go": b"package b\n\nfunc One() { work() }\n",
+            "b/h.py": b"def four():\n    x = 1\n    return x\n\n\nfour()\n"}
+    after = {"a/A.java": b"class A {\n    Object one() {\n        return null;\n// ruler\n    }\n}\n",
+             "b/two.go": b"package b\n\nfunc Two() {\n\twork()\n// ruler\n}\n",
+             "b/one.go": b"package b\n\nfunc One() { work() \n// ruler\n}\n",  # a span of one line
+             "b/h.py": b"def four():\n    x = 1\n# ruler\n    return x\n\n\nfour()\n"}
+    symbols = [symbol("r::a/A.java::A.one", "a/A.java", JAVA, b"Object", b"    }"),
+               symbol("r::b/two.go::Two", "b/two.go", tree["b/two.go"], b"func", b"\n}"),
+               symbol("r::b/one.go::One", "b/one.go", tree["b/one.go"], b"func", b"}"),
+               # A span that ends with its newline.
+               symbol("r::b/h.py::four", "b/h.py", tree["b/h.py"], b"def", b"return x\n")]
+    routes = {"/one": "a", "/two": "b", "/short": "b", "/four": "b"}
+    key = shop(*(call("gw", to_, "GET", path) for path, to_ in routes.items()))
+    export = exported("r", symbols=symbols, providers=[
+        route_side(path, item["id"], "route/table") for path, item in zip(routes, symbols)])
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        repo, logs = tmp / "copy", tmp / "logs"
+        logs.mkdir()
+        for path, data in tree.items():
+            put(repo, path, data)
+
+        def held():
+            return {path.relative_to(repo).as_posix(): path.read_bytes() for path in repo.rglob("*") if path.is_file()}
+
+        ask_affected(stand_in(tmp, answer=affected_answer()), repo, logs, key, export)
+        seen = seen_by(tmp)
+        assert [item["words"] for item in seen] == [["trace", "--affected", "--changes", "uncommitted"]] * 4, seen
+        changed = [{path: data.encode() for path, data in item["files"].items() if data.encode() != tree.get(path)}
+                   for item in seen]
+        assert sorted(changed, key=str) == sorted(({path: data} for path, data in after.items()), key=str), changed
+        assert held() == tree, held()
+        try:
+            ask_affected(stand_in(tmp, answer=affected_answer(), fails=True), repo, logs, key, export)
+        except RuntimeError:
+            assert held() == tree, held()
+        else:
+            raise AssertionError("a trace that failed was read as an answer")
+
+
+@selftest("a caller is found when one of its files is in the answer")
+def caller_found():
+    # `gw` calls the route and `b` calls `gw`, so both are its callers. The answer holds files of `gw`.
+    key = shop(call("gw", "a", "GET", "/one"), call("b", "gw", "GET", "/x"))
+    # Providers that also meet the route and are not the one to edit: a looser path, any method, and
+    # one under no service.
+    export = one_route("r::a/A.java::A.one",
+                       route_side("/{}", "r::a/0.java::loose"),
+                       side("http::ANY::/one", "r::a/1.java::every"),
+                       route_side("/one", "r::0/dup.java::other"),
+                       symbols=[{"id": site, "span": {"path": site.split("::")[1], "start": 0, "end": 3}}
+                                for site in ("r::a/0.java::loose", "r::a/1.java::every", "r::0/dup.java::other")])
+    answer = affected_answer("a/A.java", certain=["a/A.java", "README.md"], ambiguous=["gw/c.ts"],
+                             inferred=["gw/a.go", "gw/b.go"])
+    with tempfile.TemporaryDirectory() as tmp:
+        held, report, seen = affected_run(Path(tmp), key, export, answer, {"a/A.java": JAVA})
+    assert len(seen) == 1 and seen[0]["files"]["a/A.java"] != JAVA.decode(), seen
+    assert held["http", "go", "callers found"] == (1, 1), held
+    assert held["http", "ts", "callers found"] == (0, 2), held  # `b`, of the route of `a` and of the one of `gw`
+    # A caller is at the strongest tier its files have.
+    assert [held["http", "go", f"callers found at {tier}"] for tier in TIERS] == [(0, 1), (1, 1), (0, 1), (0, 1)], held
+    assert held["http", "java", "changes answered everything"] == (0, 1), held
+    assert held["http", "go", "services of the answers that call"] == (1, 1), held
+    assert held["http", "java", "services of the answers that call"] == (0, 1), held
+    assert held["http", "java", "edit not seen"] == (0, 1) == held["http", "java", "no span to edit"], held
+    assert held[None, None, "no lockfile to edit"] == (None, None), held
+    size = (len(json.dumps(answer)) + 1 + 3) // 4  # the printed answer and its newline, four bytes a token
+    assert counts(report, "M18")[None, None, "affected tokens of a GET /one"] == (size, None), report["rows"]
+    assert report["cost"]["p2"]["affected_seconds"] > 0, report["cost"]
+    assert report["cost"]["p2"]["index_seconds"], report["cost"]
+
+
+@selftest("a route with no provider has none of its callers found")
+def route_with_no_provider():
+    grpc = {"to": "b", "protocol": "grpc", "service": "Stock", "method": "Take", "seen": 1}
+    # `gw` and `a` call each other, so each is a caller of every route here, its own included.
+    key = shop(call("gw", "a", "GET", "/one"), call("a", "gw", "GET", "/back"), {"from": "gw", **grpc},
+               {"from": "a", **grpc, "seen": 5})
+    export = exported("r", files=["gw/a.go", "a/A.java"])
+    with tempfile.TemporaryDirectory() as tmp:
+        held, _, seen = affected_run(Path(tmp), key, export, affected_answer(), {})
+    assert seen == [], seen
+    found = {name[:2]: numbers for name, numbers in held.items() if name[2] == "callers found"}
+    assert found == {("http", "go"): (0, 2), ("http", "java"): (0, 2),
+                     ("grpc", "go"): (0, 1), ("grpc", "java"): (0, 1)}, found
+    assert not [name for name in held if name[2] == "changes answered everything"], held
+
+
+@selftest("an edit the answer does not hold is counted apart")
+def edit_not_seen():
+    answer = affected_answer("a/other.java", certain=["gw/c.ts"])
+    with tempfile.TemporaryDirectory() as tmp:
+        held, report, seen = affected_run(Path(tmp), shop(call("gw", "a", "GET", "/one")), one_route(), answer,
+                                          {"a/A.java": JAVA})
+    assert len(seen) == 1, seen
+    assert held == {("http", "java", "edit not seen"): (1, 1), ("http", "java", "no span to edit"): (0, 1),
+                    (None, None, "no lockfile to edit"): (None, None)}, held
+    assert counts(report, "M18")[None, None, "affected tokens of a GET /one"][0], report["rows"]
+
+
+@selftest("a route whose provider has no span is counted apart, and no file is edited")
+def provider_with_no_span():
+    with tempfile.TemporaryDirectory() as tmp:
+        held, report, seen = affected_run(Path(tmp), shop(call("gw", "a", "GET", "/one")),
+                                          one_route("r::a/openapi.yaml"), affected_answer(), {"a/A.java": JAVA})
+    assert seen == [], seen
+    assert held == {("http", "java", "edit not seen"): (0, 1), ("http", "java", "no span to edit"): (1, 1),
+                    (None, None, "no lockfile to edit"): (None, None)}, held
+    assert not [name for _, _, name in counts(report, "M18") if name.startswith("affected")], report["rows"]
+
+
+@selftest("one lockfile of a system is edited, the one nearest its root")
+def one_lockfile():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        put(tmp, "outside", b"kept\n")
+        # A link is never written through, and the nearest file wins over the first by name.
+        tree = {"a/deep/Cargo.lock": b"c\n", "z/package-lock.json": b"{}", "b/go.sum": b"g\n",
+                "yarn.lock": tmp / "outside"}
+        answer = affected_answer("b/go.sum", certain=["b/x.ts"])
+        held, report, seen = affected_run(tmp, shop(), one_route(), answer, tree)
+        assert [item["files"]["b/go.sum"] for item in seen] == ["g\n\n"], seen
+        assert {path for path, data in seen[0]["files"].items() if tree[path] != tmp / "outside"
+                and data.encode() != tree[path]} == {"b/go.sum"}, seen
+        assert (tmp / "outside").read_bytes() == b"kept\n"
+        assert held == {(None, None, "changes answered everything"): (0, 1),
+                        (None, None, "edit not seen"): (0, 1)}, held
+        assert counts(report, "M18")[None, None, "affected tokens of lockfile b/go.sum"][0], report["rows"]
+        held, _, _ = affected_run(tmp, shop(), one_route(), affected_answer(), tree)
+        assert held == {(None, None, "edit not seen"): (1, 1)}, held
 
 
 @selftest("every key of the repository has its form")
