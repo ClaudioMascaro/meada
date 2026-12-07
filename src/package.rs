@@ -2915,6 +2915,7 @@ mod tests {
         };
         Export {
             commit: None,
+            excluded: Vec::new(),
             configurations: Vec::new(),
             decisions: crate::decisions::Decisions::default(),
             legacy: Default::default(),

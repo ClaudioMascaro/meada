@@ -1085,8 +1085,9 @@ impl<'a> Resolver<'a> {
         let mut extension_callers: HashMap<Target, Vec<Caller>> = HashMap::new();
         let mut built = HashMap::new();
         for (path, facts) in files {
-            let test = crate::http::is_test_file(path);
-            let supplies = |target: Target| !test || crate::http::is_test_file(target.path);
+            let test = crate::http::is_test_file(path).is_some();
+            let supplies =
+                |target: Target| !test || crate::http::is_test_file(target.path).is_some();
             let built: &mut Vec<Resolution> = built.entry(*path).or_default();
             for (index, call) in facts.calls.iter().enumerate() {
                 let resolution = resolver.call(path, call);
@@ -5351,7 +5352,7 @@ impl<'a> Code<'a> {
         let mut out = Vec::new();
         let markers = [index.get(name), index.get("*")];
         for &(path, marker) in markers.into_iter().flatten().flatten() {
-            if !test_read && crate::http::is_test_file(path) {
+            if !test_read && crate::http::is_test_file(path).is_some() {
                 continue;
             }
             let by_position = marker.ends_with("{*}");
@@ -7368,7 +7369,7 @@ impl<'a> Code<'a> {
                 let marks = |on: &Marked| matches!(on, Marked::Field { class: c, name, .. } if c == class && name == field);
                 let injected = fold.inject.and_then(|i| self.injected(at, marks, i));
                 let field = (at, class, field);
-                let test_read = crate::http::is_test_file(path);
+                let test_read = crate::http::is_test_file(path).is_some();
                 injected.unwrap_or_else(|| {
                     self.field_read(field, fold.field_depth, fold.nested, test_read)
                 })

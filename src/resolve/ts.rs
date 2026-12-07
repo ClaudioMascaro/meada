@@ -58,7 +58,7 @@ pub(super) fn locals<'a>(files: &BTreeMap<&'a str, &'a Facts>) -> HashMap<&'a st
                 path,
                 FileLocals {
                     id,
-                    test: crate::http::is_test_file(path),
+                    test: crate::http::is_test_file(path).is_some(),
                     changes: facts
                         .ts_locals
                         .iter()
@@ -362,7 +362,7 @@ impl<'a> Resolver<'a> {
             false
         });
         all.retain(|candidate| {
-            if crate::http::is_test_file(candidate.path) {
+            if crate::http::is_test_file(candidate.path).is_some() {
                 return true;
             }
             let owner = Target {

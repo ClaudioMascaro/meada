@@ -2771,6 +2771,8 @@ pub(crate) struct Export {
     pub(crate) symbols: Vec<Symbol>,
     pub(crate) calls: Vec<CallSite>,
     pub(crate) providers: Vec<Provider>,
+    /// The routes taken out of `providers`, each with the test file name that matched.
+    pub(crate) excluded: Vec<(Provider, &'static str)>,
     pub(crate) consumers: Vec<Consumer>,
     /// The RabbitMQ bindings the repository declares (spec #20), neither side of a channel.
     pub(crate) bindings: Vec<Binding>,
@@ -2855,21 +2857,18 @@ impl Export {
         out.files = self.files;
         out.symbols = self.symbols;
         out.calls = self.calls;
-        // A pass after the fold (a route's absent handler, an IaC route, an OpenAPI operation)
-        // adds marks, so the written order is settled here.
-        out.providers = (self.providers.into_iter())
-            .map(|mut p| {
-                meada_core::marks::settle(&mut p.marks);
-                let mut provider = written::Provider::default();
-                provider.contract = p.contract;
-                provider.site = p.site;
-                provider.via = p.via;
-                provider.at = p.at;
-                provider.gateway = p.gateway;
-                provider.shape = p.shape;
-                provider.level = side_level(Some(&provider.contract), &p.marks, &provider.site);
-                provider.marks = p.marks;
-                provider
+        out.providers = self.providers.into_iter().map(written_provider).collect();
+        let mut excluded = self.excluded;
+        excluded.sort_by(|(a, _), (b, _)| {
+            (&a.contract, &a.site, &a.identity).cmp(&(&b.contract, &b.site, &b.identity))
+        });
+        out.excluded = (excluded.into_iter())
+            .map(|(p, pattern)| {
+                let contradiction = match pattern {
+                    "_test.go" => written::Contradiction::GoTestFile,
+                    _ => written::Contradiction::TestFileName,
+                };
+                written::Excluded::new(written_provider(p), contradiction, pattern.to_string())
             })
             .collect();
         out.consumers = (self.consumers.into_iter())
@@ -2883,6 +2882,7 @@ impl Export {
                 consumer.root = c.root;
                 consumer.level = side_level(consumer.contract.as_deref(), &c.marks, &consumer.site);
                 consumer.marks = c.marks;
+                consumer.test = crate::http::test_file(&consumer.site, &out.repository).is_some();
                 consumer
             })
             .collect();
@@ -2993,6 +2993,22 @@ impl Export {
         let doc = self.documents.iter().find(|d| d.path == path)?;
         Some(&doc.path)
     }
+}
+
+fn written_provider(mut p: Provider) -> written::Provider {
+    // A pass after the fold (a route's absent handler, an IaC route, an OpenAPI operation)
+    // adds marks, so the written order is settled here.
+    meada_core::marks::settle(&mut p.marks);
+    let mut provider = written::Provider::default();
+    provider.contract = p.contract;
+    provider.site = p.site;
+    provider.via = p.via;
+    provider.at = p.at;
+    provider.gateway = p.gateway;
+    provider.shape = p.shape;
+    provider.level = side_level(Some(&provider.contract), &p.marks, &provider.site);
+    provider.marks = p.marks;
+    provider
 }
 
 /// The level a side's marks give, `None` for a side with no name: no contract, or one its kind
@@ -3410,6 +3426,7 @@ pub(crate) fn contracts(db: &Connection, identity: &str) -> Result<Export> {
         symbols: Vec::new(),
         calls: Vec::new(),
         providers,
+        excluded: Vec::new(),
         consumers,
         bindings,
         provision_uses: Vec::new(),
