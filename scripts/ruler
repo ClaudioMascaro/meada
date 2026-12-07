@@ -187,7 +187,8 @@ def service_of(site, key):
         return next((item["name"] for item in held
                      if repository == f"github.com/zz-prove/{key['case']}-{item['name']}"), None)
     path = path_of(site) or ""
-    holding = [item for item in held if path.startswith(item["directory"] + "/")]
+    # ponytail: a directory is below the root, no system of a key builds a service from the root itself.
+    holding =[item for item in held if path.startswith(item["directory"] + "/")]
     return max(holding, key=lambda item: len(item["directory"]))["name"] if holding else None
 
 
