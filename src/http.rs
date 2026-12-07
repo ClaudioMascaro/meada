@@ -1417,11 +1417,12 @@ mod tests {
     use meada_core::export::Unmatched;
 
     #[test]
-    fn a_call_that_fits_a_kept_route_never_reads_fits_excluded() {
-        let route = Provider {
-            contract: "http::GET::/orders".into(),
+    fn fits_excluded_comes_before_the_other_words_unless_a_kept_route_fits() {
+        let route = |contract: &str| Provider {
+            contract: contract.into(),
             ..Provider::default()
         };
+        let taken_out = route("http::GET::/test");
         let call = Consumer {
             identity: None,
             contract: None,
@@ -1429,23 +1430,35 @@ mod tests {
             via: None,
             shape: None,
             method: Some("GET".into()),
-            fragments: vec!["/orders".into()],
+            fragments: vec!["/test".into()],
             hops: Vec::new(),
             root: None,
             lead: None,
             client: None,
             marks: Vec::new(),
         };
-        let why = |kept: &[&Provider]| {
-            let (mut kept, mut excluded) = (kept.iter().copied(), std::iter::once(&route));
+        let why = |kept: &[Provider]| {
+            let (mut kept, mut excluded) = (kept.iter(), std::iter::once(&taken_out));
             let (word, _) = Http
                 .no_candidates(&call, &mut kept, &mut excluded, "")
                 .unwrap();
             word
         };
 
-        assert_eq!(why(&[]), Unmatched::FitsExcluded);
-        assert_ne!(why(&[&route]), Unmatched::FitsExcluded);
+        assert_eq!(why(&[]), Unmatched::FitsExcluded, "before no-routes");
+        let other_method = [route("http::POST::/orders")];
+        assert_eq!(
+            why(&other_method),
+            Unmatched::FitsExcluded,
+            "before no-method"
+        );
+        let other_path = [route("http::GET::/orders")];
+        assert_eq!(why(&other_path), Unmatched::FitsExcluded, "before no-path");
+        assert_ne!(
+            why(&[route("http::GET::/test")]),
+            Unmatched::FitsExcluded,
+            "a kept route fits"
+        );
     }
 
     #[test]
@@ -1521,6 +1534,14 @@ mod tests {
             ("tests/client_test.go", "_test.go"),
             ("tests/test_api.py", "test_*.py"),
             ("web/__tests__/orders.spec.ts", ".spec."),
+            // One path for each two names that follow each other in the table.
+            ("src/a.test.b_test.go", "_test.go"),
+            ("src/a.test.spec.ts", ".test."),
+            ("app/test_a.spec.py", ".spec."),
+            ("app/test_a_test.py", "test_*.py"),
+            ("tests/a_test.py", "*_test.py"),
+            ("tests/__tests__/a.ts", "tests/"),
+            ("svc/src/test/__tests__/a.ts", "__tests__/"),
         ] {
             assert_eq!(super::is_test_file(path), Some(pattern), "{path}");
         }
