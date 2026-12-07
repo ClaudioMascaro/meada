@@ -216,6 +216,11 @@ def routes_of(key, name):
     return sorted({(route["method"], route["path"]) for route in listed + alone if route["protocol"] == "http"})
 
 
+def most_language(held):
+    """The language most files have, the first in the alphabet on a tie, `other` for no file."""
+    return min(held.items(), key=lambda item: (-item[1], item[0]))[0] if held else "other"
+
+
 def service_languages(key, exports):
     """The language most files of each service have, the first in the alphabet on a tie."""
     files = {}
@@ -223,8 +228,31 @@ def service_languages(key, exports):
         for file in export["files"]:
             name = service_of(f"{export['repository']}::{file['path']}", key)
             files.setdefault(name, Counter())[language(file["path"])] += 1
-    return {item["name"]: min(files.get(item["name"], {"other": 0}).items(), key=lambda held: (-held[1], held[0]))[0]
-            for item in key["services"]}
+    return {item["name"]: most_language(files.get(item["name"])) for item in key["services"]}
+
+
+def providers_of(key, exports, item):
+    """The HTTP providers of a service of a key, each with its route, its language, and whether the
+    key sets it apart as not of the system."""
+    routes = routes_of(key, item["name"])
+    apart = [(route["method"], route["path"]) for route in item.get("not_of_the_system", [])]
+    for export in exports:
+        for provider in export["providers"]:
+            route = http_route(provider)
+            if not route or service_of(provider["site"], key) != item["name"]:
+                continue
+            # `/{}` meets `/error` by position, so a route the key holds as written is of the system.
+            written = any(route[0] in (method, "ANY") and route[1] == path for method, path in routes)
+            yield (provider, route, language(path_of(provider["site"])),
+                   not written and any(meets(route, held) for held in apart))
+
+
+def serves(key, item, route):
+    return any(meets(route, held) for held in routes_of(key, item["name"]))
+
+
+# A service whose routes come from its own list or from the probe has its providers judged.
+JUDGED = ("list", "probe")
 
 
 def keyed(captured, keys):
@@ -263,28 +291,20 @@ def count_routes(report, captured, keys, baseline):
     for entry, key in keyed(captured, keys):
         exports = entry["exports"].values()
         languages = service_languages(key, exports)
-        provided = [(service_of(item["site"], key), http_route(item), language(path_of(item["site"])))
-                    for export in exports for item in export["providers"] if http_route(item)]
         counted = []
         for item in key["services"]:
             name = item["name"]
-            routes = routes_of(key, name)
-            apart = [(route["method"], route["path"]) for route in item.get("not_of_the_system", [])]
             own = []
-            for owner, provider, in_language in provided:
-                if owner != name:
-                    continue
-                # `/{}` meets `/error` by position, so a route the key holds as written is of the system.
-                written = any(provider[0] in (method, "ANY") and provider[1] == path for method, path in routes)
-                if not written and any(meets(provider, route) for route in apart):
+            for _, route, in_language, apart in providers_of(key, exports, item):
+                if apart:
                     counted.append(("http", in_language, f"providers not of the system in {name}", None))
                 else:
-                    own.append((provider, in_language))
+                    own.append((route, in_language))
             counted += [("http", languages[name], f"routes found in {name}",
-                         any(meets(provider, route) for provider, _ in own)) for route in routes]
-            if item["routes"]["from"] in ("list", "probe"):
-                counted += [("http", in_language, f"providers served in {name}",
-                             any(meets(provider, route) for route in routes)) for provider, in_language in own]
+                         any(meets(provider, route) for provider, _ in own)) for route in routes_of(key, name)]
+            if item["routes"]["from"] in JUDGED:
+                counted += [("http", in_language, f"providers served in {name}", serves(key, item, provider))
+                            for provider, in_language in own]
         if "case" not in key:
             counted += [(kind_of(item), language(path_of(item["site"])), f"{sides} outside every service", None)
                         for export in exports for sides in ("providers", "consumers") for item in export[sides]
@@ -295,8 +315,9 @@ def count_routes(report, captured, keys, baseline):
                 report["listed"]["served with no caller"].append({
                     "piece": entry["piece"], "entry": entry["entry"], "service": route["service"],
                     "method": route["method"], "path": route["path"],
-                    "matched": any(owner == route["service"] and meets(provider, (route["method"], route["path"]))
-                                   for owner, provider, _ in provided)})
+                    "matched": any(service_of(provider["site"], key) == route["service"] and http_route(provider)
+                                   and meets(http_route(provider), (route["method"], route["path"]))
+                                   for export in exports for provider in export["providers"])})
 
 
 @counted_by_compare
@@ -313,6 +334,254 @@ def count_taken_out(report, captured, keys, baseline):
                 if served:
                     report["identities"].append(identity_of("M11", entry, export, taken, taken["contradiction"]))
         add_rows(report, "M11", entry, counted)
+
+
+def ends(received, path):
+    """Whether `path` equals the end of the path `received`, segment by segment."""
+    held, whole = path.split("/")[1:], received.split("/")[1:]
+    return len(held) <= len(whole) and same_path("/".join(whole[len(whole) - len(held):]), "/".join(held))
+
+
+def held_route(consumer):
+    """The `(method, path)` a consumer holds to find a call by, the method None where it has no name.
+    None for a consumer that finds none: in a test file, or its path not read whole."""
+    if consumer.get("test"):
+        return None
+    if consumer["contract"]:
+        return http_route(consumer)
+    unread = consumer["unread"]
+    if unread.get("whole") and unread["count"] != "no-path-read" and unread.get("path"):
+        return None, unread["path"]
+    return None
+
+
+def takes(consumers, calls):
+    """Which call each consumer takes: index of the call to `(site, named)`. One consumer takes one
+    call and one call is taken once, so a second site of a route adds nothing. Every consumer that
+    names a free call takes it first, then each other one takes the first free call it finds."""
+    taken, used = {}, set()
+    for naming in (True, False):
+        for number, (site, caller, (method, path)) in enumerate(consumers):
+            if number in used or (naming and method is None):
+                continue
+            for index, held in enumerate(calls):
+                if index in taken or held["from"] != caller or method not in (None, held["method"], "ANY"):
+                    continue
+                if (same_path if naming else ends)(held["path"], path):
+                    taken[index] = (site, naming)
+                    used.add(number)
+                    break
+    return taken
+
+
+@counted_by_compare
+def count_calls(report, captured, keys, baseline):
+    """M2, the calls of each key of a case that a consumer finds, and those it names."""
+    for entry, key in keyed(captured, keys):
+        if entry["piece"] != "p1":
+            continue
+        exports = entry["exports"].values()
+        languages = service_languages(key, exports)
+        calls = sorted((held for held in key["calls"] if held["protocol"] == "http"),
+                       key=lambda held: (held["path"].count("/"), held["path"], held["method"], held["from"],
+                                         str(held["base"])))
+        consumers = sorted(((item["site"], service_of(item["site"], key), held_route(item))
+                            for export in exports for item in export["consumers"] if held_route(item)),
+                           key=lambda held: (held[0], str(held[2])))
+        taken = takes(consumers, calls)
+        counted = []
+        for index, held in enumerate(calls):
+            site, named = taken.get(index, (None, False))
+            in_language = languages.get(held["from"], "other")
+            counted += [("http", in_language, "calls found", index in taken),
+                        ("http", in_language, "calls named", named)]
+            report["listed"]["calls of a case"].append({
+                "piece": entry["piece"], "entry": entry["entry"], "from": held["from"], "base": held["base"],
+                "method": held["method"], "path": held["path"], "site": site, "found": index in taken, "named": named})
+        add_rows(report, "M2", entry, counted)
+
+
+def key_links(key):
+    """The HTTP links of a key: `(from, to, method, path)`, each once."""
+    return {(held["from"], held["to"], held["method"], held["path"]) for held in key["calls"]
+            if held["protocol"] == "http"}
+
+
+def given(links, caller, route):
+    """The services a key's links give for a caller's route, none when the key lacks the call."""
+    return {to for source, to, method, path in links if source == caller and meets(route, (method, path))}
+
+
+def system_links(key, exports):
+    """The HTTP links of a system's exports, one for each calling service, serving service and
+    contract, with the records of `links` that make it."""
+    links = {}
+    for export in exports:
+        for record in export["links"]:
+            route = http_route(record)
+            if route:
+                triple = (service_of(record["consumer"], key), service_of(record["provider"], key), route)
+                links.setdefault(triple, []).append(record)
+    return links
+
+
+def link_language(records):
+    return min(language(path_of(record["consumer"])) for record in records)
+
+
+def precision(held, links, count):
+    """Of the links whose call the key holds, how many reach a service the key gives for it."""
+    return [("http", link_language(records), count, to in services)
+            for (caller, to, route), records in links.items() if (services := given(held, caller, route))]
+
+
+# The origins that name the host or the service a link reaches.
+NAMING = {"host", "chart-pair", "base-url", "peer-env", "kube-service", "compose-service", "ingress"}
+CLASSES = ("links with a named target", "links by path alone", "other links")
+
+
+def target_class(records):
+    origins = {mark["origin"] for record in records for mark in record["marks"]}
+    if origins & NAMING:
+        return CLASSES[0]
+    # `match` and `decision` are the other origins that speak to the target of an HTTP link.
+    return CLASSES[1] if "match" in origins and "decision" not in origins else CLASSES[2]
+
+
+@counted_by_compare
+def count_links(report, captured, keys, baseline):
+    """M3, the links of each key of a system against its exports, and M7, the same apart for what
+    names the target of a link."""
+    for entry, key in keyed(captured, keys):
+        if entry["piece"] != "p2":
+            continue
+        exports = entry["exports"].values()
+        languages = service_languages(key, exports)
+        held, links = key_links(key), system_links(key, exports)
+        counted = [("http", languages.get(source, "other"), "links found",
+                    any(caller == source and to == target and meets(route, (method, path))
+                        for caller, to, route in links)) for source, target, method, path in held]
+        add_rows(report, "M3", entry, counted + precision(held, links, "links at the key's service"))
+        classed = {triple: target_class(records) for triple, records in links.items()}
+        counted = [("http", link_language(links[triple]), name, name == classed[triple])
+                   for triple in links for name in CLASSES]
+        for name in CLASSES:
+            some = {triple: records for triple, records in links.items() if classed[triple] == name}
+            counted += precision(held, some, f"{name} at the key's service")
+        add_rows(report, "M7", entry, counted)
+        for (caller, to, route), records in links.items():
+            if not given(held, caller, route):
+                report["listed"]["links the key lacks"] += [
+                    {"piece": entry["piece"], "entry": entry["entry"], "from": caller, "to": to,
+                     "contract": record["contract"], "consumer": record["consumer"], "provider": record["provider"]}
+                    for record in records]
+
+
+@counted_by_compare
+def count_channel_links(report, captured, keys, baseline):
+    """The pairs of a producer and a consumer of each topic of a system, listed with no number."""
+    for entry, key in keyed(captured, keys):
+        if entry["piece"] != "p2":
+            continue
+        linked = {(service_of(record["provider"], key), service_of(record["consumer"], key))
+                  for export in entry["exports"].values() for record in export["links"]
+                  if record["contract"].startswith("channel::")}
+        report["listed"]["channel links"] += [
+            {"piece": entry["piece"], "entry": entry["entry"], "topic": topic["topic"], "producer": producer,
+             "consumer": consumer, "linked": (producer, consumer) in linked}
+            for topic in key["topics"] for producer in topic["producers"] for consumer in topic["consumers"]]
+
+
+def judged(entry, key):
+    """Each item of an entry that its key can judge: what it is, the record, the site that gives its
+    language, and whether it is right."""
+    exports = entry["exports"].values()
+    for item in key["services"]:
+        if item["routes"]["from"] in JUDGED:
+            for provider, route, _, apart in providers_of(key, exports, item):
+                if not apart:
+                    yield "providers", provider, provider["site"], serves(key, item, route)
+    if entry["piece"] == "p1":
+        for export in exports:
+            for consumer in export["consumers"]:
+                route = http_route(consumer)
+                if route and not consumer.get("test"):
+                    caller = service_of(consumer["site"], key)
+                    yield "consumers", consumer, consumer["site"], any(
+                        held["protocol"] == "http" and held["from"] == caller
+                        and meets(route, (held["method"], held["path"])) for held in key["calls"])
+    else:
+        held = key_links(key)
+        for (caller, to, route), records in system_links(key, exports).items():
+            if services := given(held, caller, route):
+                for record in records:
+                    yield "links", record, record["consumer"], to in services
+
+
+@counted_by_compare
+def count_pairs(report, captured, keys, baseline):
+    """M12, each judged item as right or wrong under each pair of origin and variant of its marks."""
+    for entry, key in keyed(captured, keys):
+        add_rows(report, "M12", entry, [
+            ("http", language(path_of(site)), f"{what} right under {origin}/{variant}", right)
+            for what, record, site, right in judged(entry, key)
+            for origin, variant in {(mark["origin"], mark["variant"]) for mark in record["marks"]}])
+
+
+@counted_by_compare
+def count_grpc_calls(report, captured, keys, baseline):
+    """M15, the gRPC calls of each key of a system. There is no gRPC kind, so none is read."""
+    for entry, key in keyed(captured, keys):
+        if entry["piece"] != "p2":
+            continue
+        languages = service_languages(key, entry["exports"].values())
+        add_rows(report, "M15", entry, [("grpc", languages.get(held["from"], "other"), "gRPC calls read", False)
+                                        for held in key["calls"] if held["protocol"] == "grpc"])
+
+
+def table_read(provider):
+    return bool(http_route(provider)) and any(mark["variant"] == "table" for mark in provider["marks"])
+
+
+def grpc_routes(key, item):
+    """The gRPC routes of a service, listed or served with no caller, each once."""
+    # ponytail: no form of a gRPC route is fixed, so two are one when every field but the owner and
+    # the number seen is equal.
+    alone = [route for route in key.get("served_with_no_caller", []) if route["service"] == item["name"]]
+    return {json.dumps({name: value for name, value in route.items() if name not in ("service", "seen")},
+                       sort_keys=True)
+            for route in item["routes"]["items"] + alone if route["protocol"] == "grpc"}
+
+
+@counted_by_compare
+def count_no_table(report, captured, keys, baseline):
+    """M16, the HTTP routes in a service where files are read and no provider comes from a framework
+    table. With no key, on `p4`, whether the repository is such a service."""
+    for entry in captured:
+        exports = entry["exports"].values()
+        key = keys.get((entry["piece"], entry["entry"]))
+        counted = []
+        if entry["piece"] == "p4":
+            for export in exports:
+                held = Counter(language(file["path"]) for file in export["files"])
+                if held:
+                    counted.append(("http", most_language(held), "repositories no table reads",
+                                    not any(map(table_read, export["providers"]))))
+                else:
+                    counted.append(("http", "other", "repositories with no file read", None))
+        elif entry["piece"] == "p2" and key:
+            languages = service_languages(key, exports)
+            files = {service_of(f"{export['repository']}::{file['path']}", key)
+                     for export in exports for file in export["files"]}
+            tabled = {service_of(provider["site"], key)
+                      for export in exports for provider in export["providers"] if table_read(provider)}
+            for item in key["services"]:
+                name = item["name"]
+                found = ("routes in a service no table reads", name not in tabled) if name in files else (
+                    "routes in a service with no file read", None)
+                counted += [("http", languages[name], *found)] * len(routes_of(key, name))
+                counted += [("grpc", languages[name], "gRPC routes", None) for _ in grpc_routes(key, item)]
+        add_rows(report, "M16", entry, counted)
 
 
 def compare(captured, keys, baseline):
@@ -832,6 +1101,7 @@ def link_right():
         to("b", "/both"),
         to("a", "/nope"),
         to("b", "/orders/{}", caller="a", file="a.go"),  # the key holds this route for another caller
+        to("a", "/missing", caller="b", file="b.go"),  # and this one, so the key's link is not found
         link("r::gw/c.ts::f", "r::a/a.go::h", "channel::kafka::orders", "name/equal"))
     report = reported("p2", key, export)
     assert counts(report, "M3") == {
@@ -841,6 +1111,7 @@ def link_right():
     lacked = ordered([(item["from"], item["to"], item["contract"], item["consumer"], item["provider"])
                       for item in report["listed"]["links the key lacks"]])
     assert lacked == ordered([("gw", "a", "http::GET::/nope", "r::gw/c.ts::f", "r::a/a.go::h"),
+                              ("b", "a", "http::GET::/missing", "r::b/b.go::f", "r::a/a.go::h"),
                               ("a", "b", "http::GET::/orders/{}", "r::a/a.go::f", "r::b/b.go::h")]), lacked
 
 
@@ -898,7 +1169,9 @@ def item_under_each_pair():
     def called(contract, site, *pairs, **more):
         return side(contract, site, marks=marks(*pairs), **more)
 
-    report = client_case(received("GET", "/orders"), consumers=[
+    # `/v1/orders` is a call of the other service, and of this one by another method alone.
+    calls = (received("GET", "/orders"), received("GET", "/v1/orders", from_="api"), received("PUT", "/v1/orders"))
+    report = client_case(*calls, consumers=[
         called("http::GET::/orders", "main.go::a", "call/table", "import/resolved"),
         called("http::GET::/orders", "main.go::b", "call/table"),  # a second site of the route is right too
         called("http::GET::/v1/orders", "main.go::c", "call/table"),
