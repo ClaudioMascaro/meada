@@ -2773,6 +2773,9 @@ pub(crate) struct Export {
     pub(crate) providers: Vec<Provider>,
     /// The routes taken out of `providers`, each with the test file name that matched.
     pub(crate) excluded: Vec<(Provider, &'static str)>,
+    /// The record of each consumer with no contract whose name was not read, by
+    /// `Consumer::item_site`. Empty as read from the index: `Engine::export` fills it.
+    pub(crate) unread: HashMap<String, written::Unread>,
     pub(crate) consumers: Vec<Consumer>,
     /// The RabbitMQ bindings the repository declares (spec #20), neither side of a channel.
     pub(crate) bindings: Vec<Binding>,
@@ -2875,6 +2878,10 @@ impl Export {
             .map(|mut c| {
                 meada_core::marks::settle(&mut c.marks);
                 let mut consumer = written::Consumer::default();
+                consumer.unread = match &c.contract {
+                    Some(contract) => unnamed(contract),
+                    None => self.unread.get(c.item_site().as_ref()).cloned(),
+                };
                 consumer.contract = c.contract;
                 consumer.site = c.site;
                 consumer.via = c.via;
@@ -3008,7 +3015,15 @@ fn written_provider(mut p: Provider) -> written::Provider {
     provider.shape = p.shape;
     provider.level = side_level(Some(&provider.contract), &p.marks, &provider.site);
     provider.marks = p.marks;
+    provider.unread = unnamed(&provider.contract);
     provider
+}
+
+/// The record of a side whose contract names no item.
+fn unnamed(contract: &str) -> Option<written::Unread> {
+    let cause = crate::contract::unread_cause(contract)?;
+    let count = written::UnreadCount::NotCounted;
+    Some(written::Unread::new(cause, count))
 }
 
 /// The level a side's marks give, `None` for a side with no name: no contract, or one its kind
@@ -3427,6 +3442,7 @@ pub(crate) fn contracts(db: &Connection, identity: &str) -> Result<Export> {
         calls: Vec::new(),
         providers,
         excluded: Vec::new(),
+        unread: HashMap::new(),
         consumers,
         bindings,
         provision_uses: Vec::new(),

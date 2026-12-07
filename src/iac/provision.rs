@@ -700,6 +700,7 @@ pub(crate) fn items(
                     cause: None,
                     literal_coverage: None,
                     limit: None,
+                    unread: None,
                 },
                 decided.contains(id.as_str()),
             ));

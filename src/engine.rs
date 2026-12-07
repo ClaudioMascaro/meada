@@ -228,9 +228,12 @@ impl Engine {
             &self.workspace.missing,
             false,
         );
-        let open_items = self
-            .items_from(&exports, items, &all)
-            .into_iter()
+        let items = self.items_from(&exports, items, &all);
+        // Every item, decided or not: a decision does not make the name read.
+        let unread = (items.iter())
+            .filter_map(|(item, _)| Some((item.id.clone(), item.unread.clone()?)))
+            .collect();
+        let open_items = (items.into_iter())
             .filter_map(|(item, decided)| {
                 (!decided && item.repository == self.identity).then(|| item.written())
             })
@@ -271,6 +274,7 @@ impl Engine {
             .collect();
         let mut export = exports.swap_remove(0);
         export.provisions = provisions;
+        export.unread = unread;
         export.processes = processes;
         export.links = links.collect();
         export.stale_decisions = evaluations.swap_remove(0).stale;

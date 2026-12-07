@@ -6,7 +6,7 @@ use crate::index::{Consumer, Export, Provider};
 use crate::lang::Limit;
 use crate::render::{Files, callee};
 use crate::workspace::{Missing, Repository};
-use meada_core::export::DecisionKind;
+use meada_core::export::{DecisionKind, Unread, UnreadCause, UnreadCount};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ItemKind {
@@ -115,6 +115,8 @@ pub struct OpenItem {
     pub literal_coverage: Option<usize>,
     /// For a consumer whose URL starts with a part Meada could not read, why (#801).
     pub limit: Option<Limit>,
+    /// The record the export writes on this item's consumer when its name was not read.
+    pub(crate) unread: Option<Unread>,
     pub(crate) witness: Option<crate::decisions::Witness>,
     pub(crate) evidence: Vec<crate::decisions::Association>,
 }
@@ -202,7 +204,7 @@ pub(crate) fn sites(
     items.collect()
 }
 
-pub(crate) fn causes(exports: &[Export]) -> HashMap<String, &'static str> {
+pub(crate) fn causes(exports: &[Export]) -> HashMap<String, (UnreadCause, &'static str)> {
     (contract::KINDS.iter())
         .flat_map(|kind| kind.unresolved_causes(exports))
         .collect()
@@ -412,9 +414,12 @@ pub(crate) fn list(
             } else {
                 Vec::new()
             };
-            let (mut cause, mut literal_coverage) = (None, None);
+            let (mut cause, mut literal_coverage, mut unread) = (None, None, None);
             if kind == ItemKind::Unresolved {
-                cause = causes.get(&consumer.site).map(|cause| (*cause).to_string());
+                if let Some(&(word, text)) = causes.get(&consumer.site) {
+                    cause = Some(text.to_string());
+                    unread = Some(Unread::new(word, UnreadCount::NotCounted));
+                }
                 if cause.is_none() {
                     literal_coverage =
                         Some(consumer.fragments.iter().map(|s| s.chars().count()).sum());
@@ -442,6 +447,7 @@ pub(crate) fn list(
                 evidence,
                 cause,
                 literal_coverage,
+                unread,
                 limit: (consumer.contract.is_none())
                     .then(|| consumer.lead.as_ref().map(|l| l.limit.clone()))
                     .flatten(),

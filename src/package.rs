@@ -2,6 +2,7 @@ use std::cell::{OnceCell, RefCell};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Component, Path, PathBuf};
 
+use meada_core::export::UnreadCause;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -1894,7 +1895,10 @@ impl ContractKind for Packages {
         into(links, symbol).map(|l| l.consumer.clone()).collect()
     }
 
-    fn unresolved_causes(&self, exports: &[Export]) -> HashMap<String, &'static str> {
+    fn unresolved_causes(
+        &self,
+        exports: &[Export],
+    ) -> HashMap<String, (UnreadCause, &'static str)> {
         let ecosystems = provided(exports);
         let open = |s: &&Script| {
             let open = |(e, i): &(&dyn Ecosystem, Install)| {
@@ -1903,7 +1907,8 @@ impl ContractKind for Packages {
             installs(s).iter().any(open)
         };
         let scripts = exports.iter().flat_map(|e| &e.scripts).filter(open);
-        scripts.map(|s| (s.site.clone(), OPEN_INSTALL)).collect()
+        let cause = (UnreadCause::OpenInstall, OPEN_INSTALL);
+        scripts.map(|s| (s.site.clone(), cause)).collect()
     }
 
     fn context_at(
@@ -2131,6 +2136,33 @@ mod tests {
     }
     use crate::index::Span;
     use std::path::PathBuf;
+
+    #[test]
+    fn an_open_install_has_its_word() {
+        let word = |text: &str| vec![run::Part::Text(text.to_string())];
+        let name = vec![run::Part::Open("${{ inputs.name }}".to_string())];
+        let manifest = Manifest {
+            path: "pyproject.toml".to_string(),
+            summary: Summary {
+                name: Some("acme-tools".to_string()),
+                ..Summary::default()
+            },
+        };
+        let script = Script {
+            site: "app::ci.yml::jobs.install.steps[0]".to_string(),
+            commands: vec![vec![word("pip"), word("install"), name]],
+        };
+        let export = Export {
+            manifests: vec![manifest],
+            scripts: vec![script.clone()],
+            ..Export::default()
+        };
+
+        let causes = Packages.unresolved_causes(&[export]);
+
+        let expected = (UnreadCause::OpenInstall, OPEN_INSTALL);
+        assert_eq!(causes, HashMap::from([(script.site, expected)]));
+    }
 
     #[test]
     fn an_ambiguous_package_link_is_no_call_for_a_person() {
@@ -2916,6 +2948,7 @@ mod tests {
         Export {
             commit: None,
             excluded: Vec::new(),
+            unread: HashMap::new(),
             configurations: Vec::new(),
             decisions: crate::decisions::Decisions::default(),
             legacy: Default::default(),

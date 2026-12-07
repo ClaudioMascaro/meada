@@ -11,6 +11,7 @@ mod python;
 mod ts;
 mod via;
 use crate::workspace::Repository;
+use meada_core::export::UnreadCause;
 
 pub struct Resource;
 
@@ -145,10 +146,9 @@ impl ContractKind for Resource {
             .collect()
     }
 
-    fn unresolved(&self, contract: &str) -> bool {
-        contract
-            .strip_prefix(PREFIX)
-            .is_some_and(|rest| !rest.contains("::"))
+    fn unread_cause(&self, contract: &str) -> Option<UnreadCause> {
+        let rest = contract.strip_prefix(PREFIX)?;
+        (!rest.contains("::")).then_some(UnreadCause::NameNotRead)
     }
 
     fn at_call(&self, _: &[Export], export: &Export, call: &str) -> Vec<String> {
@@ -278,7 +278,7 @@ impl ContractKind for Resource {
         let Some(contract) = &consumer.contract else {
             return Vec::new();
         };
-        if self.unresolved(contract) {
+        if self.unread_cause(contract).is_some() {
             return Vec::new();
         }
         providers

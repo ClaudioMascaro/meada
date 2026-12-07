@@ -1,6 +1,8 @@
 use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 
+use meada_core::export::UnreadCause;
+
 use crate::alert::Alert;
 use crate::channel::Channel;
 use crate::ci::Ci;
@@ -328,8 +330,9 @@ pub trait ContractKind {
         false
     }
 
-    fn unresolved(&self, _contract: &str) -> bool {
-        false
+    /// The cause of a contract of this kind that names no item, `None` for one that does.
+    fn unread_cause(&self, _contract: &str) -> Option<UnreadCause> {
+        None
     }
 
     fn label(&self, contract: &str) -> String {
@@ -506,7 +509,12 @@ pub trait ContractKind {
         provider.site == link.provider && serves(provider, &link.contract)
     }
 
-    fn unresolved_causes(&self, _exports: &[Export]) -> HashMap<String, &'static str> {
+    /// The consumers with no contract that no provider can be a candidate for, by site: the
+    /// word of the export and the text an open item shows.
+    fn unresolved_causes(
+        &self,
+        _exports: &[Export],
+    ) -> HashMap<String, (UnreadCause, &'static str)> {
         HashMap::new()
     }
 
@@ -754,8 +762,12 @@ pub(crate) fn explain_inferred(
         .is_some_and(|kind| kind.explain_inferred(consumer, from, link, exports))
 }
 
+pub fn unread_cause(contract: &str) -> Option<UnreadCause> {
+    kind_of(contract)?.unread_cause(contract)
+}
+
 pub fn unresolved(contract: &str) -> bool {
-    kind_of(contract).is_some_and(|k| k.unresolved(contract))
+    unread_cause(contract).is_some()
 }
 
 pub fn shown(contract: &str) -> String {

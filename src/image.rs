@@ -4,6 +4,7 @@ use crate::iac::actions::run::{Part, Word, literal};
 use crate::index::{Consumer, Export, Indexed, Provider};
 use crate::resolve::Code;
 use crate::workspace::Repository;
+use meada_core::export::UnreadCause;
 use serde_json::Value;
 use std::collections::HashSet;
 
@@ -416,10 +417,10 @@ impl ContractKind for Image {
         }
         links
     }
-    fn unresolved(&self, contract: &str) -> bool {
-        contract
-            .strip_prefix("image::")
-            .is_some_and(|name| name.contains('*') && !crate::iac::pattern::supported(name))
+    fn unread_cause(&self, contract: &str) -> Option<UnreadCause> {
+        let name = contract.strip_prefix("image::")?;
+        (name.contains('*') && !crate::iac::pattern::supported(name))
+            .then_some(UnreadCause::PatternNotSupported)
     }
     fn consumer_item(&self, link: &Link, exports: &[Export]) -> bool {
         patterns::consumer_item(link, exports)
@@ -1132,7 +1133,16 @@ fn normalize_name(written: &str, pattern: bool) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{evaluated, group, matches, normalize, pushed, same_group};
+    use super::{UnreadCause, evaluated, group, matches, normalize, pushed, same_group};
+
+    #[test]
+    fn a_pattern_no_link_can_use_has_its_cause() {
+        let cause = crate::contract::unread_cause;
+
+        assert_eq!(cause("image::*"), Some(UnreadCause::PatternNotSupported));
+        assert_eq!(cause("image::ghcr.io/*/part"), None);
+        assert_eq!(cause("image::ghcr.io/acme/orders"), None);
+    }
 
     #[test]
     fn a_command_publishes_the_image_a_push_names_and_each_tag_of_a_build_that_pushes() {

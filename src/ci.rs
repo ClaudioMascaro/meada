@@ -2,7 +2,7 @@ use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use meada_core::export as written;
-use meada_core::export::{Access, AllPermissions, Permissions};
+use meada_core::export::{Access, AllPermissions, Permissions, UnreadCause};
 
 use crate::contract::{ContractKind, Ends, Found, Hit, Link, Pair, Role, Search};
 use crate::iac::{Node, actions};
@@ -84,12 +84,24 @@ fn consumed(uses: &str, step: bool, own: &str, known: &HashSet<&str>) -> Option<
     (actions::is_workflow(&path) != step).then(|| contract(&repository, &path))
 }
 
-const COMPOSITE: &str = "a composite action runs in the workspace of its caller";
-const REUSABLE: &str = "a checkout in a reusable pipeline is of its caller's repository";
-const NO_CHECKOUT: &str = "no checkout before the CI step";
-const ELSEWHERE: &str = "a checkout before the CI step names `repository` or `path`";
+/// Why a local `uses` names no item: the word of the export and the text a person reads.
+type Cause = (UnreadCause, &'static str);
 
-fn workspace_causes(own: &str, nodes: &[Node]) -> HashMap<String, &'static str> {
+const COMPOSITE: Cause = (
+    UnreadCause::CompositeAction,
+    "a composite action runs in the workspace of its caller",
+);
+const REUSABLE: Cause = (
+    UnreadCause::ReusableCheckout,
+    "a checkout in a reusable pipeline is of its caller's repository",
+);
+const NO_CHECKOUT: Cause = (UnreadCause::NoCheckout, "no checkout before the CI step");
+const ELSEWHERE: Cause = (
+    UnreadCause::CheckoutElsewhere,
+    "a checkout before the CI step names `repository` or `path`",
+);
+
+fn workspace_causes(own: &str, nodes: &[Node]) -> HashMap<String, Cause> {
     let place = |n: &'_ Node| {
         let (parent, index) = n.address.strip_suffix(']')?.rsplit_once(".steps[")?;
         (n.ty == actions::STEP).then_some((parent.len(), index.parse::<usize>().ok()?))
@@ -98,7 +110,7 @@ fn workspace_causes(own: &str, nodes: &[Node]) -> HashMap<String, &'static str> 
         let target = uses.split_once('@').map(|(target, _)| target);
         target.is_some_and(|target| target.eq_ignore_ascii_case("actions/checkout"))
     };
-    let mut callers: HashMap<&str, &'static str> = HashMap::new();
+    let mut callers: HashMap<&str, Cause> = HashMap::new();
     let mut checkouts: HashMap<(&str, &str), [Option<usize>; 2]> = HashMap::new();
     let mut local = Vec::new();
     for n in nodes.iter().filter(|n| actions::owns(n)) {
@@ -135,7 +147,7 @@ fn workspace_causes(own: &str, nodes: &[Node]) -> HashMap<String, &'static str> 
             .copied()
             .unwrap_or_default();
         let cause = match callers.get(n.path.as_str()) {
-            Some(cause) => cause,
+            Some(&cause) => cause,
             None if before(elsewhere) => ELSEWHERE,
             None if before(own_first) => continue,
             None => NO_CHECKOUT,
@@ -525,7 +537,7 @@ impl ContractKind for Ci {
             })
             .collect()
     }
-    fn unresolved_causes(&self, exports: &[Export]) -> HashMap<String, &'static str> {
+    fn unresolved_causes(&self, exports: &[Export]) -> HashMap<String, Cause> {
         let mut causes = HashMap::new();
         for export in exports {
             let found = workspace_causes(&export.repository, &export.iac);
@@ -592,7 +604,7 @@ impl ContractKind for Ci {
                 let uses = consumer.via.as_deref();
                 let Some(contract) = consumer.contract.as_deref() else {
                     let causes = workspace_causes(&export.repository, &export.iac);
-                    if let (Some(cause), Some(uses)) = (causes.get(site), uses) {
+                    if let (Some((_, cause)), Some(uses)) = (causes.get(site), uses) {
                         lines.push(format!("consumes (unresolved) {uses}: {cause}"));
                     }
                     continue;
@@ -644,6 +656,34 @@ impl ContractKind for Ci {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn each_cause_has_its_own_word() {
+        for (cause, word, text) in [
+            (
+                COMPOSITE,
+                UnreadCause::CompositeAction,
+                "a composite action runs in the workspace of its caller",
+            ),
+            (
+                REUSABLE,
+                UnreadCause::ReusableCheckout,
+                "a checkout in a reusable pipeline is of its caller's repository",
+            ),
+            (
+                NO_CHECKOUT,
+                UnreadCause::NoCheckout,
+                "no checkout before the CI step",
+            ),
+            (
+                ELSEWHERE,
+                UnreadCause::CheckoutElsewhere,
+                "a checkout before the CI step names `repository` or `path`",
+            ),
+        ] {
+            assert_eq!(cause, (word, text));
+        }
+    }
 
     fn consumed_by(uses: &str, step: bool) -> Option<String> {
         let known = HashSet::from(["github.com/acme/app", "github.com/acme/workflows"]);
