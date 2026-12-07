@@ -2809,13 +2809,18 @@ def demo_span(service, span, kind, parent=None, tags=(), trace="t1"):
     return service, held
 
 
-def demo_spans(*spans):
-    """What `capture_spans` reads from a capture of those spans, one document a line."""
+def demo_traces(*spans):
+    """The trace file of the demo's capture that holds those spans, one document a line."""
     lines = [json.dumps({"resourceSpans": [{
         "resource": {"attributes": [{"key": "service.name", "value": {"stringValue": service}}]},
         "scopeSpans": [{"spans": [span]}]}]}) + "\n" for service, span in spans]
+    return gzip.compress("".join(lines).encode())
+
+
+def demo_spans(*spans):
+    """What `capture_spans` reads from a capture of those spans."""
     with tempfile.TemporaryDirectory() as tmp:
-        (Path(tmp) / "traces.jsonl.gz").write_bytes(gzip.compress("".join(lines).encode()))
+        (Path(tmp) / "traces.jsonl.gz").write_bytes(demo_traces(*spans))
         return capture_spans(Path(tmp))
 
 
@@ -3015,6 +3020,211 @@ def call_with_no_route():
     assert counts(report, "M3") == {("http", "go", "links found"): (0, 1)}, report["rows"]
     not_linked = {name: held for name, held in counts(report, "M8").items() if name[2].startswith("key calls")}
     assert not_linked == {("http", "go", "key calls not linked: no consumer"): (1, 1)}, not_linked
+
+
+RUN = "https://github.com/example/shop/actions/runs/2"
+
+
+def a_capture(tmp, builds, spans=(), files=(), **run):
+    """A capture of the system `shop`, and a root that holds its pin. `builds` is each service of the
+    compose file to None, or to its build's context and Dockerfile under the checkout."""
+    capture, root, checkout = tmp / "capture", tmp / "ruler", tmp / "checkout"
+    put(root, "p2/shop/key.json", p2_key(recorded=None, run=None, entry=None, services=[], calls=[],
+                                         served_with_no_caller=[], topics=[]))
+    put(capture, "ruler.json", {"system": "shop", "commit": "c1", "run": RUN, "root": str(checkout), "entry": "gw",
+                                **run})
+    services = {}
+    for name, build in builds.items():
+        services[name] = {"image": name}
+        if build:
+            context, dockerfile = build
+            services[name]["build"] = {"context": os.path.normpath(checkout / context),
+                                       **({"dockerfile": dockerfile} if dockerfile else {})}
+    put(capture, "compose-config.json", {"services": services})
+    put(capture, "traces.jsonl.gz", demo_traces(*spans))
+    for name, data in files:
+        put(capture, name, data)
+    return capture, root
+
+
+def recording(capture, root):
+    """The exit code of `record p2`, what it printed, and the key as it then is."""
+    code, out, err = spoken(record_p2, "shop", capture, root)
+    return code, out + err, json.loads((root / "p2/shop/key.json").read_bytes())
+
+
+def mapping(handler, methods, *patterns):
+    """An entry of a Java service's list of routes."""
+    return {"handler": f"{handler}#handle", "details": {
+        "handlerMethod": {"className": handler, "name": "handle"},
+        "requestMappingConditions": {"methods": methods, "patterns": list(patterns)}}}
+
+
+def actuator(name, *entries, servlet=True):
+    """The list as a servlet service writes it, or as a reactive one does."""
+    held = {"dispatcherServlets": {"dispatcherServlet": list(entries)}, "servletFilters": []} if servlet else {
+        "dispatcherHandlers": {"webHandler": list(entries)}}
+    return f"{name}-actuator-mappings.json", {"contexts": {name: {"mappings": held}}}
+
+
+@selftest("rule 6: a route served with no caller named")
+def rule_no_caller():
+    job = web("/jobs/{id}", path="/jobs/1")
+    spans = [
+        demo_span("api", "a1", 2, tags=job), demo_span("api", "a1", 2, tags=job, trace="t2"),
+        demo_span("gw", "g1", 2, tags=job),  # the same span in the service the load enters
+        demo_span("api", "a2", 2, "gone", web("/under-a-span-not-captured")),
+        demo_span("api", "a3", 2, tags=web("/missing", **{"http.response.status_code": "404"}))]
+    with tempfile.TemporaryDirectory() as tmp:
+        code, said, key = recording(*a_capture(Path(tmp), {"gw": None, "api": None}, spans))
+    assert code == 0 and key["entry"] == "gw", (code, said)
+    alone = [{"service": "api", **http_item("GET", "/jobs/{}"), "seen": 2}]
+    assert key["served_with_no_caller"] == alone and key["calls"] == [], key
+
+
+REFLECTION = """== catalog:3550
+shop.CatalogService
+  shop.CatalogService.ListProducts
+  shop.CatalogService.GetProduct
+== cart:7070
+no list: Unable to find image 'tool:1' locally
+  1.0: Pulling.from.noise
+Failed to list services: server does not support the reflection API
+== datastore:6379
+datastore.Service
+  datastore.Service.Get
+"""
+
+
+@selftest("rule 7: the service's own list, and what is not of the system")
+def rule_own_list():
+    pets = "a.web.PetResource"
+    error = mapping("org.framework.ErrorController", [], "/error")
+    customers = actuator(
+        "customers",
+        mapping(pets, ["PUT"], "/owners/*/pets/{petId}"),
+        mapping(f"{pets}.Inner", ["GET"], "/petTypes"),
+        mapping(f"{pets}$Nested", ["GET"], "/vets", "/vets/{*rest}"),
+        error, error,
+        mapping("b.web.PetResource", ["GET"], "/same/name/other/package"),
+        mapping("a.web.Gateway", ["GET"], "/declared/in/another/service"),
+        mapping("org.framework.Endpoint.OperationHandler", ["GET"], "/actuator/health/**"),
+        {"predicate": "/webjars/**", "handler": "ResourceHttpRequestHandler"})
+    gateway = actuator(
+        "gw",
+        {"predicate": "(GET && /)", "details": {"handlerFunction": {"className": "a.web.Gateway$$Lambda"}}},
+        mapping("a.web.Gateway", ["GET", "POST"], "/fallback"), servlet=False)
+    spans = [
+        demo_span("gw", "c1", 3), demo_span("cart", "s1", 2, "c1", web("/cart", "POST")),
+        demo_span("gw", "c2", 3), demo_span("catalog", "s2", 2, "c2", rpc("rpc.system", service="x.Y", method="Z"))]
+    builds = {"gw": ("gw", None), "customers": ("customers", None), "cart": None, "catalog": None}
+    with tempfile.TemporaryDirectory() as tmp:
+        capture, root = a_capture(Path(tmp), builds, spans,
+                                  [customers, gateway, ("grpc-reflection.txt", REFLECTION.encode())])
+        put(Path(tmp), "checkout/customers/src/PetResource.java",
+            b"package a.web;\n\n@RestController\nclass PetResource {\n    record Inner() {}\n}\n")
+        put(Path(tmp), "checkout/gw/src/Gateway.java", b"package a.web;\npublic final class Gateway {}\n")
+        code, said, key = recording(capture, root)
+    assert code == 0, said
+    held = {item["name"]: (item["routes"]["from"], item["routes"]["items"], item["not_of_the_system"])
+            for item in key["services"]}
+    assert held == {
+        "cart": ("trace", [http_item("POST", "/cart")], []),
+        "catalog": ("list", [grpc_item("shop.CatalogService", "GetProduct"),
+                             grpc_item("shop.CatalogService", "ListProducts")], []),
+        "customers": ("list", [http_item("GET", "/petTypes"), http_item("GET", "/vets"),
+                               http_item("GET", "/vets/{}"), http_item("PUT", "/owners/{}/pets/{}")],
+                      [{"method": "ANY", "path": "/error"}, {"method": "GET", "path": "/actuator/health/{}"},
+                       {"method": "GET", "path": "/declared/in/another/service"},
+                       {"method": "GET", "path": "/same/name/other/package"}]),
+        "gw": ("list", [http_item("GET", "/fallback"), http_item("POST", "/fallback")], [])}, held
+    # A route of any method, as `/error` is, sets apart a provider of one method that meets it.
+    export = exported("r", providers=[side("http::GET::/{}", "r::customers/A.java::A.one")])
+    named = counts(reported("p2", key, export), "M1")
+    assert named["http", "java", "providers not of the system in customers"] == (1, None), named
+    assert meets(("GET", "/x"), ("ANY", "/x")) and not meets(("GET", "/x"), ("POST", "/x"))
+    # With no source under its directory, nothing can be told apart: no key is written.
+    with tempfile.TemporaryDirectory() as tmp:
+        code, said, key = recording(*a_capture(Path(tmp), {"customers": None}, files=[customers]))
+    assert code == 1 and "customers" in said and key["recorded"] is None, (code, said, key)
+
+
+def topic_span(service, id_, kind, topic="orders"):
+    return demo_span(service, id_, kind, tags={"messaging.destination.name": topic} if topic else {})
+
+
+@selftest("rule 8: a topic has its producers and its consumers")
+def rule_topics():
+    spans = [
+        topic_span("checkout", "p1", 4), topic_span("checkout", "p2", 4),
+        topic_span("fraud", "c1", 5), topic_span("accounting", "c2", 5),
+        topic_span("checkout", "p3", 4, "audit"),
+        topic_span("browser", "p4", 4),  # no service of the compose file
+        topic_span("checkout", "p5", 4, None),
+        topic_span("gw", "c3", 3)]  # a calling span makes no producer
+    builds = {name: None for name in ("gw", "checkout", "accounting", "fraud")}
+    with tempfile.TemporaryDirectory() as tmp:
+        code, said, key = recording(*a_capture(Path(tmp), builds, spans))
+    assert code == 0, said
+    assert key["topics"] == [
+        {"topic": "audit", "producers": ["checkout"], "consumers": [], "seen": 1},
+        {"topic": "orders", "producers": ["checkout"], "consumers": ["accounting", "fraud"], "seen": 4}], key["topics"]
+
+
+@selftest("rule 9: the directory of a service")
+def rule_directory():
+    builds = {
+        "ad": (".", "./src/ad/Dockerfile"), "cart": (".", "./src/cart/src/Dockerfile"),
+        "web": ("modules/web", "Dockerfile"), "flagd": None, "plain": (".", None),
+        "outside": ("../elsewhere", None), "built": None, "rebuilt": ("old", None), "escaped": None}
+    pairs = {"built": "mods/built", "rebuilt": "mods/rebuilt", "escaped": "../checkout-2"}
+    with tempfile.TemporaryDirectory() as tmp:
+        code, said, key = recording(*a_capture(Path(tmp), builds, directories=pairs))
+    assert code == 0, said
+    held = {item["name"]: item["directory"] for item in key["services"]}
+    assert held == {"ad": "src/ad", "cart": "src/cart/src", "web": "modules/web", "flagd": None, "plain": None,
+                    "outside": None, "built": "mods/built", "rebuilt": "mods/rebuilt", "escaped": None}, held
+
+
+@selftest("a capture of another commit than the pin is refused")
+def another_commit():
+    for other, word in (({"commit": "c2"}, "c2"), ({"system": "petshop"}, "petshop")):
+        with tempfile.TemporaryDirectory() as tmp:
+            capture, root = a_capture(Path(tmp), {"gw": None}, **other)
+            before = (root / "p2/shop/key.json").read_bytes()
+            code, said, _ = recording(capture, root)
+            assert code == 1 and word in said, (code, said)
+            assert (root / "p2/shop/key.json").read_bytes() == before
+
+
+@selftest("a capture read twice writes the same key")
+def same_key_twice():
+    builds = {"gw": None, "api": ("api", None), "worker": None}
+    routes = [mapping("a.Api", ["GET"], "/one"), mapping("a.Api", ["POST", "GET"], "/two", "/three"),
+              mapping("o.Error", [], "/error"), mapping("o.Health", ["GET"], "/health")]
+    spans = [
+        demo_span("gw", "c1", 3), demo_span("api", "s1", 2, "c1", web("/one")),
+        demo_span("gw", "c2", 3), demo_span("worker", "s2", 2, "c2", web("/work", "POST")),
+        demo_span("worker", "s3", 2, tags=web("/tick")), demo_span("api", "s4", 2, tags=web("/two")),
+        topic_span("worker", "p1", 4), topic_span("api", "p2", 4), topic_span("gw", "q1", 5, "audit"),
+        topic_span("api", "q2", 5, "audit")]
+    keys = []
+    for order in (1, -1):
+        with tempfile.TemporaryDirectory() as tmp:
+            capture, root = a_capture(Path(tmp), dict(list(builds.items())[::order]), spans[::order],
+                                      [actuator("api", *routes[::order])])
+            put(Path(tmp), "checkout/api/Api.java", b"package a;\nclass Api {}\n")
+            if order == 1:
+                code, said, key = recording(capture, root)
+                assert key_problems(key, Path("p2/shop")) == [], key
+                assert key["url"] == "https://github.com/example/shop" and key["recorded"] == "c1", key
+                assert key["run"] == RUN and len(key["calls"]) == 2 and len(key["served_with_no_caller"]) == 2, key
+            else:
+                arguments = ["record", "p2", "--system", "shop", "--capture", str(capture)]
+                code, said = quietly(main, arguments, root)
+            assert code == 0, said
+            keys.append((root / "p2/shop/key.json").read_bytes())
+    assert keys[0] == keys[1], keys
 
 
 @selftest("every key of the repository has its form")
