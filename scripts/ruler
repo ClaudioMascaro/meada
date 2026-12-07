@@ -852,10 +852,26 @@ def service(name, directory, *routes, source="list", apart=()):
             "not_of_the_system": [{"method": m, "path": p} for m, p in apart]}
 
 
-def reported(piece, key, *exports):
+def captured_entry(piece, *exports, name="shop"):
+    return {"piece": piece, "entry": name, "exports": dict(enumerate(exports)), "cost": None}
+
+
+def reported(piece, key, *exports, baseline=None):
     """The report of one entry: `key`, and its exports."""
-    entry = {"piece": piece, "entry": "shop", "exports": dict(enumerate(exports)), "cost": None}
-    return compare([entry], {(piece, "shop"): key}, None)
+    return compare([captured_entry(piece, *exports)], {(piece, "shop"): key}, baseline)
+
+
+def unkeyed(*exports, baseline=None):
+    """The report of one repository of P4, which has no key."""
+    return compare([captured_entry("p4", *exports)], {}, baseline)
+
+
+def as_baseline(report):
+    """The report as the next run reads it: written, put in place as the baseline and read back."""
+    with tempfile.TemporaryDirectory() as tmp:
+        write_report(report, Path(tmp))
+        (Path(tmp) / "report.json").rename(Path(tmp) / "baseline.json")
+        return read_baseline(Path(tmp))
 
 
 def counts(report, measure):
@@ -1241,6 +1257,186 @@ def routes_no_table_reads():
                  "exports": {"flask": exported("r", files=files, providers=providers)}}
         held = counts(compare([entry], {}, None), "M16")
         assert held == expected, held
+
+
+def left(site, cause, count, contract=None, **more):
+    """A side that holds an unread name."""
+    return side(contract, site, unread={"cause": cause, "count": count, **more})
+
+
+def open_item(site, kind, *candidates):
+    return {"call": site, "kind": kind, "candidates": list(candidates)}
+
+
+def split(report, measure, count):
+    """The row of one count, as `(n, new since, value in the baseline)`."""
+    held = [item for item in report["rows"] if item["measure"] == measure and item["count"] == count]
+    assert len(held) == 1, (count, held)
+    pair = lambda value: value if value is None else (value["n"], value["of"])
+    return (held[0]["n"], held[0]["of"]), pair(held[0]["new"]), pair(held[0]["baseline"])
+
+
+@selftest("real doubt is a call with several candidates")
+def real_doubt():
+    linked = link("r::a.go::l", "r::api.go::h", "http::GET::/linked")
+    export = exported("r", links=[linked, link("r::a.go::decided", "r::api.go::h", "http::GET::/x"),
+                                  link("r::a_test.go::amb", "r::api.go::h", "http::GET::/y")], consumers=[
+        left("r::a.go::several", "other-part", "several"),
+        left("r::a.go::path", "other-part", "no-path-read"),
+        left("r::a.go::none", "other-part", "none", unmatched="no-path"),
+        left("r::a.go::one", "other-part", "one"),
+        left("r::a.go::topic", "name-not-read", "not-counted", contract="channel::kafka"),  # a name, and unread
+        left("r::a.go::decided", "other-part", "several"),  # a person's decision links it
+        side("http::GET::/orphan", "r::a.go::o"),
+        side("http::GET::/linked", "r::a.go::l"),
+        side("http::GET::/sibling", "r::a.go::l"),  # the link at its site is of another contract
+        side("http::GET::/t", "r::a_test.go::t", test=True),
+        side("http::GET::/y", "r::a_test.go::amb", test=True),
+    ], providers=[
+        left("r::a.go::publish", "name-not-read", "not-counted", contract="channel::kafka"),
+        side("http::GET::/nobody", "r::a.go::h"),  # a route nobody calls is not counted
+    ], open_items=[
+        open_item("r::a.go::amb", "ambiguous-link", "r::http::POST::/run"),
+        open_item("r::a_test.go::amb", "ambiguous-link", "r::http::GET::/y"),
+        open_item("r::a.go::several", "dynamic-url"),  # its consumer is counted already
+    ])
+    report = unkeyed(export)
+    held = counts(report, "M8")
+    assert held == {
+        ("http", "go", "real doubt"): (2, None),
+        ("http", "go", "other-part / several"): (1, None),
+        ("http", "go", "ambiguous-link"): (1, None),
+        ("http", "go", "still not linked"): (5, None),
+        ("http", "go", "other-part / no-path-read"): (1, None),
+        ("http", "go", "other-part / none / no-path"): (1, None),
+        ("http", "go", "other-part / one"): (1, None),
+        ("http", "go", "orphan"): (2, None),
+        ("channel", "go", "still not linked"): (2, None),
+        ("channel", "go", "name-not-read / not-counted"): (2, None),
+        ("http", "go", "not linked, of a test"): (2, None),
+    }, held
+    assert len([item for item in report["identities"] if item["measure"] == "M8"]) == 9, report["identities"]
+    assert counts(report, "M10") == {(None, None, "not comparable"): (None, None)}, report["rows"]
+    assert "M10 - - - - not comparable\n" in report_text(report), report_text(report)
+
+
+@selftest("a call of a key that the export does not link is counted by cause")
+def key_calls_not_linked():
+    key = shop(*(call("gw", "a", "GET", path) for path in ("/unread", "/named", "/missing", "/linked")))
+    export = system(to("a", "/linked", site="l"), consumers=[
+        unread("r::gw/c.ts::u", "/unread"),
+        side("http::GET::/named", "r::gw/c.ts::n"),
+        side("http::GET::/linked", "r::gw/c.ts::l"),
+    ])
+
+    def by_cause(report):
+        return {name: value for name, value in counts(report, "M8").items() if name[2].startswith("key calls")}
+
+    held = by_cause(reported("p2", key, export))
+    assert held == {("http", "go", f"key calls not linked: {why}"): (1, 4)
+                    for why in ("other-part", "named, no link", "no consumer")}, held
+    held = by_cause(client_case(received("GET", "/orders"), consumers=[unread("main.go::a", "/orders")]))
+    assert held == {("http", "go", "key calls not linked: other-part"): (1, 1)}, held
+
+
+@selftest("a name is the same name when its place in the source is")
+def same_name():
+    def export(number, start=120, bucket="resource::s3::a"):
+        at = f"r::a.go::f::fetch#{number}"
+        return exported("r", consumers=[left(at, "other-part", "none"), side(bucket, "r::bucket.tf")],
+                        calls=[{"id": at, "span": {"path": "a.go", "start": start, "end": start + 10}}])
+
+    def gone(report):
+        return [(item["site"], item["contract"]) for item in report["listed"]["no longer reported"]]
+
+    first = unkeyed(export(0))
+    held = ordered([{name: item[name] for name in ("measure", "kind", "path", "start", "site", "contract", "under")}
+                    for item in first["identities"]])
+    assert held == ordered([
+        {"measure": "M8", "kind": "http", "path": "a.go", "start": 120, "site": "r::a.go::f::fetch#0",
+         "contract": None, "under": "other-part / none"},
+        {"measure": "M8", "kind": "resource", "path": "bucket.tf", "start": None, "site": "r::bucket.tf",
+         "contract": "resource::s3::a", "under": "orphan"},
+    ]), held
+    baseline = as_baseline(first)
+    renumbered = unkeyed(export(1), baseline=baseline)
+    assert split(renumbered, "M8", "other-part / none") == ((1, None), (0, None), (1, None))
+    assert split(renumbered, "M8", "orphan") == ((1, None), (0, None), (1, None))
+    assert gone(renumbered) == [], gone(renumbered)
+    moved = unkeyed(export(0, start=200, bucket="resource::s3::b"), baseline=baseline)
+    assert split(moved, "M8", "other-part / none") == ((1, None), (1, None), (1, None))
+    assert split(moved, "M8", "orphan") == ((1, None), (1, None), (1, None))
+    assert ordered(gone(moved)) == ordered([("r::a.go::f::fetch#0", None), ("r::bucket.tf", "resource::s3::a")])
+
+
+@selftest("a count stands beside its value in the baseline")
+def count_beside_baseline():
+    first = exported("r", consumers=[side("http::GET::/a", "r::a.go"), side("http::GET::/b", "r::b.go")],
+                     open_items=[open_item("r::c.go", "ambiguous-link", "r::http::GET::/c")])
+    after = exported("r", consumers=[side("http::GET::/a", "r::a.go"), side("http::GET::/new", "r::new.go"),
+                                     left("r::d.go", "other-part", "one")])
+    report = unkeyed(after, baseline=as_baseline(unkeyed(first)))
+    assert split(report, "M8", "orphan") == ((2, None), (1, None), (2, None))
+    assert split(report, "M8", "still not linked") == ((3, None), (2, None), (2, None))
+    assert split(report, "M8", "other-part / one") == ((1, None), (1, None), None)
+    gone = [item for item in report["rows"] if item["count"] == "ambiguous-link"]  # a count that went to zero
+    assert [(item["n"], item["of"], item["baseline"]) for item in gone] == [(0, None, {"n": 1, "of": None})], gone
+    text = report_text(report)
+    assert "M8 p4 shop http go orphan: 2 (baseline 2, new 1)\n" in text, text
+    assert "M8 p4 shop http go other-part / one: 1 (baseline -, new 1)\n" in text, text
+    assert "M10 - - - - not comparable (baseline -)\n" not in text, text
+    key = shop(call("gw", "a", "GET", "/r"))
+    before = reported("p2", key, system(to("a", "/r")))
+    report = reported("p2", key, system(to("a", "/r"), to("b", "/r", site="g")), baseline=as_baseline(before))
+    assert split(report, "M12", "links right under host/literal") == ((1, 2), (0, 1), (1, 1))
+    assert split(report, "M3", "links found")[2] == (1, 1), report["rows"]
+    assert "M12 p2 shop http ts links right under host/literal: 1 of 2 (baseline 1 of 1, new 0 of 1)\n" in (
+        report_text(report)), report_text(report)
+
+
+@selftest("a name the baseline saw and the run does not is no longer reported")
+def no_longer_reported():
+    def orphans(*names, **more):
+        return exported("r", consumers=[side(f"http::GET::/{name}", f"r::{name}.go") for name in names], **more)
+
+    amb = open_item("r::amb.go", "ambiguous-link", "r::http::GET::/amb")
+    first = [captured_entry("p4", orphans("a", "b", "c", open_items=[amb])),
+             captured_entry("p4", orphans("d"), name="refused"), captured_entry("p1", orphans("e"))]
+    baseline = as_baseline(compare(first, {}, None))
+    baseline["identities"].append({**baseline["identities"][0], "measure": "M12", "site": "r::z.go", "path": "z.go"})
+    # `a` is gone, `b` got linked and `c` is as it was: `p1` was not run and one entry is refused.
+    after = [captured_entry("p4", orphans("b", "c", open_items=[amb],
+                                          links=[link("r::b.go", "r::api.go::h", "http::GET::/b")])),
+             captured_entry("p4", orphans("d"), name="refused")]
+    report = compare(after, {("p4", "refused"): {"refused": ["why"]}}, baseline)
+    held = [(item["piece"], item["entry"], item["site"], item["under"])
+            for item in report["listed"]["no longer reported"]]
+    assert held == [("p4", "shop", "r::a.go", "orphan")], held
+    assert "no longer reported p4 shop: r::a.go (orphan)\n" in report_text(report), report_text(report)
+    assert {(item["piece"], item["entry"]) for item in report["rows"] if item["piece"]} == {("p4", "shop")}
+
+
+@selftest("the report at the baseline's own commit equals the baseline")
+def equals_baseline():
+    key = shop(call("gw", "a", "GET", "/r"), call("gw", "a", "GET", "/missing"))
+    export = system(to("a", "/r"), consumers=[left("r::gw/c.ts::u", "other-part", "one"),
+                                              side("http::GET::/o", "r::gw/c.ts::o")],
+                    providers=[route_side("/r", "r::a/a.go::h", "route/table")],
+                    open_items=[open_item("r::gw/c.ts::amb", "ambiguous-link", "r::http::GET::/c")])
+    first = reported("p2", key, export)
+    with tempfile.TemporaryDirectory() as tmp:
+        assert read_baseline(Path(tmp)) is None
+    report = reported("p2", key, export, baseline=as_baseline(first))
+
+    def numbers(rows):
+        return ordered([{name: item[name] for name in (*ROW_KEY, "n", "of")} for item in rows])
+
+    assert numbers(report["rows"]) == numbers(first["rows"])
+    assert all(item["baseline"] == {"n": item["n"], "of": item["of"]} for item in report["rows"]), report["rows"]
+    split_rows = [item for item in report["rows"] if "new" in item]
+    assert {item["measure"] for item in split_rows} == {"M8", "M12"}, split_rows
+    assert all(item["new"]["n"] == 0 and not item["new"]["of"] for item in split_rows), split_rows
+    assert report["listed"]["no longer reported"] == []
 
 
 @selftest("every key of the repository has its form")
