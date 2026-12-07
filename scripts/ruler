@@ -415,6 +415,8 @@ def given(links, caller, route):
 def system_links(key, exports):
     """The HTTP links of a system's exports, one for each calling service, serving service and
     contract, with the records of `links` that make it."""
+    # ponytail: a link's contract holds the path the caller wrote, so one behind a gateway prefix
+    # meets no route a key received and is listed as lacked.
     links = {}
     for export in exports:
         for record in export["links"]:
@@ -483,6 +485,7 @@ def count_channel_links(report, captured, keys, baseline):
     for entry, key in keyed(captured, keys):
         if entry["piece"] != "p2":
             continue
+        # ponytail: the topic is not compared with the contract, so a link of another topic counts.
         linked = {(service_of(record["provider"], key), service_of(record["consumer"], key))
                   for export in entry["exports"].values() for record in export["links"]
                   if record["contract"].startswith("channel::")}
