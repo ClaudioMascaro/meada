@@ -193,3 +193,56 @@ fn a_consumer_in_a_test_file_is_marked_and_no_other_is() {
         }
     }
 }
+
+#[test]
+fn a_call_that_fits_only_a_route_taken_out_reads_fits_excluded() {
+    let (web, _) = pair("test_routes_fits_excluded");
+    let (kept_web, kept_api) = pair("test_routes_fits_excluded_kept");
+    keep_test_routes(&kept_web, &kept_api);
+    let probe = |export: &Value| -> Value {
+        let consumers = export["consumers"].as_array().unwrap();
+        let found = consumers.iter().find(|c| {
+            c["site"]
+                .as_str()
+                .unwrap()
+                .contains("client/client_test.go")
+        });
+        found.unwrap()["unread"].clone()
+    };
+
+    let (taken_out, kept) = (probe(&export(&web)), probe(&export(&kept_web)));
+
+    assert_eq!(taken_out["count"], "none", "{taken_out}");
+    assert_eq!(taken_out["unmatched"], "fits-excluded", "{taken_out}");
+    let items = Engine::open(&web).unwrap().open_items().unwrap();
+    let item = items.iter().find(|i| i.path == "client/client_test.go");
+    assert_eq!(
+        item.unwrap().cause.as_deref(),
+        Some(
+            "the path read fits only a route taken out as test code. Set test_routes = true on \
+             its repository to keep it"
+        )
+    );
+    assert_eq!(kept["count"], "one", "{kept}");
+    assert!(kept.get("unmatched").is_none(), "{kept}");
+}
+
+#[test]
+fn status_counts_the_routes_taken_out_by_contradiction() {
+    let (web, _) = pair("test_routes_status");
+    let (kept_web, kept_api) = pair("test_routes_status_kept");
+    keep_test_routes(&kept_web, &kept_api);
+    let taken_out = |web: &Path| -> Vec<String> {
+        Engine::open(web).unwrap().export().unwrap();
+        let status = meada::engine::status(web).unwrap();
+        (status.lines().filter(|l| l.contains("taken out")))
+            .map(str::to_string)
+            .collect()
+    };
+
+    assert_eq!(
+        taken_out(&web),
+        ["routes taken out as test code: 3 (go-test-file: 2, test-file-name: 1)"]
+    );
+    assert_eq!(taken_out(&kept_web), Vec::<String>::new());
+}
