@@ -9767,7 +9767,11 @@
           "detail": "channel.basic_publish",
           "at": "example.com/acme/conformance::messages/pika_amqp.py::enqueue_unknown::channel.basic_publish#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::amqp::chained",
@@ -9870,7 +9874,11 @@
           "detail": "producer.produce",
           "at": "example.com/acme/conformance::messages/confluent.py::Bus.relay::producer.produce#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka",
@@ -9882,7 +9890,11 @@
           "detail": "producer.produce",
           "at": "example.com/acme/conformance::messages/confluent.py::produce_unknown::producer.produce#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka::audits",
@@ -9985,7 +9997,11 @@
           "detail": "nc.publish",
           "at": "example.com/acme/conformance::messages/nats_py.py::publish_unknown::nc.publish#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::nats::jobs.announced",
@@ -10075,7 +10091,11 @@
           "detail": "client.xadd",
           "at": "example.com/acme/conformance::messages/redis_streams.py::append_unknown::client.xadd#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::redis::async-by-url",
@@ -10786,7 +10806,12 @@
           "detail": "requests.get",
           "at": "example.com/acme/conformance::clients/dynamic.py::formatted::requests.get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/orders",
@@ -10813,7 +10838,12 @@
           "detail": "requests.delete",
           "at": "example.com/acme/conformance::clients/dynamic.py::percent::requests.delete#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -10826,7 +10856,13 @@
           "detail": "requests.request",
           "at": "example.com/acme/conformance::clients/dynamic.py::unknown_method::requests.request#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/orders",
+        "whole": false,
+        "count": "several"
+      }
     },
     {
       "contract": "http::GET::/orders",
@@ -10853,7 +10889,14 @@
           "detail": "requests.get",
           "at": "example.com/acme/conformance::clients/environment.py::computed_name::requests.get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "parameter",
+        "detail": "name",
+        "path": "/orders",
+        "whole": true,
+        "count": "one"
+      }
     },
     {
       "contract": "http::GET::/orders",
@@ -10894,7 +10937,13 @@
           "detail": "requests.get",
           "at": "example.com/acme/conformance::clients/environment.py::default_reads_another::requests.get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/orders",
+        "whole": true,
+        "count": "one"
+      }
     },
     {
       "contract": "http::GET::/orders",
@@ -11033,7 +11082,13 @@
           "detail": "requests.get",
           "at": "example.com/acme/conformance::clients/environment.py::two_variables::requests.get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/orders",
+        "whole": true,
+        "count": "one"
+      }
     },
     {
       "contract": "http::POST::/users",
@@ -11452,7 +11507,11 @@
           "detail": "consumer.subscribe",
           "at": "example.com/acme/conformance::messages/confluent.py::consume_pattern::consumer.subscribe#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka::refunds",
@@ -11759,7 +11818,11 @@
           "detail": "client.xreadgroup",
           "at": "example.com/acme/conformance::messages/redis_streams.py::read_unknown::client.xreadgroup#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::sqs::billing",
@@ -11828,7 +11891,11 @@
           "detail": "sqs.receive_message",
           "at": "example.com/acme/conformance::messages/sqs_boto.py::receive_unknown::sqs.receive_message#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     }
   ],
   "bindings": [

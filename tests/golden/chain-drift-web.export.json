@@ -4205,7 +4205,12 @@
           "detail": "fetch",
           "at": "example.com/chain/web::src/open.ts::rate::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::PUT::/api/orders/{}",
@@ -4692,7 +4697,12 @@
           "detail": "fetch",
           "at": "example.com/chain/web::src/status.ts::track::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/api/cached",

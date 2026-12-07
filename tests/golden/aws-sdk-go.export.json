@@ -168,7 +168,11 @@
           "detail": "aws",
           "at": "local/aws-sdk-go::main.go::useBucket"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::s3::uploads",

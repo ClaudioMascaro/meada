@@ -2089,7 +2089,12 @@
           "detail": "fetch",
           "at": "example.com/acme/vets-web::src/block.ts::owners::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/api/vets",
@@ -2116,7 +2121,12 @@
           "detail": "fetch",
           "at": "example.com/acme/vets-web::src/declared.ts::vets::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/api/owners",
@@ -2157,7 +2167,12 @@
           "detail": "fetch",
           "at": "example.com/acme/vets-web::src/hidden.ts::owners::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -2170,7 +2185,12 @@
           "detail": "fetch",
           "at": "example.com/acme/vets-web::src/hidden.ts::pets::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -2183,7 +2203,12 @@
           "detail": "fetch",
           "at": "example.com/acme/vets-web::src/hidden.ts::vets::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/api/vets",
@@ -2238,7 +2263,12 @@
           "detail": "fetch",
           "at": "example.com/acme/vets-web::src/join.ts::envNetworkPath::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -2251,7 +2281,12 @@
           "detail": "fetch",
           "at": "example.com/acme/vets-web::src/join.ts::envReference::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -2264,7 +2299,12 @@
           "detail": "fetch",
           "at": "example.com/acme/vets-web::src/join.ts::envRelative::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -2277,7 +2317,12 @@
           "detail": "fetch",
           "at": "example.com/acme/vets-web::src/join.ts::fragmentOnly::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/api/vets",
@@ -2318,7 +2363,12 @@
           "detail": "fetch",
           "at": "example.com/acme/vets-web::src/join.ts::holeBareRelative::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/api/owners",
@@ -2345,7 +2395,12 @@
           "detail": "fetch",
           "at": "example.com/acme/vets-web::src/join.ts::queryOnly::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/api/owners",
@@ -2442,7 +2497,12 @@
           "detail": "fetch",
           "at": "example.com/acme/vets-web::src/names.ts::vets::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -2455,7 +2515,12 @@
           "detail": "fetch",
           "at": "example.com/acme/vets-web::src/own.ts::vets::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/api/owners",
@@ -2524,7 +2589,12 @@
           "detail": "fetch",
           "at": "example.com/acme/vets-web::src/statements.ts::vets::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/api/owners",
@@ -2621,7 +2691,12 @@
           "detail": "fetch",
           "at": "example.com/acme/vets-web::src/written.ts::owners::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -2634,7 +2709,12 @@
           "detail": "fetch",
           "at": "example.com/acme/vets-web::src/written.ts::vets::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     }
   ],
   "communities": [

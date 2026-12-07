@@ -891,7 +891,11 @@
           "detail": "this.producer.send",
           "at": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction.handler::this.producer.send#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka::orders.approved",
@@ -1036,7 +1040,11 @@
           "detail": "this.consumer.subscribe",
           "at": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.subscribe::this.consumer.subscribe#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     }
   ],
   "packages": [

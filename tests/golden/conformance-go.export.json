@@ -12498,7 +12498,11 @@
           "detail": "ch.Publish",
           "at": "example.com/acme/conformance::messages/rabbit.go::PublishUnknown::ch.Publish#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::amqp::jobs",
@@ -12523,7 +12527,11 @@
           "detail": "p.Produce",
           "at": "example.com/acme/conformance::messages/confluent.go::ConfluentDeref::p.Produce#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka",
@@ -12535,7 +12543,11 @@
           "detail": "p.Produce",
           "at": "example.com/acme/conformance::messages/confluent.go::ConfluentProduce::p.Produce#2"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka",
@@ -12547,7 +12559,11 @@
           "detail": "p.SendMessage",
           "at": "example.com/acme/conformance::messages/sarama.go::SaramaSend::p.SendMessage#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka",
@@ -12559,7 +12575,11 @@
           "detail": "w.WriteMessages",
           "at": "example.com/acme/conformance::messages/segmentio.go::ProduceLookalike::w.WriteMessages#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka",
@@ -12571,7 +12591,11 @@
           "detail": "w.WriteMessages",
           "at": "example.com/acme/conformance::messages/segmentio.go::ProduceUnknown::w.WriteMessages#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka",
@@ -12583,7 +12607,11 @@
           "detail": "p.w.WriteMessages",
           "at": "example.com/acme/conformance::messages/segmentio.go::Publisher.Send::p.w.WriteMessages#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka::audits",
@@ -12791,7 +12819,11 @@
           "detail": "aws",
           "at": "example.com/acme/conformance::messages/queues.go::SqsProduce::client.SendMessage#1"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::sqs::invoices",
@@ -14135,7 +14167,14 @@
           "detail": "(call_expression).Get",
           "at": "example.com/acme/conformance::client/fields.go::Mirror.Sync::(call_expression).Get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/sync",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -14148,7 +14187,14 @@
           "detail": "(call_expression).Get",
           "at": "example.com/acme/conformance::client/fields.go::Pair.Left::(call_expression).Get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/left",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -14161,7 +14207,13 @@
           "detail": "(call_expression).Get",
           "at": "example.com/acme/conformance::client/fields.go::Pool.Lease::(call_expression).Get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/ping",
+        "whole": true,
+        "count": "several"
+      }
     },
     {
       "contract": null,
@@ -14174,7 +14226,14 @@
           "detail": "(call_expression).Get",
           "at": "example.com/acme/conformance::client/fields.go::Proxy.Forward::(call_expression).Get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/forward",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -14187,7 +14246,14 @@
           "detail": "(call_expression).Post",
           "at": "example.com/acme/conformance::client/fields.go::Queue.Push::(call_expression).Post#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/push",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -14200,7 +14266,14 @@
           "detail": "(call_expression).Post",
           "at": "example.com/acme/conformance::client/fields.go::Relay.Send::(call_expression).Post#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/send",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -14213,7 +14286,14 @@
           "detail": "(call_expression).Get",
           "at": "example.com/acme/conformance::client/fields.go::Unset.Idle::(call_expression).Get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/poll",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "http::GET::/on-client",
@@ -14478,7 +14558,14 @@
           "detail": "http.NewRequestWithContext",
           "at": "example.com/acme/conformance::client/net.go::Requests::http.NewRequestWithContext#1"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/req/unread",
+        "whole": false,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -14491,7 +14578,12 @@
           "detail": "http.Get",
           "at": "example.com/acme/conformance::client/net.go::Unresolved::http.Get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -14504,7 +14596,12 @@
           "detail": "http.Get",
           "at": "example.com/acme/conformance::client/net.go::Unresolved::http.Get#1"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -14517,7 +14614,12 @@
           "detail": "http.Get",
           "at": "example.com/acme/conformance::client/net.go::Unresolved::http.Get#2"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/raw",
@@ -14628,7 +14730,12 @@
           "detail": "http.Get",
           "at": "example.com/acme/conformance::client/net.go::Urls::http.Get#7"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -14641,7 +14748,12 @@
           "detail": "http.Get",
           "at": "example.com/acme/conformance::client/net.go::Urls::http.Get#8"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -14654,7 +14766,12 @@
           "detail": "http.Get",
           "at": "example.com/acme/conformance::client/net.go::Urls::http.Get#9"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -14667,7 +14784,13 @@
           "detail": "http.Get",
           "at": "example.com/acme/conformance::client/net.go::Written::http.Get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/a",
+        "whole": true,
+        "count": "one"
+      }
     },
     {
       "contract": null,
@@ -14680,7 +14803,12 @@
           "detail": "http.Get",
           "at": "example.com/acme/conformance::client/net.go::Written::http.Get#1"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": null,
@@ -14693,7 +14821,12 @@
           "detail": "http.Get",
           "at": "example.com/acme/conformance::client/net.go::Written::http.Get#2"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/stable",
@@ -14748,7 +14881,14 @@
           "detail": "(call_expression).Get",
           "at": "example.com/acme/conformance::client/rest.go::Gateway.Items::(call_expression).Get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/items",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "http::GET::/plain",
@@ -14775,7 +14915,14 @@
           "detail": "fetchBase",
           "at": "example.com/acme/conformance::client/rest.go::Mixed::fetchBase#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/m1",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -14788,7 +14935,14 @@
           "detail": "fetchBase",
           "at": "example.com/acme/conformance::client/rest.go::Mixed::fetchBase#1"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/m2",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "http::DELETE::/invoices/1",
@@ -14969,7 +15123,14 @@
           "detail": "(call_expression).Get",
           "at": "example.com/acme/conformance::client/rest.go::Reused::(call_expression).Get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/reused",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "http::GET::/entries",
@@ -15010,7 +15171,14 @@
           "detail": "(call_expression).Get",
           "at": "example.com/acme/conformance::client/rest.go::Typed::(call_expression).Get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/typed",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": null,
@@ -15023,7 +15191,14 @@
           "detail": "r.Get",
           "at": "example.com/acme/conformance::client/rest.go::Typed::r.Get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "client-base",
+        "path": "/typed-request",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "http::GET::/wrapped-rest",
@@ -15204,7 +15379,11 @@
           "detail": "c.SubscribeTopics",
           "at": "example.com/acme/conformance::messages/confluent.go::ConfluentPattern::c.SubscribeTopics#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::sqs::reports",
@@ -15385,7 +15564,11 @@
           "detail": "kafka.NewReader",
           "at": "example.com/acme/conformance::messages/segmentio.go::ConsumeUnknown::kafka.NewReader#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::redis::orders",

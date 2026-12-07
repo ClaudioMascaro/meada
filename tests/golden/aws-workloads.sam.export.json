@@ -156,7 +156,11 @@
           "detail": "SendMessageCommand",
           "at": "example.com/acme/sam::outside.ts::outside::SendMessageCommand#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::sqs::orders",

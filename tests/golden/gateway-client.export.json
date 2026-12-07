@@ -307,7 +307,13 @@
           "detail": "fetch",
           "at": "example.com/acme/client::src/client.ts::order::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/shop/orders/",
+        "whole": false,
+        "count": "one"
+      }
     },
     {
       "contract": "http::GET::/billing/v1/invoices",

@@ -391,7 +391,8 @@
           "at": "example.com/pkg/pyweb::tests/test_api.py::test_greet::greet#0"
         }
       ],
-      "level": "exact"
+      "level": "exact",
+      "test": true
     },
     {
       "contract": "package::pypi::shared-tools",

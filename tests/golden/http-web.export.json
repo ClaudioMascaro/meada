@@ -334,7 +334,13 @@
           "detail": "fetch",
           "at": "example.com/acme/web::src/unlinked.ts::anyMethod::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/api/users",
+        "whole": false,
+        "count": "several"
+      }
     },
     {
       "contract": null,
@@ -347,7 +353,12 @@
           "detail": "fetch",
           "at": "example.com/acme/web::src/unlinked.ts::dynamic::fetch#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::GET::/invoices",

@@ -848,7 +848,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-memo-mutations::scene.js::after::second.publishMessage#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::pubsub",
@@ -860,7 +864,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-memo-mutations::scene.js::defaultChanged::omitted.publishMessage#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::pubsub",
@@ -872,7 +880,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-memo-mutations::scene.js::inlineChanged::inline.publishMessage#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::pubsub",
@@ -884,7 +896,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-memo-mutations::scene.ts::after::second.publishMessage#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::pubsub",
@@ -896,7 +912,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-memo-mutations::scene.ts::defaultChanged::omitted.publishMessage#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::pubsub",
@@ -908,7 +928,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-memo-mutations::scene.ts::inlineChanged::inline.publishMessage#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::pubsub::inline-before-js",

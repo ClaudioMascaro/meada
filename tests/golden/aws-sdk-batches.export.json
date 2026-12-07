@@ -505,7 +505,11 @@
           "detail": "aws",
           "at": "local/aws-sdk-batches::Batches.java::Batches.send()::events.putEvents#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::eventbridge::orders",
@@ -559,7 +563,11 @@
           "detail": "aws",
           "at": "local/aws-sdk-batches::Batches.cs::Batches.Read()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::ssm::/orders/key",
@@ -614,7 +622,11 @@
           "detail": "aws",
           "at": "local/aws-sdk-batches::JavaCollections.java::JavaCollections.read()"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "resource::ssm::/java/one",

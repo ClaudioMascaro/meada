@@ -532,7 +532,11 @@
           "detail": "aws",
           "at": "example.com/acme/helm-env::svc/consumer.go::Read"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka",
@@ -545,7 +549,11 @@
           "detail": "kafka.NewReader",
           "at": "example.com/acme/helm-env::svc/nested/reader.go::Nested::kafka.NewReader#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     }
   ],
   "packages": [

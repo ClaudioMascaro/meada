@@ -1131,7 +1131,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-env::worker.ts::wrongTopic::(call_expression).publishMessage#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::pubsub::orders-env",
@@ -1535,7 +1539,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-env::worker.ts::unknown"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::pubsub",
@@ -1548,7 +1556,11 @@
           "detail": "gcp",
           "at": "local/gcp-sdk-env::worker.ts::wrongSubscription"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     }
   ],
   "communities": [

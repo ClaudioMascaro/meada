@@ -411,7 +411,12 @@
           "detail": "requests.get",
           "at": "example.com/xlang/inventory::inventory/jobs.py::restock::requests.get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "whole": false,
+        "count": "no-path-read"
+      }
     },
     {
       "contract": "http::POST::/api/audit",

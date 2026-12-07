@@ -386,7 +386,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-typed-env::worker.ts::wrongQueue"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -399,7 +403,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-typed-env::worker.ts::wrongService"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::servicebus",
@@ -412,7 +420,11 @@
           "detail": "azure",
           "at": "local/azure-sdk-typed-env::worker.ts::wrongSubscription"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     }
   ],
   "communities": [

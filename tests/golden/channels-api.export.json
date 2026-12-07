@@ -794,7 +794,11 @@
           "detail": "producer.send",
           "at": "example.com/channels/api::src/dynamic.ts::announce::producer.send#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka",
@@ -806,7 +810,11 @@
           "detail": "producer.send",
           "at": "example.com/channels/api::src/dynamic.ts::replay::producer.send#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "name-not-read",
+        "count": "not-counted"
+      }
     },
     {
       "contract": "channel::kafka::audit.log",

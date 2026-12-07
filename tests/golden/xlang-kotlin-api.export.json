@@ -835,7 +835,14 @@
           "detail": "client.get",
           "at": "example.com/xlang-kotlin/api::src/main/kotlin/com/example/api/MirrorClient.kt::com.example.api.MirrorClient.mirror()::client.get#0"
         }
-      ]
+      ],
+      "unread": {
+        "cause": "other-part",
+        "path": "/api/mirror",
+        "whole": true,
+        "count": "none",
+        "unmatched": "no-path"
+      }
     },
     {
       "contract": "http::GET::/api/promotions",
