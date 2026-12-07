@@ -640,6 +640,22 @@ def selftest_verdict(tmp):
     assert judged(text="## Cost\n\nBLOCKED: OSError: x\n")[1], "a blocked section passed"
 
 
+def selftest_entries(tmp):
+    """`identity` and `capture` over entries neither table holds, with a stand-in for the binary."""
+    assert identity("x", {"x": (["go"], "https://github.com/Acme/X", "0" * 40)}) == "github.com/acme/x"
+    source = tmp / "source"
+    source.mkdir(parents=True)
+    stand_in = tmp / "meada"
+    stand_in.write_text(f"#!{sys.executable}\nimport os, sys\n"
+                        "os.mkdir('indexes') if sys.argv[1] == 'index' else print('{}')\n")
+    stand_in.chmod(0o755)
+    entries = {"zz-given": ([], f"probe:{source}", "-")}
+    capture("head", str(stand_in), {"w": ["zz-given"]}, {"zz-given": source}, tmp / "run", entries)
+    manifest = (tmp / "run/head/w/workspace.toml").read_text()
+    assert 'repo = "github.com/zz-prove/zz-given"' in manifest, manifest
+    assert (tmp / "run/head/capture.json").is_file()
+
+
 def selftest():
     def link(consumer, contract, level):
         return {"consumer": consumer, "provider": "github.com/acme/b::serve", "contract": contract, "level": level,
@@ -698,6 +714,7 @@ def selftest():
         selftest_write(Path(tmp) / "write", base_export, head_export)
         selftest_cost(Path(tmp) / "cost")
         selftest_verdict(Path(tmp) / "verdict")
+        selftest_entries(Path(tmp) / "entries")
     print("release-diff selftest: equal sides give no diff; one planted change of each type is counted right")
 
 

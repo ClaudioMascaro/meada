@@ -1225,6 +1225,13 @@ Resources:
     assert key_problems(key, unused(hit("list", "queue-0-b")))[0]
     assert key_failed(key_problems(key, hit("list", "queue-0-b"))[0])
     assert not key_failed(["differs from base: a symbol's answer must not change", "contract-role extension differs from its base key:\n"])
+    with tempfile.TemporaryDirectory() as tmp:
+        source, into = Path(tmp, "source"), Path(tmp, "into")
+        source.mkdir()
+        (source / "a.txt").write_text("a\n")
+        fetch("x", into, entries={"x": ([], f"probe:{source}", "-")})
+        assert (into / "a.txt").read_text() == "a\n" and (into / ".git").is_dir()
+        assert git("config", "remote.origin.url", cwd=into).strip() == "https://github.com/zz-prove/x.git"
     try:
         import tf_oracle as tf
     except ImportError:
