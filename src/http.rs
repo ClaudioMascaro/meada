@@ -229,9 +229,10 @@ pub(crate) fn test_file(site: &str, repository: &str) -> Option<&'static str> {
 }
 
 /// Moves each route in a test file out of `providers` into `excluded`.
-// ponytail: the entry holds what the provider held here: a later pass (`absent_handlers`, the
-// gateway forms) never reaches it, so it can lack a mark or a form a kept route would have; run
-// those passes over `excluded` too when something reads its level or its forms.
+// ponytail: the entry holds what the provider held here: no later pass (a document's shape and
+// operations, the gateway forms, `absent_handlers`) reaches it, so its level can differ from a kept
+// route's, and a call that fits it only through a gateway form does not read `fits-excluded`; run
+// those passes over `excluded` too when a repository behind a gateway needs that word.
 fn drop_test_providers(repo: &Repository, export: &mut IndexExport) {
     let mut dropped = HashSet::new();
     export.providers.retain(|p| {
