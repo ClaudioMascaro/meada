@@ -387,6 +387,170 @@ def same_report():
         assert "M18 p1 a - - index bytes: 5\n" in text, text
 
 
+def side(contract, site, **more):
+    return {"contract": contract, "site": site, **more}
+
+
+def exported(repository, providers=(), consumers=(), files=(), **more):
+    return {"repository": repository, "files": [{"path": path} for path in files], "symbols": [], "calls": [],
+            "providers": list(providers), "consumers": list(consumers), **more}
+
+
+def service(name, directory, *routes, source="list", apart=()):
+    return {"name": name, "directory": directory,
+            "routes": {"from": source, "items": [{"protocol": "http", "method": m, "path": p} for m, p in routes]},
+            "not_of_the_system": [{"method": m, "path": p} for m, p in apart]}
+
+
+def reported(piece, key, *exports):
+    """The report of one entry: `key`, and its exports."""
+    entry = {"piece": piece, "entry": "shop", "exports": dict(enumerate(exports)), "cost": None}
+    return compare([entry], {(piece, "shop"): key}, None)
+
+
+def counts(report, measure):
+    rows = [item for item in report["rows"] if item["measure"] == measure]
+    held = {(item["kind"], item["language"], item["count"]): (item["n"], item["of"]) for item in rows}
+    assert len(held) == len(rows), rows  # two rows of one key
+    return held
+
+
+@selftest("a route is matched by service, method and path")
+def route_matched():
+    key = p2_key(
+        services=[
+            service("orders", "svc", ("GET", "/orders/{}"), ("GET", "/health"), ("PUT", "/orders/{}")),
+            service("admin", "svc/admin", ("GET", "/orders/{}")),
+            service("feed", "feed", ("GET", "/feed"), source="trace"),
+            service("browser", None),
+        ],
+        served_with_no_caller=[{"service": "orders", "protocol": "http", "method": method, "path": path, "seen": 1}
+                               for method, path in (("GET", "/health"), ("GET", "/lines"))])
+    key["services"][0]["routes"]["items"].append({"protocol": "grpc"})
+    assert service_of("r::svc/admin/b.py::h", key) == "admin"  # the longer of two directories
+    assert service_of("r::svc/a.go", key) == "orders"
+    assert service_of("r::svc-old/a.go::h", key) is None
+    assert service_of("r", key) is None
+    assert path_of("r::infra/main.tf#queue") == "infra/main.tf" and path_of("r") is None
+    assert same_path("/a/{}", "/a/7") and same_path("/a/7", "/a/{}") and same_path("/", "/")
+    assert not any(same_path(a, b) for a, b in (("/a/{}", "/a"), ("/{}", "/"), ("/a/x", "/a/y")))
+    export = exported("r", files=["svc/a.ts", "svc/b.ts", "svc/c.go", "svc/admin/a.ts", "svc/admin/b.py", "feed/a.go"],
+                      providers=[side("http::GET::/orders/{}", "r::svc/a.go::get"),
+                                 side("http::ANY::/health", "r::svc/a.go::health"),
+                                 side("http::POST::/orders/{}", "r::svc/a.go::post"),
+                                 side("channel::kafka::orders", "r::svc/a.go::publish"),
+                                 side("http::GET::/users", "r::svc/admin/b.py::users"),
+                                 side("http::GET::/feed", "r::feed/a.go::feed"),
+                                 side("http::GET::/other", "r::feed/a.go::other")])
+    held = counts(reported("p2", key, export), "M1")
+    assert held == {
+        ("http", "ts", "routes found in orders"): (2, 4),
+        ("http", "go", "providers served in orders"): (2, 3),
+        ("http", "python", "routes found in admin"): (0, 1),  # a tie of its files: the first in the alphabet
+        ("http", "python", "providers served in admin"): (0, 1),
+        ("http", "go", "routes found in feed"): (1, 1),  # from the trace: recall alone
+    }, held
+    key = p1_key("any")
+    key["services"] = [service("client", "client", source="probe"),
+                       service("api", "api", ("GET", "/orders/{}"), source="probe")]
+    assert service_of("github.com/zz-prove/orders-api::main.go::get", key) == "api"
+    assert service_of("github.com/zz-prove/orders-api", key) == "api"
+    exports = [exported(f"github.com/zz-prove/orders-{name}", files=["main.go"],
+                        providers=[side("http::GET::/orders/{}", f"github.com/zz-prove/orders-{name}::main.go::get")])
+               for name in ("client", "api")]
+    held = counts(reported("p1", key, *exports), "M1")
+    assert held == {
+        ("http", "go", "providers served in client"): (0, 1),
+        ("http", "go", "routes found in api"): (1, 1),
+        ("http", "go", "providers served in api"): (1, 1),
+    }, held
+
+
+@selftest("a provider that is not of the system is in neither number")
+def not_of_the_system():
+    key = p2_key(services=[service("a", "a", ("GET", "/{}"), apart=[("GET", "/error")]),
+                           service("b", "b", ("GET", "/{}"), apart=[("GET", "/error")])], served_with_no_caller=[])
+    export = exported("r", files=["a/a.go", "b/b.go"],
+                      providers=[side("http::GET::/{}", "r::a/a.go::any"), side("http::GET::/error", "r::a/a.go::error"),
+                                 side("http::GET::/error", "r::b/b.go::error")])
+    held = counts(reported("p2", key, export), "M1")
+    assert held == {
+        ("http", "go", "routes found in a"): (1, 1),
+        ("http", "go", "providers served in a"): (1, 1),  # `/{}` is the key's route, though it meets `/error` too
+        ("http", "go", "providers not of the system in a"): (1, None),
+        ("http", "go", "routes found in b"): (0, 1),
+        ("http", "go", "providers not of the system in b"): (1, None),
+    }, held
+
+
+@selftest("a route served with no caller is listed with what matched it")
+def served_with_no_caller():
+    seen = [{"service": "a", "protocol": "http", "method": "GET", "path": path, "seen": 1} for path in ("/in", "/out")]
+    key = p2_key(services=[service("a", "a"), service("b", "b")],
+                 served_with_no_caller=[*seen, {"service": "a", "protocol": "grpc", "seen": 1}])
+    export = exported("r", files=["a/a.go", "b/b.go"],
+                      providers=[side("http::GET::/in", "r::a/a.go::in"), side("http::GET::/out", "r::b/b.go::out")])
+    report = reported("p2", key, export)
+    listed = ordered(report["listed"]["served with no caller"])
+    assert listed == ordered([{"piece": "p2", "entry": "shop", "service": "a", "method": "GET", "path": path,
+                               "matched": matched} for path, matched in (("/in", True), ("/out", False))]), listed
+    assert counts(report, "M1")["http", "go", "routes found in a"] == (1, 2)
+
+
+@selftest("a site under no service is counted apart")
+def outside_every_service():
+    key = p2_key(services=[service("a", "a", ("GET", "/orders"))], served_with_no_caller=[])
+    export = exported("r", files=["a/a.go", "tools/t.go"],
+                      providers=[side("http::GET::/orders", "r::tools/t.go::get"), side("image::shop", "r"),
+                                 side("http::GET::/orders", "r::a/a.go::get")],
+                      consumers=[side(None, "r::tools/t.go::call", unread={"cause": "other-part"}),
+                                 side(None, "r::tools/ci.yml::step", unread={"cause": "no-checkout"}),
+                                 side(None, "r::package.json", unread={"cause": "open-install"}),
+                                 side("channel::kafka::orders", "r::a/a.go::read")])
+    held = counts(reported("p2", key, export), "M1")
+    assert held == {
+        ("http", "go", "providers outside every service"): (1, None),
+        ("image", "other", "providers outside every service"): (1, None),
+        ("http", "go", "consumers outside every service"): (1, None),
+        ("ci", "other", "consumers outside every service"): (1, None),
+        ("package", "other", "consumers outside every service"): (1, None),
+        ("http", "go", "routes found in a"): (1, 1),
+        ("http", "go", "providers served in a"): (1, 1),
+    }, held
+
+
+@selftest("a route taken out that its key serves fails the report")
+def taken_out_and_served():
+    repository = "github.com/zz-prove/test-routes-mock"
+    site = f"{repository}::__tests__/server.js::get"
+    taken = side("http::GET::/orders", site, contradiction="test-file-name", pattern="__tests__/")
+    export = exported(repository, excluded=[taken],
+                      symbols=[{"id": site, "span": {"path": "__tests__/server.js", "start": 12, "end": 90}}])
+    key = p1_key("any")
+    key.update(case="test-routes", services=[service("mock", "mock", ("GET", "/orders"), source="probe")])
+    report = reported("p1", key, export)
+    assert counts(report, "M11") == {("http", "ts", "taken out and served: test-file-name"): (1, 1)}, report["rows"]
+    assert exit_code(report) == 1
+    assert report["identities"] == [{
+        "measure": "M11", "piece": "p1", "entry": "shop", "kind": "http", "path": "__tests__/server.js", "start": 12,
+        "site": site, "contract": "http::GET::/orders", "under": "test-file-name"}], report["identities"]
+    line = f"taken out and served p1 shop: http::GET::/orders at {site} (test-file-name)\n"
+    assert line in report_text(report), report_text(report)
+    key["services"] = [service("mock", "mock", ("POST", "/orders"), source="probe")]
+    report = reported("p1", key, export)
+    assert counts(report, "M11") == {("http", "ts", "taken out and served: test-file-name"): (0, 1)}, report["rows"]
+    assert exit_code(report) == 0 and report["identities"] == []
+    # One Go entry holds both contradictions, and a site under no service is served by none.
+    key = p2_key(services=[service("a", "a", ("GET", "/orders"))], served_with_no_caller=[])
+    export = exported("r", excluded=[
+        side("http::GET::/orders", "r::a/a_test.go::get", contradiction="go-test-file", pattern="_test.go"),
+        side("http::GET::/orders", "r::tests/server.go::get", contradiction="test-file-name", pattern="tests/")])
+    assert counts(reported("p2", key, export), "M11") == {
+        ("http", "go", "taken out and served: go-test-file"): (1, 1),
+        ("http", "go", "taken out and served: test-file-name"): (0, 1),
+    }
+
+
 @selftest("every key of the repository has its form")
 def repository_keys():
     assert repository_key_problems(RULER) == []
