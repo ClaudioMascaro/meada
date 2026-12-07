@@ -7,6 +7,7 @@ use crate::lang::Limit;
 use crate::render::{Files, callee};
 use crate::workspace::{Missing, Repository};
 use meada_core::export::{DecisionKind, Unread, UnreadCause, UnreadCount};
+use meada_core::http::PARAM;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ItemKind {
@@ -208,6 +209,43 @@ pub(crate) fn causes(exports: &[Export]) -> HashMap<String, (UnreadCause, &'stat
     (contract::KINDS.iter())
         .flat_map(|kind| kind.unresolved_causes(exports))
         .collect()
+}
+
+/// The word of an unread HTTP call, and the name it carries, from the value that gives its open
+/// item the text of `limit` (`Limit::describe`).
+pub(crate) fn cause(limit: Option<&Limit>) -> (UnreadCause, Option<&str>) {
+    match limit {
+        Some(Limit::Returned(callee)) => (UnreadCause::ReturnedValue, Some(callee)),
+        Some(Limit::Parameter(name)) => (UnreadCause::Parameter, Some(name)),
+        Some(Limit::ClientBase) => (UnreadCause::ClientBase, None),
+        Some(Limit::Other) | None => (UnreadCause::OtherPart, None),
+    }
+}
+
+/// The record of an HTTP call with no contract; `candidates` are those its open item lists.
+fn unread_call(
+    consumer: &Consumer,
+    limit: Option<&Limit>,
+    literal_coverage: usize,
+    candidates: usize,
+) -> Unread {
+    let (word, detail) = cause(limit);
+    let count = match candidates {
+        _ if literal_coverage == 0 => UnreadCount::NoPathRead,
+        0 => UnreadCount::None,
+        1 => UnreadCount::One,
+        _ => UnreadCount::Several,
+    };
+    let mut unread = Unread::new(word, count);
+    unread.detail = detail.map(str::to_string);
+    // ponytail: `fragments` keep no mark of a part not read before the first or after the last,
+    // so a path joined from them has none at its ends.
+    unread.path = match &consumer.lead {
+        Some(lead) => Some(lead.path.clone()),
+        None => (!consumer.fragments.is_empty()).then(|| consumer.fragments.join(PARAM)),
+    };
+    unread.whole = Some(consumer.lead.is_some());
+    unread
 }
 
 pub(crate) fn fits(consumer: &Consumer, provider: &Provider) -> bool {
@@ -414,6 +452,9 @@ pub(crate) fn list(
             } else {
                 Vec::new()
             };
+            let limit = (consumer.contract.is_none())
+                .then(|| consumer.lead.as_ref().map(|l| &l.limit))
+                .flatten();
             let (mut cause, mut literal_coverage, mut unread) = (None, None, None);
             if kind == ItemKind::Unresolved {
                 if let Some(&(word, text)) = causes.get(&consumer.site) {
@@ -421,8 +462,11 @@ pub(crate) fn list(
                     unread = Some(Unread::new(word, UnreadCount::NotCounted));
                 }
                 if cause.is_none() {
-                    literal_coverage =
-                        Some(consumer.fragments.iter().map(|s| s.chars().count()).sum());
+                    let coverage = consumer.fragments.iter().map(|s| s.chars().count()).sum();
+                    literal_coverage = Some(coverage);
+                    // ponytail: the export keys these records by site, so two unnamed calls of
+                    // one site that differ in `via` or identity would both get the last one's.
+                    unread = Some(unread_call(consumer, limit, coverage, candidates.len()));
                     if candidates.is_empty() {
                         let providers = exports.iter().flat_map(|e| &e.providers);
                         cause = contract::KINDS.iter().find_map(|kind| {
@@ -448,9 +492,7 @@ pub(crate) fn list(
                 cause,
                 literal_coverage,
                 unread,
-                limit: (consumer.contract.is_none())
-                    .then(|| consumer.lead.as_ref().map(|l| l.limit.clone()))
-                    .flatten(),
+                limit: limit.cloned(),
             });
         }
     }
@@ -474,6 +516,27 @@ mod tests {
         );
         link.contest();
         link
+    }
+
+    #[test]
+    fn each_limit_has_one_word() {
+        for (limit, word, detail) in [
+            (
+                Some(Limit::Returned("c.base".into())),
+                UnreadCause::ReturnedValue,
+                Some("c.base"),
+            ),
+            (
+                Some(Limit::Parameter("endpoint".into())),
+                UnreadCause::Parameter,
+                Some("endpoint"),
+            ),
+            (Some(Limit::ClientBase), UnreadCause::ClientBase, None),
+            (Some(Limit::Other), UnreadCause::OtherPart, None),
+            (None, UnreadCause::OtherPart, None),
+        ] {
+            assert_eq!(cause(limit.as_ref()), (word, detail), "{limit:?}");
+        }
     }
 
     #[test]
