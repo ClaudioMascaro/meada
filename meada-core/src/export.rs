@@ -450,8 +450,10 @@ pub enum Contradiction {
     TestFileName,
 }
 
-/// A route taken out: the provider as it would have been written, what speaks against it and
-/// the name that matched.
+/// A route taken out: the provider as it was when taken out, what speaks against it and the name
+/// that matched. No later pass reaches the entry (an API document, a gateway form, the mark
+/// `handler`/`absent`), and a document that lists the same route still gives a provider of that
+/// contract.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub struct Excluded {

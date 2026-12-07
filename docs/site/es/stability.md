@@ -126,7 +126,7 @@ El export de un repositorio es JSON con sangría y terminado en un salto de lín
 | `symbols` | `id`, `span` (`path`, `start`, `end`), `hash`. |
 | `calls` | `id`, `caller`, `target`, `level`, `candidates`, `span`, `narrowed`, `decorates`. |
 | `providers` | `contract`, `site`, `gateway`, `shape`, `marks`, `level`, `unread`. |
-| `excluded` | Las rutas HTTP retiradas de `providers` por estar en un archivo de prueba: los campos del proveedor, más `contradiction` y `pattern`. |
+| `excluded` | Las rutas HTTP retiradas de `providers` por estar en un archivo de prueba: cada entrada trae el proveedor como estaba al salir, más `contradiction` y `pattern`. Ningún paso posterior alcanza la entrada (un documento de API, una forma de gateway, la marca `handler`/`absent`), y un documento que lista la misma ruta aún da un proveedor de ese contrato. |
 | `consumers` | `contract`, `site`, `via`, `shape`, `marks`, `level`, `unread`, `test` (`true` en un archivo de prueba, omitido en los demás casos); en el consumidor de un contrato de CI, también `ref`, `with` y `secrets`, cada uno omitido cuando está vacío, y `absent` (`true`, omitido en los demás casos) cuando ningún repositorio del workspace provee el contrato en su commit indexado; en el consumidor en un job de CI, también `permissions`, el bloque declarado que rige el job (el suyo, si no el del pipeline: una palabra o un mapa de niveles), omitido cuando ninguno está declarado o leído. |
 | `bindings` | `contract`, `exchange`, `pattern`, `site`. |
 | `documents` | `path`, `format` (`openapi` o `asyncapi`), `version`, `contracts`. |

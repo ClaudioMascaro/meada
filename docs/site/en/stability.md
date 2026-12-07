@@ -126,7 +126,7 @@ A repository's export is indented JSON ending in a newline, with every list sort
 | `symbols` | `id`, `span` (`path`, `start`, `end`), `hash`. |
 | `calls` | `id`, `caller`, `target`, `level`, `candidates`, `span`, `narrowed`, `decorates`. |
 | `providers` | `contract`, `site`, `gateway`, `shape`, `marks`, `level`, `unread`. |
-| `excluded` | The HTTP routes taken out of `providers` for being in a test file: the provider's fields, plus `contradiction` and `pattern`. |
+| `excluded` | The HTTP routes taken out of `providers` for being in a test file: each entry holds the provider as it was when taken out, plus `contradiction` and `pattern`. No later pass reaches the entry (an API document, a gateway form, the mark `handler`/`absent`), and a document that lists the same route still gives a provider of that contract. |
 | `consumers` | `contract`, `site`, `via`, `shape`, `marks`, `level`, `unread`, `test` (`true` in a test file, left out otherwise); on a consumer of a CI contract, also `ref`, `with` and `secrets`, each left out when empty, and `absent` (`true`, left out otherwise) when no repository of the workspace provides the contract at its indexed commit; on a consumer at a CI job, also `permissions`, the declared block that governs the job (its own, else its pipeline's: a word or a map of levels), left out when none is declared or read. |
 | `bindings` | `contract`, `exchange`, `pattern`, `site`. |
 | `documents` | `path`, `format` (`openapi` or `asyncapi`), `version`, `contracts`. |
