@@ -179,3 +179,83 @@ fn a_step_with_no_contract_carries_the_word_of_its_cause() {
         );
     }
 }
+
+/// The one consumer with no contract whose site holds `site`.
+fn unread_call<'a>(export: &'a Value, site: &str) -> &'a Value {
+    let found: Vec<&Value> = (rows(export, "consumers").iter())
+        .filter(|c| c["contract"].is_null() && c["site"].as_str().unwrap().contains(site))
+        .collect();
+    assert_eq!(found.len(), 1, "{site}: {found:#?}");
+    found[0]
+}
+
+/// The text of `open_items[].limit` that the `unread` of its consumer stands for.
+fn limit_text(unread: &Value) -> String {
+    let detail = unread["detail"].as_str();
+    match (unread["cause"].as_str().unwrap(), detail) {
+        ("returned-value", Some(callee)) => format!("base from the return value of {callee}"),
+        ("parameter", Some(name)) => format!("base from the parameter {name}"),
+        ("client-base", None) => "base of a client Meada did not read".into(),
+        ("other-part", None) => "base Meada could not read".into(),
+        other => panic!("{other:?} stands for no limit"),
+    }
+}
+
+#[test]
+fn an_unread_call_carries_where_it_stopped_its_path_and_its_count() {
+    let case = "records_unread_calls_test_routes";
+    let repo = |case: &str, name: &str, origin: &str| fixture_repo(case, name, Some(origin));
+    let web = repo(
+        case,
+        "test-routes-web",
+        "https://example.com/test-routes/web.git",
+    );
+    repo(
+        case,
+        "test-routes-api",
+        "https://example.com/test-routes/api.git",
+    );
+    let web = exported(&web);
+    let kotlin = exported(&repo(
+        "records_unread_calls_kotlin",
+        "conformance-kotlin",
+        "https://example.com/acme/conformance.git",
+    ));
+    let case = "records_unread_calls_client";
+    let client = repo(case, "http-client", "https://example.com/acme/client.git");
+    repo(case, "http-api", "https://example.com/acme/api.git");
+    repo(case, "http-express", "https://example.com/acme/backend.git");
+    let client = exported(&client);
+
+    assert_eq!(
+        unread_call(&web, "::client/client.go::")["unread"],
+        json!({"cause": "other-part", "path": "/orders", "whole": true, "count": "one"})
+    );
+    // Field by field: why no route is a candidate is another record of this object.
+    let probe = &unread_call(&web, "::client/client_test.go::")["unread"];
+    for (field, value) in [
+        ("cause", json!("other-part")),
+        ("path", json!("/test")),
+        ("whole", json!(true)),
+        ("count", json!("none")),
+    ] {
+        assert_eq!(probe[field], value, "{field}: {probe}");
+    }
+    assert_eq!(
+        unread_call(&kotlin, "Qualified.kt::example.declarative.Qualified.a()")["unread"],
+        json!({"cause": "client-base", "path": "/a", "whole": true, "count": "several"})
+    );
+    assert_eq!(
+        unread_call(&client, "src/client.ts::dynamic::fetch#0")["unread"],
+        json!({"cause": "parameter", "detail": "endpoint", "path": "/", "whole": true,
+               "count": "no-path-read"})
+    );
+
+    for export in [&web, &kotlin, &client] {
+        let items = rows(export, "open_items").iter();
+        for item in items.filter(|item| item.get("limit").is_some()) {
+            let consumer = unread_call(export, item["call"].as_str().unwrap());
+            assert_eq!(item["limit"], limit_text(&consumer["unread"]), "{consumer}");
+        }
+    }
+}
