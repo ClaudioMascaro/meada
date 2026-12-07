@@ -2646,15 +2646,21 @@ def case_that_cannot_run():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         fails = a_case(root, "fails", {"name": "api", "run": python("print('boom'); raise SystemExit(3)")})
-        unsaid = a_case(root, "unsaid", {"name": "api", "run": python("pass")})
-        put(unsaid, "repos/web/main.py", b"\n")  # a repository `case.toml` does not name
+        quiet = a_case(root, "quiet", {"name": "api", "run": python("pass")})
+        put(quiet, "repos/web/main.py", b"\n")  # a repository with nothing to run is a service all the same
+        ghost = a_case(root, "ghost", {"name": "api", "run": python("pass")}, {"name": "web", "run": python("pass")})
+        shutil.rmtree(ghost / "repos/web")
+        twice = a_case(root, "twice", {"name": "api", "run": python("pass")}, {"name": "api", "run": python("pass")})
         idle = a_case(root, "idle", {"name": "api"})
         good = a_case(root, "good", {"name": "api", "run": python("pass")})
         code, out, err = spoken(record_p1, [], root)
-        assert code == 1 and out.splitlines() == ["recorded p1/good: 0 calls, 0 routes"], (code, out, err)
-        assert "boom" in err and all(f"p1/{name}: not recorded" in err for name in ("fails", "idle", "unsaid")), err
+        recorded = ["recorded p1/good: 0 calls, 0 routes", "recorded p1/quiet: 0 calls, 0 routes"]
+        assert code == 1 and out.splitlines() == recorded, (code, out, err)
+        assert "boom" in err and all(f"p1/{name}: not recorded" in err for name in ("fails", "ghost", "idle", "twice")), err
         assert (good / "key.json").exists()
-        assert not any((where / "key.json").exists() for where in (fails, idle, unsaid))
+        assert not any((where / "key.json").exists() for where in (fails, ghost, idle, twice))
+        services = json.loads((quiet / "key.json").read_bytes())["services"]
+        assert [(item["name"], item["routes"]["items"]) for item in services] == [("api", []), ("web", [])], services
 
 
 @selftest("every key of the repository has its form")
