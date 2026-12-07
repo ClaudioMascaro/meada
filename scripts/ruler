@@ -11,11 +11,13 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
 
 PROOF = Path(__file__).resolve().parent.parent / ".claude/skills/prove-meada/scripts"
+RULER = Path(__file__).resolve().parent.parent / "tests/ruler"
 sys.path.insert(0, str(PROOF))  # release-diff.py imports prove by its plain name
 import prove
 
@@ -33,6 +35,178 @@ def selftest(name):
         CASES.append((name, case))
         return case
     return register
+
+
+# The fields each form of key holds. A name in braces opens the fields under it. A field is lacking
+# when its name is not there: a null is a value.
+# ponytail: `method` and `path` are asked of an HTTP route or call alone, no other protocol has a fixed form yet.
+ROUTE = ["method", "path"]
+P2_KEY = {
+    "system": None, "url": None, "commit": None, "recorded": None, "run": None, "entry": None,
+    "services": {"name": None, "directory": None, "routes": {"from": None, "items": {"protocol": None}},
+                 "not_of_the_system": {"method": None, "path": None}},
+    "calls": {"from": None, "to": None, "protocol": None, "seen": None},
+    "served_with_no_caller": {"service": None, "protocol": None, "seen": None},
+    "topics": {"topic": None, "producers": None, "consumers": None, "seen": None},
+}
+P1_KEY = {
+    "case": None, "hash": None,
+    "services": {"name": None, "directory": None, "routes": {"from": None, "items": {"protocol": None}}},
+    "calls": {"from": None, "base": None, "protocol": None, "seen": None},
+}
+
+
+def lacking(value, form, at):
+    """The fields of `form` that `value` lacks, each named by its place."""
+    if not isinstance(value, dict):
+        return [f"lacks {at}{name}" for name in form]
+    names = [*form, *(ROUTE if value.get("protocol") == "http" else [])]
+    problems = []
+    for name in names:
+        under = form.get(name)
+        if name not in value:
+            problems.append(f"lacks {at}{name}")
+        elif under:
+            held = value[name]
+            if isinstance(held, list):
+                for number, item in enumerate(held):
+                    problems += lacking(item, under, f"{at}{name}[{number}].")
+            else:
+                problems += lacking(held, under, f"{at}{name}.")
+    return problems
+
+
+def form_problems(key, piece):
+    if not isinstance(key, dict):
+        return ["key.json is not an object"]
+    return lacking(key, P1_KEY if piece == "p1" else P2_KEY, "")
+
+
+def case_hash(repos):
+    """The SHA-256 of a case: each file under `repos`, its path then its bytes, in path order."""
+    files = []
+    for path in [repos, *repos.rglob("*")]:
+        name = os.fsencode(path.relative_to(repos).as_posix())
+        if path.is_symlink():
+            raise ValueError(f"repos/ holds a symbolic link: {os.fsdecode(name)}")
+        if path.is_file():
+            files.append((name, path))
+    digest = hashlib.sha256()
+    for name, path in sorted(files):
+        digest.update(name + b"\0" + path.read_bytes())
+    return digest.hexdigest()
+
+
+def key_problems(key, where):
+    """Why a key is refused, an empty list when it is not. `where` is the directory that holds it."""
+    if key is None:
+        return ["no key.json"]
+    piece = where.parent.name
+    problems = form_problems(key, piece)
+    if not isinstance(key, dict):
+        return problems
+    if piece == "p1" and "hash" in key:
+        try:
+            if case_hash(where / "repos") != key["hash"]:
+                problems.append("hash does not match the files under repos/")
+        except ValueError as error:
+            problems.append(str(error))
+    if piece == "p2" and "commit" in key and "recorded" in key and key["commit"] != key["recorded"]:
+        problems.append("commit and recorded differ")
+    return problems
+
+
+def key_directories(root):
+    return [(piece, where) for piece in ("p1", "p2") for where in sorted((root / piece).glob("*")) if where.is_dir()]
+
+
+def read_keys(root):
+    """`(piece, entry)` to the key as parsed, or to `{"refused": [reasons]}` for a key that is refused."""
+    keys = {}
+    for piece, where in key_directories(root):
+        path = where / "key.json"
+        try:
+            key = json.loads(path.read_bytes()) if path.is_file() else None
+        except ValueError:
+            problems = ["key.json is not JSON"]
+        else:
+            problems = key_problems(key, where)
+        keys[piece, where.name] = {"refused": problems} if problems else key
+    return keys
+
+
+def repository_key_problems(root):
+    """The form of every key under `root`. Whether one is stale is `report`'s question."""
+    return [f"{piece}/{where.name}: {why}" for piece, where in key_directories(root)
+            if (where / "key.json").is_file()
+            for why in form_problems(json.loads((where / "key.json").read_bytes()), piece)]
+
+
+ROW_KEY = ("measure", "piece", "entry", "kind", "language", "count")
+LISTED = ("calls of a case", "served with no caller", "links the key lacks", "channel links")
+# One function a measure, called as `(report, captured, keys, baseline)`, which adds to the report.
+MEASURES = []
+
+
+def row(measure, piece, entry, kind, language, count, n, of):
+    return {"measure": measure, "piece": piece, "entry": entry, "kind": kind, "language": language, "count": count,
+            "n": n, "of": of}
+
+
+def compare(captured, keys, baseline):
+    """The report, from exports and keys already read: no file and no process."""
+    refused = {name: key["refused"] for name, key in keys.items() if "refused" in key}
+    report = {
+        "ruler": 1,
+        "meada": None,
+        "pieces": {item["piece"]: "run" for item in captured},
+        "refused": [{"piece": piece, "entry": entry, "why": why}
+                    for (piece, entry), reasons in refused.items() for why in reasons],
+        "rows": [],
+        "identities": [],
+        "listed": {name: [] for name in LISTED},
+        "cost": {},
+    }
+    # A refused entry is named above and no measure sees it.
+    captured = [item for item in captured if (item["piece"], item["entry"]) not in refused]
+    keys = {name: key for name, key in keys.items() if name not in refused}
+    for measure in MEASURES:
+        measure(report, captured, keys, baseline)
+    return report
+
+
+def ordered(items):
+    return sorted(items, key=lambda item: json.dumps(item, sort_keys=True))
+
+
+def row_order(item):
+    return [(item[name] is not None, item[name] or "") for name in ROW_KEY]  # null before any word
+
+
+def report_text(report):
+    lines = [f"meada: {report['meada']}"]
+    lines += [f"{piece}: {state}" for piece, state in sorted(report["pieces"].items())]
+    lines += [f"refused {item['piece']} {item['entry']}: {item['why']}" for item in report["refused"]]
+    for item in report["rows"]:
+        name = " ".join("-" if item[part] is None else item[part] for part in ROW_KEY)
+        of = "" if item["of"] is None else f" of {item['of']}"
+        lines.append(f"{name}: {item['n']}{of}")
+    return "".join(line + "\n" for line in lines)
+
+
+def write_report(report, out):
+    report = {**report, "refused": ordered(report["refused"]), "rows": sorted(report["rows"], key=row_order),
+              "identities": ordered(report["identities"]),
+              "listed": {name: ordered(items) for name, items in report["listed"].items()}}
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "report.json").write_text(json.dumps(report, indent=1, sort_keys=True) + "\n")
+    (out / "report.txt").write_text(report_text(report))
+
+
+def exit_code(report):
+    """1 when a route taken out is served or a key was refused."""
+    served = any(item["measure"] == "M11" and item["n"] for item in report["rows"])
+    return 1 if report["refused"] or served else 0
 
 
 def run_selftest():
@@ -195,9 +369,12 @@ def same_report():
             row("M1", "p1", "a", "http", "ts", "routes found", 2, 2),
             row("M18", "p1", "a", "http", "ts", "export bytes", 7, None),
             row("M18", "p1", "a", None, None, "index bytes", 5, None)]
-    first = {**compare([], {}, None), "rows": rows}
+    two = [{"entry": "a"}, {"entry": "b"}]
+    first = {**compare([], {}, None), "rows": rows, "refused": [{"piece": "p1", "why": "x", **item} for item in two],
+             "identities": two, "listed": {"channel links": two}}
     second = {name: first[name] for name in reversed(list(first))}
-    second["rows"] = [{name: item[name] for name in reversed(list(item))} for item in reversed(rows)]
+    second.update(rows=[{name: item[name] for name in reversed(list(item))} for item in reversed(rows)],
+                  refused=first["refused"][::-1], identities=two[::-1], listed={"channel links": two[::-1]})
     with tempfile.TemporaryDirectory() as tmp:
         for report, name in ((first, "first"), (second, "second")):
             write_report(report, Path(tmp) / name)
