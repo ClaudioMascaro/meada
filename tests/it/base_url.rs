@@ -1199,9 +1199,11 @@ fn a_deployment_prefix_competes_with_the_direct_directory_for_the_same_call() {
     let matching: Vec<_> = items.iter().filter(|i| i.id == call).collect();
     assert_eq!(matching.len(), 1);
     assert_eq!(matching[0].candidates.len(), 2);
-    for (input, site) in [
-        ("1\n", "svc-b/routes.go::Routes.run"),
-        ("2\n", "svc-c/main.go::run"),
+    // Each pick reads what its link rests on: a base URL declared in `meada.toml`, or one a
+    // deployment file gives, under the person's floor.
+    for (input, site, level) in [
+        ("1\n", "svc-b/routes.go::Routes.run", "declared"),
+        ("2\n", "svc-c/main.go::run", "decided"),
     ] {
         run_pick(&repo, &call, input);
         let linked: Vec<_> = links(&repo)
@@ -1209,7 +1211,7 @@ fn a_deployment_prefix_competes_with_the_direct_directory_for_the_same_call() {
             .filter(|l| l["consumer"] == call)
             .collect();
         assert_eq!(linked.len(), 1, "{linked:?}");
-        assert_eq!(linked[0]["level"], "decided");
+        assert_eq!(linked[0]["level"], level);
         assert_eq!(linked[0]["provider"], format!("{MONO}::{site}"));
     }
 }
