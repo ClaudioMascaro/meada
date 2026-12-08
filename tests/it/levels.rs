@@ -261,3 +261,35 @@ fn excluded_links_follow_the_order_of_links_and_stay_with_the_repositories_they_
     );
     assert!(export["excluded_links"].is_null(), "{export}");
 }
+
+#[test]
+fn status_counts_the_links_a_persons_decision_took_out() {
+    let (web, _, _) = chain("levels_status_taken_out");
+    let status = |locale: &str| {
+        let (out, err, ok) = crate::common::meada(&web, &["status"], "", |cmd| {
+            cmd.env("LANG", locale);
+        });
+        assert!(ok, "{out}\n{err}");
+        out
+    };
+    let english = "links taken out by a person's decision";
+    let undecided = status("en_US.UTF-8");
+    assert!(!undecided.contains(english), "{undecided}");
+
+    decisions(&web, "chain-web");
+
+    for (locale, line) in [
+        ("en_US.UTF-8", format!("{english}: 1")),
+        (
+            "pt_BR.UTF-8",
+            "links retirados pela decisão de uma pessoa: 1".into(),
+        ),
+        (
+            "es_ES.UTF-8",
+            "links retirados por la decisión de una persona: 1".into(),
+        ),
+    ] {
+        let out = status(locale);
+        assert!(out.lines().any(|l| l == line), "{locale}: {out}");
+    }
+}
