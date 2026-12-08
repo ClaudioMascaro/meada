@@ -254,9 +254,9 @@ Every link between repositories carries `→[level: reason]`. The level says how
 | --- | --- |
 | `exact` | certain: the code or the configuration proves the link |
 | `declared` | comes from a declaration of yours in `meada.toml`, such as a shared resource |
-| `decided` | a person chose it, in `meada.decisions.toml`; the reason says who decided |
+| `decided` | a person chose it, or a link one of its ends depends on, in `meada.decisions.toml`; on the chosen link, the reason says who decided |
 | `inferred` | a match by name or by convention |
-| `suggested` | a model chose it, in `meada.decisions.toml`, and no person has confirmed it; the item stays open |
+| `suggested` | a model chose it, or a link one of its ends depends on, in `meada.decisions.toml`, and no person has confirmed it; the item stays open |
 | `ambiguous` | several candidates fit, and Meada lists all of them without choosing |
 
 `trace` ends with a footer: the weakest level of the chain, the number of hops, the repositories

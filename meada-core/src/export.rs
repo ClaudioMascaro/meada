@@ -18,10 +18,12 @@ pub enum Level {
     Exact,
     /// From a declaration in `meada.toml`, such as a shared resource (spec #19).
     Declared,
-    /// A person's choice in `meada.decisions.toml`.
+    /// A person's choice in `meada.decisions.toml`: of this link, whose `by` then names who
+    /// decided, or of a link one of its ends depends on, such as an image link.
     Decided,
     Inferred,
-    /// A model's choice in `meada.decisions.toml`, which a person has not settled.
+    /// A model's choice in `meada.decisions.toml`, which a person has not settled: of this link,
+    /// whose `by` then names the model, or of a link one of its ends depends on.
     Suggested,
     Ambiguous,
 }
@@ -882,7 +884,8 @@ pub struct Link {
     pub contract: String,
     pub level: Level,
     pub reason: String,
-    /// Who the saved decision on this link is from: `human` or a model id.
+    /// Who the saved decision on this link is from: `human` or a model id. In `excluded_links`,
+    /// who decided the other link that took this one out.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub by: Option<String>,
     /// The probability a model stated for its choice.

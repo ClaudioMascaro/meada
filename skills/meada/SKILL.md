@@ -58,9 +58,9 @@ weakest:
 | --- | --- | --- |
 | `exact` | the code or configuration proves it | act on it |
 | `declared` | a declaration in `meada.toml` | as firm as that declaration |
-| `decided` | a person's choice in `meada.decisions.toml`; the reason names who decided | act on it, citing the decision |
+| `decided` | a person's choice in `meada.decisions.toml`, of this link or of one an end depends on; on the chosen link, `by` and the reason name who decided | act on it, citing the decision |
 | `inferred` | a match by name or convention | read both ends to confirm |
-| `suggested` | a model's choice in `meada.decisions.toml` that no person has confirmed | read the call site and the other candidates, say it is a model's choice, and ask for `meada decide` before relying on it |
+| `suggested` | a model's choice in `meada.decisions.toml`, of this link or of one an end depends on, that no person has confirmed | read the call site and the other candidates, say it is a model's choice, and ask for `meada decide` before relying on it |
 | `ambiguous` | several candidates fit by name | read the call site and candidates |
 
 - **Weakest hop.** A text chain's footer, `chain: <level> · N hops · N repos · N tokens`,

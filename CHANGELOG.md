@@ -18,7 +18,7 @@ All notable changes to Meada are recorded here. The format follows
 
 ### Changed
 
-- The levels are six, from firmest to weakest: `exact`, `declared`, `decided`, `inferred`, `suggested`, `ambiguous`. `decided` is now firmer than `inferred`, and `suggested` is new. A saved decision adds its mark to the link it chose: a person's reads `decided` or firmer, and a model's reads `suggested`, takes no link out and leaves its item open for a person. The export stays format 1, and a client that compares levels by their order sees the new order (#991).
+- The levels are six, from firmest to weakest: `exact`, `declared`, `decided`, `inferred`, `suggested`, `ambiguous`. `decided` is now firmer than `inferred`, and `suggested` is new. A saved decision adds its mark to the link it chose: a person's reads `decided` or firmer, and a model's reads `suggested`, takes no link out and leaves its item open for a person. `meada decide --decider` leaves out an item a model's saved decision answered, unless `--item` names it, and the console finds a decision by `by`, not by its level. The export stays format 1, and a client that compares levels by their order sees the new order (#991).
 
 ### Fixed
 

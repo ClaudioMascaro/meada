@@ -257,9 +257,9 @@ Cada enlace entre repositorios trae `→[nivel: motivo]`. El nivel dice cuán fi
 | --- | --- |
 | `exact` | cierto: el código o la configuración prueba el enlace |
 | `declared` | viene de una declaración suya en `meada.toml`, como un recurso compartido |
-| `decided` | una persona lo eligió, en `meada.decisions.toml`; el motivo dice quién decidió |
+| `decided` | una persona lo eligió, o eligió un enlace del que depende uno de sus extremos, en `meada.decisions.toml`; en el enlace elegido, el motivo dice quién decidió |
 | `inferred` | una coincidencia por nombre o por convención |
-| `suggested` | un modelo lo eligió, en `meada.decisions.toml`, y ninguna persona lo confirmó; el ítem sigue abierto |
+| `suggested` | un modelo lo eligió, o eligió un enlace del que depende uno de sus extremos, en `meada.decisions.toml`, y ninguna persona lo confirmó; el ítem sigue abierto |
 | `ambiguous` | varios candidatos sirven, y Meada los lista todos sin elegir |
 
 `trace` termina con un pie: el nivel más débil de la cadena, el número de saltos, los
