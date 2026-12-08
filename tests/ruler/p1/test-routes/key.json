@@ -1,0 +1,35 @@
+{
+  "calls": [],
+  "case": "test-routes",
+  "hash": "850fcab4171f19e520ae0751c0dd323886b28294561915d984ac4a8b30e2206c",
+  "services": [
+    {
+      "directory": "api",
+      "name": "api",
+      "routes": {
+        "from": "probe",
+        "items": [
+          {
+            "method": "GET",
+            "path": "/health",
+            "protocol": "http"
+          }
+        ]
+      }
+    },
+    {
+      "directory": "mock",
+      "name": "mock",
+      "routes": {
+        "from": "probe",
+        "items": [
+          {
+            "method": "GET",
+            "path": "/orders",
+            "protocol": "http"
+          }
+        ]
+      }
+    }
+  ]
+}
