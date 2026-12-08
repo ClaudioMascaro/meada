@@ -206,7 +206,7 @@ fn a_saved_compose_handler_replays_after_a_clean_reopen() {
             .as_array()
             .unwrap()
             .iter()
-            .all(|l| l["consumer"] != id || l["level"] != "decided")
+            .all(|l| l["consumer"] != id || l["by"].is_null())
     );
     let (prompt, err, ok) = crate::common::meada(&repo, &["decide", "--item", &id], "2\n", |_| {});
     assert!(ok, "{err}");
@@ -251,7 +251,7 @@ fn run_pick(repo: &Path, id: &str, input: &str) -> String {
 fn decided_at(repo: &Path, id: &str) -> Vec<String> {
     links(repo)
         .into_iter()
-        .filter(|l| l["consumer"] == id && l["level"] == "decided")
+        .filter(|l| l["consumer"] == id && !l["by"].is_null())
         .map(|l| l["provider"].as_str().unwrap().to_owned())
         .collect()
 }
@@ -275,7 +275,7 @@ fn moving_a_handler_preserves_the_pick_until_an_independent_redirect() {
     let transferred = links(&repo);
     let edge = transferred
         .iter()
-        .find(|l| l["consumer"] == call && l["level"] == "decided")
+        .find(|l| l["consumer"] == call && !l["by"].is_null())
         .unwrap();
     assert_eq!(edge["provider"], moved);
     assert_eq!(edge["by"], "model-id");
@@ -1199,9 +1199,11 @@ fn a_deployment_prefix_competes_with_the_direct_directory_for_the_same_call() {
     let matching: Vec<_> = items.iter().filter(|i| i.id == call).collect();
     assert_eq!(matching.len(), 1);
     assert_eq!(matching[0].candidates.len(), 2);
-    for (input, site) in [
-        ("1\n", "svc-b/routes.go::Routes.run"),
-        ("2\n", "svc-c/main.go::run"),
+    // Each pick reads what its link rests on: a base URL declared in `meada.toml`, or one a
+    // deployment file gives, under the person's floor.
+    for (input, site, level) in [
+        ("1\n", "svc-b/routes.go::Routes.run", "declared"),
+        ("2\n", "svc-c/main.go::run", "decided"),
     ] {
         run_pick(&repo, &call, input);
         let linked: Vec<_> = links(&repo)
@@ -1209,7 +1211,7 @@ fn a_deployment_prefix_competes_with_the_direct_directory_for_the_same_call() {
             .filter(|l| l["consumer"] == call)
             .collect();
         assert_eq!(linked.len(), 1, "{linked:?}");
-        assert_eq!(linked[0]["level"], "decided");
+        assert_eq!(linked[0]["level"], level);
         assert_eq!(linked[0]["provider"], format!("{MONO}::{site}"));
     }
 }
@@ -1945,7 +1947,7 @@ mod chart_decisions {
         assert!(items.is_empty(), "{items:?}");
         assert_eq!(edges.len(), 1, "{edges:?}");
         assert_eq!(edges[0]["provider"], site);
-        assert_eq!(edges[0]["level"], "decided");
+        assert_eq!(edges[0]["level"], "declared");
         assert_eq!(edges[0]["by"], "human");
     }
     fn review(repo: &Path, mode: &str) -> Vec<String> {
@@ -2300,7 +2302,7 @@ dockerfile = "{dockerfile}"
                     crate::common::commit_all(&repo, "redirect chart");
                 }
                 let (edges, items) = capture(&repo);
-                assert!(edges.iter().all(|e| e["level"] != "decided"), "{edges:?}");
+                assert!(edges.iter().all(|e| e["by"].is_null()), "{edges:?}");
                 assert!(edges.iter().any(|e| e["provider"] == B), "{edges:?}");
                 assert_eq!(items.len(), 1, "{items:?}");
                 let lines = review(&repo, mode);

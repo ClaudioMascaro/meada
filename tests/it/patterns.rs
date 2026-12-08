@@ -88,6 +88,64 @@ fn anchored_provisioner_candidates_are_open_and_a_human_decision_selects_one_nam
 }
 
 #[test]
+fn a_models_choice_of_a_provisioner_reads_suggested_and_drops_nothing() {
+    let (infra, _app) = workspace("pattern_model_decision");
+    let engine = Engine::open(&infra).unwrap();
+    let item = engine.open_items().unwrap().remove(0);
+    let decision = format!(
+        "[[decision]]\nkind = \"ambiguous-link\"\ncall = {}\ntarget = \"example.com/pattern/app::resource::s3::archive-prod\"\nby = \"openrouter/jev\"\np = 0.82\n",
+        serde_json::to_string(&item.id).unwrap()
+    );
+    fs::write(infra.join("meada.decisions.toml"), decision).unwrap();
+    let engine = Engine::open(&infra).unwrap();
+    let text = engine.export().unwrap();
+    let data: Value = serde_json::from_str(&text).unwrap();
+    let links = data["provisions"].as_array().unwrap();
+    let levels = |contract: &str| {
+        links
+            .iter()
+            .filter(|l| l["contract"] == contract)
+            .map(|l| l["level"].as_str().unwrap())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(links.len(), 3, "{text}");
+    assert_eq!(
+        levels("resource::s3::archive-prod"),
+        ["suggested"],
+        "{text}"
+    );
+    assert_eq!(
+        levels("resource::s3::archive-stage"),
+        ["ambiguous"],
+        "{text}"
+    );
+    let open = data["open_items"].as_array().expect("the item stays open");
+    assert!(open.iter().any(|i| i["call"] == item.id.as_str()), "{text}");
+    let (queue, err, ok) = crate::common::meada(
+        &infra,
+        &["decide", "--decider", "--show-request"],
+        "",
+        |c| {
+            c.env("LANG", "en_US.UTF-8")
+                .env("MEADA_DECIDER_PROTOCOL", "chat")
+                .env("MEADA_DECIDER_URL", "http://127.0.0.1:9/v1")
+                .env("MEADA_DECIDER_KEY", "unused")
+                .env("MEADA_DECIDER_MODEL", "local/test-model");
+        },
+    );
+    assert!(ok, "{err}");
+    assert_eq!(queue, "no open items\n");
+    let context = engine
+        .context("aws_s3_bucket.several", Some(12000))
+        .unwrap();
+    assert!(
+        context
+            .contains("resource::s3::archive-prod [suggested: decided by openrouter/jev (p=0.82)]"),
+        "{context}"
+    );
+}
+
+#[test]
 fn human_choices_keep_roots_independent_and_report_renamed_targets_and_removed_sources() {
     let (infra, app) = workspace("pattern_choice_lifecycle");
     fs::create_dir(infra.join("stage")).unwrap();
@@ -267,6 +325,17 @@ fn an_image_builder_pattern_with_two_literal_runner_names_is_a_builder_open_item
     );
     assert_eq!(data["links"][0]["level"], "decided");
     assert_eq!(data["links"][0]["by"], "human");
+    let out = data["excluded_links"].as_array().into_iter().flatten();
+    let out: Vec<_> = out
+        .map(|l| (&l["contract"], &l["level"], &l["by"]))
+        .collect();
+    assert!(
+        out.len() == 1
+            && out[0].0 == "image::ghcr.io/pattern/orders-east"
+            && out[0].1 == "ambiguous"
+            && out[0].2 == "human",
+        "{text}"
+    );
     assert_golden(
         "patterns.image.decided.export.json",
         &without_processes(&text),
@@ -291,6 +360,130 @@ fn an_image_builder_pattern_with_two_literal_runner_names_is_a_builder_open_item
     let stale: Value = serde_json::from_str(&engine.export().unwrap()).unwrap();
     assert_eq!(stale["stale_decisions"][0]["cause"], "call-gone");
     assert_eq!(stale["links"], serde_json::json!([]));
+}
+
+#[test]
+fn a_decision_on_a_runner_marks_the_link_of_the_published_name_it_chose() {
+    let (infra, app) = workspace("pattern_decided_published_name");
+    fs::write(infra.join("main.tf"), "").unwrap();
+    fs::remove_file(app.join("app.ts")).unwrap();
+    fs::write(
+        app.join("meada.toml"),
+        "[[peer]]\nrepo = \"example.com/pattern/infra\"\n",
+    )
+    .unwrap();
+    fs::create_dir_all(app.join(".github/workflows")).unwrap();
+    // One step publishes both names, so the two links share consumer, provider and contract.
+    fs::write(app.join(".github/workflows/build.yml"), "jobs:\n  image:\n    steps:\n      - uses: docker/build-push-action@v6\n        with:\n          tags: |\n            ghcr.io/pattern/app-east:v1\n            ghcr.io/pattern/app-west:v1\n").unwrap();
+    fs::write(
+        infra.join("compose.yaml"),
+        "services:\n  runner:\n    image: ghcr.io/pattern/app-${REGION}:v1\n",
+    )
+    .unwrap();
+    let east = "image::ghcr.io/pattern/app-east";
+    let west = "image::ghcr.io/pattern/app-west";
+    // The name a link reached its provider by.
+    let name = |link: &Value| {
+        let marks = link["marks"].as_array().unwrap();
+        let mark = marks.iter().find(|m| m["origin"] == "name").unwrap();
+        mark["detail"].as_str().unwrap().to_owned()
+    };
+    let decided_by = |link: &Value, variant: &str| {
+        let marks = link["marks"].as_array().unwrap();
+        marks
+            .iter()
+            .any(|m| m["origin"] == "decision" && m["variant"] == variant)
+    };
+    let of = |data: &Value, list: &str, wanted: &str| -> Vec<Value> {
+        let links = data[list].as_array().into_iter().flatten();
+        links.filter(|l| name(l) == wanted).cloned().collect()
+    };
+    let export = || -> Value {
+        serde_json::from_str(&Engine::open(&infra).unwrap().export().unwrap()).unwrap()
+    };
+    let items = Engine::open(&infra).unwrap().open_items().unwrap();
+    assert_eq!(items.len(), 1);
+    let before = export();
+    assert_eq!(of(&before, "links", east).len(), 1, "{before}");
+    assert_eq!(of(&before, "links", west).len(), 1, "{before}");
+    let decide = |by: &str| {
+        let call = serde_json::to_string(&items[0].id).unwrap();
+        fs::write(
+            infra.join("meada.decisions.toml"),
+            format!("[[decision]]\nkind = \"ambiguous-link\"\ncall = {call}\ntarget = \"example.com/pattern/app::{west}\"\n{by}\n"),
+        )
+        .unwrap();
+        export()
+    };
+
+    let person = decide("by = \"human\"");
+    assert_eq!(person["links"].as_array().unwrap().len(), 1, "{person}");
+    let chosen = of(&person, "links", west);
+    assert_eq!(chosen.len(), 1, "{person}");
+    assert!(decided_by(&chosen[0], "person"), "{person}");
+    assert_eq!(chosen[0]["level"], "decided", "{person}");
+    assert_eq!(chosen[0]["by"], "human", "{person}");
+    assert_eq!(of(&person, "excluded_links", east).len(), 1, "{person}");
+    assert!(of(&person, "excluded_links", west).is_empty(), "{person}");
+
+    let model = decide("by = \"a-model\"\np = 0.9");
+    let chosen = of(&model, "links", west);
+    assert_eq!(chosen.len(), 1, "{model}");
+    assert!(decided_by(&chosen[0], "model"), "{model}");
+    assert_eq!(chosen[0]["level"], "suggested", "{model}");
+    assert_eq!(chosen[0]["by"], "a-model", "{model}");
+    let other = of(&model, "links", east);
+    assert_eq!(other, of(&before, "links", east), "{model}");
+    assert!(model.get("excluded_links").is_none(), "{model}");
+}
+
+#[test]
+fn a_person_s_choice_lists_the_link_of_a_rejected_name_its_step_also_keeps_by_another() {
+    let (infra, app) = workspace("pattern_rejected_name_beside_kept");
+    fs::write(infra.join("main.tf"), "").unwrap();
+    fs::remove_file(app.join("app.ts")).unwrap();
+    fs::write(
+        app.join("meada.toml"),
+        "[[peer]]\nrepo = \"example.com/pattern/infra\"\n",
+    )
+    .unwrap();
+    fs::create_dir_all(app.join(".github/workflows")).unwrap();
+    // One step publishes two wildcards that both meet `svc-a-1`: its two links share the provider.
+    fs::write(app.join(".github/workflows/build.yml"), "jobs:\n  image:\n    steps:\n      - uses: docker/build-push-action@v6\n        with:\n          tags: |\n            ghcr.io/pattern/svc-${{ matrix.name }}:v1\n            ghcr.io/pattern/svc-a-${{ matrix.n }}:v1\n").unwrap();
+    fs::write(
+        infra.join("compose.yaml"),
+        "services:\n  a:\n    image: ghcr.io/pattern/svc-a-1:v1\n  b:\n    image: ghcr.io/pattern/svc-b-1:v1\n",
+    )
+    .unwrap();
+    let wide = "image::ghcr.io/pattern/svc-*";
+    let narrow = "image::ghcr.io/pattern/svc-a-*";
+    let name = |link: &Value| {
+        let marks = link["marks"].as_array().unwrap();
+        let mark = marks.iter().find(|m| m["origin"] == "name").unwrap();
+        mark["detail"].as_str().unwrap().to_owned()
+    };
+    choose(
+        &app,
+        &format!("image-builder::example.com/pattern/app::{wide}"),
+        "example.com/pattern/infra::image::ghcr.io/pattern/svc-b-1",
+    );
+    let text = Engine::open(&app).unwrap().export().unwrap();
+    let data: Value = serde_json::from_str(&text).unwrap();
+    let rows = |list: &str| -> Vec<(String, String)> {
+        let links = data[list].as_array().into_iter().flatten();
+        links
+            .map(|l| (l["contract"].as_str().unwrap().to_owned(), name(l)))
+            .collect()
+    };
+    let a = "image::ghcr.io/pattern/svc-a-1".to_owned();
+    let b = "image::ghcr.io/pattern/svc-b-1".to_owned();
+    let links = rows("links");
+    assert!(links.contains(&(a.clone(), narrow.into())), "{text}");
+    assert!(links.contains(&(b, wide.into())), "{text}");
+    assert!(!links.contains(&(a.clone(), wide.into())), "{text}");
+    assert_eq!(rows("excluded_links"), [(a, wide.to_owned())], "{text}");
+    let out = data["excluded_links"].as_array().unwrap();
+    assert!(out.iter().all(|l| l["by"] == "human"), "{text}");
 }
 
 #[test]

@@ -5,6 +5,7 @@ use rusqlite::Connection;
 
 use super::{Node, types};
 use crate::Result;
+use crate::contract::Chosen;
 use crate::index::{Export, Span};
 
 pub(crate) struct Side {
@@ -161,7 +162,11 @@ pub(crate) fn links(exports: &[Export]) -> Vec<Provision> {
     for export in exports {
         for decision in export.decisions.items.iter().filter(|d| handles(d)) {
             if let Ok(contract) = choices.choose(decision, export, exports) {
-                selected.insert(decision.call.as_str(), (contract, decision.reason()));
+                let level = match decision.by.as_str() {
+                    "human" => Level::Decided,
+                    _ => Level::Suggested,
+                };
+                selected.insert(decision.call.as_str(), (contract, level, decision.reason()));
             }
         }
     }
@@ -169,13 +174,16 @@ pub(crate) fn links(exports: &[Export]) -> Vec<Provision> {
         let Some((id, literal)) = choices.source_of(link) else {
             return true;
         };
-        let Some((chosen, reason)) = selected.get(id.as_str()) else {
+        let Some((chosen, level, reason)) = selected.get(id.as_str()) else {
             return true;
         };
         if literal != *chosen {
-            return false;
+            // A model's choice settles nothing: the other names stay as they are.
+            // ponytail: a person's choice drops the other provisions and records none of them:
+            // `excluded_links` lists links, and a provision is no link and carries no marks.
+            return *level != Level::Decided;
         }
-        link.level = Level::Decided;
+        link.level = *level;
         link.reason = reason.clone();
         true
     });
@@ -445,10 +453,17 @@ pub(crate) fn handles(decision: &crate::decisions::Decision) -> bool {
 }
 
 pub(crate) fn decision_context(links: &[Provision], identity: &str, root: &str) -> Vec<String> {
+    // ponytail: a provision keeps no record of what set its level, so a name its side reads at
+    // `decided` or `suggested` (through an image link a decision chose) is listed beside a saved
+    // provision decision's; a field on the provision would tell the two apart.
     let choices = links
         .iter()
-        .filter(|l| l.provisioner == identity && l.root == root && l.level == Level::Decided)
-        .map(|l| format!("{} [decided: {}]", l.contract, l.reason))
+        .filter(|l| {
+            l.provisioner == identity
+                && l.root == root
+                && matches!(l.level, Level::Decided | Level::Suggested)
+        })
+        .map(|l| format!("{} [{}: {}]", l.contract, l.level.name(), l.reason))
         .collect::<std::collections::BTreeSet<_>>();
     if choices.is_empty() {
         Vec::new()
@@ -657,7 +672,7 @@ pub(crate) fn item_sites(exports: &[Export]) -> Vec<(usize, String)> {
 pub(crate) fn items(
     workspace: &crate::workspace::Workspace,
     exports: &[Export],
-) -> Vec<(crate::items::OpenItem, bool)> {
+) -> Vec<(crate::items::OpenItem, Option<Chosen>)> {
     use crate::items::{ItemKind, OpenItem};
     if !exports
         .iter()
@@ -667,6 +682,7 @@ pub(crate) fn items(
     }
     let core = raw_links(exports);
     let choices = Choices::new(exports, &core);
+    // `choose` takes a decision from the item's own repository alone, whose file names a call once.
     let decided = exports
         .iter()
         .flat_map(|e| {
@@ -674,9 +690,9 @@ pub(crate) fn items(
                 .items
                 .iter()
                 .filter(|d| choices.choose(d, e, exports).is_ok())
-                .map(|d| d.call.as_str())
+                .map(|d| (d.call.as_str(), crate::decisions::chooser(&d.by)))
         })
-        .collect::<std::collections::BTreeSet<_>>();
+        .collect::<std::collections::BTreeMap<_, _>>();
     let mut items = Vec::new();
     for (export, repo) in exports.iter().zip(&workspace.repos) {
         let locations = Locations::new(export);
@@ -702,7 +718,7 @@ pub(crate) fn items(
                     limit: None,
                     unread: None,
                 },
-                decided.contains(id.as_str()),
+                decided.get(id.as_str()).copied(),
             ));
         }
     }

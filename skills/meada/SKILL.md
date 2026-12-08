@@ -58,12 +58,13 @@ weakest:
 | --- | --- | --- |
 | `exact` | the code or configuration proves it | act on it |
 | `declared` | a declaration in `meada.toml` | as firm as that declaration |
+| `decided` | a person's choice in `meada.decisions.toml`, of this link or of one an end depends on; on the chosen link, `by` and the reason name who decided | act on it, citing the decision |
 | `inferred` | a match by name or convention | read both ends to confirm |
-| `decided` | recorded in `meada.decisions.toml`; the reason names who decided | act on it, citing the decision |
+| `suggested` | a model's choice in `meada.decisions.toml`, of this link or of one an end depends on, that no person has confirmed | read the call site and the other candidates, say it is a model's choice, and ask for `meada decide` before relying on it |
 | `ambiguous` | several candidates fit by name | read the call site and candidates |
 
 - **Weakest hop.** A text chain's footer, `chain: <level> · N hops · N repos · N tokens`,
-  reports the weakest level among the rows shown. For example, a `decided` hop is weaker
+  reports the weakest level among the rows shown. For example, a `suggested` hop is weaker
   than an `inferred` one. Cite the footer's level with your conclusion.
 - **TypeScript methods.** A receiver built with `new Client()`, or annotated with a class
   whose method Meada can pin, can resolve `exact` even when another class has a method of

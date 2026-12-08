@@ -5,3 +5,4 @@ example.com/chain/web (.) indexed, 5 files
 example.com/chain/gateway (../chain-gateway) indexed, 8 files
 example.com/chain/catalog (../chain-catalog) indexed, 3 files
 example.com/chain/worker (../chain-worker) indexed, 3 files
+links taken out by a person's decision: 1

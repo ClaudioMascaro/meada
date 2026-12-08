@@ -247,14 +247,15 @@ com a resposta.)
 
 #### Como ler os níveis
 
-Cada ligação entre repositórios traz `→[nível: motivo]`. O nível diz o quanto a ligação é firme:
+Cada ligação entre repositórios traz `→[nível: motivo]`. O nível diz o quanto a ligação é firme, do mais firme ao mais fraco:
 
 | Nível | Significado |
 | --- | --- |
 | `exact` | certo: o código ou a configuração prova a ligação |
 | `declared` | vem de uma declaração sua no `meada.toml`, como um recurso compartilhado |
+| `decided` | uma pessoa escolheu, no `meada.decisions.toml`, esta ligação ou outra de que uma das pontas depende; na ligação escolhida, o motivo diz quem decidiu |
 | `inferred` | uma correspondência por nome ou por convenção |
-| `decided` | vem do `meada.decisions.toml`; o motivo diz quem decidiu |
+| `suggested` | um modelo escolheu, no `meada.decisions.toml`, esta ligação ou outra de que uma das pontas depende, e nenhuma pessoa confirmou; o item continua aberto |
 | `ambiguous` | vários candidatos servem, e o Meada lista todos sem escolher |
 
 O `trace` termina com um rodapé: o nível mais fraco da cadeia, o número de saltos, os
@@ -959,8 +960,11 @@ p = 0.62
 | `by` | texto | sim | `human`, ou o id do modelo |
 | `p` | número de 0 a 1 | só para um modelo | A probabilidade que o modelo declarou; proibida com `by = "human"` |
 
-O arquivo tem uma entrada por `call`: repetir uma chamada é um erro que nomeia a linha. A ligação
-decidida ganha o nível `decided`, e o motivo mostra quem decidiu.
+O arquivo tem uma entrada por `call`: repetir uma chamada é um erro que nomeia a linha. A decisão
+soma a sua marca à ligação escolhida, e o motivo mostra quem decidiu. A de uma pessoa deixa a
+ligação em `decided`, ou mais firme (`exact` ou `declared`) quando o que o Meada já tinha lido dela
+o sustenta, e os outros candidatos da chamada saem de `links` para `excluded_links`. A de um modelo
+deixa a ligação em `suggested`, não tira nada e mantém o item aberto para uma pessoa.
 
 Quando o código muda e uma decisão deixa de caber (a chamada sumiu, o item não está mais aberto,
 o provedor sumiu ou não é mais candidato), o `meada status` a mostra como **obsoleta** sob o
@@ -975,6 +979,9 @@ caminho onde as partes conhecidas da URL não cabem) fica obsoleto, e o item con
 `meada decide --decider` troca a pessoa por um modelo. É o único caminho do Meada até um modelo
 de linguagem, e só roda quando você o pede com essa flag. Nenhuma outra parte do Meada, indexação
 e consulta inclusive, usa LLM ou rede.
+
+A resposta de um modelo se lê como `suggested`: o item continua aberto para uma pessoa, e uma nova
+execução de `--decider` não o envia de novo, a não ser com `--item`.
 
 #### Variáveis de ambiente
 
@@ -1100,6 +1107,9 @@ Quando alguma rota HTTP do workspace foi retirada por estar num arquivo de teste
 dos repositórios conta essas rotas pelo que pesou contra elas: `rotas retiradas por serem código de
 teste: 2 (go-test-file: 1, test-file-name: 1)`.
 
+Quando a decisão de uma pessoa tirou algum vínculo de `links`, outra linha, no mesmo lugar, os conta
+no workspace inteiro: `links retirados pela decisão de uma pessoa: 1`.
+
 #### `meada export`
 
 ```sh
@@ -1194,6 +1204,7 @@ As listas vazias são omitidas, menos `files`, `symbols`, `calls`, `providers`, 
 | `excluded` | As rotas HTTP retiradas de `providers` por estarem num arquivo de teste: o provedor como estava quando saiu, mais `contradiction` (`go-test-file` ou `test-file-name`) e `pattern`; um documento que lista a mesma rota ainda dá um provedor desse contrato. O que a entrada não recebe e os valores de `unread` e de `pattern` estão em [estabilidade](site/pt/stability.md) |
 | `consumers` | O lado consumidor: `contract` (nulo se a URL não foi avaliada), `site`, `via` (como nomeia o repositório do provedor, como `host:api.example.com` ou `env:API_URL`) e `shape`. No consumidor de um contrato de CI, `via` é o `uses` como escrito, e entram os campos opcionais `ref` (o ref Git depois do `@`), `with` (as chaves passadas, ordenadas) `secrets` (as chaves, ou a palavra `inherit`), `absent` (`true` quando nenhum repositório do workspace provê o contrato no commit indexado) e, no consumidor em um job de CI, `permissions` (o bloco declarado que rege o job). `unread` quando o nome não foi lido, e `test` (`true`) num arquivo de teste |
 | `links` | As ligações: `consumer`, `provider`, `contract`, `level`, `reason`, e se houver `by`, `p` e `drift` |
+| `excluded_links` | As ligações que a decisão de uma pessoa tirou de `links`, cada uma como estava, com `by` (`human`); some quando vazia |
 | `bindings`, `publishes` | Os bindings (`contract`, `exchange`, `pattern`, `site`) e as publicações (`exchange`, `key`, `site`) do RabbitMQ que o repositório declara |
 | `documents` | Os documentos OpenAPI e AsyncAPI lidos: `path`, `format`, `version` e `contracts` |
 | `packages` | Os pacotes que o repositório fornece: `name`, `version`, `repository`, `directory` e `ecosystem` |
@@ -1206,7 +1217,7 @@ As listas vazias são omitidas, menos `files`, `symbols`, `calls`, `providers`, 
 
 ### Valores que se repetem
 
-- **`level`**: `exact`, `declared`, `inferred`, `decided` ou `ambiguous`, do mais firme ao mais
+- **`level`**: `exact`, `declared`, `decided`, `inferred`, `suggested` ou `ambiguous`, do mais firme ao mais
   fraco.
 - **Identificadores de contrato**: sempre começam pelo tipo, `http::GET::/api/health`,
   `channel::kafka::orders.created`, `package::...` ou `resource::postgres::orders`.
@@ -2493,7 +2504,9 @@ Um canal, recurso ou imagem com partes desconhecidas preserva um padrão como `*
 ao menos três letras ou dígitos literais (separadores não contam), e cada `*` deve ocupar segmentos
 inteiros delimitados por `-`, `_`, `.` ou `/`. Um padrão nunca corresponde a outro padrão. Vários
 nomes literais compatíveis ficam `ambiguous`, todos listados, e viram itens abertos. `meada decide`
-grava a escolha em `meada.decisions.toml`; o vínculo escolhido fica `decided`. Decisões de
+grava a escolha em `meada.decisions.toml`; na escolha de uma pessoa o vínculo escolhido
+fica `decided` e os outros saem; na de um modelo ele fica `suggested`, os outros ficam e o item
+continua aberto. Decisões de
 provisionamento pertencem ao lado que contém o padrão e conservam sua raiz de avaliação.
 
 Itens em chaves de configuração usam metadados de arquivo, linha, chave e contrato, inclusive quando o valor é `redacted` ou cortado.

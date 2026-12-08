@@ -310,7 +310,7 @@ fn changing_an_independent_sidecar_image_does_not_reopen_a_handler_choice() {
             .filter(|l| l["consumer"] == id)
             .collect::<Vec<_>>();
         assert_eq!(matching.len(), 1, "{matching:?}");
-        assert_eq!(matching[0]["level"], "decided");
+        assert_eq!(matching[0]["level"], "exact");
         assert_eq!(matching[0]["provider"], site);
         assert_eq!(matching[0]["by"], "human");
         let (review, err, ok) = meada(
@@ -381,7 +381,7 @@ fn an_express_factory_exposes_only_its_proven_returned_handler() {
         assert!(
             !links(&client)
                 .iter()
-                .any(|l| l["consumer"] == id && l["level"] == "decided")
+                .any(|l| l["consumer"] == id && !l["by"].is_null())
         );
         assert_eq!(std::fs::read(&saved).unwrap(), original);
     }
@@ -444,7 +444,7 @@ fn a_valid_runner_decision_selects_the_repository_used_by_http() {
             .as_array()
             .unwrap()
             .iter()
-            .any(|l| l["level"] == "decided" && l["provider"] == "example.com/http-iac/server::.github/workflows/build.yml::jobs.image.steps[0]")
+            .any(|l| l["by"] == "human" && l["level"] == "exact" && l["provider"] == "example.com/http-iac/server::.github/workflows/build.yml::jobs.image.steps[0]")
     );
     let after = links(&client);
     assert_eq!(after.len(), 3, "{after:#?}");

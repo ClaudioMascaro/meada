@@ -67,17 +67,17 @@ impl<'a> Environments<'a> {
         let links = links();
         let mut builders = BTreeMap::<_, BTreeMap<_, bool>>::new();
         for link in links.as_ref() {
-            builders
+            // A repository is certain when any of its links for the key is: a model's choice
+            // leaves the other names' links `ambiguous` beside the chosen one.
+            *builders
                 .entry((
                     link.consumer.clone(),
                     link.root.as_deref().unwrap_or(".").to_string(),
                     link.contract.clone(),
                 ))
                 .or_default()
-                .insert(
-                    super::repository(&link.provider),
-                    link.level != Level::Ambiguous,
-                );
+                .entry(super::repository(&link.provider))
+                .or_default() |= link.level != Level::Ambiguous;
         }
         let mut executions = BTreeMap::<_, Vec<_>>::new();
         for x in exports.iter().flat_map(|e| &e.executions) {
@@ -518,6 +518,7 @@ fn environment_marks(
         _ if resource => Some(Pair::WorkloadEnvValue),
         Some(Level::Exact | Level::Declared) => Some(Pair::WorkloadEnvAgreed),
         Some(Level::Decided) => Some(Pair::WorkloadEnvDecidedImage),
+        Some(Level::Suggested) => Some(Pair::WorkloadEnvSuggestedImage),
         Some(Level::Inferred | Level::Ambiguous) => Some(Pair::WorkloadEnvValue),
         None => crate::contract::environment_reason(Some(via)).map(|_| Pair::WorkloadEnvValue),
     };

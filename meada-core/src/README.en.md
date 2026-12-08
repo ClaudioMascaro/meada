@@ -14,7 +14,7 @@ A mark (`Reading`) records one way a provider or a consumer was read: the origin
 
 The browser uses import validation, which accepts other manifest sections when validating entries. The `owner` field accepts up to 256 characters. Authorization takes the role, grant and entries as inputs. `[wasm.rs:validate]` `[manifest.rs:validate_import]` `[manifest.rs:OWNER_MAX]` `[authorize.rs:authorize_entries]`
 
-One function gives an item's level from its marks: the strongest mark of each fact, then the weakest of those. Each pair is a row of `Pair`, so a pair with no row does not compile. A pair the list does not know reads `inferred`, in a fact of its own. `[marks.rs:level]` `[marks.rs:Pair]`
+One function gives an item's level from its marks: the strongest mark of each fact, then the weakest of those. On a link, a saved decision's mark changes that: a model's, with no person's, gives `suggested`; a person's gives the stronger of `decided` and what the other marks and the ends give, or `decided` when it is the only mark. `[marks.rs:link_level]` Each pair is a row of `Pair`, so a pair with no row does not compile. A pair the list does not know reads `inferred`, in a fact of its own. `[marks.rs:level]` `[marks.rs:Pair]`
 
 ## Side effects
 

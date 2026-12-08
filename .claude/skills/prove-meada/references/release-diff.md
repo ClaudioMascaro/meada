@@ -32,8 +32,8 @@ it on its next push.
 - A link is the same link when `prove.py`'s link key is equal: consumer, provider, contract and
   root. A link of two repositories of a workspace shows in both exports and counts once.
 - Link changes: **new**, **vanished**, **raised** and **dropped**, by the order of meada-core's
-  `Level` (exact, declared, inferred, decided, ambiguous; a name it does not know is weakest). A
-  change of `reason` alone at the same level is no change.
+  `Level` (exact, declared, decided, inferred, suggested, ambiguous; a name it does not know is
+  weakest). A change of `reason` alone at the same level is no change.
 - An orphan line (`meada status` in English) is the same line when its repository, contract and
   place are equal. Changes: **appeared**, **vanished**, and **level moved** for a `no provisioner`
   line whose level changed.
@@ -49,8 +49,8 @@ The `calls` rows of each entry's export, one entry at a time. A row is the same 
 is equal; `level`, `target` and `candidates` are watched, so a change of `narrowed`, `decorates`,
 `holder` or `span` alone is no change. A row can show several of: **new**, **vanished**, **raised**,
 **dropped** (no level is the weakest, `unresolved`), **retargeted** (same level, other target),
-**candidates removed**, **candidates gained**, and **certain lost** (`exact` or `declared` before,
-and now absent, weaker or on another target). The summary counts them per entry and per use kind
+**candidates removed**, **candidates gained**, and **certain lost** (`exact`, `declared` or `decided`
+before, and now absent, weaker or on another target). The summary counts them per entry and per use kind
 (`call` when the row has none) and level.
 
 It then samples at most 20 rows of each of four groups, pooled over all entries, with seed 852, so

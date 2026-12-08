@@ -8,12 +8,17 @@ All notable changes to Meada are recorded here. The format follows
 
 ### Added
 
+- The export lists in `excluded_links` each link a person's decision took out of `links`, as it was, with `by`, and `meada status` counts them in a line of its own (#991).
 - The export says why a provider or a consumer has no name, in `unread`, marks a consumer in a test file with `test`, and lists in `excluded` each HTTP route taken out for being in a test file. `meada status` counts those routes, and an open item whose path fits only one of them says so. No level or link changes, and the export stays format 1 (#989).
 - Every link of the export records how it was read, in `marks`: the form it matched by and, where there is one, its target, hop or choice, or the decision that chose it. Its `level` is the one those marks and the levels of its two ends give, so a linker no longer names a level. No link changes level, the export stays format 1, and the index drops a column, so the first index after the upgrade rebuilds (#988).
 - Every provider and consumer of the export records how it was read, in `marks`: an origin, a variant, a detail and the place to check it. A provider or consumer with a name also writes `level`, the level its marks give. The export stays format 1, no link changes, and the first index after the upgrade rebuilds. The stability page lists every pair and how a reader treats a pair it does not know (#985).
 - HTTP decisions can select a documented OpenAPI operation by its file, method and path. Replay retains this distinction when a source handler appears (#978).
 - HTTP decisions distinguish handlers on the same route, retain caller and routing evidence, and support consumer-scoped handler moves. Existing choices inside returned Express handlers keep their handler and original author after upgrading. Inspect affected choices before committing with `meada decide --list --changes uncommitted` (#975).
 - Upgrade all workspace readers before committing extended decisions. An older reader can reject a required member or omit a discovered consumer. Exports add `candidate_sites` to an open item when multiple sites share a target (#975).
+
+### Changed
+
+- The levels are six, from firmest to weakest: `exact`, `declared`, `decided`, `inferred`, `suggested`, `ambiguous`. `decided` is now firmer than `inferred`, and `suggested` is new. A saved decision adds its mark to the link it chose: a person's reads `decided` or firmer, and a model's reads `suggested`, takes no link out and leaves its item open for a person. `meada decide --decider` leaves out an item a model's saved decision answered, unless `--item` names it, and the console finds a decision by `by`, not by its level. The export stays format 1, and a client that compares levels by their order sees the new order (#991).
 
 ### Fixed
 

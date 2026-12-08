@@ -14,7 +14,7 @@ Una marca (`Reading`) registra un modo en que se leyó un proveedor o un consumi
 
 El navegador usa la validación de importación, que admite otras secciones del manifiesto al validar las entradas. El campo `owner` admite hasta 256 caracteres. La autorización recibe el rol, la concesión y las entradas como datos. `[wasm.rs:validate]` `[manifest.rs:validate_import]` `[manifest.rs:OWNER_MAX]` `[authorize.rs:authorize_entries]`
 
-Una sola función da el nivel de un elemento a partir de sus marcas: la marca más fuerte de cada hecho, luego la más débil de esas. Cada par es una fila de `Pair`, así que un par sin fila no compila. Un par que la lista no conoce vale `inferred`, en un hecho propio. `[marks.rs:level]` `[marks.rs:Pair]`
+Una sola función da el nivel de un elemento a partir de sus marcas: la marca más fuerte de cada hecho, luego la más débil de esas. En un vínculo, la marca de una decisión guardada cambia la cuenta: la de un modelo, sin la de una persona, da `suggested`; la de una persona da el más fuerte entre `decided` y lo que dan las otras marcas y los extremos, o `decided` cuando es la única marca. `[marks.rs:link_level]` Cada par es una fila de `Pair`, así que un par sin fila no compila. Un par que la lista no conoce vale `inferred`, en un hecho propio. `[marks.rs:level]` `[marks.rs:Pair]`
 
 ## Efectos secundarios
 

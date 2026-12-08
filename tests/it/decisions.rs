@@ -9,7 +9,7 @@ use common::{
 use meada::engine::{Direction, Engine, Start};
 
 #[test]
-fn decisions_link_the_ambiguous_path_and_the_dynamic_url_at_the_level_decided() {
+fn decisions_link_the_ambiguous_path_and_the_dynamic_url_at_their_authors_levels() {
     let (web, _, _) = chain("decided_export");
     decisions(&web, "chain-web");
 
@@ -42,9 +42,15 @@ paths:
     for _ in 0..2 {
         let export: serde_json::Value =
             serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
-        for (call, route, author, probability) in [
-            (common::HEALTH, "GET /api/health", "human", None),
-            (TRACK, "POST /api/events", "openrouter/jev", Some(0.62)),
+        for (call, route, author, probability, level) in [
+            (common::HEALTH, "GET /api/health", "human", None, "decided"),
+            (
+                TRACK,
+                "POST /api/events",
+                "openrouter/jev",
+                Some(0.62),
+                "suggested",
+            ),
         ] {
             let links: Vec<_> = export["links"]
                 .as_array()
@@ -54,18 +60,17 @@ paths:
                 .collect();
             assert_eq!(links[0]["document"], links[0]["provider"]);
             assert!(
-                matches!(links.as_slice(), [link] if link["level"] == "decided"
+                matches!(links.as_slice(), [link] if link["level"] == level
                 && link["provider"] == format!("example.com/chain/catalog::openapi.yaml::{route}")
                 && link["by"] == author
                 && link["p"].as_f64() == probability),
                 "{links:?}"
             );
-            assert!(
-                export["open_items"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .all(|item| item["call"] != call)
+            // A model's choice leaves the item open for a person.
+            assert_eq!(
+                (export["open_items"].as_array().into_iter().flatten())
+                    .any(|item| item["call"] == call),
+                author != "human"
             );
         }
         assert!(
@@ -178,7 +183,7 @@ fn a_documentary_pick_stays_on_its_operation_when_a_handler_appears() {
             .as_array()
             .unwrap()
             .iter()
-            .filter(|l| l["consumer"] == common::HEALTH && l["level"] == "decided")
+            .filter(|l| l["consumer"] == common::HEALTH && !l["by"].is_null())
             .cloned()
             .collect::<Vec<_>>()
     };
@@ -272,7 +277,7 @@ fn a_decision_applies_from_a_peer_that_queries_the_workspace() {
 }
 
 #[test]
-fn trace_crosses_decided_links_into_the_provider_and_the_footer_says_decided() {
+fn trace_crosses_decided_links_into_the_provider_and_the_footer_says_suggested() {
     let (web, _, _) = chain("decided_trace");
     decisions(&web, "chain-web");
 
@@ -401,7 +406,7 @@ fn a_dynamic_url_decision_to_a_route_that_is_no_candidate_is_stale() {
         serde_json::json!([{"call": TRACK, "target": target, "cause": "not-candidate"}])
     );
     let links = export["links"].as_array().unwrap();
-    assert!(links.iter().all(|l| l["level"] != "decided"), "{links:?}");
+    assert!(links.iter().all(|l| l["by"].is_null()), "{links:?}");
 }
 
 #[test]
@@ -418,7 +423,9 @@ fn inserting_a_line_above_a_decided_call_leaves_the_decision_applied() {
     let levels: Vec<&str> = (export["links"].as_array().unwrap().iter())
         .map(|l| l["level"].as_str().unwrap())
         .collect();
-    assert_eq!(levels.iter().filter(|l| **l == "decided").count(), 2);
+    for level in ["decided", "suggested"] {
+        assert_eq!(levels.iter().filter(|l| **l == level).count(), 1, "{level}");
+    }
     assert!(!levels.contains(&"ambiguous"));
 }
 
@@ -499,7 +506,7 @@ fn declaration_and_top_level_choices_survive_unrelated_lines() {
                     .as_array()
                     .unwrap()
                     .iter()
-                    .all(|l| l["consumer"] != item.id || l["level"] != "decided")
+                    .all(|l| l["consumer"] != item.id || l["by"].is_null())
             );
         }
     }
@@ -561,7 +568,7 @@ fn a_tracked_legacy_pick_does_not_transfer_to_an_inserted_expression_at_its_id()
                 .as_array()
                 .unwrap()
                 .iter()
-                .any(|l| l["consumer"] == common::HEALTH && l["level"] == "decided")
+                .any(|l| l["consumer"] == common::HEALTH && !l["by"].is_null())
         );
         assert_eq!(fs::read(web.join("meada.decisions.toml")).unwrap(), saved);
     }
@@ -614,7 +621,7 @@ fn a_tracked_inline_route_caller_keeps_its_normalized_scope_in_a_mirror() {
                     .as_array()
                     .unwrap()
                     .iter()
-                    .filter(|l| l["consumer"] == call && l["level"] == "decided")
+                    .filter(|l| l["consumer"] == call && !l["by"].is_null())
                     .count(),
                 expected
             );
@@ -727,7 +734,7 @@ fn a_reference_readers_pick_survives_naming_the_returned_callback() {
             .filter(|l| l["consumer"] == current)
             .collect();
         assert_eq!(edges.len(), 1);
-        assert_eq!(edges[0]["level"], "decided");
+        assert_eq!(edges[0]["level"], "suggested");
         assert_eq!(edges[0]["by"], "trial-model");
         assert_eq!(edges[0]["p"], 0.91);
         assert!(
@@ -770,7 +777,7 @@ fn a_reference_readers_pick_survives_naming_the_returned_callback() {
             .unwrap()
             .iter()
             .any(|f| f["path"] == "factories.ts"
-                && f["level"] == "decided"
+                && f["level"] == "suggested"
                 && f["by"] == "trial-model")
     );
     fs::write(
@@ -793,7 +800,7 @@ fn a_reference_readers_pick_survives_naming_the_returned_callback() {
             .as_array()
             .unwrap()
             .iter()
-            .any(|l| l["consumer"] == current && l["level"] == "decided")
+            .any(|l| l["consumer"] == current && l["by"] == "trial-model")
     );
     run(&["decide", "--item", old], "2\n");
     let saved: toml::Value = toml::from_str(&fs::read_to_string(&record).unwrap()).unwrap();
@@ -817,7 +824,7 @@ fn a_reference_readers_pick_survives_naming_the_returned_callback() {
             .as_array()
             .unwrap()
             .iter()
-            .any(|l| l["consumer"] == current && l["level"] == "decided")
+            .any(|l| l["consumer"] == current && !l["by"].is_null())
     );
     run(&["decide", "--prune"], "");
     assert_eq!(fs::read_to_string(&record).unwrap(), both);
@@ -871,7 +878,7 @@ fn a_legacy_factory_ordinal_never_replays_on_an_earlier_inserted_fetch() {
             .as_array()
             .unwrap()
             .iter()
-            .any(|l| l["level"] == "decided")
+            .any(|l| !l["by"].is_null())
     );
     assert!(
         changed["open_items"]
@@ -899,7 +906,7 @@ fn a_legacy_factory_ordinal_never_replays_on_an_earlier_inserted_fetch() {
             .as_array()
             .unwrap()
             .iter()
-            .any(|l| l["level"] == "decided"),
+            .any(|l| !l["by"].is_null()),
         "{duplicated}"
     );
     let (_, err, ok) = common::meada(&repo, &["decide", "--prune"], "", |_| {});
@@ -942,7 +949,7 @@ fn a_witness_and_a_legacy_alias_converging_on_one_shifted_call_require_a_choice(
             .as_array()
             .unwrap()
             .iter()
-            .any(|l| l["consumer"] == destination && l["level"] == "decided"),
+            .any(|l| l["consumer"] == destination && !l["by"].is_null()),
         "{graph}"
     );
     assert_eq!(

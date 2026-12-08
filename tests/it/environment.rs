@@ -548,3 +548,57 @@ fn many_workloads_match_only_the_variable_and_code_path_they_run() {
     assert_eq!(export["links"].as_array().unwrap().len(), 512);
     assert_eq!(export["executions"].as_array().unwrap().len(), 512);
 }
+
+/// One builder repository publishes two names in two steps, and a workload's wildcard image meets
+/// both. A model's choice of the first name leaves the second link `ambiguous`; the repository
+/// still gives the workload's environment, whatever the order of its links.
+#[test]
+fn a_model_s_choice_of_one_name_of_a_builder_repository_keeps_its_environment() {
+    let (app, deploy) = workspace("environment_model_choice");
+    std::fs::write(
+        app.join(".github/workflows/build.yml"),
+        "jobs:\n  image:\n    steps:\n      - uses: docker/build-push-action@v6\n        with:\n          tags: ghcr.io/acme/environment-east:v1\n      - uses: docker/build-push-action@v6\n        with:\n          tags: ghcr.io/acme/environment-west:v1\n",
+    )
+    .unwrap();
+    let manifest = deploy.join("deployment.yaml");
+    let source = std::fs::read_to_string(&manifest).unwrap();
+    std::fs::write(
+        &manifest,
+        source.replace(
+            "ghcr.io/acme/environment-app:v1",
+            "ghcr.io/acme/environment-${REGION}:v1",
+        ),
+    )
+    .unwrap();
+    let export = |repo: &std::path::Path| -> serde_json::Value {
+        serde_json::from_str(&Engine::open(repo).unwrap().export().unwrap()).unwrap()
+    };
+    let queue = |e: &serde_json::Value| {
+        (e["providers"].as_array().into_iter().flatten())
+            .any(|p| p["contract"] == "channel::sqs::orders")
+    };
+    let undecided = export(&app);
+    assert!(!queue(&undecided), "two ambiguous names: {undecided}");
+    let runner = export(&deploy);
+    let item = (runner["open_items"].as_array().into_iter().flatten())
+        .find(|i| {
+            (i["candidates"].as_array().into_iter().flatten())
+                .any(|c| c.as_str().unwrap().contains("environment-west"))
+        })
+        .unwrap_or_else(|| panic!("no open item for the runner: {runner}"));
+    let first = (item["candidates"].as_array().unwrap().iter())
+        .filter_map(|c| c.as_str())
+        .min()
+        .unwrap();
+    assert!(first.contains("environment-east"), "{item}");
+    std::fs::write(
+        deploy.join("meada.decisions.toml"),
+        format!(
+            "[[decision]]\nkind = \"ambiguous-link\"\ncall = \"{}\"\ntarget = \"{first}\"\nby = \"openrouter/jev\"\np = 0.62\n",
+            item["call"].as_str().unwrap()
+        ),
+    )
+    .unwrap();
+    let decided = export(&app);
+    assert!(queue(&decided), "a model chose one name: {decided}");
+}

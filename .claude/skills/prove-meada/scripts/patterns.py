@@ -146,6 +146,8 @@ def send():
     assert images['links'][0]['contract'] == 'image::ghcr.io/anchored/worker-east'
     assert images['links'][0]['level'] == 'decided'
     assert images['links'][0]['by'] == 'human'
+    assert [(l['contract'], l['level'], l['by']) for l in images['excluded_links']] == [
+        ('image::ghcr.io/anchored/worker-west', 'ambiguous', 'human')], images
     image_status = cli('image-status', ['status'])
     assert 'orphan image::ghcr.io/anchored/worker-west: no builder' in image_status, image_status
     write(infra, 'main.tf', 'resource "aws_s3_bucket" "east" { bucket = "invoices-east" }\nresource "aws_s3_bucket" "west" { bucket = "invoices-west" }\n')

@@ -564,7 +564,7 @@ The console and server mode show the kind as the CLI and MCP over stdio do. The 
 
 A community groups symbols that call each other more than the rest. `meada export` computes these groups with Leiden, without randomness and using integer arithmetic. Names follow the directory containing most members (`src`, `src#2`), identically on every machine.
 
-Each link has level `exact`, `declared`, `inferred`, `decided` or `ambiguous`. An unresolved URL becomes a link only after a decision, with level `decided`. A route whose serving location is unknown stays out of the map.
+Each link has level `exact`, `declared`, `decided`, `inferred`, `suggested` or `ambiguous`, from firmest to weakest. An unresolved URL becomes a link only after a decision: `decided` for a person's, `suggested` for a model's, which leaves the item open. The links a person's decision takes out of `links` stay in the export under `excluded_links`. A route whose serving location is unknown stays out of the map.
 
 A process is the call tree from an entry point, across repositories. Routes, channel handlers and exported functions or methods without callers in their own repository are entry points. These also qualify:
 
@@ -668,7 +668,9 @@ A channel, resource or image with unknown parts retains a pattern such as `*-ord
 letters or digits are required (separators do not count), and each `*` must occupy whole segments
 bounded by `-`, `_`, `.` or `/`. A pattern never matches another pattern. Several matching literal
 names stay `ambiguous`, all listed, and become open items. `meada decide` records the choice in
-`meada.decisions.toml`; the chosen link becomes `decided`. Provisioning decisions belong to the side
+`meada.decisions.toml`; with a person's choice the chosen link
+becomes `decided` and the others leave; with a model's it becomes `suggested`, the others stay and
+the item stays open. Provisioning decisions belong to the side
 containing the pattern and retain its evaluation root.
 
 Configuration-key items use file, line, key and contract metadata, including when the value is redacted or cut.

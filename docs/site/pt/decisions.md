@@ -31,7 +31,7 @@ O array opcional `open_items` do export contém `call`, `kind`, a lista completa
 `meada.decisions.toml` é um arquivo versionado no git, como um lockfile: o diff dele é o que se
 revisa. Cada `[[decision]]` traz a chamada (`call`), o provedor escolhido (`target`), quem
 decidiu (`by`: `human` ou o id do modelo) e, para um modelo, a probabilidade (`p`). A
-indexação só relê o arquivo: a ligação decidida ganha o nível `decided` e o motivo mostra quem
+indexação só relê o arquivo: a decisão soma a sua marca à ligação escolhida, e o motivo mostra quem
 decidiu. Quando o código muda e uma decisão deixa de caber (a chamada sumiu, o item não está
 mais aberto, o provedor sumiu ou não é mais candidato), `meada status` a mostra como obsoleta,
 sob o repositório, e `meada decide --prune` remove decisões com `call-gone`, `item-not-open`, `target-gone` ou `not-candidate`. O comando mantém as que esperam um par ausente ou trazem a causa `wrong-kind`,
@@ -50,6 +50,22 @@ status`, `meada export`, o servidor MCP e os modos do `meada decide` que não gr
 interativo, `--item`, `--decider` e `--prune`) recusam o link, mesmo quebrado, antes de perguntar
 ou enviar qualquer coisa, e saem com erro sem gravar nada, tenham ou não algo a gravar: o Meada
 grava este arquivo só na raiz do repositório, nunca no destino de um link.
+
+### O que cada escolha vale
+
+Os níveis, do mais firme ao mais fraco, são `exact`, `declared`, `decided`, `inferred`,
+`suggested` e `ambiguous`.
+
+- A escolha de uma pessoa deixa a ligação em `decided`, ou num nível mais firme (`exact` ou
+  `declared`) quando o que o Meada já tinha lido dela o sustenta. Os outros candidatos da chamada
+  saem de `links` e ficam no export, em `excluded_links`, e `meada status` os conta numa linha
+  própria.
+- A escolha de um modelo deixa a ligação em `suggested` e não tira nada: os outros candidatos
+  continuam `ambiguous`, e o item continua aberto para uma pessoa. `meada decide` e `open_items`
+  ainda o mostram, e `meada decide --decider` não o envia de novo, a não ser com `--item`.
+
+Uma decisão de provisionamento é sobre `provisions`, não sobre `links`: a de uma pessoa descarta
+os outros nomes sem registrá-los, e a de um modelo não descarta nada.
 
 ### Decisor por modelo
 
@@ -85,7 +101,8 @@ trocada por `<hidden>`. Cada resposta é validada por item; uma inválida ou uma
 que falhou é relatada sem gravar aquele item, e o comando sai com erro.
 
 O decisor grava cada resposta aceita antes de enviar a próxima requisição. Se a execução for
-interrompida, repetir o comando com os mesmos arquivos envia apenas os itens que continuam abertos.
+interrompida, repetir o comando com os mesmos arquivos envia apenas os itens que nenhuma
+decisão salva respondeu.
 
 Constantes fixas:
 

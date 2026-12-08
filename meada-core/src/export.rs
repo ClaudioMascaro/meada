@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use crate::shape::{Drift, Shape};
 
 /// How well a link is established. The order is the strength, strongest first: exact >
-/// declared > inferred > decided > ambiguous, so a chain takes its greatest
+/// declared > decided > inferred > suggested > ambiguous, so a chain takes its greatest
 /// (weakest) level.
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 #[serde(rename_all = "lowercase")]
@@ -18,9 +18,13 @@ pub enum Level {
     Exact,
     /// From a declaration in `meada.toml`, such as a shared resource (spec #19).
     Declared,
-    Inferred,
-    /// From `meada.decisions.toml`.
+    /// A person's choice in `meada.decisions.toml`: of this link, whose `by` then names who
+    /// decided, or of a link one of its ends depends on, such as an image link.
     Decided,
+    Inferred,
+    /// A model's choice in `meada.decisions.toml`, which a person has not settled: of this link,
+    /// whose `by` then names the model, or of a link one of its ends depends on.
+    Suggested,
     Ambiguous,
 }
 
@@ -29,8 +33,9 @@ impl Level {
         match self {
             Level::Exact => "exact",
             Level::Declared => "declared",
-            Level::Inferred => "inferred",
             Level::Decided => "decided",
+            Level::Inferred => "inferred",
+            Level::Suggested => "suggested",
             Level::Ambiguous => "ambiguous",
         }
     }
@@ -40,8 +45,9 @@ impl Level {
         [
             Level::Exact,
             Level::Declared,
-            Level::Inferred,
             Level::Decided,
+            Level::Inferred,
+            Level::Suggested,
             Level::Ambiguous,
         ]
         .into_iter()
@@ -154,6 +160,9 @@ pub struct Export {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub policy_grants: Vec<PolicyGrant>,
     pub links: Vec<Link>,
+    /// The links a person's decision took out of `links`, each as it was, with `by`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub excluded_links: Vec<Link>,
     /// The provisioning links that touch the repository (#656): from every other
     /// side of a contract to each of its provisioners, by side, provisioner, root, contract.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -200,6 +209,7 @@ impl Default for Export {
             uses: Vec::new(),
             policy_grants: Vec::new(),
             links: Vec::new(),
+            excluded_links: Vec::new(),
             provisions: Vec::new(),
             subscriptions: Vec::new(),
             processes: Vec::new(),
@@ -874,10 +884,11 @@ pub struct Link {
     pub contract: String,
     pub level: Level,
     pub reason: String,
-    /// Who decided a `decided` link: `human` or a model id.
+    /// Who the saved decision on this link is from: `human` or a model id. In `excluded_links`,
+    /// who decided the other link that took this one out.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub by: Option<String>,
-    /// The probability a model stated for a `decided` link.
+    /// The probability a model stated for its choice.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub p: Option<f64>,
     /// The shape drift of an HTTP link with a shape on both sides (spec #23).
@@ -889,8 +900,9 @@ pub struct Link {
     /// The workload side's evaluation root, retained when a decision is replayed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub root: Option<String>,
-    /// How the link was read (`crate::marks`): `level` is the weakest of these and of its two
-    /// ends, or `ambiguous` when two or more candidates remain.
+    /// How the link was read (`crate::marks`): `level` is what `marks::link_level` gives for
+    /// these and its two ends, or `ambiguous` when two or more candidates remain and no saved
+    /// decision chose this link.
     #[serde(default)]
     pub marks: Vec<Reading>,
 }
@@ -946,6 +958,19 @@ impl Link {
     /// Two or more candidates remain: the level is `ambiguous`.
     pub fn contest(&mut self) {
         self.level = Level::Ambiguous;
+    }
+
+    /// Who chose this link, as its decision's mark says.
+    pub fn chosen(&self) -> Option<crate::marks::Chosen> {
+        crate::marks::chosen(&self.marks)
+    }
+
+    /// A saved decision's mark on this link: the level is computed again from the marks and the
+    /// two ends. The one method that can strengthen a link, as one the count set to `ambiguous`.
+    pub fn decide(&mut self, mark: Reading, ends: crate::marks::Ends) {
+        self.marks.push(mark);
+        crate::marks::settle(&mut self.marks);
+        self.level = crate::marks::link_level(&self.marks, ends);
     }
 }
 

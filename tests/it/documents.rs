@@ -320,7 +320,7 @@ fn a_documentary_choice_uses_the_server_of_its_own_operation() {
             .as_array()
             .unwrap()
             .iter()
-            .all(|l| l["consumer"] != call || l["level"] != "decided")
+            .all(|l| l["consumer"] != call || l["by"].is_null())
     );
     let (_, err, ok) = crate::common::meada(&web, &["decide", "--prune"], "", |_| {});
     assert!(ok, "{err}");
@@ -352,7 +352,7 @@ fn an_operation_server_overrides_its_path_and_root_and_reopens_the_original_pick
             .as_array()
             .unwrap()
             .iter()
-            .filter(|l| l["consumer"] == call && l["level"] == "decided")
+            .filter(|l| l["consumer"] == call && !l["by"].is_null())
             .cloned()
             .collect::<Vec<_>>()
     };
@@ -494,7 +494,7 @@ fn losing_a_named_base_reopens_a_document_even_when_its_path_still_matches() {
             .as_array()
             .unwrap()
             .iter()
-            .all(|l| l["consumer"] != call || l["level"] != "decided")
+            .all(|l| l["consumer"] != call || l["by"].is_null())
     );
     assert!(
         g["open_items"]
@@ -583,7 +583,7 @@ fn losing_one_of_two_documented_operations_reopens_with_the_other_one() {
             .as_array()
             .unwrap()
             .iter()
-            .filter(|l| l["consumer"] == call && l["level"] == "decided")
+            .filter(|l| l["consumer"] == call && !l["by"].is_null())
             .cloned()
             .collect::<Vec<_>>()
     };
@@ -858,7 +858,7 @@ fn documentary_redirect(case: &str, chart: bool) {
         ),
     )
     .unwrap();
-    assert!(links().iter().all(|l| l["level"] != "decided"));
+    assert!(links().iter().all(|l| l["by"].is_null()));
     picker(&["decide", "--prune"], "");
     assert_eq!(crate::common::written(&mono).unwrap(), saved);
 }

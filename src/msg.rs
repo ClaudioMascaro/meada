@@ -1501,6 +1501,8 @@ pub enum Msg<'a> {
         go_test_file: usize,
         test_file_name: usize,
     },
+    /// The links of the workspace a person's decision took out.
+    LinksTakenOut(usize),
     DecidePrompt(usize),
     DecideRetry(usize),
     DecideNothing,
@@ -5609,6 +5611,11 @@ impl Msg<'_> {
                     format!("rutas retiradas por ser código de prueba: {total} {by}"),
                 )
             }
+            Msg::LinksTakenOut(n) => pick(
+                format!("links taken out by a person's decision: {n}"),
+                format!("links retirados pela decisão de uma pessoa: {n}"),
+                format!("links retirados por la decisión de una persona: {n}"),
+            ),
             Msg::ItemLimit(limit) => {
                 use crate::lang::Limit;
                 let (pt, es) = match limit {

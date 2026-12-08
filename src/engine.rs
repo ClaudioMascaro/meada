@@ -211,7 +211,7 @@ impl Engine {
         };
         let mut exports = self.exports()?;
         let here = format!("{}::", self.identity);
-        let (all, mut evaluations) = self.links_and_decisions(&exports);
+        let (all, mut evaluations, excluded_links) = self.links_and_decisions(&exports);
         let graph = trace::Graph::new(&self.workspace, &exports, &all);
         let processes = (exports[0].entry_points.iter())
             .map(|e| graph.export_process(e))
@@ -235,13 +235,14 @@ impl Engine {
             .filter_map(|(item, _)| Some((item.id.clone(), item.unread.clone()?)))
             .collect();
         let open_items = (items.into_iter())
-            .filter_map(|(item, decided)| {
-                (!decided && item.repository == self.identity).then(|| item.written())
+            .filter_map(|(item, chosen)| {
+                (chosen != Some(contract::Chosen::Person) && item.repository == self.identity)
+                    .then(|| item.written())
             })
             .collect();
         if cfg!(debug_assertions) {
             for link in all.iter().filter(|l| l.level != Level::Ambiguous) {
-                let Some(ends) = ends(link, &exports) else {
+                let (ends, true) = contract::ends(link, &exports) else {
                     continue;
                 };
                 assert_eq!(
@@ -282,6 +283,9 @@ impl Engine {
         let mut written = export.written();
         written.executions.extend(chart_image_rows);
         written.open_items = open_items;
+        written.excluded_links = (excluded_links.into_iter())
+            .filter(|l| contract::link_in_repository(l, &self.identity))
+            .collect();
         if let Some((commit, dirty)) = commit {
             (written.commit, written.dirty) = (Some(commit), Some(dirty));
         }
@@ -431,8 +435,10 @@ impl Engine {
         self.links_and_decisions(exports).0
     }
 
-    fn links_and_decisions(&self, exports: &[Export]) -> (Vec<Link>, Vec<Evaluation>) {
-        let (mut links, mut evaluations) =
+    /// The workspace's links with its decisions applied, what each repository's decisions come
+    /// to, and the links a person's decision took out.
+    fn links_and_decisions(&self, exports: &[Export]) -> (Vec<Link>, Vec<Evaluation>, Vec<Link>) {
+        let (mut links, mut evaluations, mut excluded) =
             decisions::replay(self.core_links(exports), &self.workspace, exports, |d| {
                 !iac::provision::handles(d) && !KINDS.iter().any(|k| k.owns_decision(d))
             });
@@ -452,8 +458,10 @@ impl Engine {
                 evaluation.waiting.extend(extra.waiting);
             }
             kind.after_links(&mut links, exports);
+            excluded.extend(kind.excluded_links(exports, &self.workspace.repos));
         }
-        (links, evaluations)
+        excluded.sort_by(|a, b| (&a.consumer, &a.provider).cmp(&(&b.consumer, &b.provider)));
+        (links, evaluations, excluded)
     }
 
     fn core_links(&self, exports: &[Export]) -> Vec<Link> {
@@ -505,7 +513,7 @@ impl Engine {
     /// `status_report`'s report, then the status lines of the workspace as a whole.
     fn report(&self) -> Result<(Report, Vec<String>)> {
         let exports = self.exports()?;
-        let (links, evaluations) = self.links_and_decisions(&exports);
+        let (links, evaluations, excluded_links) = self.links_and_decisions(&exports);
         let repos = &self.workspace.repos;
         let entries = drift_view::entries(repos, &exports, &links);
         let drift = drift_view::counts(repos.len(), &entries);
@@ -562,7 +570,11 @@ impl Engine {
             },
         )
         .collect();
-        let taken_out = routes_taken_out(&exports).into_iter().collect();
+        let links_out =
+            (!excluded_links.is_empty()).then(|| Msg::LinksTakenOut(excluded_links.len()).text());
+        let taken_out = (routes_taken_out(&exports).into_iter())
+            .chain(links_out)
+            .collect();
         Ok(((evaluations, lines), taken_out))
     }
 
@@ -616,15 +628,15 @@ impl Engine {
     }
 
     /// The open items of the workspace, ambiguous links and unresolved consumers that no
-    /// decision resolves, in id order, each with its sorted candidates. Callers keep the ones
-    /// whose `repository` they own.
+    /// person's decision resolves, in id order, each with its sorted candidates. A model's
+    /// choice leaves its item open. Callers keep the ones whose `repository` they own.
     pub fn open_items(&self) -> Result<Vec<OpenItem>> {
         Ok((self.items()?.into_iter())
-            .filter_map(|(item, decided)| (!decided).then_some(item))
+            .filter_map(|(item, chosen)| (chosen != Some(contract::Chosen::Person)).then_some(item))
             .collect())
     }
 
-    fn items(&self) -> Result<Vec<(OpenItem, bool)>> {
+    fn items(&self) -> Result<Vec<(OpenItem, Option<contract::Chosen>)>> {
         self.refresh()?;
         let mut partial = self.partial()?;
         let core = self.core_links(&partial.exports);
@@ -656,7 +668,7 @@ impl Engine {
             &self.workspace.missing,
             true,
         );
-        let (links, _) = decisions::replay(core, &self.workspace, &exports, |d| {
+        let (links, _, _) = decisions::replay(core, &self.workspace, &exports, |d| {
             !iac::provision::handles(d) && !KINDS.iter().any(|k| k.owns_decision(d))
         });
         Ok(self.items_from(&exports, items, &links))
@@ -667,15 +679,15 @@ impl Engine {
         exports: &[Export],
         items: Vec<OpenItem>,
         replayed: &[Link],
-    ) -> Vec<(OpenItem, bool)> {
-        let decided: HashSet<String> = (replayed.iter())
-            .filter(|l| l.level == Level::Decided)
-            .map(|l| l.item_site().into_owned())
+    ) -> Vec<(OpenItem, Option<contract::Chosen>)> {
+        // A call has one saved decision, so its links never name two choosers.
+        let decided: HashMap<String, contract::Chosen> = (replayed.iter())
+            .filter_map(|l| Some((l.item_site().into_owned(), l.chosen()?)))
             .collect();
         let mut items: Vec<_> = (items.into_iter())
             .map(|item| {
-                let applied = decided.contains(item.id.as_str());
-                (item, applied)
+                let chosen = decided.get(item.id.as_str()).copied();
+                (item, chosen)
             })
             .collect();
         items.extend(iac::provision::items(&self.workspace, exports));
@@ -1694,48 +1706,6 @@ impl Engine {
     }
 }
 
-/// The levels of a link's two ends: the consumer by its site (and root), the provider by its
-/// site among the records the link's kind reaches by its own rule (`link_candidate`). An end
-/// that is no record is `None`. No answer, and the link is not checked, when two records at one
-/// end have different levels, or when the provider's site holds records and the kind's rule
-/// reaches none: a dependency pattern or an alert matcher reaches a provider of another name by
-/// a rule `link_candidate` does not repeat.
-fn ends(link: &Link, exports: &[Export]) -> Option<meada_core::marks::Ends> {
-    fn one<'s>(levels: impl Iterator<Item = &'s [contract::Reading]>) -> Option<Option<Level>> {
-        let levels: std::collections::BTreeSet<_> = levels.map(meada_core::marks::level).collect();
-        match levels.len() {
-            0 => Some(None),
-            1 => levels.into_iter().next(),
-            _ => None,
-        }
-    }
-    let at: Vec<&Consumer> = (exports.iter().flat_map(|e| &e.consumers))
-        .filter(|c| c.site == link.consumer && c.root == link.root)
-        .collect();
-    let same: Vec<&Consumer> = (at.iter().copied())
-        .filter(|c| c.contract.as_deref() == Some(link.contract.as_str()))
-        .collect();
-    let consumers = if same.is_empty() { at } else { same };
-    let consumer = one(consumers.iter().map(|c| c.marks.as_slice()))?;
-    let sited: Vec<_> = (exports.iter().flat_map(|e| &e.providers))
-        .filter(|p| p.site == link.provider)
-        .collect();
-    // ponytail: a publish is no provider record, so a site that holds a publish and a record the
-    // channel rule reaches reads its provider end from the record, though the linker may have kept
-    // the publish's link (no bound, a stronger level): a debug build would fail a correct link.
-    // Left because no fixture holds such a site and a release build checks nothing. When one
-    // does, count the site's publishes too and skip the link when a publish and a record both
-    // reach it, as for two records of different levels.
-    let providers: Vec<_> = (sited.iter().copied())
-        .filter(|p| contract::link_candidate(p, link, exports))
-        .collect();
-    if providers.is_empty() && !sited.is_empty() {
-        return None;
-    }
-    let provider = one(providers.iter().map(|p| p.marks.as_slice()))?;
-    Some(meada_core::marks::Ends { provider, consumer })
-}
-
 fn side_sites(
     exports: &[Export],
     links: &[Link],
@@ -1862,7 +1832,7 @@ fn contracts(
             .iter()
             .filter(|l| {
                 l.consumer == consumer.site
-                    && (l.level == Level::Decided
+                    && (l.chosen().is_some()
                         || (l.level == Level::Inferred
                             && contract::explain_inferred(consumer, repo, l, exports)))
             })

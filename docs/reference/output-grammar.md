@@ -94,8 +94,9 @@ Every link and every call that is not certain carries a level. The levels, stron
 | --- | --- | --- |
 | `<level>` | `exact` | Both sides match as written. |
 | `<level>` | `declared` | The link comes from `meada.toml`, such as a shared resource. |
+| `<level>` | `decided` | A person's choice in `meada.decisions.toml`. A link the person chose reads `exact` or `declared` instead where its other evidence gives that. A link with no decision of its own reads `decided` when one of its ends does, such as a side named through an image link a person chose. `by` names who decided, on the link the decision is about. |
 | `<level>` | `inferred` | The sides match after Meada resolved a base URL or a prefix; a call matched by its name alone. |
-| `<level>` | `decided` | The link comes from `meada.decisions.toml`, a person's or a model's choice. |
+| `<level>` | `suggested` | A model's choice in `meada.decisions.toml`: a person has not settled it. A link with no decision of its own reads `suggested` when one of its ends does. `by` names the model, on the link the decision is about. |
 | `<level>` | `ambiguous` | Several candidates fit: they are listed, never silently picked. |
 
 A chain is as strong as its weakest link: the footer of `trace` names the greatest level of the
@@ -116,7 +117,8 @@ level and the reason in brackets after an arrow, written before the line the lin
 The reason of a link takes forms such as `host api.example.com is served by <repository>`,
 `base URL from API_URL, a base_url_env of peer <repository>`, `host unresolved; the only
 repository serving it is <repository>`, `2 providers fit; host unresolved; served by
-<repository>`, `decided by human`, `decided by <model> (p=0.9)`, the contract itself (a declared
+<repository>`, `decided by human`, `decided by <model> (p=0.9)` (who a saved decision is from,
+whatever the level of the link it chose), the contract itself (a declared
 resource, a channel), `<channel> wildcard <pattern>`, `<queue> binding <exchange> <pattern>`,
 and for a package `<contract> <range> (local <version>)`, followed by `, range unchecked` or
 `, range mismatch` when the range does not plainly accept the version, and `; import <how>` for
@@ -315,8 +317,10 @@ Workload context also lists environment names, their targets and available check
 Secret targets are marked `redacted`; absent, secret or unresolved values print `unresolved`.
 A CI step that builds an image adds a `builds` line and, under it, a `runner:` line for each
 workload that runs the image.
-A decided physical-name pattern adds `resolved names:` with
-`<contract> [decided: <reason>]` for each selected name.
+A provisioner with a name at `decided` or `suggested` adds `resolved names:` with
+`<contract> [<level>: <reason>]` for each. A saved decision on a physical-name pattern leaves a
+name there, and so does a side that reads `decided` or `suggested` through the link it came by,
+such as an image link a decision chose, with no decision on the provisioner.
 
 **Nothing.** A `no symbol` or `no contract` line.
 
@@ -359,7 +363,7 @@ words:
 | produces | `<repository> <place> produces <shown-contract><mark?><orphan-note?>` | A call of the symbol produces to the channel or writes the resource; after a publish, a queue its bindings route it to. |
 | publishes | `<repository> <place> publishes <exchange> <key>` | A call of the symbol publishes to an exchange with a routing key. |
 | consumes | `<repository> <place> consumes <shown-contract><orphan-note?>` | The symbol, or a call of it, consumes the contract. |
-| consumes linked | `<repository> <place> consumes <contract><orphan-note?> <arrow> <identity>` | A call of the symbol consumes the contract through a `decided` link, or an `inferred` HTTP link selected by a declared peer's `base_url_env` mapping. The arrow gives its level, reason and provider `<identity>`. |
+| consumes linked | `<repository> <place> consumes <contract><orphan-note?> <arrow> <identity>` | A call of the symbol consumes the contract through a link a saved decision chose (at `suggested` for a model's, `decided` or stronger for a person's), or an `inferred` HTTP link selected by a declared peer's `base_url_env` mapping. The arrow gives its level, reason and provider `<identity>`. |
 | consumes unresolved | `<repository> <place> consumes (unresolved) <callee>` | A call of the symbol consumes a contract Meada cannot read. |
 | environment | `<repository> <place> unresolved environment <text>` | An SDK argument reads an environment variable without a matching workload value; Meada retains its name and never reads the process environment. |
 | fits | ``` `<query>` fits <n> symbols; pass one of: ``` | The name fits several symbols, listed after it. |

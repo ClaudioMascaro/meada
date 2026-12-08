@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::contract::Link;
+use crate::contract::{Chosen, Link};
 use crate::decisions::{Cause, Decision, Evaluation, Kind, Stale, Waiting};
 use crate::index::{Export, Provider};
 use crate::items::{Candidate, ItemKind, NameCandidates, OpenItem};
@@ -150,8 +150,11 @@ pub(super) fn prepare(exports: &mut [Export]) {
 
 pub(super) fn active_match(exports: &[Export], provider: &Provider, contract: &str) -> bool {
     super::matches(&provider.contract, contract)
-        && builder(exports, provider)
-            .is_none_or(|b| b.selected().is_none_or(|(chosen, _)| chosen == contract))
+        && builder(exports, provider).is_none_or(|b| {
+            // A model's choice takes no name out.
+            b.selected()
+                .is_none_or(|(chosen, d)| d.by != "human" || chosen == contract)
+        })
 }
 
 fn builders(export: &Export) -> Vec<Builder<'_>> {
@@ -214,13 +217,13 @@ pub(super) fn consumer_item(link: &Link, exports: &[Export]) -> bool {
         })
 }
 
-pub(super) fn items(exports: &[Export]) -> Vec<(OpenItem, bool)> {
+pub(super) fn items(exports: &[Export]) -> Vec<(OpenItem, Option<Chosen>)> {
     let mut items = Vec::new();
     for export in exports {
         for builder in builders(export).into_iter().filter(|b| b.ambiguous()) {
             let at = builder.provider.at.as_deref().unwrap_or("meada.toml");
             let path = at.split('#').next().unwrap_or(at).into();
-            let selected = builder.selected().is_some();
+            let chosen = (builder.selected()).map(|(_, d)| crate::decisions::chooser(&d.by));
             items.push((
                 OpenItem {
                     witness: None,
@@ -238,7 +241,7 @@ pub(super) fn items(exports: &[Export]) -> Vec<(OpenItem, bool)> {
                     limit: None,
                     unread: None,
                 },
-                selected,
+                chosen,
             ));
         }
     }

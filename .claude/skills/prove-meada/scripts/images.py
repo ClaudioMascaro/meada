@@ -550,6 +550,10 @@ class Probe:
             chosen=[l for l in dual(after) if '/app-' in l['contract']]
             self.check('deciding app leaves independent init-container candidates unchanged',len(initial_init)==2 and current_init==initial_init,repr(current_init))
             self.check('selected app candidate alone becomes decided',len(chosen)==1 and chosen[0]['level']=='decided' and chosen[0]['contract']=='image::ghcr.io/decision-probe/app-*' and chosen[0]['provider']==DECISION_BUILDER and chosen[0].get('by')=='human' and not after.get('stale_decisions'),repr(chosen))
+            out=after.get('excluded_links',[])
+            # One step publishes both names, so only a link's mark of the form says which it is.
+            named=lambda links:[m['detail'].rsplit('/',1)[-1] for l in links for m in l.get('marks',[]) if m['origin']=='name']
+            self.check('the other app candidate is recorded as taken out',len(out)==1 and 'dual.yaml' in out[0]['consumer'] and out[0]['contract']=='image::ghcr.io/decision-probe/app-*' and out[0]['provider']==DECISION_BUILDER and out[0]['level']=='ambiguous' and out[0].get('by')=='human' and named(chosen)==['app-east'] and named(out)==['app-west'],repr((chosen,out)))
             original_roots=[l for l in before['links'] if 'shared/pod.yaml' in l['consumer']]
             retained_roots=[l for l in after['links'] if 'shared/pod.yaml' in l['consumer']]
             self.check('container decision preserves both overlay candidate sets',len(original_roots)==4 and retained_roots==original_roots)
@@ -568,6 +572,9 @@ class Probe:
             east_links=[l for l in roots_after['links'] if 'shared/pod.yaml' in l['consumer'] and l.get('root')=='overlays/east']
             self.check('deciding one overlay preserves other root complete candidates',len(west(before))==2 and west(roots_after)==west(before),repr(west(roots_after)))
             self.check('selected overlay root retained on decided link',len(east_links)==1 and east_links[0]['level']=='decided' and east_links[0]['contract']=='image::ghcr.io/decision-probe/app-*' and east_links[0]['provider']==DECISION_BUILDER and east_links[0].get('by')=='human' and not roots_after.get('stale_decisions'),repr(east_links))
+            out=roots_after.get('excluded_links',[])
+            east_out=[l for l in out if l.get('root')=='overlays/east']
+            self.check('each choice records its other candidate alone',len(out)==2 and len(east_out)==1 and 'shared/pod.yaml' in east_out[0]['consumer'] and east_out[0]['level']=='ambiguous' and east_out[0].get('by')=='human' and named(east_links)==['app-west'] and named(east_out)==['app-east'],repr((east_links,out)))
             self.check('overlay decision also preserves independent init candidates',[l for l in dual(roots_after) if '/init-' in l['contract']]==initial_init)
             _,final=self.stdio(repo,qs,'decisions/after-overlay-stdio')
             final_ids=re.findall(r'run `meada decide --item (.*?)`',final[6])

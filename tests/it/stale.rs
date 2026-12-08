@@ -278,7 +278,7 @@ export function Waiting(url: string) { return fetch(url); }
             .as_array()
             .unwrap()
             .iter()
-            .all(|link| link["level"] != "decided")
+            .all(|link| link["by"].is_null())
     );
     assert_eq!(
         run(&["decide", "--prune"]),

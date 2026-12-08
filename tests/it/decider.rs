@@ -501,7 +501,7 @@ fn answer(choice: &str, probability: f64) -> serde_json::Value {
 }
 
 #[test]
-fn chat_answers_are_written_with_the_response_model_and_p_and_replayed_as_decided_links() {
+fn chat_answers_are_written_with_the_response_model_and_p_and_replayed_as_suggested_links() {
     let (web, _, _) = chain("decider_write");
     let stub = Stub::start(vec![
         Reply::chat("local/test-model-2026", answer("2", 0.9)),
@@ -527,6 +527,82 @@ fn chat_answers_are_written_with_the_response_model_and_p_and_replayed_as_decide
         "chain-web.decided-chat.export.json",
         &without_processes(&export),
     );
+}
+
+#[test]
+fn a_models_saved_answer_stays_open_for_a_person_and_leaves_the_deciders_queue() {
+    let (web, _, _) = chain("decider_queue");
+    let first = Stub::start(vec![
+        Reply::chat("local/test-model", answer("2", 0.9)),
+        Reply::chat("local/test-model", answer("1", 0.9)),
+    ]);
+    let decider = |stub: &Stub| meada(&web, &["decide", "--decider"], &chat(stub), "", Some(stub));
+    let (out, err, ok) = decider(&first);
+    assert!(ok, "{out}\n{err}");
+
+    let second = Stub::start(vec![]);
+    let (out, err, ok) = decider(&second);
+    assert!(second.requests().is_empty(), "{out}\n{err}");
+    assert!(ok && out == "no open items\n", "{out}\n{err}");
+
+    let (list, err, ok) = meada(&web, &["decide", "--list"], &[], "", None);
+    assert!(
+        ok && list.contains(HEALTH) && list.contains(TRACK),
+        "{list}\n{err}"
+    );
+    let open = || {
+        let text = Engine::open(&web).unwrap().export().unwrap();
+        let export: serde_json::Value = serde_json::from_str(&text).unwrap();
+        let calls: Vec<String> = (export["open_items"].as_array().into_iter().flatten())
+            .map(|i| i["call"].as_str().unwrap().to_owned())
+            .collect();
+        (calls, export)
+    };
+    assert_eq!(open().0, [HEALTH, TRACK]);
+
+    let (out, err, ok) = meada(&web, &["decide"], &[], "2\n", None);
+    assert!(ok, "{out}\n{err}");
+    let (calls, export) = open();
+    assert_eq!(calls, [TRACK]);
+    let links = export["links"].as_array().unwrap();
+    let health: Vec<_> = links.iter().filter(|l| l["consumer"] == HEALTH).collect();
+    assert!(
+        matches!(health.as_slice(), [l] if l["by"] == "human"
+            && ["exact", "declared", "decided"].iter().any(|w| l["level"] == *w)),
+        "{health:?}"
+    );
+}
+
+#[test]
+fn item_takes_an_item_a_models_saved_answer_left_out_of_the_deciders_queue() {
+    let (web, _, _) = chain("decider_item_answered");
+    let first = Stub::start(vec![
+        Reply::chat("local/test-model", answer("2", 0.9)),
+        Reply::chat("local/test-model", answer("1", 0.9)),
+    ]);
+    let (out, err, ok) = meada(
+        &web,
+        &["decide", "--decider"],
+        &chat(&first),
+        "",
+        Some(&first),
+    );
+    assert!(ok && written(&web).is_some(), "{out}\n{err}");
+
+    let stub = Stub::start(vec![]);
+    let args = ["decide", "--decider", "--item", HEALTH, "--show-request"];
+    let (out, err, ok) = meada(&web, &args, &chat(&stub), "", Some(&stub));
+    assert!(ok, "{out}\n{err}");
+    assert_eq!(
+        out.matches("POST <stub>/v1/chat/completions").count(),
+        1,
+        "{out}"
+    );
+    assert!(
+        out.contains("/api/health") && !out.contains("/api/events"),
+        "{out}"
+    );
+    assert!(stub.requests().is_empty());
 }
 
 fn raw(content: &str) -> Reply {
@@ -1223,18 +1299,23 @@ fn both_protocols_select_the_documented_operation_with_its_model_and_probability
         assert!(d.get("site").is_none());
         assert_eq!(d["by"].as_str(), Some(by));
         assert_eq!(d["p"].as_float(), Some(0.92));
-        let graph: serde_json::Value =
+        let after: serde_json::Value =
             serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
-        let links: Vec<_> = graph["links"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .filter(|l| l["consumer"] == HEALTH)
-            .collect();
+        let health = |graph: &serde_json::Value| {
+            (graph["links"].as_array().unwrap().iter())
+                .filter(|l| l["consumer"] == HEALTH)
+                .cloned()
+                .collect::<Vec<_>>()
+        };
+        let (chosen, others): (Vec<_>, Vec<_>) =
+            (health(&after).into_iter()).partition(|l| l.get("by").is_some());
         assert!(
-            matches!(links.as_slice(), [l] if l["document"] == operation && l["provider"] == operation && l["level"] == "decided" && l["by"] == by && l["p"] == 0.92),
-            "{links:?}"
+            matches!(chosen.as_slice(), [l] if l["document"] == operation && l["provider"] == operation && l["level"] == "suggested" && l["by"] == by && l["p"] == 0.92),
+            "{chosen:?}"
         );
+        let mut before = health(&graph);
+        before.retain(|l| l["provider"] != operation);
+        assert_eq!(others, before, "a model's choice takes nothing out");
     }
 }
 
@@ -1316,11 +1397,14 @@ fn both_protocols_bind_each_number_to_its_handler_and_model_tier() {
                 .iter()
                 .filter(|l| l["consumer"] == id)
                 .collect();
-            assert_eq!(links.len(), 1);
-            assert_eq!(links[0]["provider"], selected);
-            assert_eq!(links[0]["level"], "decided");
-            assert_eq!(links[0]["by"], by);
-            assert_eq!(links[0]["p"], 0.92);
+            assert_eq!(links.len(), 2, "{links:?}");
+            let (chosen, others): (Vec<_>, Vec<_>) =
+                links.into_iter().partition(|l| l["provider"] == selected);
+            assert_eq!(chosen[0]["level"], "suggested");
+            assert_eq!(chosen[0]["by"], by);
+            assert_eq!(chosen[0]["p"], 0.92);
+            assert_eq!(others[0]["level"], "ambiguous");
+            assert!(others[0].get("by").is_none(), "{others:?}");
             let affected = crate::common::of_files(&repo, &[file]);
             let dependent =
                 crate::common::in_repo(&affected, "example.com/acme/mono", "web/src/probe.ts")
@@ -1331,7 +1415,8 @@ fn both_protocols_bind_each_number_to_its_handler_and_model_tier() {
                     .as_array()
                     .into_iter()
                     .flatten()
-                    .all(|i| i["call"] != id)
+                    .any(|i| i["call"] == id),
+                "a model's choice leaves the item open"
             );
         }
     }

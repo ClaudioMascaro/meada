@@ -154,10 +154,9 @@ pub(crate) enum Tier {
 impl Tier {
     pub(crate) fn of(evidence: &Evidence) -> Self {
         match evidence.level {
-            Level::Exact | Level::Declared => Tier::Certain,
-            Level::Decided if evidence.by == Some("human") => Tier::Certain,
+            Level::Exact | Level::Declared | Level::Decided => Tier::Certain,
             Level::Inferred => Tier::Inferred,
-            Level::Decided => Tier::Model,
+            Level::Suggested => Tier::Model,
             Level::Ambiguous => Tier::Ambiguous,
         }
     }
@@ -1301,23 +1300,20 @@ mod tests {
     }
 
     #[test]
-    fn a_decided_link_is_certain_only_when_a_human_decided() {
-        let decided = |by| Evidence {
-            level: Level::Decided,
+    fn a_decided_link_is_certain_whoever_decided_and_a_suggested_one_is_model() {
+        let at = |level, by| Evidence {
+            level,
             by,
             p: None,
             candidates: 0,
             reason: None,
             narrowed: false,
         };
-        assert_eq!(Tier::of(&decided(Some("human"))), Tier::Certain);
-        assert_eq!(Tier::of(&decided(Some("a-model"))), Tier::Model);
-        assert_eq!(Tier::of(&decided(None)), Tier::Model);
-        let declared = Evidence {
-            level: Level::Declared,
-            ..decided(None)
-        };
-        assert_eq!(Tier::of(&declared), Tier::Certain);
+        for by in [Some("human"), Some("a-model"), None] {
+            assert_eq!(Tier::of(&at(Level::Decided, by)), Tier::Certain);
+            assert_eq!(Tier::of(&at(Level::Suggested, by)), Tier::Model);
+        }
+        assert_eq!(Tier::of(&at(Level::Declared, None)), Tier::Certain);
     }
 
     #[test]

@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use super::{PROXY_VIA, contract, fits, gateway_path, route_fits, tail_fits, under};
-use crate::contract::{Level, Link};
+use crate::contract::{Chosen, Link};
 use crate::decisions::{Association, digest};
 use crate::document::{Route, Server};
 use crate::index::{Consumer, Document, Export, Provider};
@@ -137,7 +137,7 @@ pub(crate) fn conflicts(
                 .get(&(id.clone(), c.contract.as_deref().unwrap_or_default()))
                 .map(Vec::as_slice)
                 .unwrap_or_default();
-            if ordinary.iter().any(|l| l.level == Level::Decided) {
+            if ordinary.iter().any(|l| l.chosen() == Some(Chosen::Person)) {
                 continue;
             }
             let via = c

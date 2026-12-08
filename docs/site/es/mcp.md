@@ -58,7 +58,7 @@ Son tres herramientas, siempre en inglés, y ninguna escribe:
   con el tipo `ambiguous` o `unresolved`, lista los ítems
   abiertos (ver Decisiones);
 - `context` describe un símbolo: su código leído del disco, quién lo llama, a quién llama y los
-  contratos que toca; un vínculo `inferred` o `decided` de una llamada muestra el nivel,
+  contratos que toca; un vínculo `inferred` de una llamada, o uno que una decisión eligió, muestra el nivel,
   el motivo y el proveedor, incluida la variable de la URL base y el par elegido;
   las anotaciones, atributos y decoradores escritos sobre una definición
   (`@Override`, `[Fact]`, `@app.get("/x")`) son llamadas del ámbito que la envuelve, por eso
@@ -87,8 +87,8 @@ de saltos, los repositorios involucrados y los tokens usados.
 
 La skill [`skills/meada/SKILL.md`](https://github.com/ClaudioMascaro/meada/blob/main/skills/meada/SKILL.md)
 le enseña al agente a elegir entre `search`, `context` y `trace` y a leer los niveles de una
-respuesta: `inferred` y `ambiguous` son coincidencias de nombre, y un llamador ausente no está
-probado. Vale para la versión con la que se publicó; descarga la de tu versión.
+respuesta: `inferred` y `ambiguous` son coincidencias de nombre, `suggested` es la elección de un
+modelo que ninguna persona confirmó, y un llamador ausente no está probado. Vale para la versión con la que se publicó; descarga la de tu versión.
 
 - **Claude Code**: cópiala a `~/.claude/skills/meada/` (todas las sesiones) o a
   `.claude/skills/meada/` de un proyecto:

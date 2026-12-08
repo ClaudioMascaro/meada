@@ -568,7 +568,7 @@ O console e o modo servidor mostram o tipo como a CLI e o MCP por stdio. O grafo
 
 Uma comunidade reúne símbolos que se chamam mais entre si do que ao restante. `meada export` calcula esses grupos com Leiden, sem aleatoriedade e com aritmética inteira. O nome vem da pasta da maioria dos membros (`src`, `src#2`), igual em toda máquina.
 
-Cada ligação tem nível `exact`, `declared`, `inferred`, `decided` ou `ambiguous`. Uma URL não resolvida só vira ligação após uma decisão, com nível `decided`. Uma rota cujo local de serviço é desconhecido fica fora do mapa.
+Cada ligação tem nível `exact`, `declared`, `decided`, `inferred`, `suggested` ou `ambiguous`, do mais firme ao mais fraco. Uma URL não resolvida só vira ligação após uma decisão: `decided` na de uma pessoa, `suggested` na de um modelo, que deixa o item aberto. Os vínculos que a decisão de uma pessoa tira de `links` ficam no export em `excluded_links`. Uma rota cujo local de serviço é desconhecido fica fora do mapa.
 
 Um processo é a árvore de chamadas iniciada por um ponto de entrada, atravessando repositórios. São pontos de entrada as rotas, os handlers de canais e as funções ou métodos exportados sem chamadores no próprio repositório. Também entram:
 
@@ -673,7 +673,9 @@ Um canal, recurso ou imagem com partes desconhecidas preserva um padrão como `*
 ao menos três letras ou dígitos literais (separadores não contam), e cada `*` deve ocupar segmentos
 inteiros delimitados por `-`, `_`, `.` ou `/`. Um padrão nunca corresponde a outro padrão. Vários
 nomes literais compatíveis ficam `ambiguous`, todos listados, e viram itens abertos. `meada decide`
-grava a escolha em `meada.decisions.toml`; o vínculo escolhido fica `decided`. Decisões de
+grava a escolha em `meada.decisions.toml`; na escolha de uma pessoa o vínculo escolhido
+fica `decided` e os outros saem; na de um modelo ele fica `suggested`, os outros ficam e o item
+continua aberto. Decisões de
 provisionamento pertencem ao lado que contém o padrão e conservam sua raiz de avaliação.
 
 Itens em chaves de configuração usam metadados de arquivo, linha, chave e contrato, inclusive quando o valor é `redacted` ou cortado.

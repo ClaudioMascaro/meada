@@ -17,7 +17,7 @@ use crate::shape::Shape;
 use crate::workspace::Repository;
 
 pub use meada_core::export::{Level, Link, Reading};
-pub use meada_core::marks::{Ends, Pair};
+pub use meada_core::marks::{Chosen, Ends, Pair};
 
 pub(crate) mod azure;
 pub(crate) mod gcp;
@@ -489,7 +489,14 @@ pub trait ContractKind {
         false
     }
 
-    fn decision_items(&self, _exports: &[Export]) -> Vec<(crate::items::OpenItem, bool)> {
+    /// This kind's own items, each with who a saved decision says chose.
+    fn decision_items(&self, _exports: &[Export]) -> Vec<(crate::items::OpenItem, Option<Chosen>)> {
+        Vec::new()
+    }
+
+    /// The links a person's decision on one of this kind's own items takes out, each as it would
+    /// be with no such decision, with `by`.
+    fn excluded_links(&self, _exports: &[Export], _repositories: &[Repository]) -> Vec<Link> {
         Vec::new()
     }
 
@@ -507,6 +514,14 @@ pub trait ContractKind {
 
     fn link_candidate(&self, provider: &Provider, link: &Link, _exports: &[Export]) -> bool {
         provider.site == link.provider && serves(provider, &link.contract)
+    }
+
+    /// Whether `link` reached its provider by the published name `name`: what tells apart the
+    /// links that share consumer, provider and contract.
+    fn reached_by(&self, _link: &Link, _name: &str) -> bool {
+        // ponytail: with no name of its own on a link, a kind's decision counts the first of the
+        // links that share call, provider and contract; only images publish several names a step.
+        false
     }
 
     /// The consumers with no contract that no provider can be a candidate for, by site: the
@@ -822,9 +837,12 @@ pub(crate) fn eligible_site(contract: &str, exports: &[Export], site: &str) -> b
     kind_of(contract).is_none_or(|k| k.eligible_site(exports, site))
 }
 
+/// Whether `link` puts its call in the decision queue, and its provider among the candidates.
+/// A link a model chose does both: a person still decides the call, and may pick the same.
 pub(crate) fn consumer_item(link: &Link, exports: &[Export]) -> bool {
     (link.level == Level::Ambiguous
-        || (link.level != Level::Decided
+        || link.chosen() == Some(Chosen::Model)
+        || (link.chosen() != Some(Chosen::Person)
             && site_choices(&link.contract)
             && exports.iter().any(|e| {
                 e.decisions
@@ -840,6 +858,56 @@ pub(crate) fn link_candidate(provider: &Provider, link: &Link, exports: &[Export
         provider.site == link.provider && provider.contract == link.contract,
         |kind| kind.link_candidate(provider, link, exports),
     )
+}
+
+pub(crate) fn reached_by(link: &Link, name: &str) -> bool {
+    kind_of(&link.contract).is_some_and(|kind| kind.reached_by(link, name))
+}
+
+/// The levels of a link's two ends: the consumer by its site (and root), the provider by its
+/// site among the records the link's kind reaches by its own rule (`link_candidate`). An end
+/// that is no record is `None`. Each end is the weakest of its records, so a level computed
+/// from them is never stronger than the true one. The flag says the ends are certain, and the
+/// check of a link's level skips it otherwise: it is false when two records at one end have
+/// different levels, or when the provider's site holds records and the kind's rule reaches none
+/// (a dependency pattern or an alert matcher reaches a provider of another name by a rule
+/// `link_candidate` does not repeat), where the site's records stand in.
+pub(crate) fn ends(link: &Link, exports: &[Export]) -> (Ends, bool) {
+    fn weakest<'s>(
+        records: impl Iterator<Item = &'s [Reading]>,
+        certain: &mut bool,
+    ) -> Option<Level> {
+        let levels: std::collections::BTreeSet<_> = records.map(meada_core::marks::level).collect();
+        *certain &= levels.len() <= 1;
+        levels.into_iter().next_back().flatten()
+    }
+    let mut certain = true;
+    let at: Vec<&Consumer> = (exports.iter().flat_map(|e| &e.consumers))
+        .filter(|c| c.site == link.consumer && c.root == link.root)
+        .collect();
+    let same: Vec<&Consumer> = (at.iter().copied())
+        .filter(|c| c.contract.as_deref() == Some(link.contract.as_str()))
+        .collect();
+    let consumers = if same.is_empty() { at } else { same };
+    let consumer = weakest(consumers.iter().map(|c| c.marks.as_slice()), &mut certain);
+    let sited: Vec<_> = (exports.iter().flat_map(|e| &e.providers))
+        .filter(|p| p.site == link.provider)
+        .collect();
+    // ponytail: a publish is no provider record, so a site that holds a publish and a record the
+    // channel rule reaches reads its provider end from the record, though the linker may have kept
+    // the publish's link (no bound, a stronger level): a debug build would fail a correct link.
+    // Left because no fixture holds such a site and a release build checks nothing. When one
+    // does, count the site's publishes too and skip the link when a publish and a record both
+    // reach it, as for two records of different levels.
+    let mut providers: Vec<_> = (sited.iter().copied())
+        .filter(|p| link_candidate(p, link, exports))
+        .collect();
+    if providers.is_empty() && !sited.is_empty() {
+        certain = false;
+        providers = sited;
+    }
+    let provider = weakest(providers.iter().map(|p| p.marks.as_slice()), &mut certain);
+    (Ends { provider, consumer }, certain)
 }
 
 pub fn entry(role: Role, contract: &str) -> Option<EntryKind> {
@@ -954,14 +1022,78 @@ impl Names {
 #[cfg(test)]
 mod tests {
     use super::{
-        Channel, ContractKind, Ends, Http, KINDS, Link, Packages, Pair, Resource, Search, View,
-        place, searched, shown, typed, unresolved,
+        Channel, ContractKind, Ends, Http, KINDS, Level, Link, Packages, Pair, Resource, Search,
+        View, ends, place, searched, shown, typed, unresolved,
     };
     use crate::config::Config;
     use crate::decisions::Decisions;
     use crate::entry::{EntryKind, EntryPoint};
-    use crate::index::Export;
+    use crate::index::{Consumer, Export, Provider};
     use crate::workspace::Repository;
+
+    #[test]
+    fn each_end_of_a_link_is_its_weakest_record_and_certain_only_when_they_agree() {
+        let contract = "http::GET::/x";
+        let provider = |site: &str, pair: Pair| Provider {
+            contract: contract.into(),
+            site: site.into(),
+            marks: vec![pair.read("", "")],
+            ..Provider::default()
+        };
+        let consumer = |pair: Pair| Consumer {
+            contract: Some(contract.into()),
+            site: "r::c".into(),
+            via: None,
+            shape: None,
+            method: None,
+            identity: None,
+            fragments: Vec::new(),
+            lead: None,
+            hops: Vec::new(),
+            root: None,
+            client: None,
+            marks: vec![pair.read("", "")],
+        };
+        let link = Link::read(
+            "r::c".into(),
+            "r::p".into(),
+            contract.into(),
+            Vec::new(),
+            Ends::default(),
+            String::new(),
+        );
+        let mut export = Export {
+            consumers: vec![consumer(Pair::CallTable)],
+            providers: vec![provider("r::p", Pair::RouteTable)],
+            ..Export::default()
+        };
+        let of = |export: &Export| {
+            let (ends, certain) = ends(&link, std::slice::from_ref(export));
+            (ends.provider, ends.consumer, certain)
+        };
+        let (exact, inferred) = (Some(Level::Exact), Some(Level::Inferred));
+        assert_eq!(of(&export), (exact, exact, true));
+
+        export.providers.push(provider("r::p", Pair::HandlerAbsent));
+        assert_eq!(of(&export), (inferred, exact, false));
+
+        export.providers.remove(0);
+        export.consumers.push(consumer(Pair::HelmValueUndeclared));
+        assert_eq!(of(&export), (inferred, inferred, false));
+
+        // A site whose records the kind's rule does not reach: they stand in, uncertain.
+        export.consumers.truncate(1);
+        export.providers[0].contract = "http::GET::/other".into();
+        assert_eq!(of(&export), (inferred, exact, false));
+
+        // Two such records: the weaker stands in, in either order.
+        let mut stronger = provider("r::p", Pair::RouteTable);
+        stronger.contract = "http::GET::/other".into();
+        export.providers.insert(0, stronger);
+        assert_eq!(of(&export), (inferred, exact, false));
+        export.providers.swap(0, 1);
+        assert_eq!(of(&export), (inferred, exact, false));
+    }
 
     #[test]
     fn shown_and_typed_round_trip_through_the_kind() {

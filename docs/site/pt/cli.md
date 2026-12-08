@@ -13,7 +13,9 @@ Na raiz do repositório:
   avaliou e por quê (`rode meada index`, ou o repositório e o erro), e o código de saída não muda.
   Quando avalia e alguma rota HTTP do workspace foi retirada por estar num arquivo de teste, uma
   linha depois dos repositórios conta essas rotas
-  (`rotas retiradas por serem código de teste: 2 (go-test-file: 1, test-file-name: 1)`);
+  (`rotas retiradas por serem código de teste: 2 (go-test-file: 1, test-file-name: 1)`). Quando
+  a decisão de uma pessoa tirou algum vínculo, outra linha, no mesmo lugar, os conta no workspace
+  inteiro (`links retirados pela decisão de uma pessoa: 1`);
 - `meada export` imprime o índice inteiro em JSON ordenado, bom para `diff` entre duas execuções;
 - `meada decide` resolve ligações ambíguas e URLs dinâmicas, veja Decisões, e
   `meada decide --list` mostra o tipo aceito pelo TOML, por exemplo `kind = "ambiguous-link"`;

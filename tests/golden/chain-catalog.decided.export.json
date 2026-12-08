@@ -280,7 +280,7 @@
       "consumer": "example.com/chain/web::src/status.ts::track::fetch#0",
       "provider": "example.com/chain/catalog::app/api/events/route.ts::POST",
       "contract": "http::POST::/api/events",
-      "level": "decided",
+      "level": "suggested",
       "reason": "decided by openrouter/jev (p=0.62)",
       "by": "openrouter/jev",
       "p": 0.62,
@@ -290,6 +290,30 @@
           "variant": "model",
           "detail": "openrouter/jev",
           "at": "example.com/chain/web::src/status.ts::track::fetch#0"
+        }
+      ]
+    }
+  ],
+  "excluded_links": [
+    {
+      "consumer": "example.com/chain/web::src/status.ts::health::fetch#0",
+      "provider": "example.com/chain/catalog::app/api/health/route.ts::GET",
+      "contract": "http::GET::/api/health",
+      "level": "ambiguous",
+      "reason": "2 providers fit; host unresolved; served by example.com/chain/catalog",
+      "by": "human",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/api/health",
+          "at": "example.com/chain/web::src/status.ts::health::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/health",
+          "at": "example.com/chain/web::src/status.ts::health::fetch#0"
         }
       ]
     }

@@ -1,3 +1,6 @@
-no open items
+example.com/chain/web::src/status.ts::track::fetch#0
+src/status.ts:8  fetch(event.url, { method: "POST" })
+  kind = "dynamic-url"
+  2 candidates matching the method. Run meada decide --list --item example.com/chain/web::src/status.ts::track::fetch#0
 
 stale decision: example.com/chain/web::src/status.ts::health::fetch#0 -> example.com/chain/gateway::http::GET::/api/health (item no longer open)
