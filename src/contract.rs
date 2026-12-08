@@ -489,7 +489,8 @@ pub trait ContractKind {
         false
     }
 
-    fn decision_items(&self, _exports: &[Export]) -> Vec<(crate::items::OpenItem, bool)> {
+    /// This kind's own items, each with who a saved decision says chose.
+    fn decision_items(&self, _exports: &[Export]) -> Vec<(crate::items::OpenItem, Option<Chosen>)> {
         Vec::new()
     }
 

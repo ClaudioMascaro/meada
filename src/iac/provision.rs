@@ -5,6 +5,7 @@ use rusqlite::Connection;
 
 use super::{Node, types};
 use crate::Result;
+use crate::contract::Chosen;
 use crate::index::{Export, Span};
 
 pub(crate) struct Side {
@@ -666,7 +667,7 @@ pub(crate) fn item_sites(exports: &[Export]) -> Vec<(usize, String)> {
 pub(crate) fn items(
     workspace: &crate::workspace::Workspace,
     exports: &[Export],
-) -> Vec<(crate::items::OpenItem, bool)> {
+) -> Vec<(crate::items::OpenItem, Option<Chosen>)> {
     use crate::items::{ItemKind, OpenItem};
     if !exports
         .iter()
@@ -676,16 +677,18 @@ pub(crate) fn items(
     }
     let core = raw_links(exports);
     let choices = Choices::new(exports, &core);
-    let decided = exports
-        .iter()
-        .flat_map(|e| {
-            e.decisions
-                .items
-                .iter()
-                .filter(|d| d.by == "human" && choices.choose(d, e, exports).is_ok())
-                .map(|d| d.call.as_str())
-        })
-        .collect::<std::collections::BTreeSet<_>>();
+    let mut decided = std::collections::BTreeMap::new();
+    for e in exports {
+        for d in &e.decisions.items {
+            if choices.choose(d, e, exports).is_ok() {
+                let who = crate::decisions::chooser(&d.by);
+                let kept = decided.entry(d.call.as_str()).or_insert(who);
+                if who == Chosen::Person {
+                    *kept = who;
+                }
+            }
+        }
+    }
     let mut items = Vec::new();
     for (export, repo) in exports.iter().zip(&workspace.repos) {
         let locations = Locations::new(export);
@@ -711,7 +714,7 @@ pub(crate) fn items(
                     limit: None,
                     unread: None,
                 },
-                decided.contains(id.as_str()),
+                decided.get(id.as_str()).copied(),
             ));
         }
     }

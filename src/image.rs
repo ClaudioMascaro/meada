@@ -1,5 +1,5 @@
 use crate::contract::Level;
-use crate::contract::{ContractKind, Ends, Found, Link, Pair, Role};
+use crate::contract::{Chosen, ContractKind, Ends, Found, Link, Pair, Role};
 use crate::iac::actions::run::{Part, Word, literal};
 use crate::index::{Consumer, Export, Indexed, Provider};
 use crate::resolve::Code;
@@ -457,7 +457,7 @@ impl ContractKind for Image {
     fn owns_decision(&self, decision: &crate::decisions::Decision) -> bool {
         patterns::handles(decision)
     }
-    fn decision_items(&self, exports: &[Export]) -> Vec<(crate::items::OpenItem, bool)> {
+    fn decision_items(&self, exports: &[Export]) -> Vec<(crate::items::OpenItem, Option<Chosen>)> {
         patterns::items(exports)
     }
     fn excluded_links(&self, exports: &[Export], repositories: &[Repository]) -> Vec<Link> {

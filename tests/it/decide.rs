@@ -191,6 +191,11 @@ fn list_prints_the_open_items_and_neither_asks_nor_writes() {
 fn decided_items_are_not_open_and_a_run_without_open_items_writes_nothing() {
     let (web, _, _) = chain("decide_none");
     common::decisions(&web, "chain-web");
+    let by_model = "by = \"openrouter/jev\"\np = 0.62";
+    let saved = file(&web).unwrap();
+    assert!(saved.contains(by_model), "{saved}");
+    let by_person = saved.replace(by_model, "by = \"human\"");
+    fs::write(web.join("meada.decisions.toml"), by_person).unwrap();
     let before = file(&web);
 
     let (stdout, _, ok) = decide(&web, "en_US.UTF-8", &[], "1\n");

@@ -235,8 +235,9 @@ impl Engine {
             .filter_map(|(item, _)| Some((item.id.clone(), item.unread.clone()?)))
             .collect();
         let open_items = (items.into_iter())
-            .filter_map(|(item, decided)| {
-                (!decided && item.repository == self.identity).then(|| item.written())
+            .filter_map(|(item, chosen)| {
+                (chosen != Some(contract::Chosen::Person) && item.repository == self.identity)
+                    .then(|| item.written())
             })
             .collect();
         if cfg!(debug_assertions) {
@@ -623,15 +624,15 @@ impl Engine {
     }
 
     /// The open items of the workspace, ambiguous links and unresolved consumers that no
-    /// decision resolves, in id order, each with its sorted candidates. Callers keep the ones
-    /// whose `repository` they own.
+    /// person's decision resolves, in id order, each with its sorted candidates. A model's
+    /// choice leaves its item open. Callers keep the ones whose `repository` they own.
     pub fn open_items(&self) -> Result<Vec<OpenItem>> {
         Ok((self.items()?.into_iter())
-            .filter_map(|(item, decided)| (!decided).then_some(item))
+            .filter_map(|(item, chosen)| (chosen != Some(contract::Chosen::Person)).then_some(item))
             .collect())
     }
 
-    fn items(&self) -> Result<Vec<(OpenItem, bool)>> {
+    fn items(&self) -> Result<Vec<(OpenItem, Option<contract::Chosen>)>> {
         self.refresh()?;
         let mut partial = self.partial()?;
         let core = self.core_links(&partial.exports);
@@ -674,15 +675,21 @@ impl Engine {
         exports: &[Export],
         items: Vec<OpenItem>,
         replayed: &[Link],
-    ) -> Vec<(OpenItem, bool)> {
-        let decided: HashSet<String> = (replayed.iter())
-            .filter(|l| l.chosen() == Some(contract::Chosen::Person))
-            .map(|l| l.item_site().into_owned())
-            .collect();
+    ) -> Vec<(OpenItem, Option<contract::Chosen>)> {
+        let mut decided: HashMap<String, contract::Chosen> = HashMap::new();
+        for link in replayed {
+            let Some(who) = link.chosen() else {
+                continue;
+            };
+            let kept = decided.entry(link.item_site().into_owned()).or_insert(who);
+            if who == contract::Chosen::Person {
+                *kept = who;
+            }
+        }
         let mut items: Vec<_> = (items.into_iter())
             .map(|item| {
-                let applied = decided.contains(item.id.as_str());
-                (item, applied)
+                let chosen = decided.get(item.id.as_str()).copied();
+                (item, chosen)
             })
             .collect();
         items.extend(iac::provision::items(&self.workspace, exports));

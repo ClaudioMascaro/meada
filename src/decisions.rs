@@ -435,11 +435,19 @@ pub use meada_core::export::{Cause, Stale};
 /// The mark of a saved decision on the link it chose: `person` for a person's, `model` for a
 /// model's, with who decided. `at` is the call it answers.
 pub(crate) fn mark(by: &str, at: &str) -> contract::Reading {
-    let pair = match by {
-        "human" => contract::Pair::DecisionPerson,
-        _ => contract::Pair::DecisionModel,
+    let pair = match chooser(by) {
+        contract::Chosen::Person => contract::Pair::DecisionPerson,
+        contract::Chosen::Model => contract::Pair::DecisionModel,
     };
     pair.read(by, at)
+}
+
+/// Who chose, as a saved decision's `by` says it.
+pub(crate) fn chooser(by: &str) -> contract::Chosen {
+    match by {
+        "human" => contract::Chosen::Person,
+        _ => contract::Chosen::Model,
+    }
 }
 
 /// A decision whose target repository is a peer the workspace names and cannot find.

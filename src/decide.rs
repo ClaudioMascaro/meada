@@ -51,13 +51,16 @@ pub fn open(dir: &Path, options: &Options) -> Result<Engine> {
     Engine::open(dir)
 }
 
-pub(crate) fn items(engine: &Engine, only: Option<&str>) -> Result<Vec<OpenItem>> {
+/// The items a run works on: `only`, or else every open one, which for the decider leaves out
+/// those a model already answered.
+pub(crate) fn items(engine: &Engine, only: Option<&str>, decider: bool) -> Result<Vec<OpenItem>> {
     let mut items = match only {
         Some(id) => vec![
             engine
                 .local_item(id)?
                 .ok_or_else(|| Msg::DecideUnknownItem(id).text())?,
         ],
+        None if decider => engine.decider_items()?,
         None => engine.local_items()?,
     };
     for item in &mut items {
@@ -304,7 +307,7 @@ pub fn run(
             return Ok(());
         }
     }
-    let items = items(engine, options.item.as_deref())?;
+    let items = items(engine, options.item.as_deref(), config.is_some())?;
     if options.list {
         return list(engine, &items, options.item.is_none(), out);
     }

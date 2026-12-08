@@ -1,6 +1,7 @@
 use super::{Engine, Workspace};
 use crate::decisions::{self, Association, Decision, LegacyCaller, ProviderMove, Witness};
 use crate::index::Export;
+use crate::items::OpenItem;
 use crate::msg::Msg;
 use crate::render::Files;
 use crate::{Result, config, index, repo};
@@ -24,6 +25,15 @@ pub(crate) struct Relocation {
 }
 
 impl Engine {
+    /// The decider's queue: the open items of this repository that no saved decision answers,
+    /// in id order. A model's answer keeps its item open for a person, and out of this queue.
+    pub(crate) fn decider_items(&self) -> Result<Vec<OpenItem>> {
+        Ok((self.items()?.into_iter())
+            .filter(|(item, chosen)| chosen.is_none() && item.repository == self.identity)
+            .map(|(item, _)| item)
+            .collect())
+    }
+
     pub(crate) fn saved(&self, id: &str) -> Option<&Decision> {
         self.workspace.repos[0]
             .decisions

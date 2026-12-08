@@ -501,7 +501,7 @@ fn answer(choice: &str, probability: f64) -> serde_json::Value {
 }
 
 #[test]
-fn chat_answers_are_written_with_the_response_model_and_p_and_replayed_as_decided_links() {
+fn chat_answers_are_written_with_the_response_model_and_p_and_replayed_as_suggested_links() {
     let (web, _, _) = chain("decider_write");
     let stub = Stub::start(vec![
         Reply::chat("local/test-model-2026", answer("2", 0.9)),
@@ -1267,18 +1267,23 @@ fn both_protocols_select_the_documented_operation_with_its_model_and_probability
         assert!(d.get("site").is_none());
         assert_eq!(d["by"].as_str(), Some(by));
         assert_eq!(d["p"].as_float(), Some(0.92));
-        let graph: serde_json::Value =
+        let after: serde_json::Value =
             serde_json::from_str(&Engine::open(&web).unwrap().export().unwrap()).unwrap();
-        let links: Vec<_> = graph["links"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .filter(|l| l["consumer"] == HEALTH)
-            .collect();
+        let health = |graph: &serde_json::Value| {
+            (graph["links"].as_array().unwrap().iter())
+                .filter(|l| l["consumer"] == HEALTH)
+                .cloned()
+                .collect::<Vec<_>>()
+        };
+        let (chosen, others): (Vec<_>, Vec<_>) =
+            (health(&after).into_iter()).partition(|l| l.get("by").is_some());
         assert!(
-            matches!(links.as_slice(), [l] if l["document"] == operation && l["provider"] == operation && l["level"] == "decided" && l["by"] == by && l["p"] == 0.92),
-            "{links:?}"
+            matches!(chosen.as_slice(), [l] if l["document"] == operation && l["provider"] == operation && l["level"] == "suggested" && l["by"] == by && l["p"] == 0.92),
+            "{chosen:?}"
         );
+        let mut before = health(&graph);
+        before.retain(|l| l["provider"] != operation);
+        assert_eq!(others, before, "a model's choice takes nothing out");
     }
 }
 
@@ -1360,11 +1365,14 @@ fn both_protocols_bind_each_number_to_its_handler_and_model_tier() {
                 .iter()
                 .filter(|l| l["consumer"] == id)
                 .collect();
-            assert_eq!(links.len(), 1);
-            assert_eq!(links[0]["provider"], selected);
-            assert_eq!(links[0]["level"], "decided");
-            assert_eq!(links[0]["by"], by);
-            assert_eq!(links[0]["p"], 0.92);
+            assert_eq!(links.len(), 2, "{links:?}");
+            let (chosen, others): (Vec<_>, Vec<_>) =
+                links.into_iter().partition(|l| l["provider"] == selected);
+            assert_eq!(chosen[0]["level"], "suggested");
+            assert_eq!(chosen[0]["by"], by);
+            assert_eq!(chosen[0]["p"], 0.92);
+            assert_eq!(others[0]["level"], "ambiguous");
+            assert!(others[0].get("by").is_none(), "{others:?}");
             let affected = crate::common::of_files(&repo, &[file]);
             let dependent =
                 crate::common::in_repo(&affected, "example.com/acme/mono", "web/src/probe.ts")
@@ -1375,7 +1383,8 @@ fn both_protocols_bind_each_number_to_its_handler_and_model_tier() {
                     .as_array()
                     .into_iter()
                     .flatten()
-                    .all(|i| i["call"] != id)
+                    .any(|i| i["call"] == id),
+                "a model's choice leaves the item open"
             );
         }
     }
