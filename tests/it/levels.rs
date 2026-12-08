@@ -113,3 +113,76 @@ fn context_explains_a_link_a_model_chose() {
     assert!(open.iter().any(|i| i["call"] == TRACK), "{open:?}");
     assert!(open.iter().all(|i| i["call"] != HEALTH), "{open:?}");
 }
+
+fn export_of(repo: &std::path::Path) -> Value {
+    serde_json::from_str(&Engine::open(repo).unwrap().export().unwrap()).unwrap()
+}
+
+/// The links of the health call in `list`, each with the repository its provider is in.
+fn health<'a>(export: &'a Value, list: &str) -> Vec<(&'a str, &'a Value)> {
+    (export[list].as_array().into_iter().flatten())
+        .filter(|l| l["consumer"] == HEALTH)
+        .map(|l| {
+            let provider = l["provider"].as_str().unwrap();
+            let repository = provider.split("::").next().unwrap();
+            (repository.rsplit('/').next().unwrap(), l)
+        })
+        .collect()
+}
+
+fn origins(link: &Value) -> Vec<&str> {
+    (link["marks"].as_array().unwrap().iter())
+        .map(|m| m["origin"].as_str().unwrap())
+        .collect()
+}
+
+#[test]
+fn a_persons_decision_keeps_the_links_marks_and_records_what_it_took_out() {
+    let (web, _, _) = chain("levels_person_marks");
+    decisions(&web, "chain-web");
+
+    let export = export_of(&web);
+
+    let links = health(&export, "links");
+    let [("gateway", chosen)] = links.as_slice() else {
+        panic!("{links:?}");
+    };
+    assert_eq!(chosen["level"], "decided", "{chosen}");
+    for origin in ["decision", "match", "name"] {
+        assert!(origins(chosen).contains(&origin), "{origin}: {chosen}");
+    }
+    let out = health(&export, "excluded_links");
+    let [("catalog", out)] = out.as_slice() else {
+        panic!("{out:?}");
+    };
+    assert_eq!(export["excluded_links"].as_array().unwrap().len(), 1);
+    assert_eq!(out["level"], "ambiguous", "{out}");
+    assert_eq!(out["by"], "human", "{out}");
+    assert!(!origins(out).contains(&"decision"), "{out}");
+}
+
+#[test]
+fn a_models_decision_takes_nothing_out() {
+    let (web, _, _) = chain("levels_model_takes_nothing");
+    decisions(&web, "chain-web");
+    let path = web.join("meada.decisions.toml");
+    let saved = std::fs::read_to_string(&path).unwrap();
+    let by_a_model = saved.replace("by = \"human\"", "by = \"a-model\"\np = 0.9");
+    assert_ne!(by_a_model, saved);
+    std::fs::write(&path, by_a_model).unwrap();
+
+    let export = export_of(&web);
+
+    let mut links = health(&export, "links");
+    links.sort_by_key(|(repository, _)| *repository);
+    let [("catalog", other), ("gateway", chosen)] = links.as_slice() else {
+        panic!("{links:?}");
+    };
+    assert_eq!(chosen["level"], "suggested", "{chosen}");
+    assert_eq!(chosen["by"], "a-model", "{chosen}");
+    assert_eq!(chosen["p"], 0.9, "{chosen}");
+    assert_eq!(other["level"], "ambiguous", "{other}");
+    assert!(export["excluded_links"].is_null(), "{export}");
+    let open = export["open_items"].as_array().unwrap();
+    assert!(open.iter().any(|i| i["call"] == HEALTH), "{open:?}");
+}
