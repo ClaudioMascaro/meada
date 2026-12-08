@@ -1041,6 +1041,25 @@
       ]
     }
   ],
+  "excluded_links": [
+    {
+      "consumer": "local/helm-env-root::compose.yaml::services.east",
+      "provider": "local/helm-env-root::.github/workflows/build.yml::jobs.image.steps[0]",
+      "contract": "image::ghcr.io/acme/svc-east",
+      "level": "ambiguous",
+      "reason": "image::ghcr.io/acme/svc-east; .github/workflows/build.yml#jobs.image.steps[0].with.tags; pattern image::ghcr.io/acme/svc-* on image::ghcr.io/acme/svc-east; multiple literal runner names",
+      "by": "human",
+      "root": ".",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "pattern",
+          "detail": "image::ghcr.io/acme/svc-*",
+          "at": "local/helm-env-root::compose.yaml::services.east"
+        }
+      ]
+    }
+  ],
   "processes": [
     {
       "entry_point": "local/helm-env-root::svc/consumer.go::Consume::channel::kafka",

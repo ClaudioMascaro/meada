@@ -58,5 +58,24 @@
         }
       ]
     }
+  ],
+  "excluded_links": [
+    {
+      "consumer": "example.com/pattern/infra::compose.yaml::services.east",
+      "provider": "example.com/pattern/app::.github/workflows/build.yml::jobs.image.steps[0]",
+      "contract": "image::ghcr.io/pattern/orders-east",
+      "level": "ambiguous",
+      "reason": "image::ghcr.io/pattern/orders-east; .github/workflows/build.yml#jobs.image.steps[0].with.tags; pattern image::ghcr.io/pattern/orders-* on image::ghcr.io/pattern/orders-east; multiple literal runner names",
+      "by": "human",
+      "root": ".",
+      "marks": [
+        {
+          "origin": "name",
+          "variant": "pattern",
+          "detail": "image::ghcr.io/pattern/orders-*",
+          "at": "example.com/pattern/infra::compose.yaml::services.east"
+        }
+      ]
+    }
   ]
 }
