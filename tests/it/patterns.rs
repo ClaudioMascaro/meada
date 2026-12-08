@@ -267,6 +267,17 @@ fn an_image_builder_pattern_with_two_literal_runner_names_is_a_builder_open_item
     );
     assert_eq!(data["links"][0]["level"], "decided");
     assert_eq!(data["links"][0]["by"], "human");
+    let out = data["excluded_links"].as_array().into_iter().flatten();
+    let out: Vec<_> = out
+        .map(|l| (&l["contract"], &l["level"], &l["by"]))
+        .collect();
+    assert!(
+        out.len() == 1
+            && out[0].0 == "image::ghcr.io/pattern/orders-east"
+            && out[0].1 == "ambiguous"
+            && out[0].2 == "human",
+        "{text}"
+    );
     assert_golden(
         "patterns.image.decided.export.json",
         &without_processes(&text),

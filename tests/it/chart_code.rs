@@ -192,9 +192,10 @@ jobs:
     }
 }
 
-#[test]
-fn a_chart_environment_through_a_decided_image_link_names_its_side_at_that_level() {
-    let repo = fixture_repo("chart_decided_image", "helm-env-root", None);
+/// `helm-env-root` with a builder whose wildcard two runner names match, and the name `meada decide`
+/// saved: the chart's.
+fn chart_with_a_decided_builder(case: &str) -> std::path::PathBuf {
+    let repo = fixture_repo(case, "helm-env-root", None);
     let edit = |file: &str, old: &str, new: &str| {
         let text = fs::read_to_string(repo.join(file)).unwrap();
         assert!(text.contains(old), "{file}: {old}");
@@ -219,6 +220,12 @@ fn a_chart_environment_through_a_decided_image_link_names_its_side_at_that_level
         c.env("LANG", "en_US.UTF-8");
     });
     assert!(ok && out.contains("wrote 1 decision"), "{out}\n{err}");
+    repo
+}
+
+#[test]
+fn a_chart_environment_through_a_decided_image_link_names_its_side_at_that_level() {
+    let repo = chart_with_a_decided_builder("chart_decided_image");
     let text = Engine::open(&repo).unwrap().export().unwrap();
     let e: Value = serde_json::from_str(&text).unwrap();
     let links = e["links"].as_array().unwrap();
@@ -242,5 +249,60 @@ fn a_chart_environment_through_a_decided_image_link_names_its_side_at_that_level
                 && l.get("by").is_none()),
         "{text}"
     );
+    let out = e["excluded_links"].as_array().into_iter().flatten();
+    let out: Vec<_> = out.collect();
+    assert!(
+        !out.is_empty()
+            && out
+                .iter()
+                .all(|l| l["contract"] == "image::ghcr.io/acme/svc-east"
+                    && l["level"] == "ambiguous"
+                    && l["by"] == "human"),
+        "{text}"
+    );
     crate::common::assert_golden("chart-code.decided-image.export.json", &text);
+}
+
+#[test]
+fn a_chart_environment_through_an_image_link_a_model_chose_names_its_side_at_suggested() {
+    let repo = chart_with_a_decided_builder("chart_suggested_image");
+    let file = repo.join("meada.decisions.toml");
+    let saved = fs::read_to_string(&file).unwrap();
+    assert!(saved.contains(r#"by = "human""#), "{saved}");
+    let by_model = saved.replace(r#"by = "human""#, "by = \"openrouter/jev\"\np = 0.62");
+    fs::write(&file, by_model).unwrap();
+    let text = Engine::open(&repo).unwrap().export().unwrap();
+    let e: Value = serde_json::from_str(&text).unwrap();
+    let rows = |key: &str| e[key].as_array().cloned().unwrap_or_default();
+    let links = rows("links");
+    assert!(
+        links
+            .iter()
+            .any(|l| l["contract"] == "image::ghcr.io/acme/svc-west"
+                && l["level"] == "suggested"
+                && l["by"] == "openrouter/jev"),
+        "{text}"
+    );
+    let in_consumer = |site: &Value| site.as_str().unwrap().contains("::svc/consumer.go::");
+    assert!(
+        rows("consumers").iter().any(|c| in_consumer(&c["site"])
+            && (c["marks"].as_array().unwrap().iter())
+                .any(|m| m["origin"] == "workload-env" && m["variant"] == "suggested-image")),
+        "{text}"
+    );
+    assert!(
+        links
+            .iter()
+            .any(|l| l["contract"] == "channel::kafka::orders.created"
+                && in_consumer(&l["consumer"])
+                && l["level"] == "suggested"
+                && l.get("by").is_none()),
+        "{text}"
+    );
+    assert!(
+        (rows("open_items").iter())
+            .any(|i| i["call"].as_str().unwrap().starts_with("image-builder::")),
+        "{text}"
+    );
+    crate::common::assert_golden("chart-code.suggested-image.export.json", &text);
 }
