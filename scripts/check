@@ -26,6 +26,8 @@ PROVE_CI_INPUTS = {
     f"{PROVE_SKILL}/scripts/a7-a8-audit.py", f"{PROVE_SKILL}/scripts/a7-a8-mutations.json",
     f"{PROVE_SKILL}/scripts/a7-tf-set/terraform-names.tsv",
 }
+# `scripts/ruler` loads the two proof scripts by path, and its self-check calls them.
+RULER_INPUTS = {"scripts/ruler", f"{PROVE_SKILL}/scripts/prove.py", f"{PROVE_SKILL}/scripts/release-diff.py"}
 ALWAYS_SCOPED = ("stored_format", "docs::")
 LOCK, HELD = "MEADA_CHECK_LOCK", "MEADA_CHECK_LOCK_HELD"
 DEPLOY_WORKFLOWS = {f".github/workflows/{name}.yml" for name in ("compose", "helm", "container", "release")}
@@ -356,7 +358,8 @@ def static(args, paths, tree):
         bounded(sys.executable, "scripts/check", "--selftest")
     if PROVE_CI_INPUTS.intersection(paths) and Path("scripts/prove-ci").exists():
         bounded(sys.executable, "scripts/prove-ci", "--selftest")
-    if any(p == "scripts/ruler" or p.startswith("tests/ruler/") for p in paths) and Path("scripts/ruler").exists():
+    ruled = RULER_INPUTS.intersection(paths) or any(p.startswith("tests/ruler/") for p in paths)
+    if ruled and Path("scripts/ruler").exists():
         run(sys.executable, "scripts/ruler", "--selftest")
     print(f"Static checks passed for {len(paths)} changed paths.", flush=True)
 
@@ -526,7 +529,8 @@ def selftest():
                 Path("ran").unlink()
             Path("scripts/prove-ci").unlink()
             write("scripts/ruler", 'from pathlib import Path\nPath("ran").touch()\n')
-            for changed in ("scripts/ruler", "tests/ruler/p1/a/case.toml"):
+            for changed in ("scripts/ruler", "tests/ruler/p1/a/case.toml",
+                            f"{PROVE_SKILL}/scripts/prove.py", f"{PROVE_SKILL}/scripts/release-diff.py"):
                 static([], [changed], None)
                 assert Path("ran").is_file(), changed
                 Path("ran").unlink()
