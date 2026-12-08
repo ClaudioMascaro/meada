@@ -64,8 +64,8 @@ test('shape drift retains missing paths with their levels and unchecked paths wi
 test('decisions retain the decider and probability, and stale decisions retain their cause', () => {
   const graph = graphModel(golden('chain-web.decided'));
   expect(graph.decisions).toHaveLength(2);
-  expect(graph.decisions).toContainEqual(expect.objectContaining({ by: 'human' }));
-  expect(graph.decisions).toContainEqual(expect.objectContaining({ by: 'openrouter/jev', p: 0.62 }));
+  expect(graph.decisions).toContainEqual(expect.objectContaining({ by: 'human', level: 'decided' }));
+  expect(graph.decisions).toContainEqual(expect.objectContaining({ by: 'openrouter/jev', p: 0.62, level: 'suggested' }));
   const stale = graphModel(golden('chain-web.stale-call-gone')).stale;
   expect(stale).toContainEqual({
     call: 'example.com/chain/web::src/status.ts::health::fetch#0',

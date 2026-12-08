@@ -78,7 +78,7 @@ export function graphModel(text: string) {
       consumer: link.consumer, provider: link.provider, contract: link.contract,
       missing: link.drift?.missing ?? {}, unchecked: link.drift?.unchecked ?? {},
     })),
-    decisions: data.links.filter(link => link.level === 'decided'),
+    decisions: data.links.filter(link => link.by),
     stale: data.stale_decisions ?? [],
   };
 }

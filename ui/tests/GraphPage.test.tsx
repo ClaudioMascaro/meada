@@ -20,7 +20,7 @@ test.each(['en', 'pt-BR'] as const)('all five named keyboard-accessible tables d
   const t = graphCopy[locale];
   const data = JSON.parse(readFileSync('../tests/golden/chain-web.decided.export.json', 'utf8'));
   const operation = 'example.com/chain/catalog::openapi.yaml::GET /api/health';
-  const decided = data.links.find((link: {level: string}) => link.level === 'decided');
+  const decided = data.links.find((link: {by?: string}) => link.by === 'human');
   decided.provider = decided.document = operation;
   const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(data)));
   vi.stubGlobal('fetch', fetch);
