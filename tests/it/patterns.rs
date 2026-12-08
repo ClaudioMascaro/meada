@@ -121,6 +121,20 @@ fn a_models_choice_of_a_provisioner_reads_suggested_and_drops_nothing() {
     );
     let open = data["open_items"].as_array().expect("the item stays open");
     assert!(open.iter().any(|i| i["call"] == item.id.as_str()), "{text}");
+    let (queue, err, ok) = crate::common::meada(
+        &infra,
+        &["decide", "--decider", "--show-request"],
+        "",
+        |c| {
+            c.env("LANG", "en_US.UTF-8")
+                .env("MEADA_DECIDER_PROTOCOL", "chat")
+                .env("MEADA_DECIDER_URL", "http://127.0.0.1:9/v1")
+                .env("MEADA_DECIDER_KEY", "unused")
+                .env("MEADA_DECIDER_MODEL", "local/test-model");
+        },
+    );
+    assert!(ok, "{err}");
+    assert_eq!(queue, "no open items\n");
     let context = engine
         .context("aws_s3_bucket.several", Some(12000))
         .unwrap();

@@ -305,4 +305,14 @@ fn a_chart_environment_through_an_image_link_a_model_chose_names_its_side_at_sug
         "{text}"
     );
     crate::common::assert_golden("chart-code.suggested-image.export.json", &text);
+    let (queue, err, ok) =
+        crate::common::meada(&repo, &["decide", "--decider", "--show-request"], "", |c| {
+            c.env("LANG", "en_US.UTF-8")
+                .env("MEADA_DECIDER_PROTOCOL", "chat")
+                .env("MEADA_DECIDER_URL", "http://127.0.0.1:9/v1")
+                .env("MEADA_DECIDER_KEY", "unused")
+                .env("MEADA_DECIDER_MODEL", "local/test-model");
+        });
+    assert!(ok, "{err}");
+    assert_eq!(queue, "no open items\n");
 }

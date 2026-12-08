@@ -529,6 +529,50 @@ fn chat_answers_are_written_with_the_response_model_and_p_and_replayed_as_decide
     );
 }
 
+#[test]
+fn a_models_saved_answer_stays_open_for_a_person_and_leaves_the_deciders_queue() {
+    let (web, _, _) = chain("decider_queue");
+    let first = Stub::start(vec![
+        Reply::chat("local/test-model", answer("2", 0.9)),
+        Reply::chat("local/test-model", answer("1", 0.9)),
+    ]);
+    let decider = |stub: &Stub| meada(&web, &["decide", "--decider"], &chat(stub), "", Some(stub));
+    let (out, err, ok) = decider(&first);
+    assert!(ok, "{out}\n{err}");
+
+    let second = Stub::start(vec![]);
+    let (out, err, ok) = decider(&second);
+    assert!(second.requests().is_empty(), "{out}\n{err}");
+    assert!(ok && out == "no open items\n", "{out}\n{err}");
+
+    let (list, err, ok) = meada(&web, &["decide", "--list"], &[], "", None);
+    assert!(
+        ok && list.contains(HEALTH) && list.contains(TRACK),
+        "{list}\n{err}"
+    );
+    let open = || {
+        let text = Engine::open(&web).unwrap().export().unwrap();
+        let export: serde_json::Value = serde_json::from_str(&text).unwrap();
+        let calls: Vec<String> = (export["open_items"].as_array().into_iter().flatten())
+            .map(|i| i["call"].as_str().unwrap().to_owned())
+            .collect();
+        (calls, export)
+    };
+    assert_eq!(open().0, [HEALTH, TRACK]);
+
+    let (out, err, ok) = meada(&web, &["decide"], &[], "2\n", None);
+    assert!(ok, "{out}\n{err}");
+    let (calls, export) = open();
+    assert_eq!(calls, [TRACK]);
+    let links = export["links"].as_array().unwrap();
+    let health: Vec<_> = links.iter().filter(|l| l["consumer"] == HEALTH).collect();
+    assert!(
+        matches!(health.as_slice(), [l] if l["by"] == "human"
+            && ["exact", "declared", "decided"].iter().any(|w| l["level"] == *w)),
+        "{health:?}"
+    );
+}
+
 fn raw(content: &str) -> Reply {
     Reply::ok(serde_json::json!({
         "model": "local/test-model",
