@@ -502,9 +502,10 @@ fn the_documented_levels_are_the_code_s_strongest_first() {
     let strength = |level: Level| match level {
         Level::Exact => 0,
         Level::Declared => 1,
-        Level::Inferred => 2,
-        Level::Decided => 3,
-        Level::Ambiguous => 4,
+        Level::Decided => 2,
+        Level::Inferred => 3,
+        Level::Suggested => 4,
+        Level::Ambiguous => 5,
     };
 
     let words = grammar().words("level");
@@ -514,7 +515,7 @@ fn the_documented_levels_are_the_code_s_strongest_first() {
         .collect();
     assert_eq!(
         levels.iter().map(|&l| strength(l)).collect::<Vec<_>>(),
-        [0, 1, 2, 3, 4]
+        [0, 1, 2, 3, 4, 5]
     );
     assert!(
         levels.is_sorted(),

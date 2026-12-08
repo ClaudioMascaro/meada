@@ -1,7 +1,7 @@
 //! The six levels, and what a decision's mark does to the level of a link.
 
-use meada_core::export::{Level, Reading};
-use meada_core::marks::{Ends, Pair, link_level};
+use meada_core::export::{Level, Link, Reading};
+use meada_core::marks::{Chosen, Ends, Pair, link_level};
 
 fn read(pairs: &[Pair]) -> Vec<Reading> {
     pairs.iter().map(|p| p.read("", "")).collect()
@@ -67,4 +67,25 @@ fn a_link_whose_only_mark_is_a_decisions_reads_that_mark() {
 
     assert_eq!(level(&[Pair::DecisionPerson], weak), "decided");
     assert_eq!(level(&[Pair::DecisionModel], weak), "suggested");
+}
+
+#[test]
+fn a_decision_computes_the_level_again_even_on_a_contested_link() {
+    let exact = ends(Level::Exact, Level::Exact);
+    let marks = read(&[Pair::NameEqual]);
+    let mut link = Link::read("c".into(), "p".into(), "k".into(), marks, exact, "r".into());
+    link.contest();
+    assert_eq!(link.chosen(), None);
+
+    link.decide(Pair::DecisionModel.read("a-model", "c"), exact);
+
+    assert_eq!(link.level.name(), "suggested");
+    assert_eq!(link.chosen(), Some(Chosen::Model));
+    assert_eq!(link.marks[0].origin, "decision", "{:?}", link.marks);
+
+    // A person's mark wins over the model's.
+    link.decide(Pair::DecisionPerson.read("human", "c"), exact);
+
+    assert_eq!(link.level.name(), "exact");
+    assert_eq!(link.chosen(), Some(Chosen::Person));
 }

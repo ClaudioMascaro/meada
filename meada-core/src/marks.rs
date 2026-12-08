@@ -113,7 +113,7 @@ pairs! {
     ComposeServiceLiteral = "compose-service" "literal" Target Inferred,
     IngressLiteral = "ingress" "literal" Target Inferred,
     DecisionPerson = "decision" "person" Target Decided,
-    DecisionModel = "decision" "model" Target Decided,
+    DecisionModel = "decision" "model" Target Suggested,
     NameEqual = "name" "equal" Form Exact,
     NameWildcard = "name" "wildcard" Form Inferred,
     NamePattern = "name" "pattern" Form Exact,
@@ -181,14 +181,50 @@ pub struct Ends {
     pub consumer: Option<Level>,
 }
 
+/// Who a saved decision is from.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Chosen {
+    Person,
+    Model,
+}
+
+/// Who chose the item `marks` are of: a person when one mark is a person's decision, else a model
+/// when one is a model's, else nobody.
+pub fn chosen(marks: &[Reading]) -> Option<Chosen> {
+    let has = |pair| pairs(marks).any(|p| p == pair);
+    if has(Pair::DecisionPerson) {
+        return Some(Chosen::Person);
+    }
+    has(Pair::DecisionModel).then_some(Chosen::Model)
+}
+
 /// The level of a link: the weakest of its own marks' level and its two ends', `exact` when none
-/// puts a bound. The count is not here: the linker that counts sets `ambiguous` itself.
+/// puts a bound. A saved decision's mark changes that:
+///
+/// * a model's, with no person's, reads `suggested` whatever else the link carries: the count
+///   found two or more candidates, and a model's choice does not settle it;
+/// * a person's is a floor: the link reads the stronger of `decided` and what its other marks and
+///   its ends give;
+/// * a person's with no other mark reads `decided`: the ends give it no strength, since nothing
+///   but the decision says the call reaches that provider.
+///
+/// The count is not here: the linker that counts sets `ambiguous` itself.
 pub fn link_level(own: &[Reading], ends: Ends) -> Level {
-    [level(own), ends.provider, ends.consumer]
+    let others: Vec<Reading> = (own.iter())
+        .filter(|m| chosen(std::slice::from_ref(*m)).is_none())
+        .cloned()
+        .collect();
+    let given = [level(&others), ends.provider, ends.consumer]
         .into_iter()
         .flatten()
         .max()
-        .unwrap_or(Level::Exact)
+        .unwrap_or(Level::Exact);
+    match chosen(own) {
+        None => given,
+        Some(Chosen::Model) => Level::Suggested,
+        Some(Chosen::Person) if others.is_empty() => Level::Decided,
+        Some(Chosen::Person) => given.min(Level::Decided),
+    }
 }
 
 /// The pairs of `marks` this list knows, in their order.
@@ -235,11 +271,17 @@ mod tests {
             level(&[route.clone(), unknown("structure")]),
             Some(Level::Inferred)
         );
-        // Nor does it lift a weaker known mark of another fact.
+        // `decided` is stronger than the unknown's `inferred`, which bounds it.
         let decided = Pair::WorkloadEnvDecidedImage.read("", "");
         assert_eq!(
             level(&[decided, unknown("structure")]),
-            Some(Level::Decided)
+            Some(Level::Inferred)
+        );
+        // Nor does it lift a weaker known mark of another fact.
+        let model = Pair::DecisionModel.read("", "");
+        assert_eq!(
+            level(&[model, unknown("structure")]),
+            Some(Level::Suggested)
         );
         // Two unknown origins are two facts; two marks of one unknown origin are one.
         assert_eq!(

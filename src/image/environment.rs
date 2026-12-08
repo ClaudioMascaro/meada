@@ -518,7 +518,9 @@ fn environment_marks(
         _ if resource => Some(Pair::WorkloadEnvValue),
         Some(Level::Exact | Level::Declared) => Some(Pair::WorkloadEnvAgreed),
         Some(Level::Decided) => Some(Pair::WorkloadEnvDecidedImage),
-        Some(Level::Inferred | Level::Ambiguous) => Some(Pair::WorkloadEnvValue),
+        // ponytail: a value through a model's choice (`suggested`) reads `workload-env`/`value`,
+        // stronger than its link, until it has a pair of its own that a golden reaches.
+        Some(Level::Inferred | Level::Suggested | Level::Ambiguous) => Some(Pair::WorkloadEnvValue),
         None => crate::contract::environment_reason(Some(via)).map(|_| Pair::WorkloadEnvValue),
     };
     let kept = marks.iter().filter(|m| !value(m)).cloned();

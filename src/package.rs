@@ -521,7 +521,9 @@ pub struct Hop {
 fn import_hop(level: Level) -> Option<Pair> {
     match level {
         Level::Exact => Some(Pair::ImportResolved),
-        Level::Declared | Level::Inferred | Level::Decided => Some(Pair::ImportUncertain),
+        Level::Declared | Level::Decided | Level::Inferred | Level::Suggested => {
+            Some(Pair::ImportUncertain)
+        }
         Level::Ambiguous => None,
     }
 }
