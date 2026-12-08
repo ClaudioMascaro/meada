@@ -458,6 +458,42 @@
           "variant": "person",
           "detail": "human",
           "at": "example.com/chain/web::src/status.ts::health::fetch#0"
+        },
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/api/health",
+          "at": "example.com/chain/web::src/status.ts::health::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/health",
+          "at": "example.com/chain/web::src/status.ts::health::fetch#0"
+        }
+      ]
+    }
+  ],
+  "excluded_links": [
+    {
+      "consumer": "example.com/chain/web::src/status.ts::health::fetch#0",
+      "provider": "example.com/chain/catalog::app/api/health/route.ts::GET",
+      "contract": "http::GET::/api/health",
+      "level": "ambiguous",
+      "reason": "2 providers fit; host unresolved; served by example.com/chain/catalog",
+      "by": "human",
+      "marks": [
+        {
+          "origin": "match",
+          "variant": "path-only",
+          "detail": "/api/health",
+          "at": "example.com/chain/web::src/status.ts::health::fetch#0"
+        },
+        {
+          "origin": "name",
+          "variant": "equal",
+          "detail": "http::GET::/api/health",
+          "at": "example.com/chain/web::src/status.ts::health::fetch#0"
         }
       ]
     }
