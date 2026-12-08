@@ -2459,6 +2459,24 @@ def report_runs_a_case():
         assert again["listed"]["no longer reported"] == []
 
 
+@selftest("the report exits 1 when a stored export takes out a route its key serves")
+def report_fails_on_taken_out():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        root, out = case_root(tmp), tmp / "out"
+        key = p1_key(case_hash(root / "p1/orders/repos"))
+        key["services"].append(service("api", "api", ("GET", "/health"), source="probe"))
+        put(root, "p1/orders/key.json", key)
+        repository = "github.com/zz-prove/orders-api"
+        taken = side("http::GET::/health", f"{repository}::__tests__/server.js::health",
+                     contradiction="test-file-name", pattern="__tests__/")
+        export = exported(repository, excluded=[taken])
+        words = ["report", "--bin", str(stand_in(tmp, export=export)), "--out", str(out)]
+        code, text = quietly(main, [*words, "--only", "p1"], root)
+        assert code == 1 and written(out)["refused"] == [], (code, text)
+        assert "taken out and served p1 orders: http::GET::/health" in text, text
+
+
 @selftest("a piece that cannot be fetched is not run and does not fail")
 def piece_not_fetched():
     asked = []
