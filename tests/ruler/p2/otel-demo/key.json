@@ -1,12 +1,830 @@
 {
-  "calls": [],
+  "calls": [
+    {
+      "from": "ad",
+      "method": "ResolveBoolean",
+      "protocol": "grpc",
+      "rpc_service": "flagd.evaluation.v2.Service",
+      "seen": 3,
+      "to": "flagd"
+    },
+    {
+      "from": "cart",
+      "method": "ResolveBoolean",
+      "protocol": "grpc",
+      "rpc_service": "flagd.evaluation.v2.Service",
+      "seen": 11,
+      "to": "flagd"
+    },
+    {
+      "from": "cart",
+      "method": "ResolveFloat",
+      "protocol": "grpc",
+      "rpc_service": "flagd.evaluation.v2.Service",
+      "seen": 15,
+      "to": "flagd"
+    },
+    {
+      "from": "checkout",
+      "method": "Charge",
+      "protocol": "grpc",
+      "rpc_service": "oteldemo.PaymentService",
+      "seen": 16,
+      "to": "payment"
+    },
+    {
+      "from": "checkout",
+      "method": "Convert",
+      "protocol": "grpc",
+      "rpc_service": "oteldemo.CurrencyService",
+      "seen": 33,
+      "to": "currency"
+    },
+    {
+      "from": "checkout",
+      "method": "EmptyCart",
+      "protocol": "grpc",
+      "rpc_service": "oteldemo.CartService",
+      "seen": 16,
+      "to": "cart"
+    },
+    {
+      "from": "checkout",
+      "method": "GetCart",
+      "protocol": "grpc",
+      "rpc_service": "oteldemo.CartService",
+      "seen": 16,
+      "to": "cart"
+    },
+    {
+      "from": "checkout",
+      "method": "GetProduct",
+      "protocol": "grpc",
+      "rpc_service": "oteldemo.ProductCatalogService",
+      "seen": 21,
+      "to": "product-catalog"
+    },
+    {
+      "from": "checkout",
+      "method": "POST",
+      "path": "/get-quote",
+      "protocol": "http",
+      "seen": 15,
+      "to": "shipping"
+    },
+    {
+      "from": "checkout",
+      "method": "POST",
+      "path": "/send_order_confirmation",
+      "protocol": "http",
+      "seen": 16,
+      "to": "email"
+    },
+    {
+      "from": "checkout",
+      "method": "POST",
+      "path": "/ship-order",
+      "protocol": "http",
+      "seen": 15,
+      "to": "shipping"
+    },
+    {
+      "from": "fraud-detection",
+      "method": "ResolveInt",
+      "protocol": "grpc",
+      "rpc_service": "flagd.evaluation.v2.Service",
+      "seen": 1,
+      "to": "flagd"
+    },
+    {
+      "from": "frontend",
+      "method": "AddItem",
+      "protocol": "grpc",
+      "rpc_service": "oteldemo.CartService",
+      "seen": 80,
+      "to": "cart"
+    },
+    {
+      "from": "frontend",
+      "method": "Convert",
+      "protocol": "grpc",
+      "rpc_service": "oteldemo.CurrencyService",
+      "seen": 211,
+      "to": "currency"
+    },
+    {
+      "from": "frontend",
+      "method": "GetAds",
+      "protocol": "grpc",
+      "rpc_service": "oteldemo.AdService",
+      "seen": 95,
+      "to": "ad"
+    },
+    {
+      "from": "frontend",
+      "method": "GetCart",
+      "protocol": "grpc",
+      "rpc_service": "oteldemo.CartService",
+      "seen": 348,
+      "to": "cart"
+    },
+    {
+      "from": "frontend",
+      "method": "GetProduct",
+      "protocol": "grpc",
+      "rpc_service": "oteldemo.ProductCatalogService",
+      "seen": 1254,
+      "to": "product-catalog"
+    },
+    {
+      "from": "frontend",
+      "method": "GetSupportedCurrencies",
+      "protocol": "grpc",
+      "rpc_service": "oteldemo.CurrencyService",
+      "seen": 82,
+      "to": "currency"
+    },
+    {
+      "from": "frontend",
+      "method": "ListProducts",
+      "protocol": "grpc",
+      "rpc_service": "oteldemo.ProductCatalogService",
+      "seen": 78,
+      "to": "product-catalog"
+    },
+    {
+      "from": "frontend",
+      "method": "ListRecommendations",
+      "protocol": "grpc",
+      "rpc_service": "oteldemo.RecommendationService",
+      "seen": 261,
+      "to": "recommendation"
+    },
+    {
+      "from": "frontend",
+      "method": "POST",
+      "path": "/get-quote",
+      "protocol": "http",
+      "seen": 39,
+      "to": "shipping"
+    },
+    {
+      "from": "frontend",
+      "method": "PlaceOrder",
+      "protocol": "grpc",
+      "rpc_service": "oteldemo.CheckoutService",
+      "seen": 16,
+      "to": "checkout"
+    },
+    {
+      "from": "frontend-proxy",
+      "method": "EventStream",
+      "protocol": "grpc",
+      "rpc_service": "flagd.evaluation.v1.Service",
+      "seen": 81,
+      "to": "flagd"
+    },
+    {
+      "from": "frontend-proxy",
+      "method": "GET",
+      "path": "/",
+      "protocol": "http",
+      "seen": 55,
+      "to": "frontend"
+    },
+    {
+      "from": "frontend-proxy",
+      "method": "GET",
+      "path": "/api/cart",
+      "protocol": "http",
+      "seen": 268,
+      "to": "frontend"
+    },
+    {
+      "from": "frontend-proxy",
+      "method": "GET",
+      "path": "/api/currency",
+      "protocol": "http",
+      "seen": 82,
+      "to": "frontend"
+    },
+    {
+      "from": "frontend-proxy",
+      "method": "GET",
+      "path": "/api/data",
+      "protocol": "http",
+      "seen": 95,
+      "to": "frontend"
+    },
+    {
+      "from": "frontend-proxy",
+      "method": "GET",
+      "path": "/api/products",
+      "protocol": "http",
+      "seen": 78,
+      "to": "frontend"
+    },
+    {
+      "from": "frontend-proxy",
+      "method": "GET",
+      "path": "/api/products/{}",
+      "protocol": "http",
+      "seen": 143,
+      "to": "frontend"
+    },
+    {
+      "from": "frontend-proxy",
+      "method": "GET",
+      "path": "/api/recommendations",
+      "protocol": "http",
+      "seen": 264,
+      "to": "frontend"
+    },
+    {
+      "from": "frontend-proxy",
+      "method": "GET",
+      "path": "/api/shipping",
+      "protocol": "http",
+      "seen": 39,
+      "to": "frontend"
+    },
+    {
+      "from": "frontend-proxy",
+      "method": "GET",
+      "path": "/cart",
+      "protocol": "http",
+      "seen": 43,
+      "to": "frontend"
+    },
+    {
+      "from": "frontend-proxy",
+      "method": "GET",
+      "path": null,
+      "protocol": "http",
+      "seen": 2483,
+      "to": "frontend"
+    },
+    {
+      "from": "frontend-proxy",
+      "method": "GET",
+      "path": null,
+      "protocol": "http",
+      "seen": 1274,
+      "to": "image-provider"
+    },
+    {
+      "from": "frontend-proxy",
+      "method": "POST",
+      "path": "/api/cart",
+      "protocol": "http",
+      "seen": 80,
+      "to": "frontend"
+    },
+    {
+      "from": "frontend-proxy",
+      "method": "POST",
+      "path": "/api/checkout",
+      "protocol": "http",
+      "seen": 17,
+      "to": "frontend"
+    },
+    {
+      "from": "frontend-proxy",
+      "method": "ResolveAll",
+      "protocol": "grpc",
+      "rpc_service": "flagd.evaluation.v1.Service",
+      "seen": 82,
+      "to": "flagd"
+    },
+    {
+      "from": "load-generator",
+      "method": "GET",
+      "path": null,
+      "protocol": "http",
+      "seen": 179,
+      "to": "frontend-proxy"
+    },
+    {
+      "from": "load-generator",
+      "method": "POST",
+      "path": null,
+      "protocol": "http",
+      "seen": 37,
+      "to": "flagd"
+    },
+    {
+      "from": "load-generator",
+      "method": "POST",
+      "path": null,
+      "protocol": "http",
+      "seen": 49,
+      "to": "frontend-proxy"
+    },
+    {
+      "from": "payment",
+      "method": "ResolveBoolean",
+      "protocol": "grpc",
+      "rpc_service": "flagd.evaluation.v2.Service",
+      "seen": 1,
+      "to": "flagd"
+    },
+    {
+      "from": "payment",
+      "method": "ResolveFloat",
+      "protocol": "grpc",
+      "rpc_service": "flagd.evaluation.v2.Service",
+      "seen": 1,
+      "to": "flagd"
+    },
+    {
+      "from": "recommendation",
+      "method": "ListProducts",
+      "protocol": "grpc",
+      "rpc_service": "oteldemo.ProductCatalogService",
+      "seen": 261,
+      "to": "product-catalog"
+    },
+    {
+      "from": "recommendation",
+      "method": "ResolveBoolean",
+      "protocol": "grpc",
+      "rpc_service": "flagd.evaluation.v2.Service",
+      "seen": 1,
+      "to": "flagd"
+    },
+    {
+      "from": "shipping",
+      "method": "POST",
+      "path": "/getquote",
+      "protocol": "http",
+      "seen": 54,
+      "to": "quote"
+    }
+  ],
   "commit": "dedc0178918e260823323b8d95005a8cb924b007",
-  "entry": null,
-  "recorded": null,
-  "run": null,
-  "served_with_no_caller": [],
-  "services": [],
+  "entry": "frontend-proxy",
+  "recorded": "dedc0178918e260823323b8d95005a8cb924b007",
+  "run": "https://github.com/ClaudioMascaro/meada/actions/runs/47973676577",
+  "served_with_no_caller": [
+    {
+      "method": "GET",
+      "path": "/status",
+      "protocol": "http",
+      "seen": 98,
+      "service": "image-provider"
+    },
+    {
+      "method": "ResolveBoolean",
+      "protocol": "grpc",
+      "rpc_service": "flagd.evaluation.v2.Service",
+      "seen": 1269,
+      "service": "flagd"
+    },
+    {
+      "method": "ResolveInt",
+      "protocol": "grpc",
+      "rpc_service": "flagd.evaluation.v1.Service",
+      "seen": 16,
+      "service": "flagd"
+    },
+    {
+      "method": "ResolveInt",
+      "protocol": "grpc",
+      "rpc_service": "flagd.evaluation.v2.Service",
+      "seen": 1,
+      "service": "flagd"
+    }
+  ],
+  "services": [
+    {
+      "directory": "src/accounting",
+      "name": "accounting",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": []
+      }
+    },
+    {
+      "directory": "src/ad",
+      "name": "ad",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": [
+          {
+            "method": "GetAds",
+            "protocol": "grpc",
+            "rpc_service": "oteldemo.AdService"
+          }
+        ]
+      }
+    },
+    {
+      "directory": null,
+      "name": "astronomy-db",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": []
+      }
+    },
+    {
+      "directory": "src/cart/src",
+      "name": "cart",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": [
+          {
+            "method": "AddItem",
+            "protocol": "grpc",
+            "rpc_service": "oteldemo.CartService"
+          },
+          {
+            "method": "EmptyCart",
+            "protocol": "grpc",
+            "rpc_service": "oteldemo.CartService"
+          },
+          {
+            "method": "GetCart",
+            "protocol": "grpc",
+            "rpc_service": "oteldemo.CartService"
+          }
+        ]
+      }
+    },
+    {
+      "directory": "src/checkout",
+      "name": "checkout",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": [
+          {
+            "method": "PlaceOrder",
+            "protocol": "grpc",
+            "rpc_service": "oteldemo.CheckoutService"
+          }
+        ]
+      }
+    },
+    {
+      "directory": "src/currency",
+      "name": "currency",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": [
+          {
+            "method": "Convert",
+            "protocol": "grpc",
+            "rpc_service": "oteldemo.CurrencyService"
+          },
+          {
+            "method": "GetSupportedCurrencies",
+            "protocol": "grpc",
+            "rpc_service": "oteldemo.CurrencyService"
+          }
+        ]
+      }
+    },
+    {
+      "directory": "src/email",
+      "name": "email",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": [
+          {
+            "method": "POST",
+            "path": "/send_order_confirmation",
+            "protocol": "http"
+          }
+        ]
+      }
+    },
+    {
+      "directory": null,
+      "name": "flagd",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": [
+          {
+            "method": "EventStream",
+            "protocol": "grpc",
+            "rpc_service": "flagd.evaluation.v1.Service"
+          },
+          {
+            "method": "ResolveAll",
+            "protocol": "grpc",
+            "rpc_service": "flagd.evaluation.v1.Service"
+          },
+          {
+            "method": "ResolveBoolean",
+            "protocol": "grpc",
+            "rpc_service": "flagd.evaluation.v2.Service"
+          },
+          {
+            "method": "ResolveFloat",
+            "protocol": "grpc",
+            "rpc_service": "flagd.evaluation.v2.Service"
+          },
+          {
+            "method": "ResolveInt",
+            "protocol": "grpc",
+            "rpc_service": "flagd.evaluation.v1.Service"
+          },
+          {
+            "method": "ResolveInt",
+            "protocol": "grpc",
+            "rpc_service": "flagd.evaluation.v2.Service"
+          }
+        ]
+      }
+    },
+    {
+      "directory": "src/flagd-ui",
+      "name": "flagd-ui",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": []
+      }
+    },
+    {
+      "directory": "src/fraud-detection",
+      "name": "fraud-detection",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": []
+      }
+    },
+    {
+      "directory": "src/frontend",
+      "name": "frontend",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": [
+          {
+            "method": "GET",
+            "path": "/",
+            "protocol": "http"
+          },
+          {
+            "method": "GET",
+            "path": "/api/cart",
+            "protocol": "http"
+          },
+          {
+            "method": "GET",
+            "path": "/api/currency",
+            "protocol": "http"
+          },
+          {
+            "method": "GET",
+            "path": "/api/data",
+            "protocol": "http"
+          },
+          {
+            "method": "GET",
+            "path": "/api/products",
+            "protocol": "http"
+          },
+          {
+            "method": "GET",
+            "path": "/api/products/{}",
+            "protocol": "http"
+          },
+          {
+            "method": "GET",
+            "path": "/api/recommendations",
+            "protocol": "http"
+          },
+          {
+            "method": "GET",
+            "path": "/api/shipping",
+            "protocol": "http"
+          },
+          {
+            "method": "GET",
+            "path": "/cart",
+            "protocol": "http"
+          },
+          {
+            "method": "POST",
+            "path": "/api/cart",
+            "protocol": "http"
+          },
+          {
+            "method": "POST",
+            "path": "/api/checkout",
+            "protocol": "http"
+          }
+        ]
+      }
+    },
+    {
+      "directory": "src/frontend-proxy",
+      "name": "frontend-proxy",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": []
+      }
+    },
+    {
+      "directory": "src/image-provider",
+      "name": "image-provider",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "protocol": "http"
+          }
+        ]
+      }
+    },
+    {
+      "directory": "src/kafka",
+      "name": "kafka",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": []
+      }
+    },
+    {
+      "directory": "src/load-generator",
+      "name": "load-generator",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": []
+      }
+    },
+    {
+      "directory": null,
+      "name": "otel-collector",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": []
+      }
+    },
+    {
+      "directory": "src/payment",
+      "name": "payment",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": [
+          {
+            "method": "Charge",
+            "protocol": "grpc",
+            "rpc_service": "oteldemo.PaymentService"
+          }
+        ]
+      }
+    },
+    {
+      "directory": "src/product-catalog",
+      "name": "product-catalog",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "list",
+        "items": [
+          {
+            "method": "Check",
+            "protocol": "grpc",
+            "rpc_service": "grpc.health.v1.Health"
+          },
+          {
+            "method": "List",
+            "protocol": "grpc",
+            "rpc_service": "grpc.health.v1.Health"
+          },
+          {
+            "method": "Watch",
+            "protocol": "grpc",
+            "rpc_service": "grpc.health.v1.Health"
+          },
+          {
+            "method": "ServerReflectionInfo",
+            "protocol": "grpc",
+            "rpc_service": "grpc.reflection.v1.ServerReflection"
+          },
+          {
+            "method": "ServerReflectionInfo",
+            "protocol": "grpc",
+            "rpc_service": "grpc.reflection.v1alpha.ServerReflection"
+          },
+          {
+            "method": "GetProduct",
+            "protocol": "grpc",
+            "rpc_service": "oteldemo.ProductCatalogService"
+          },
+          {
+            "method": "ListProducts",
+            "protocol": "grpc",
+            "rpc_service": "oteldemo.ProductCatalogService"
+          },
+          {
+            "method": "SearchProducts",
+            "protocol": "grpc",
+            "rpc_service": "oteldemo.ProductCatalogService"
+          }
+        ]
+      }
+    },
+    {
+      "directory": "src/quote",
+      "name": "quote",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": [
+          {
+            "method": "POST",
+            "path": "/getquote",
+            "protocol": "http"
+          }
+        ]
+      }
+    },
+    {
+      "directory": "src/recommendation",
+      "name": "recommendation",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": [
+          {
+            "method": "ListRecommendations",
+            "protocol": "grpc",
+            "rpc_service": "oteldemo.RecommendationService"
+          }
+        ]
+      }
+    },
+    {
+      "directory": "src/shipping",
+      "name": "shipping",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": [
+          {
+            "method": "POST",
+            "path": "/get-quote",
+            "protocol": "http"
+          },
+          {
+            "method": "POST",
+            "path": "/ship-order",
+            "protocol": "http"
+          }
+        ]
+      }
+    },
+    {
+      "directory": "src/telemetry-docs",
+      "name": "telemetry-docs",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": []
+      }
+    },
+    {
+      "directory": null,
+      "name": "valkey-cart",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": []
+      }
+    }
+  ],
   "system": "otel-demo",
-  "topics": [],
+  "topics": [
+    {
+      "consumers": [
+        "accounting",
+        "fraud-detection"
+      ],
+      "producers": [
+        "checkout"
+      ],
+      "seen": 67,
+      "topic": "orders"
+    }
+  ],
   "url": "https://github.com/open-telemetry/opentelemetry-demo"
 }

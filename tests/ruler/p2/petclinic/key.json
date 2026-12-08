@@ -1,11 +1,850 @@
 {
-  "calls": [],
+  "calls": [
+    {
+      "from": "api-gateway",
+      "method": "GET",
+      "path": "/owners",
+      "protocol": "http",
+      "seen": 11,
+      "to": "customers-service"
+    },
+    {
+      "from": "api-gateway",
+      "method": "GET",
+      "path": "/owners/{}",
+      "protocol": "http",
+      "seen": 10,
+      "to": "customers-service"
+    },
+    {
+      "from": "api-gateway",
+      "method": "GET",
+      "path": "/owners/{}/pets/{}/visits",
+      "protocol": "http",
+      "seen": 11,
+      "to": "visits-service"
+    },
+    {
+      "from": "api-gateway",
+      "method": "GET",
+      "path": "/petTypes",
+      "protocol": "http",
+      "seen": 10,
+      "to": "customers-service"
+    },
+    {
+      "from": "api-gateway",
+      "method": "GET",
+      "path": "/vets",
+      "protocol": "http",
+      "seen": 11,
+      "to": "vets-service"
+    }
+  ],
   "commit": "d04f86b37aa6b5bb1dc293aabb470650fe5cbf42",
-  "entry": null,
-  "recorded": null,
-  "run": null,
-  "served_with_no_caller": [],
-  "services": [],
+  "entry": "api-gateway",
+  "recorded": "d04f86b37aa6b5bb1dc293aabb470650fe5cbf42",
+  "run": "https://github.com/ClaudioMascaro/meada/actions/runs/47973676577",
+  "served_with_no_caller": [
+    {
+      "method": "GET",
+      "path": "/owners/{}",
+      "protocol": "http",
+      "seen": 10,
+      "service": "customers-service"
+    },
+    {
+      "method": "GET",
+      "path": "/pets/visits",
+      "protocol": "http",
+      "seen": 10,
+      "service": "visits-service"
+    }
+  ],
+  "services": [
+    {
+      "directory": "spring-petclinic-admin-server",
+      "name": "admin-server",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": []
+      }
+    },
+    {
+      "directory": "spring-petclinic-api-gateway",
+      "name": "api-gateway",
+      "not_of_the_system": [
+        {
+          "method": "DELETE",
+          "path": "/actuator/caches"
+        },
+        {
+          "method": "DELETE",
+          "path": "/actuator/caches/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/beans"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/bulkheadevents"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/bulkheadevents/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/bulkheadevents/{}/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/bulkheads"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/caches"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/caches/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/circuitbreakerevents"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/circuitbreakerevents/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/circuitbreakerevents/{}/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/circuitbreakers"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/conditions"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/configprops"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/configprops/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/env"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/env/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/features"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/health"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/health/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/hystrixstreamcircuitbreakerevents"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/hystrixstreamcircuitbreakerevents/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/hystrixstreamcircuitbreakerevents/{}/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/info"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/loggers"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/loggers/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/mappings"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/metrics"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/metrics/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/prometheus"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/ratelimiterevents"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/ratelimiterevents/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/ratelimiterevents/{}/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/ratelimiters"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/retries"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/retryevents"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/retryevents/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/retryevents/{}/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/sbom"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/sbom/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/scheduledtasks"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/serviceregistry"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/streamcircuitbreakerevents"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/streamcircuitbreakerevents/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/streamcircuitbreakerevents/{}/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/threaddump"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/timelimiterevents"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/timelimiterevents/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/timelimiterevents/{}/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/timelimiters"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/timerevents"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/timerevents/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/timerevents/{}/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/timers"
+        },
+        {
+          "method": "POST",
+          "path": "/actuator/circuitbreakers/{}"
+        },
+        {
+          "method": "POST",
+          "path": "/actuator/loggers/{}"
+        },
+        {
+          "method": "POST",
+          "path": "/actuator/refresh"
+        },
+        {
+          "method": "POST",
+          "path": "/actuator/serviceregistry"
+        }
+      ],
+      "routes": {
+        "from": "list",
+        "items": [
+          {
+            "method": "GET",
+            "path": "/api/gateway/owners/{}",
+            "protocol": "http"
+          },
+          {
+            "method": "GET",
+            "path": "/fallback",
+            "protocol": "http"
+          },
+          {
+            "method": "POST",
+            "path": "/fallback",
+            "protocol": "http"
+          }
+        ]
+      }
+    },
+    {
+      "directory": "spring-petclinic-config-server",
+      "name": "config-server",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": []
+      }
+    },
+    {
+      "directory": "spring-petclinic-customers-service",
+      "name": "customers-service",
+      "not_of_the_system": [
+        {
+          "method": "ANY",
+          "path": "/error"
+        },
+        {
+          "method": "DELETE",
+          "path": "/actuator/caches"
+        },
+        {
+          "method": "DELETE",
+          "path": "/actuator/caches/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/beans"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/caches"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/caches/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/conditions"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/configprops"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/configprops/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/env"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/env/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/features"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/health"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/health/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/info"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/loggers"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/loggers/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/mappings"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/metrics"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/metrics/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/prometheus"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/sbom"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/sbom/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/scheduledtasks"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/serviceregistry"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/threaddump"
+        },
+        {
+          "method": "POST",
+          "path": "/actuator/loggers/{}"
+        },
+        {
+          "method": "POST",
+          "path": "/actuator/refresh"
+        },
+        {
+          "method": "POST",
+          "path": "/actuator/serviceregistry"
+        }
+      ],
+      "routes": {
+        "from": "list",
+        "items": [
+          {
+            "method": "GET",
+            "path": "/owners",
+            "protocol": "http"
+          },
+          {
+            "method": "GET",
+            "path": "/owners/{}",
+            "protocol": "http"
+          },
+          {
+            "method": "GET",
+            "path": "/owners/{}/pets/{}",
+            "protocol": "http"
+          },
+          {
+            "method": "GET",
+            "path": "/petTypes",
+            "protocol": "http"
+          },
+          {
+            "method": "POST",
+            "path": "/owners",
+            "protocol": "http"
+          },
+          {
+            "method": "POST",
+            "path": "/owners/{}/pets",
+            "protocol": "http"
+          },
+          {
+            "method": "PUT",
+            "path": "/owners/{}",
+            "protocol": "http"
+          },
+          {
+            "method": "PUT",
+            "path": "/owners/{}/pets/{}",
+            "protocol": "http"
+          }
+        ]
+      }
+    },
+    {
+      "directory": "spring-petclinic-discovery-server",
+      "name": "discovery-server",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": []
+      }
+    },
+    {
+      "directory": "spring-petclinic-genai-service",
+      "name": "genai-service",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": []
+      }
+    },
+    {
+      "directory": "docker/grafana",
+      "name": "grafana-server",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": []
+      }
+    },
+    {
+      "directory": "docker/prometheus",
+      "name": "prometheus-server",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": []
+      }
+    },
+    {
+      "directory": null,
+      "name": "tracing-server",
+      "not_of_the_system": [],
+      "routes": {
+        "from": "trace",
+        "items": []
+      }
+    },
+    {
+      "directory": "spring-petclinic-vets-service",
+      "name": "vets-service",
+      "not_of_the_system": [
+        {
+          "method": "ANY",
+          "path": "/error"
+        },
+        {
+          "method": "DELETE",
+          "path": "/actuator/caches"
+        },
+        {
+          "method": "DELETE",
+          "path": "/actuator/caches/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/beans"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/caches"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/caches/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/conditions"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/configprops"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/configprops/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/env"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/env/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/features"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/health"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/health/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/info"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/loggers"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/loggers/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/mappings"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/metrics"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/metrics/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/prometheus"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/sbom"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/sbom/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/scheduledtasks"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/serviceregistry"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/threaddump"
+        },
+        {
+          "method": "POST",
+          "path": "/actuator/loggers/{}"
+        },
+        {
+          "method": "POST",
+          "path": "/actuator/refresh"
+        },
+        {
+          "method": "POST",
+          "path": "/actuator/serviceregistry"
+        }
+      ],
+      "routes": {
+        "from": "list",
+        "items": [
+          {
+            "method": "GET",
+            "path": "/vets",
+            "protocol": "http"
+          }
+        ]
+      }
+    },
+    {
+      "directory": "spring-petclinic-visits-service",
+      "name": "visits-service",
+      "not_of_the_system": [
+        {
+          "method": "ANY",
+          "path": "/error"
+        },
+        {
+          "method": "DELETE",
+          "path": "/actuator/caches"
+        },
+        {
+          "method": "DELETE",
+          "path": "/actuator/caches/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/beans"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/caches"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/caches/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/conditions"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/configprops"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/configprops/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/env"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/env/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/features"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/health"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/health/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/info"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/loggers"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/loggers/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/mappings"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/metrics"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/metrics/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/prometheus"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/sbom"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/sbom/{}"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/scheduledtasks"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/serviceregistry"
+        },
+        {
+          "method": "GET",
+          "path": "/actuator/threaddump"
+        },
+        {
+          "method": "POST",
+          "path": "/actuator/loggers/{}"
+        },
+        {
+          "method": "POST",
+          "path": "/actuator/refresh"
+        },
+        {
+          "method": "POST",
+          "path": "/actuator/serviceregistry"
+        }
+      ],
+      "routes": {
+        "from": "list",
+        "items": [
+          {
+            "method": "GET",
+            "path": "/owners/{}/pets/{}/visits",
+            "protocol": "http"
+          },
+          {
+            "method": "GET",
+            "path": "/pets/visits",
+            "protocol": "http"
+          },
+          {
+            "method": "POST",
+            "path": "/owners/{}/pets/{}/visits",
+            "protocol": "http"
+          }
+        ]
+      }
+    }
+  ],
   "system": "petclinic",
   "topics": [],
   "url": "https://github.com/spring-petclinic/spring-petclinic-microservices"
