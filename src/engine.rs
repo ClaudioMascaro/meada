@@ -241,7 +241,7 @@ impl Engine {
             .collect();
         if cfg!(debug_assertions) {
             for link in all.iter().filter(|l| l.level != Level::Ambiguous) {
-                let Some(ends) = ends(link, &exports) else {
+                let Some(ends) = contract::ends(link, &exports) else {
                     continue;
                 };
                 assert_eq!(
@@ -1692,48 +1692,6 @@ impl Engine {
         };
         Ok(symbol.answer(budget))
     }
-}
-
-/// The levels of a link's two ends: the consumer by its site (and root), the provider by its
-/// site among the records the link's kind reaches by its own rule (`link_candidate`). An end
-/// that is no record is `None`. No answer, and the link is not checked, when two records at one
-/// end have different levels, or when the provider's site holds records and the kind's rule
-/// reaches none: a dependency pattern or an alert matcher reaches a provider of another name by
-/// a rule `link_candidate` does not repeat.
-fn ends(link: &Link, exports: &[Export]) -> Option<meada_core::marks::Ends> {
-    fn one<'s>(levels: impl Iterator<Item = &'s [contract::Reading]>) -> Option<Option<Level>> {
-        let levels: std::collections::BTreeSet<_> = levels.map(meada_core::marks::level).collect();
-        match levels.len() {
-            0 => Some(None),
-            1 => levels.into_iter().next(),
-            _ => None,
-        }
-    }
-    let at: Vec<&Consumer> = (exports.iter().flat_map(|e| &e.consumers))
-        .filter(|c| c.site == link.consumer && c.root == link.root)
-        .collect();
-    let same: Vec<&Consumer> = (at.iter().copied())
-        .filter(|c| c.contract.as_deref() == Some(link.contract.as_str()))
-        .collect();
-    let consumers = if same.is_empty() { at } else { same };
-    let consumer = one(consumers.iter().map(|c| c.marks.as_slice()))?;
-    let sited: Vec<_> = (exports.iter().flat_map(|e| &e.providers))
-        .filter(|p| p.site == link.provider)
-        .collect();
-    // ponytail: a publish is no provider record, so a site that holds a publish and a record the
-    // channel rule reaches reads its provider end from the record, though the linker may have kept
-    // the publish's link (no bound, a stronger level): a debug build would fail a correct link.
-    // Left because no fixture holds such a site and a release build checks nothing. When one
-    // does, count the site's publishes too and skip the link when a publish and a record both
-    // reach it, as for two records of different levels.
-    let providers: Vec<_> = (sited.iter().copied())
-        .filter(|p| contract::link_candidate(p, link, exports))
-        .collect();
-    if providers.is_empty() && !sited.is_empty() {
-        return None;
-    }
-    let provider = one(providers.iter().map(|p| p.marks.as_slice()))?;
-    Some(meada_core::marks::Ends { provider, consumer })
 }
 
 fn side_sites(
