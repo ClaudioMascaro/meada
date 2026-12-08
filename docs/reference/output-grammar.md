@@ -317,8 +317,8 @@ Workload context also lists environment names, their targets and available check
 Secret targets are marked `redacted`; absent, secret or unresolved values print `unresolved`.
 A CI step that builds an image adds a `builds` line and, under it, a `runner:` line for each
 workload that runs the image.
-A decided physical-name pattern adds `resolved names:` with
-`<contract> [decided: <reason>]` for each selected name.
+A provisioner with a name at `decided` or `suggested`, as a saved decision on a physical-name
+pattern leaves it, adds `resolved names:` with `<contract> [<level>: <reason>]` for each.
 
 **Nothing.** A `no symbol` or `no contract` line.
 

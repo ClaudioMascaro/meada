@@ -161,7 +161,11 @@ pub(crate) fn links(exports: &[Export]) -> Vec<Provision> {
     for export in exports {
         for decision in export.decisions.items.iter().filter(|d| handles(d)) {
             if let Ok(contract) = choices.choose(decision, export, exports) {
-                selected.insert(decision.call.as_str(), (contract, decision.reason()));
+                let level = match decision.by.as_str() {
+                    "human" => Level::Decided,
+                    _ => Level::Suggested,
+                };
+                selected.insert(decision.call.as_str(), (contract, level, decision.reason()));
             }
         }
     }
@@ -169,13 +173,14 @@ pub(crate) fn links(exports: &[Export]) -> Vec<Provision> {
         let Some((id, literal)) = choices.source_of(link) else {
             return true;
         };
-        let Some((chosen, reason)) = selected.get(id.as_str()) else {
+        let Some((chosen, level, reason)) = selected.get(id.as_str()) else {
             return true;
         };
         if literal != *chosen {
-            return false;
+            // A model's choice settles nothing: the other names stay as they are.
+            return *level != Level::Decided;
         }
-        link.level = Level::Decided;
+        link.level = *level;
         link.reason = reason.clone();
         true
     });
@@ -447,8 +452,12 @@ pub(crate) fn handles(decision: &crate::decisions::Decision) -> bool {
 pub(crate) fn decision_context(links: &[Provision], identity: &str, root: &str) -> Vec<String> {
     let choices = links
         .iter()
-        .filter(|l| l.provisioner == identity && l.root == root && l.level == Level::Decided)
-        .map(|l| format!("{} [decided: {}]", l.contract, l.reason))
+        .filter(|l| {
+            l.provisioner == identity
+                && l.root == root
+                && matches!(l.level, Level::Decided | Level::Suggested)
+        })
+        .map(|l| format!("{} [{}: {}]", l.contract, l.level.name(), l.reason))
         .collect::<std::collections::BTreeSet<_>>();
     if choices.is_empty() {
         Vec::new()
@@ -673,7 +682,7 @@ pub(crate) fn items(
             e.decisions
                 .items
                 .iter()
-                .filter(|d| choices.choose(d, e, exports).is_ok())
+                .filter(|d| d.by == "human" && choices.choose(d, e, exports).is_ok())
                 .map(|d| d.call.as_str())
         })
         .collect::<std::collections::BTreeSet<_>>();
