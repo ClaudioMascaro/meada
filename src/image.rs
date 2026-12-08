@@ -468,7 +468,12 @@ impl ContractKind for Image {
         each_runner(exports, repositories, |c, r, providers| {
             let kept = self.link(c, r, providers, exports);
             let mut out = self.read(c, r, providers, exports, true);
-            out.retain(|l| !kept.iter().any(|k| k.provider == l.provider));
+            // One step can publish two names a runner meets: a link is kept by provider and name.
+            let name = |l: &Link| {
+                let mut marks = l.marks.iter();
+                marks.find(|m| m.origin == "name").map(|m| m.detail.clone())
+            };
+            out.retain(|l| !(kept.iter()).any(|k| k.provider == l.provider && name(k) == name(l)));
             for l in &mut out {
                 l.by = Some("human".into());
             }
