@@ -822,8 +822,11 @@ pub(crate) fn eligible_site(contract: &str, exports: &[Export], site: &str) -> b
     kind_of(contract).is_none_or(|k| k.eligible_site(exports, site))
 }
 
+/// Whether `link` puts its call in the decision queue, and its provider among the candidates.
+/// A link a model chose does both: a person still decides the call, and may pick the same.
 pub(crate) fn consumer_item(link: &Link, exports: &[Export]) -> bool {
     (link.level == Level::Ambiguous
+        || link.chosen() == Some(Chosen::Model)
         || (link.chosen() != Some(Chosen::Person)
             && site_choices(&link.contract)
             && exports.iter().any(|e| {
