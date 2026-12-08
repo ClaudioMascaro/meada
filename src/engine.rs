@@ -513,7 +513,7 @@ impl Engine {
     /// `status_report`'s report, then the status lines of the workspace as a whole.
     fn report(&self) -> Result<(Report, Vec<String>)> {
         let exports = self.exports()?;
-        let (links, evaluations, _) = self.links_and_decisions(&exports);
+        let (links, evaluations, excluded_links) = self.links_and_decisions(&exports);
         let repos = &self.workspace.repos;
         let entries = drift_view::entries(repos, &exports, &links);
         let drift = drift_view::counts(repos.len(), &entries);
@@ -570,7 +570,11 @@ impl Engine {
             },
         )
         .collect();
-        let taken_out = routes_taken_out(&exports).into_iter().collect();
+        let links_out =
+            (!excluded_links.is_empty()).then(|| Msg::LinksTakenOut(excluded_links.len()).text());
+        let taken_out = (routes_taken_out(&exports).into_iter())
+            .chain(links_out)
+            .collect();
         Ok(((evaluations, lines), taken_out))
     }
 
