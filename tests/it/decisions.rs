@@ -183,7 +183,7 @@ fn a_documentary_pick_stays_on_its_operation_when_a_handler_appears() {
             .as_array()
             .unwrap()
             .iter()
-            .filter(|l| l["consumer"] == common::HEALTH && l["level"] == "decided")
+            .filter(|l| l["consumer"] == common::HEALTH && !l["by"].is_null())
             .cloned()
             .collect::<Vec<_>>()
     };
@@ -406,7 +406,7 @@ fn a_dynamic_url_decision_to_a_route_that_is_no_candidate_is_stale() {
         serde_json::json!([{"call": TRACK, "target": target, "cause": "not-candidate"}])
     );
     let links = export["links"].as_array().unwrap();
-    assert!(links.iter().all(|l| l["level"] != "decided"), "{links:?}");
+    assert!(links.iter().all(|l| l["by"].is_null()), "{links:?}");
 }
 
 #[test]
@@ -506,7 +506,7 @@ fn declaration_and_top_level_choices_survive_unrelated_lines() {
                     .as_array()
                     .unwrap()
                     .iter()
-                    .all(|l| l["consumer"] != item.id || l["level"] != "decided")
+                    .all(|l| l["consumer"] != item.id || l["by"].is_null())
             );
         }
     }
@@ -568,7 +568,7 @@ fn a_tracked_legacy_pick_does_not_transfer_to_an_inserted_expression_at_its_id()
                 .as_array()
                 .unwrap()
                 .iter()
-                .any(|l| l["consumer"] == common::HEALTH && l["level"] == "decided")
+                .any(|l| l["consumer"] == common::HEALTH && !l["by"].is_null())
         );
         assert_eq!(fs::read(web.join("meada.decisions.toml")).unwrap(), saved);
     }
@@ -621,7 +621,7 @@ fn a_tracked_inline_route_caller_keeps_its_normalized_scope_in_a_mirror() {
                     .as_array()
                     .unwrap()
                     .iter()
-                    .filter(|l| l["consumer"] == call && l["level"] == "decided")
+                    .filter(|l| l["consumer"] == call && !l["by"].is_null())
                     .count(),
                 expected
             );
@@ -824,7 +824,7 @@ fn a_reference_readers_pick_survives_naming_the_returned_callback() {
             .as_array()
             .unwrap()
             .iter()
-            .any(|l| l["consumer"] == current && l["level"] == "decided")
+            .any(|l| l["consumer"] == current && !l["by"].is_null())
     );
     run(&["decide", "--prune"], "");
     assert_eq!(fs::read_to_string(&record).unwrap(), both);
@@ -878,7 +878,7 @@ fn a_legacy_factory_ordinal_never_replays_on_an_earlier_inserted_fetch() {
             .as_array()
             .unwrap()
             .iter()
-            .any(|l| l["level"] == "decided")
+            .any(|l| !l["by"].is_null())
     );
     assert!(
         changed["open_items"]
@@ -906,7 +906,7 @@ fn a_legacy_factory_ordinal_never_replays_on_an_earlier_inserted_fetch() {
             .as_array()
             .unwrap()
             .iter()
-            .any(|l| l["level"] == "decided"),
+            .any(|l| !l["by"].is_null()),
         "{duplicated}"
     );
     let (_, err, ok) = common::meada(&repo, &["decide", "--prune"], "", |_| {});

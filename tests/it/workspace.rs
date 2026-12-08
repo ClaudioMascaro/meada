@@ -422,7 +422,7 @@ fn decision_reader_matrix() {
                             .as_array()
                             .unwrap()
                             .iter()
-                            .filter(|l| l["consumer"] == CALL && l["level"] == "decided")
+                            .filter(|l| l["consumer"] == CALL && !l["by"].is_null())
                             .collect();
                         let items = export["open_items"]
                             .as_array()
