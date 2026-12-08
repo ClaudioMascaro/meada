@@ -1000,14 +1000,70 @@ impl Names {
 #[cfg(test)]
 mod tests {
     use super::{
-        Channel, ContractKind, Ends, Http, KINDS, Link, Packages, Pair, Resource, Search, View,
-        place, searched, shown, typed, unresolved,
+        Channel, ContractKind, Ends, Http, KINDS, Level, Link, Packages, Pair, Resource, Search,
+        View, ends, place, searched, shown, typed, unresolved,
     };
     use crate::config::Config;
     use crate::decisions::Decisions;
     use crate::entry::{EntryKind, EntryPoint};
-    use crate::index::Export;
+    use crate::index::{Consumer, Export, Provider};
     use crate::workspace::Repository;
+
+    #[test]
+    fn each_end_of_a_link_is_its_weakest_record_and_certain_only_when_they_agree() {
+        let contract = "http::GET::/x";
+        let provider = |site: &str, pair: Pair| Provider {
+            contract: contract.into(),
+            site: site.into(),
+            marks: vec![pair.read("", "")],
+            ..Provider::default()
+        };
+        let consumer = |pair: Pair| Consumer {
+            contract: Some(contract.into()),
+            site: "r::c".into(),
+            via: None,
+            shape: None,
+            method: None,
+            identity: None,
+            fragments: Vec::new(),
+            lead: None,
+            hops: Vec::new(),
+            root: None,
+            client: None,
+            marks: vec![pair.read("", "")],
+        };
+        let link = Link::read(
+            "r::c".into(),
+            "r::p".into(),
+            contract.into(),
+            Vec::new(),
+            Ends::default(),
+            String::new(),
+        );
+        let mut export = Export {
+            consumers: vec![consumer(Pair::CallTable)],
+            providers: vec![provider("r::p", Pair::RouteTable)],
+            ..Export::default()
+        };
+        let of = |export: &Export| {
+            let (ends, certain) = ends(&link, std::slice::from_ref(export));
+            (ends.provider, ends.consumer, certain)
+        };
+        let (exact, inferred) = (Some(Level::Exact), Some(Level::Inferred));
+        assert_eq!(of(&export), (exact, exact, true));
+
+        export.providers.push(provider("r::p", Pair::HandlerAbsent));
+        assert_eq!(of(&export), (inferred, exact, false));
+
+        export.providers.remove(0);
+        export.consumers.push(consumer(Pair::HelmValueUndeclared));
+        assert_eq!(of(&export), (inferred, inferred, false));
+
+        // A site whose records the kind's rule does not reach: they stand in, uncertain.
+        export.consumers.truncate(1);
+        export.providers[0].contract = "http::GET::/other".into();
+        assert_eq!(of(&export), (inferred, exact, false));
+    }
 
     #[test]
     fn shown_and_typed_round_trip_through_the_kind() {

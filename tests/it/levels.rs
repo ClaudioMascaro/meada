@@ -186,3 +186,37 @@ fn a_models_decision_takes_nothing_out() {
     let open = export["open_items"].as_array().unwrap();
     assert!(open.iter().any(|i| i["call"] == HEALTH), "{open:?}");
 }
+
+#[test]
+fn excluded_links_follow_the_order_of_links_and_stay_with_the_repositories_they_touch() {
+    let (web, gateway, _) = chain("levels_excluded_order");
+    let again = "export function again() {\n  return fetch(\"/api/health\");\n}\n";
+    std::fs::write(web.join("src/again.ts"), again).unwrap();
+    let first = "example.com/chain/web::src/again.ts::again::fetch#0";
+    // The later call in the order of `links` is decided first.
+    let saved: String = [HEALTH, first]
+        .map(|call| {
+            format!(
+                "[[decision]]\nkind = \"ambiguous-link\"\ncall = \"{call}\"\n\
+                 target = \"example.com/chain/gateway::http::GET::/api/health\"\n\
+                 by = \"human\"\n"
+            )
+        })
+        .concat();
+    std::fs::write(web.join("meada.decisions.toml"), saved).unwrap();
+
+    let export = export_of(&web);
+
+    let consumers: Vec<_> = (export["excluded_links"].as_array().unwrap().iter())
+        .map(|l| l["consumer"].as_str().unwrap())
+        .collect();
+    assert_eq!(consumers, [first, HEALTH]);
+    // Neither entry, from `web` to the catalog, touches the gateway.
+    let export = export_of(&gateway);
+    let links = health(&export, "links");
+    assert!(
+        matches!(links.as_slice(), [("gateway", l)] if l["by"] == "human"),
+        "the decision applies in the gateway's view: {links:?}"
+    );
+    assert!(export["excluded_links"].is_null(), "{export}");
+}
