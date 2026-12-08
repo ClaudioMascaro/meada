@@ -677,18 +677,17 @@ pub(crate) fn items(
     }
     let core = raw_links(exports);
     let choices = Choices::new(exports, &core);
-    let mut decided = std::collections::BTreeMap::new();
-    for e in exports {
-        for d in &e.decisions.items {
-            if choices.choose(d, e, exports).is_ok() {
-                let who = crate::decisions::chooser(&d.by);
-                let kept = decided.entry(d.call.as_str()).or_insert(who);
-                if who == Chosen::Person {
-                    *kept = who;
-                }
-            }
-        }
-    }
+    // `choose` takes a decision from the item's own repository alone, whose file names a call once.
+    let decided = exports
+        .iter()
+        .flat_map(|e| {
+            e.decisions
+                .items
+                .iter()
+                .filter(|d| choices.choose(d, e, exports).is_ok())
+                .map(|d| (d.call.as_str(), crate::decisions::chooser(&d.by)))
+        })
+        .collect::<std::collections::BTreeMap<_, _>>();
     let mut items = Vec::new();
     for (export, repo) in exports.iter().zip(&workspace.repos) {
         let locations = Locations::new(export);

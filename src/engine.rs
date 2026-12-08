@@ -676,16 +676,10 @@ impl Engine {
         items: Vec<OpenItem>,
         replayed: &[Link],
     ) -> Vec<(OpenItem, Option<contract::Chosen>)> {
-        let mut decided: HashMap<String, contract::Chosen> = HashMap::new();
-        for link in replayed {
-            let Some(who) = link.chosen() else {
-                continue;
-            };
-            let kept = decided.entry(link.item_site().into_owned()).or_insert(who);
-            if who == contract::Chosen::Person {
-                *kept = who;
-            }
-        }
+        // A call has one saved decision, so its links never name two choosers.
+        let decided: HashMap<String, contract::Chosen> = (replayed.iter())
+            .filter_map(|l| Some((l.item_site().into_owned(), l.chosen()?)))
+            .collect();
         let mut items: Vec<_> = (items.into_iter())
             .map(|item| {
                 let chosen = decided.get(item.id.as_str()).copied();
