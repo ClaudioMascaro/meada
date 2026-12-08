@@ -161,15 +161,38 @@ fn a_persons_decision_keeps_the_links_marks_and_records_what_it_took_out() {
     assert!(!origins(out).contains(&"decision"), "{out}");
 }
 
-#[test]
-fn a_models_decision_takes_nothing_out() {
-    let (web, _, _) = chain("levels_model_takes_nothing");
-    decisions(&web, "chain-web");
+/// The chain's decisions with the health entry, a person's in the fixture, saved as a model's.
+fn health_by_a_model(web: &std::path::Path) {
+    decisions(web, "chain-web");
     let path = web.join("meada.decisions.toml");
     let saved = std::fs::read_to_string(&path).unwrap();
     let by_a_model = saved.replace("by = \"human\"", "by = \"a-model\"\np = 0.9");
     assert_ne!(by_a_model, saved);
     std::fs::write(&path, by_a_model).unwrap();
+}
+
+#[test]
+fn the_open_item_of_a_models_choice_offers_what_the_model_chose() {
+    let (web, _, _) = chain("levels_model_candidates");
+    health_by_a_model(&web);
+
+    let export = export_of(&web);
+
+    let open = export["open_items"].as_array().unwrap();
+    let item = open.iter().find(|i| i["call"] == HEALTH).unwrap();
+    assert_eq!(
+        item["candidates"],
+        serde_json::json!([
+            "example.com/chain/catalog::http::GET::/api/health",
+            "example.com/chain/gateway::http::GET::/api/health"
+        ])
+    );
+}
+
+#[test]
+fn a_models_decision_takes_nothing_out() {
+    let (web, _, _) = chain("levels_model_takes_nothing");
+    health_by_a_model(&web);
 
     let export = export_of(&web);
 
