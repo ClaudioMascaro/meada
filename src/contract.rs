@@ -844,19 +844,22 @@ pub(crate) fn link_candidate(provider: &Provider, link: &Link, exports: &[Export
 
 /// The levels of a link's two ends: the consumer by its site (and root), the provider by its
 /// site among the records the link's kind reaches by its own rule (`link_candidate`). An end
-/// that is no record is `None`. No answer, and the link is not checked, when two records at one
-/// end have different levels, or when the provider's site holds records and the kind's rule
-/// reaches none: a dependency pattern or an alert matcher reaches a provider of another name by
-/// a rule `link_candidate` does not repeat.
-pub(crate) fn ends(link: &Link, exports: &[Export]) -> Option<meada_core::marks::Ends> {
-    fn one<'s>(levels: impl Iterator<Item = &'s [Reading]>) -> Option<Option<Level>> {
-        let levels: std::collections::BTreeSet<_> = levels.map(meada_core::marks::level).collect();
-        match levels.len() {
-            0 => Some(None),
-            1 => levels.into_iter().next(),
-            _ => None,
-        }
+/// that is no record is `None`. Each end is the weakest of its records, so a level computed
+/// from them is never stronger than the true one. The flag says the ends are certain, and the
+/// check of a link's level skips it otherwise: it is false when two records at one end have
+/// different levels, or when the provider's site holds records and the kind's rule reaches none
+/// (a dependency pattern or an alert matcher reaches a provider of another name by a rule
+/// `link_candidate` does not repeat), where the site's records stand in.
+pub(crate) fn ends(link: &Link, exports: &[Export]) -> (Ends, bool) {
+    fn weakest<'s>(
+        records: impl Iterator<Item = &'s [Reading]>,
+        certain: &mut bool,
+    ) -> Option<Level> {
+        let levels: std::collections::BTreeSet<_> = records.map(meada_core::marks::level).collect();
+        *certain &= levels.len() <= 1;
+        levels.into_iter().next_back().flatten()
     }
+    let mut certain = true;
     let at: Vec<&Consumer> = (exports.iter().flat_map(|e| &e.consumers))
         .filter(|c| c.site == link.consumer && c.root == link.root)
         .collect();
@@ -864,7 +867,7 @@ pub(crate) fn ends(link: &Link, exports: &[Export]) -> Option<meada_core::marks:
         .filter(|c| c.contract.as_deref() == Some(link.contract.as_str()))
         .collect();
     let consumers = if same.is_empty() { at } else { same };
-    let consumer = one(consumers.iter().map(|c| c.marks.as_slice()))?;
+    let consumer = weakest(consumers.iter().map(|c| c.marks.as_slice()), &mut certain);
     let sited: Vec<_> = (exports.iter().flat_map(|e| &e.providers))
         .filter(|p| p.site == link.provider)
         .collect();
@@ -874,14 +877,15 @@ pub(crate) fn ends(link: &Link, exports: &[Export]) -> Option<meada_core::marks:
     // Left because no fixture holds such a site and a release build checks nothing. When one
     // does, count the site's publishes too and skip the link when a publish and a record both
     // reach it, as for two records of different levels.
-    let providers: Vec<_> = (sited.iter().copied())
+    let mut providers: Vec<_> = (sited.iter().copied())
         .filter(|p| link_candidate(p, link, exports))
         .collect();
     if providers.is_empty() && !sited.is_empty() {
-        return None;
+        certain = false;
+        providers = sited;
     }
-    let provider = one(providers.iter().map(|p| p.marks.as_slice()))?;
-    Some(meada_core::marks::Ends { provider, consumer })
+    let provider = weakest(providers.iter().map(|p| p.marks.as_slice()), &mut certain);
+    (Ends { provider, consumer }, certain)
 }
 
 pub fn entry(role: Role, contract: &str) -> Option<EntryKind> {

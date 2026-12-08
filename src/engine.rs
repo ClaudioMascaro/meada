@@ -211,7 +211,7 @@ impl Engine {
         };
         let mut exports = self.exports()?;
         let here = format!("{}::", self.identity);
-        let (all, mut evaluations) = self.links_and_decisions(&exports);
+        let (all, mut evaluations, excluded_links) = self.links_and_decisions(&exports);
         let graph = trace::Graph::new(&self.workspace, &exports, &all);
         let processes = (exports[0].entry_points.iter())
             .map(|e| graph.export_process(e))
@@ -241,7 +241,7 @@ impl Engine {
             .collect();
         if cfg!(debug_assertions) {
             for link in all.iter().filter(|l| l.level != Level::Ambiguous) {
-                let Some(ends) = contract::ends(link, &exports) else {
+                let (ends, true) = contract::ends(link, &exports) else {
                     continue;
                 };
                 assert_eq!(
@@ -282,6 +282,9 @@ impl Engine {
         let mut written = export.written();
         written.executions.extend(chart_image_rows);
         written.open_items = open_items;
+        written.excluded_links = (excluded_links.into_iter())
+            .filter(|l| contract::link_in_repository(l, &self.identity))
+            .collect();
         if let Some((commit, dirty)) = commit {
             (written.commit, written.dirty) = (Some(commit), Some(dirty));
         }
@@ -431,8 +434,10 @@ impl Engine {
         self.links_and_decisions(exports).0
     }
 
-    fn links_and_decisions(&self, exports: &[Export]) -> (Vec<Link>, Vec<Evaluation>) {
-        let (mut links, mut evaluations) =
+    /// The workspace's links with its decisions applied, what each repository's decisions come
+    /// to, and the links a person's decision took out.
+    fn links_and_decisions(&self, exports: &[Export]) -> (Vec<Link>, Vec<Evaluation>, Vec<Link>) {
+        let (mut links, mut evaluations, excluded) =
             decisions::replay(self.core_links(exports), &self.workspace, exports, |d| {
                 !iac::provision::handles(d) && !KINDS.iter().any(|k| k.owns_decision(d))
             });
@@ -453,7 +458,7 @@ impl Engine {
             }
             kind.after_links(&mut links, exports);
         }
-        (links, evaluations)
+        (links, evaluations, excluded)
     }
 
     fn core_links(&self, exports: &[Export]) -> Vec<Link> {
@@ -505,7 +510,7 @@ impl Engine {
     /// `status_report`'s report, then the status lines of the workspace as a whole.
     fn report(&self) -> Result<(Report, Vec<String>)> {
         let exports = self.exports()?;
-        let (links, evaluations) = self.links_and_decisions(&exports);
+        let (links, evaluations, _) = self.links_and_decisions(&exports);
         let repos = &self.workspace.repos;
         let entries = drift_view::entries(repos, &exports, &links);
         let drift = drift_view::counts(repos.len(), &entries);
@@ -656,7 +661,7 @@ impl Engine {
             &self.workspace.missing,
             true,
         );
-        let (links, _) = decisions::replay(core, &self.workspace, &exports, |d| {
+        let (links, _, _) = decisions::replay(core, &self.workspace, &exports, |d| {
             !iac::provision::handles(d) && !KINDS.iter().any(|k| k.owns_decision(d))
         });
         Ok(self.items_from(&exports, items, &links))

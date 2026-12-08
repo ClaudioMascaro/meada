@@ -720,7 +720,7 @@ pub(crate) fn replay(
     workspace: &Workspace,
     exports: &[Export],
     include: impl Fn(&Decision) -> bool,
-) -> (Vec<Link>, Vec<Evaluation>) {
+) -> (Vec<Link>, Vec<Evaluation>, Vec<Link>) {
     replay_repositories(
         links,
         &workspace.repos,
@@ -730,13 +730,15 @@ pub(crate) fn replay(
     )
 }
 
+/// `links` with each decision that applies marked on the link it chose, the evaluations, and
+/// the links a person's decision took out, each as it was, with `by`. A model's takes none out.
 pub(crate) fn replay_repositories(
     mut links: Vec<Link>,
     repositories: &[crate::workspace::Repository],
     missing: &[Missing],
     exports: &[Export],
     include: impl Fn(&Decision) -> bool,
-) -> (Vec<Link>, Vec<Evaluation>) {
+) -> (Vec<Link>, Vec<Evaluation>, Vec<Link>) {
     let mut evaluations = Vec::new();
     let mut applied = Vec::new();
     let causes = OnceCell::new();
@@ -854,19 +856,34 @@ pub(crate) fn replay_repositories(
         }
         evaluations.push(evaluation);
     }
+    let mut excluded = Vec::new();
     for (d, provider, contract) in applied {
         let source = links
             .iter()
             .find(|l| l.item_site() == d.call && (d.selected().is_none() || l.contract == contract))
             .map(|l| (l.consumer.clone(), l.root.clone()));
-        links.retain(|l| {
-            !(l.item_site() == d.call
-                && if contract::site_choices(&contract) {
-                    l.contract == contract || continuity::grouped(exports, l)
-                } else {
-                    l.level == Level::Ambiguous
-                })
-        });
+        let counted = links
+            .iter()
+            .position(|l| {
+                l.item_site() == d.call && l.provider == provider && l.contract == contract
+            })
+            .map(|at| links.remove(at));
+        if d.by == "human" {
+            links.retain(|l| {
+                let out = l.item_site() == d.call
+                    && if contract::site_choices(&contract) {
+                        l.contract == contract || continuity::grouped(exports, l)
+                    } else {
+                        l.level == Level::Ambiguous
+                    };
+                if out {
+                    let mut record = l.clone();
+                    record.by = Some(d.by.clone());
+                    excluded.push(record);
+                }
+                !out
+            });
+        }
         let mut decided = d.link(&provider, &contract);
         if d.selected().is_none()
             && contract::site_choices(&contract)
@@ -874,14 +891,23 @@ pub(crate) fn replay_repositories(
         {
             decided.document = Some(provider);
         }
-        if let Some((consumer, root)) = source {
+        if let Some(mut kept) = counted {
+            // The link the count found stays, with its marks, and gains the decision's.
+            (kept.reason, kept.by, kept.p) = (decided.reason, decided.by, decided.p);
+            kept.document = decided.document;
+            let ends = contract::ends(&kept, exports).0;
+            kept.decide(mark(&d.by, &d.call), ends);
+            decided = kept;
+        } else if let Some((consumer, root)) = source {
             decided.consumer = consumer;
             decided.root = root;
         }
         links.push(decided);
     }
-    links.sort_by(|a, b| (&a.consumer, &a.provider).cmp(&(&b.consumer, &b.provider)));
-    (links, evaluations)
+    let order = |a: &Link, b: &Link| (&a.consumer, &a.provider).cmp(&(&b.consumer, &b.provider));
+    links.sort_by(order);
+    excluded.sort_by(order);
+    (links, evaluations, excluded)
 }
 
 #[cfg(test)]
