@@ -1,0 +1,70 @@
+//! The six levels, and what a decision's mark does to the level of a link.
+
+use meada_core::export::{Level, Reading};
+use meada_core::marks::{Ends, Pair, link_level};
+
+fn read(pairs: &[Pair]) -> Vec<Reading> {
+    pairs.iter().map(|p| p.read("", "")).collect()
+}
+
+fn ends(provider: Level, consumer: Level) -> Ends {
+    Ends {
+        provider: Some(provider),
+        consumer: Some(consumer),
+    }
+}
+
+fn level(pairs: &[Pair], ends: Ends) -> &'static str {
+    link_level(&read(pairs), ends).name()
+}
+
+#[test]
+fn the_six_words_parse_in_their_order() {
+    let words = [
+        "exact",
+        "declared",
+        "decided",
+        "inferred",
+        "suggested",
+        "ambiguous",
+    ];
+
+    let levels = words.map(|w| Level::parse(w).unwrap_or_else(|| panic!("`{w}` is no level")));
+
+    assert_eq!(levels.map(Level::name), words);
+    assert!(levels.windows(2).all(|w| w[0] < w[1]), "{levels:?}");
+}
+
+#[test]
+fn a_models_mark_reads_suggested_whatever_else_the_link_carries() {
+    let marks = [Pair::DecisionModel, Pair::HostLiteral, Pair::NameEqual];
+
+    let got = level(&marks, ends(Level::Exact, Level::Exact));
+
+    assert_eq!(got, "suggested");
+}
+
+#[test]
+fn a_persons_mark_is_a_floor_and_no_bound() {
+    let exact = ends(Level::Exact, Level::Exact);
+    assert_eq!(
+        level(&[Pair::DecisionPerson, Pair::NameEqual], exact),
+        "exact"
+    );
+
+    let weak = ends(Level::Inferred, Level::Exact);
+    let marks = [Pair::DecisionPerson, Pair::MatchPathOnly, Pair::NameEqual];
+    assert_eq!(level(&marks, weak), "decided");
+
+    // A model's mark beside a person's changes nothing.
+    let both = [Pair::DecisionPerson, Pair::DecisionModel, Pair::NameEqual];
+    assert_eq!(level(&both, exact), "exact");
+}
+
+#[test]
+fn a_link_whose_only_mark_is_a_decisions_reads_that_mark() {
+    let weak = ends(Level::Inferred, Level::Exact);
+
+    assert_eq!(level(&[Pair::DecisionPerson], weak), "decided");
+    assert_eq!(level(&[Pair::DecisionModel], weak), "suggested");
+}

@@ -70,6 +70,7 @@ mod kafka_lock;
 mod kafkajs_classes;
 mod kotlinpkg;
 mod kubernetes;
+mod levels;
 mod lockfile;
 mod manifest;
 mod marks;
