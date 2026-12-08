@@ -292,7 +292,7 @@ pub(crate) fn list(
     for link in links.iter().filter(|l| {
         contract::consumer_item(l, exports)
             || documents.contains_key(l.item_site().as_ref())
-            || (l.level != crate::contract::Level::Decided
+            || (l.chosen() != Some(contract::Chosen::Person)
                 && contract::site_choices(&l.contract)
                 && retained.contains(l.item_site().as_ref()))
     }) {
@@ -350,7 +350,7 @@ pub(crate) fn list(
                             || documents.contains_key(consumer.item_site().as_ref()))
                         && !links.iter().any(|l| {
                             l.item_site() == consumer.item_site()
-                                && l.level == crate::contract::Level::Decided
+                                && l.chosen() == Some(contract::Chosen::Person)
                         }) =>
                 {
                     (ItemKind::Ambiguous, Vec::new())

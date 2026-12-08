@@ -165,7 +165,7 @@ impl Engine {
                 let current = consumer.map(|c| (c.item_site().into_owned(), witnesses.get(c)));
                 let provider = replayed
                     .iter()
-                    .find(|l| l.item_site() == id && l.level == crate::contract::Level::Decided);
+                    .find(|l| l.item_site() == id && l.chosen().is_some());
                 let handler = provider.map(|l| {
                     let hash = exports
                         .iter()

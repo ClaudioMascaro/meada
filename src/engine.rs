@@ -669,7 +669,7 @@ impl Engine {
         replayed: &[Link],
     ) -> Vec<(OpenItem, bool)> {
         let decided: HashSet<String> = (replayed.iter())
-            .filter(|l| l.level == Level::Decided)
+            .filter(|l| l.chosen() == Some(contract::Chosen::Person))
             .map(|l| l.item_site().into_owned())
             .collect();
         let mut items: Vec<_> = (items.into_iter())
@@ -1862,7 +1862,7 @@ fn contracts(
             .iter()
             .filter(|l| {
                 l.consumer == consumer.site
-                    && (l.level == Level::Decided
+                    && (l.chosen().is_some()
                         || (l.level == Level::Inferred
                             && contract::explain_inferred(consumer, repo, l, exports)))
             })

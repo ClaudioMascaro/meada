@@ -17,7 +17,7 @@ use crate::shape::Shape;
 use crate::workspace::Repository;
 
 pub use meada_core::export::{Level, Link, Reading};
-pub use meada_core::marks::{Ends, Pair};
+pub use meada_core::marks::{Chosen, Ends, Pair};
 
 pub(crate) mod azure;
 pub(crate) mod gcp;
@@ -824,7 +824,7 @@ pub(crate) fn eligible_site(contract: &str, exports: &[Export], site: &str) -> b
 
 pub(crate) fn consumer_item(link: &Link, exports: &[Export]) -> bool {
     (link.level == Level::Ambiguous
-        || (link.level != Level::Decided
+        || (link.chosen() != Some(Chosen::Person)
             && site_choices(&link.contract)
             && exports.iter().any(|e| {
                 e.decisions
