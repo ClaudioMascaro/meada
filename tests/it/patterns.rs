@@ -88,6 +88,50 @@ fn anchored_provisioner_candidates_are_open_and_a_human_decision_selects_one_nam
 }
 
 #[test]
+fn a_models_choice_of_a_provisioner_reads_suggested_and_drops_nothing() {
+    let (infra, _app) = workspace("pattern_model_decision");
+    let engine = Engine::open(&infra).unwrap();
+    let item = engine.open_items().unwrap().remove(0);
+    let decision = format!(
+        "[[decision]]\nkind = \"ambiguous-link\"\ncall = {}\ntarget = \"example.com/pattern/app::resource::s3::archive-prod\"\nby = \"openrouter/jev\"\np = 0.82\n",
+        serde_json::to_string(&item.id).unwrap()
+    );
+    fs::write(infra.join("meada.decisions.toml"), decision).unwrap();
+    let engine = Engine::open(&infra).unwrap();
+    let text = engine.export().unwrap();
+    let data: Value = serde_json::from_str(&text).unwrap();
+    let links = data["provisions"].as_array().unwrap();
+    let levels = |contract: &str| {
+        links
+            .iter()
+            .filter(|l| l["contract"] == contract)
+            .map(|l| l["level"].as_str().unwrap())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(links.len(), 3, "{text}");
+    assert_eq!(
+        levels("resource::s3::archive-prod"),
+        ["suggested"],
+        "{text}"
+    );
+    assert_eq!(
+        levels("resource::s3::archive-stage"),
+        ["ambiguous"],
+        "{text}"
+    );
+    let open = data["open_items"].as_array().expect("the item stays open");
+    assert!(open.iter().any(|i| i["call"] == item.id.as_str()), "{text}");
+    let context = engine
+        .context("aws_s3_bucket.several", Some(12000))
+        .unwrap();
+    assert!(
+        context
+            .contains("resource::s3::archive-prod [suggested: decided by openrouter/jev (p=0.82)]"),
+        "{context}"
+    );
+}
+
+#[test]
 fn human_choices_keep_roots_independent_and_report_renamed_targets_and_removed_sources() {
     let (infra, app) = workspace("pattern_choice_lifecycle");
     fs::create_dir(infra.join("stage")).unwrap();
