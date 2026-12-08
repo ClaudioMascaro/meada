@@ -2143,6 +2143,19 @@ def grpc_calls_unread():
     }, report["rows"]
 
 
+@selftest("every gRPC route of a key is counted as unread")
+def grpc_routes_unread():
+    alone = [{"service": "a", "protocol": "grpc", "name": name, "seen": 1} for name in ("Get", "Watch")]
+    key = p2_key(services=[service("a", "a"), service("b", "b")], calls=[], served_with_no_caller=alone)
+    key["services"][0]["routes"]["items"] += [{"protocol": "grpc", "name": "Get"}, {"protocol": "grpc", "name": "Put"}]
+    key["services"][1]["routes"]["items"] += [{"protocol": "grpc", "name": "Get"}]  # another service's
+    report = reported("p2", key, exported("r", files=["a/a.go", "b/b.ts"]))
+    assert counts(report, "M15") == {
+        ("grpc", "go", "gRPC routes read"): (0, 3),  # `Get` is listed and served with no caller: one route
+        ("grpc", "ts", "gRPC routes read"): (0, 1),
+    }, report["rows"]
+
+
 @selftest("the pairs of a topic are listed with whether the export links them")
 def topic_pairs_listed():
     key = shop()
@@ -2175,7 +2188,6 @@ def routes_no_table_reads():
         ("http", "go", "routes in a service no table reads"): (0, 1),
         ("http", "ts", "routes in a service no table reads"): (2, 2),
         ("http", "other", "routes in a service with no file read"): (1, None),
-        ("grpc", "ts", "gRPC routes"): (2, None),
     }, held
     # On P4 there is no key: the repository is the service.
     for files, providers, expected in (
