@@ -602,14 +602,17 @@ def count_pairs(report, captured, keys, baseline):
 
 
 @counted_by_compare
-def count_grpc_calls(report, captured, keys, baseline):
-    """M15, the gRPC calls of each key of a system. There is no gRPC kind, so none is read."""
+def count_grpc(report, captured, keys, baseline):
+    """M15, the gRPC calls and routes of each key of a system. There is no gRPC kind, so none is read."""
     for entry, key in keyed(captured, keys):
         if entry["piece"] != "p2":
             continue
         languages = service_languages(key, entry["exports"].values())
-        add_rows(report, "M15", entry, [("grpc", languages.get(held["from"], "other"), "gRPC calls read", False)
-                                        for held in key["calls"] if held["protocol"] == "grpc"])
+        counted = [("grpc", languages.get(held["from"], "other"), "gRPC calls read", False)
+                   for held in key["calls"] if held["protocol"] == "grpc"]
+        counted += [("grpc", languages[item["name"]], "gRPC routes read", False)
+                    for item in key["services"] for _ in grpc_routes(key, item)]
+        add_rows(report, "M15", entry, counted)
 
 
 def table_read(provider):
@@ -652,7 +655,6 @@ def count_no_table(report, captured, keys, baseline):
                 found = ("routes in a service no table reads", name not in tabled) if name in files else (
                     "routes in a service with no file read", None)
                 counted += [("http", languages[name], *found)] * len(routes_of(key, name))
-                counted += [("grpc", languages[name], "gRPC routes", None) for _ in grpc_routes(key, item)]
         add_rows(report, "M16", entry, counted)
 
 

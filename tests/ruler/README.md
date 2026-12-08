@@ -48,8 +48,8 @@ Cada linha é uma contagem (`measure`, `piece`, `entry`, `kind`, `language`, `co
 | M10 | O conjunto afetado pelo MCP é igual ao de `meada trace --affected`? | `not comparable`: o `trace` pelo MCP não dá os tiers | nenhuma |
 | M11 | O Meada tirou algo que um sistema serve? A meta é zero | `taken out and served: <contradição>` | p1, p2 |
 | M12 | Com que frequência cada par de origem e variante acerta? | `providers right under <origem>/<variante>`, `consumers right under …` (p1), `links right under …` (p2) | p1, p2 |
-| M15 | Quantas chamadas gRPC ficam sem leitura? | `gRPC calls read`: o Meada não tem um tipo gRPC, então hoje nenhuma é lida | p2 |
-| M16 | Quantas rotas estão em um serviço cujo framework nenhuma tabela nomeia? | em `p2`, `routes in a service no table reads`, `routes in a service with no file read` e `gRPC routes`; em `p4`, `repositories no table reads` e `repositories with no file read` | p2, p4 |
+| M15 | Quantas chamadas e rotas gRPC ficam sem leitura? | `gRPC calls read` e `gRPC routes read`: o Meada não tem um tipo gRPC, então hoje nada disso é lido | p2 |
+| M16 | Quantas rotas estão em um serviço cujo framework nenhuma tabela nomeia? | em `p2`, `routes in a service no table reads` e `routes in a service with no file read`; em `p4`, `repositories no table reads` e `repositories with no file read` | p2, p4 |
 | M18 | Quanto custa? | `export bytes of <repositório>`, `index bytes`, `affected tokens of <rota ou lockfile>` (bytes da resposta divididos por quatro); em `cost`, os segundos e a memória | p1, p2, p4 |
 
 As contagens de rotas, chamadas e links de M1, M2, M3, M7 e M12 são de HTTP.

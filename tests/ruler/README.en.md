@@ -48,8 +48,8 @@ Each row is one count (`measure`, `piece`, `entry`, `kind`, `language`, `count`)
 | M10 | Does the affected set over MCP equal the one of `meada trace --affected`? | `not comparable`: `trace` over MCP gives no tiers | none |
 | M11 | Did Meada take out something a system serves? The target is zero | `taken out and served: <contradiction>` | p1, p2 |
 | M12 | How often is each pair of origin and variant right? | `providers right under <origin>/<variant>`, `consumers right under …` (p1), `links right under …` (p2) | p1, p2 |
-| M15 | How many gRPC calls are unread? | `gRPC calls read`: Meada has no gRPC kind, so today none is read | p2 |
-| M16 | How many routes sit in a service whose framework no table names? | on `p2`, `routes in a service no table reads`, `routes in a service with no file read` and `gRPC routes`; on `p4`, `repositories no table reads` and `repositories with no file read` | p2, p4 |
+| M15 | How many gRPC calls and routes are unread? | `gRPC calls read` and `gRPC routes read`: Meada has no gRPC kind, so today none is read | p2 |
+| M16 | How many routes sit in a service whose framework no table names? | on `p2`, `routes in a service no table reads` and `routes in a service with no file read`; on `p4`, `repositories no table reads` and `repositories with no file read` | p2, p4 |
 | M18 | What does it cost? | `export bytes of <repository>`, `index bytes`, `affected tokens of <route or lockfile>` (the bytes of the answer divided by four); under `cost`, the seconds and the memory | p1, p2, p4 |
 
 The counts of routes, calls and links of M1, M2, M3, M7 and M12 are of HTTP.
