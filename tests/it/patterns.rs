@@ -363,6 +363,81 @@ fn an_image_builder_pattern_with_two_literal_runner_names_is_a_builder_open_item
 }
 
 #[test]
+fn a_decision_on_a_runner_marks_the_link_of_the_published_name_it_chose() {
+    let (infra, app) = workspace("pattern_decided_published_name");
+    fs::write(infra.join("main.tf"), "").unwrap();
+    fs::remove_file(app.join("app.ts")).unwrap();
+    fs::write(
+        app.join("meada.toml"),
+        "[[peer]]\nrepo = \"example.com/pattern/infra\"\n",
+    )
+    .unwrap();
+    fs::create_dir_all(app.join(".github/workflows")).unwrap();
+    // One step publishes both names, so the two links share consumer, provider and contract.
+    fs::write(app.join(".github/workflows/build.yml"), "jobs:\n  image:\n    steps:\n      - uses: docker/build-push-action@v6\n        with:\n          tags: |\n            ghcr.io/pattern/app-east:v1\n            ghcr.io/pattern/app-west:v1\n").unwrap();
+    fs::write(
+        infra.join("compose.yaml"),
+        "services:\n  runner:\n    image: ghcr.io/pattern/app-${REGION}:v1\n",
+    )
+    .unwrap();
+    let east = "image::ghcr.io/pattern/app-east";
+    let west = "image::ghcr.io/pattern/app-west";
+    // The name a link reached its provider by.
+    let name = |link: &Value| {
+        let marks = link["marks"].as_array().unwrap();
+        let mark = marks.iter().find(|m| m["origin"] == "name").unwrap();
+        mark["detail"].as_str().unwrap().to_owned()
+    };
+    let decided_by = |link: &Value, variant: &str| {
+        let marks = link["marks"].as_array().unwrap();
+        marks
+            .iter()
+            .any(|m| m["origin"] == "decision" && m["variant"] == variant)
+    };
+    let of = |data: &Value, list: &str, wanted: &str| -> Vec<Value> {
+        let links = data[list].as_array().into_iter().flatten();
+        links.filter(|l| name(l) == wanted).cloned().collect()
+    };
+    let export = || -> Value {
+        serde_json::from_str(&Engine::open(&infra).unwrap().export().unwrap()).unwrap()
+    };
+    let items = Engine::open(&infra).unwrap().open_items().unwrap();
+    assert_eq!(items.len(), 1);
+    let before = export();
+    assert_eq!(of(&before, "links", east).len(), 1, "{before}");
+    assert_eq!(of(&before, "links", west).len(), 1, "{before}");
+    let decide = |by: &str| {
+        let call = serde_json::to_string(&items[0].id).unwrap();
+        fs::write(
+            infra.join("meada.decisions.toml"),
+            format!("[[decision]]\nkind = \"ambiguous-link\"\ncall = {call}\ntarget = \"example.com/pattern/app::{west}\"\n{by}\n"),
+        )
+        .unwrap();
+        export()
+    };
+
+    let person = decide("by = \"human\"");
+    assert_eq!(person["links"].as_array().unwrap().len(), 1, "{person}");
+    let chosen = of(&person, "links", west);
+    assert_eq!(chosen.len(), 1, "{person}");
+    assert!(decided_by(&chosen[0], "person"), "{person}");
+    assert_eq!(chosen[0]["level"], "decided", "{person}");
+    assert_eq!(chosen[0]["by"], "human", "{person}");
+    assert_eq!(of(&person, "excluded_links", east).len(), 1, "{person}");
+    assert!(of(&person, "excluded_links", west).is_empty(), "{person}");
+
+    let model = decide("by = \"a-model\"\np = 0.9");
+    let chosen = of(&model, "links", west);
+    assert_eq!(chosen.len(), 1, "{model}");
+    assert!(decided_by(&chosen[0], "model"), "{model}");
+    assert_eq!(chosen[0]["level"], "suggested", "{model}");
+    assert_eq!(chosen[0]["by"], "a-model", "{model}");
+    let other = of(&model, "links", east);
+    assert_eq!(other, of(&before, "links", east), "{model}");
+    assert!(model.get("excluded_links").is_none(), "{model}");
+}
+
+#[test]
 fn one_image_pattern_lists_thousands_of_runner_names_in_bounded_time() {
     let (infra, app) = workspace("pattern_candidate_growth");
     fs::write(infra.join("main.tf"), "").unwrap();
