@@ -15,7 +15,7 @@ scripts/ruler record p2 --system <name> --capture <dir>               turn a cap
 scripts/ruler --selftest                                              check the rules on small inputs
 ```
 
-`report` exits 1 when it refuses a key, or when Meada took out as test code a route a system serves. `[ruler:exit_code]`
+`report` exits 1 when it refuses a key, or when Meada took out as test code a route a system serves. `[ruler:exit_code]` It also stops, with 1 and one line that names the value, at a cause of an unread name or a tier of `trace --affected` that the ruler does not know. `[ruler:kind_of]` `[ruler:tiers_of]`
 
 ## Invariants
 
@@ -35,4 +35,4 @@ The checker starts build and test processes. The oracle writes to stdout or the 
 
 ## Verification
 
-From the repository root, run `scripts/check --selftest` and `scripts/ruler --selftest`. The second one uses no network, `meada`, Go or Node. `[ruler:run_selftest]`
+From the repository root, run `scripts/check --selftest` and `scripts/ruler --selftest`. The second one uses no `meada`, Go or Node, and no network but sockets on `127.0.0.1`. It may start Python child processes and run `git` in a temporary directory, and two of its cases also read files of the repository. `[ruler:run_selftest]`

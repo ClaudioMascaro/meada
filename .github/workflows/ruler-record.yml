@@ -53,6 +53,8 @@ jobs:
         shell: bash
         run: |
           found=
+          # ponytail: the systems are named here and in a step each, so a third key under tests/ruler/p2/
+          # is refused as stale by the job `ruler` and never recorded here. Name it when one is added.
           for system in otel-demo petclinic; do
             stale=$(jq '.commit != .recorded or (.calls | length) == 0' "tests/ruler/p2/$system/key.json")
             echo "$system=$stale" >> "$GITHUB_OUTPUT"

@@ -43,36 +43,39 @@ CASES = []
 
 
 def selftest(name):
-    """Registers a case of the self-check. A case uses no network, `meada`, Go or Node, and its
-    inputs are written in this script."""
+    """Registers a case of the self-check. A case uses no `meada`, Go or Node, and no network but
+    sockets on 127.0.0.1. It may start Python children and run `git` in a temporary directory. Its
+    inputs are written in this script, and two cases also read files of the repository."""
     def register(case):
         CASES.append((name, case))
         return case
     return register
 
 
-# The fields each form of key holds. A name in braces opens the fields under it. A field is lacking
-# when its name is not there: a null is a value.
+# The fields each form of key holds. A name in braces opens the fields under it, and one in brackets
+# too, for each item of a list. A field is lacking when its name is not there: a null is a value.
 # ponytail: `method` and `path` are asked of an HTTP route or call alone. A gRPC one holds `rpc_service`
 # and `method`, which nothing checks.
+# ponytail: a list of plain values, the `producers` and `consumers` of a topic, is not checked to be a
+# list. Give it a form here when a person writes a key by hand.
 ROUTE = ["method", "path"]
 P2_KEY = {
     "system": None, "url": None, "commit": None, "recorded": None, "run": None, "entry": None,
-    "services": {"name": None, "directory": None, "routes": {"from": None, "items": {"protocol": None}},
-                 "not_of_the_system": {"method": None, "path": None}},
-    "calls": {"from": None, "to": None, "protocol": None, "seen": None},
-    "served_with_no_caller": {"service": None, "protocol": None, "seen": None},
-    "topics": {"topic": None, "producers": None, "consumers": None, "seen": None},
+    "services": [{"name": None, "directory": None, "routes": {"from": None, "items": [{"protocol": None}]},
+                  "not_of_the_system": [{"method": None, "path": None}]}],
+    "calls": [{"from": None, "to": None, "protocol": None, "seen": None}],
+    "served_with_no_caller": [{"service": None, "protocol": None, "seen": None}],
+    "topics": [{"topic": None, "producers": None, "consumers": None, "seen": None}],
 }
 P1_KEY = {
     "case": None, "hash": None,
-    "services": {"name": None, "directory": None, "routes": {"from": None, "items": {"protocol": None}}},
-    "calls": {"from": None, "base": None, "protocol": None, "seen": None},
+    "services": [{"name": None, "directory": None, "routes": {"from": None, "items": [{"protocol": None}]}}],
+    "calls": [{"from": None, "base": None, "protocol": None, "seen": None}],
 }
 
 
 def lacking(value, form, at):
-    """The fields of `form` that `value` lacks, each named by its place."""
+    """The fields of `form` that `value` lacks, and its lists that are not lists, each named by its place."""
     if not isinstance(value, dict):
         return [f"lacks {at}{name}" for name in form]
     names = [*form, *(ROUTE if value.get("protocol") == "http" else [])]
@@ -81,13 +84,14 @@ def lacking(value, form, at):
         under = form.get(name)
         if name not in value:
             problems.append(f"lacks {at}{name}")
-        elif under:
-            held = value[name]
-            if isinstance(held, list):
-                for number, item in enumerate(held):
-                    problems += lacking(item, under, f"{at}{name}[{number}].")
+        elif isinstance(under, list):
+            if isinstance(value[name], list):
+                for number, item in enumerate(value[name]):
+                    problems += lacking(item, under[0], f"{at}{name}[{number}].")
             else:
-                problems += lacking(held, under, f"{at}{name}.")
+                problems.append(f"{at}{name} is not a list")
+        elif under:
+            problems += lacking(value[name], under, f"{at}{name}.")
     return problems
 
 
@@ -99,6 +103,8 @@ def form_problems(key, piece):
 
 def case_hash(repos):
     """The SHA-256 of a case: each file under `repos`, its path then its bytes, in path order."""
+    # ponytail: neither a file's mode nor an empty directory is read, so a change of one leaves the key
+    # fresh. Read them when a case depends on either, and record every case again.
     files = []
     for path in [repos, *repos.rglob("*")]:
         name = os.fsencode(path.relative_to(repos).as_posix())
@@ -188,7 +194,12 @@ def language(path):
 
 
 def kind_of(side):
-    return side["contract"].split("::")[0] if side["contract"] else CAUSE_KINDS[side["unread"]["cause"]]
+    if side["contract"]:
+        return side["contract"].split("::")[0]
+    cause = side["unread"]["cause"]
+    if cause not in CAUSE_KINDS:  # the job that runs on the change that adds a cause says what to do
+        sys.exit(f"unknown cause {cause!r}: add it to CAUSE_KINDS in scripts/ruler")
+    return CAUSE_KINDS[cause]
 
 
 def service_of(site, key):
@@ -576,7 +587,7 @@ def judged(entry, key):
                 if route and not consumer.get("test"):
                     caller = service_of(consumer["site"], key)
                     yield "consumers", consumer, consumer["site"], any(
-                        held["protocol"] == "http" and held["from"] == caller
+                        held["protocol"] == "http" and held["from"] == caller and held["path"] is not None
                         and meets(route, (held["method"], held["path"])) for held in key["calls"])
     else:
         held = key_links(key)
@@ -604,6 +615,8 @@ def count_pairs(report, captured, keys, baseline):
 @counted_by_compare
 def count_grpc(report, captured, keys, baseline):
     """M15, the gRPC calls and routes of each key of a system. There is no gRPC kind, so none is read."""
+    # ponytail: no export is looked at, every call and route counts as unread. When Meada gets a gRPC
+    # kind, count the ones the export reads.
     for entry, key in keyed(captured, keys):
         if entry["piece"] != "p2":
             continue
@@ -850,6 +863,8 @@ def tiers_of(key, asked):
     """Each service with a file in an answer, with the strongest tier of its files."""
     tiers = {}
     for file in asked["answer"]["files"] if asked else []:
+        if file["tier"] not in TIERS:
+            sys.exit(f"unknown tier {file['tier']!r}: add it to TIERS in scripts/ruler, strongest first")
         name = service_of(f"{file['repo']}::{file['path']}", key)
         if name is not None:
             tiers[name] = min(file["tier"], tiers.get(name, file["tier"]), key=TIERS.index)
@@ -3132,7 +3147,7 @@ FLAGS = grpc_item("flagd.evaluation.v2.Service", "ResolveBoolean")
 FLAGD = {"rpc.system": "connect_rpc", "rpc.service": FLAGS["rpc_service"], "rpc.method": FLAGS["method"]}
 
 
-@selftest("rule 1: a span belongs to the service it names, and the browser is no service")
+@selftest("a span belongs to the service it names, and the browser is no service")
 def rule_service():
     spans = demo_spans(
         demo_span("frontend-web", "w1", 3, tags={"http.request.method": "GET"}),
@@ -3148,7 +3163,7 @@ def rule_service():
                     {"frontend": [http_item("GET", "/api/cart")]}), held
 
 
-@selftest("rule 2: two serving spans of one service, one inside the other, are one request")
+@selftest("two serving spans of one service, one inside the other, are one request")
 def rule_one_request():
     spans = demo_spans(
         # The inner spans come first: the order of a capture is not the order of a request.
@@ -3174,7 +3189,7 @@ def rule_one_request():
                      "shipping": [http_item("POST", "/get-quote")]}), held
 
 
-@selftest("rule 3: a call is a serving span under a calling span of another service")
+@selftest("a call is a serving span under a calling span of another service")
 def rule_one_call():
     cart = web("/oteldemo.CartService/GetCart", "POST")
     spans = demo_spans(
@@ -3192,22 +3207,22 @@ def rule_one_call():
     assert held == [over_grpc("frontend", "cart", "oteldemo.CartService", "GetCart", seen=2)], held
 
 
-@selftest("rule 4: each of the six ways gives its route")
-def rule_six_ways():
+@selftest("each way a span names its route gives that route")
+def rule_route_ways():
     product = web("/api/products/[productId]/index", path="/api/products/9SIQT8TOJO")
     given = [
-        # 1: the service and the method apart, whatever the RPC system.
+        # A gRPC span with the service and the method apart, whatever the RPC system.
         (rpc("rpc.system", service="oteldemo.AdService", method="GetAds"), grpc_item("oteldemo.AdService", "GetAds")),
         (FLAGD, FLAGS),
-        # 2: the whole name in the method, under either name of the system.
+        # A gRPC span with the whole name in the method, under either name of the system.
         (rpc("rpc.system.name", method="oteldemo.CheckoutService/PlaceOrder"),
          grpc_item("oteldemo.CheckoutService", "PlaceOrder")),
-        # 3: a gRPC method reported as HTTP. The same route with another method, or no package, is not.
+        # A gRPC method reported as HTTP. The same route with another method, or no package, is not.
         (web("/oteldemo.CartService/GetCart", "POST"), grpc_item("oteldemo.CartService", "GetCart")),
         (web("/oteldemo.CartService/GetCart"), http_item("GET", "/oteldemo.CartService/GetCart")),
         (web("/orders/{id}", "POST", "/orders/1"), http_item("POST", "/orders/{}")),
         (web("/cart/checkout", "POST"), http_item("POST", "/cart/checkout")),
-        # 4: the template, cut to the segments of the path received.
+        # An HTTP template, cut to the segments of the path received.
         (product, http_item("GET", "/api/products/{}")),
         ({"http.route": "/api/products/[productId]/index", "http.method": "GET",
           "http.target": "/api/products/9SIQT8TOJO?currencyCode=a/b"}, http_item("GET", "/api/products/{}")),
@@ -3221,9 +3236,9 @@ def rule_six_ways():
          http_item("GET", "/files/index")),
         ({"http.route": "/a/:id/<int:n>/{path:.*}/**", "http.request.method": "GET"},
          http_item("GET", "/a/{}/{}/{}/{}")),
-        # 5: HTTP with no template.
+        # HTTP with no template.
         ({"http.method": "GET", "http.url": "http://frontend-proxy:8080/"}, None),
-        # 6: the Java system's two tags.
+        # The Java system's two tags, `method` and `uri`.
         ({"method": "GET", "uri": "/owners/*/pets/{petId}/visits", "status": "200"},
          http_item("GET", "/owners/{}/pets/{}/visits")),
         ({"method": "GET", "uri": "UNKNOWN", "status": "200"}, None),
@@ -3234,7 +3249,7 @@ def rule_six_ways():
         assert route_named(tags) == route, (tags, route_named(tags))
 
 
-@selftest("rule 5: a request answered 404 or 405 names no route")
+@selftest("a request answered 404 or 405 names no route")
 def rule_failed_request():
     answered = [("404", 404), ("405", 405), ("503", 503)]
     spans = demo_spans(*(each for trace, status in answered for each in (
@@ -3349,7 +3364,7 @@ def actuator(name, *entries, servlet=True):
     return f"{name}-actuator-mappings.json", {"contexts": {name: {"mappings": held}}}
 
 
-@selftest("rule 6: a route served with no caller named")
+@selftest("a request with no caller named is a route served with no caller")
 def rule_no_caller():
     job = web("/jobs/{id}", path="/jobs/1")
     spans = [
@@ -3382,7 +3397,7 @@ datastore.Service
 """
 
 
-@selftest("rule 7: the service's own list, and what is not of the system")
+@selftest("a service's own list gives its routes, apart from what is not of the system")
 def rule_own_list():
     pets = "a.web.PetResource"
     error = mapping("org.framework.ErrorController", [], "/error")
@@ -3439,7 +3454,7 @@ def topic_span(service, id_, kind, topic="orders"):
     return demo_span(service, id_, kind, tags={"messaging.destination.name": topic} if topic else {})
 
 
-@selftest("rule 8: a topic has its producers and its consumers")
+@selftest("a topic has its producers and its consumers")
 def rule_topics():
     spans = [
         topic_span("checkout", "p1", 4), topic_span("checkout", "p2", 4),
@@ -3457,7 +3472,7 @@ def rule_topics():
         {"topic": "orders", "producers": ["checkout"], "consumers": ["accounting", "fraud"], "seen": 4}], key["topics"]
 
 
-@selftest("rule 9: the directory of a service")
+@selftest("the directory of a service is read from its build, or from the job that built it")
 def rule_directory():
     builds = {
         "ad": (".", "./src/ad/Dockerfile"), "cart": (".", "./src/cart/src/Dockerfile"),

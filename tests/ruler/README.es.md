@@ -27,7 +27,7 @@ Un caso cuyo manifiesto nombra una dependencia necesita el lockfile al lado, o n
 
 **El pin** de un sistema público son los campos `url` y `commit` de su clave. El campo `recorded` dice en qué commit se grabó la clave.
 
-La regla rechaza una clave que falta, que no es JSON o a la que le falta un campo, la de un caso cuyos archivos en `repos/` cambiaron (el `hash` no coincide) y la de un sistema en el que `commit` y `recorded` difieren. El informe nombra la rechazada, cuenta las demás y termina con 1.
+La regla rechaza una clave que falta, que no es JSON, a la que le falta un campo o que trae otra cosa donde va una lista, la de un caso cuyos archivos en `repos/` cambiaron (el `hash` no coincide) y la de un sistema en el que `commit` y `recorded` difieren. El informe nombra la rechazada, cuenta las demás y termina con 1.
 
 ## El informe
 

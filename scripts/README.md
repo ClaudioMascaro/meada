@@ -15,7 +15,7 @@ scripts/ruler record p2 --system <nome> --capture <dir>               faz o gaba
 scripts/ruler --selftest                                              verifica as regras em entradas pequenas
 ```
 
-`report` sai com 1 quando recusa um gabarito ou quando o Meada tirou, como código de teste, uma rota que um sistema serve. `[ruler:exit_code]`
+`report` sai com 1 quando recusa um gabarito ou quando o Meada tirou, como código de teste, uma rota que um sistema serve. `[ruler:exit_code]` Ele também para, com 1 e uma linha que nomeia o valor, diante da causa de um nome não lido, ou da classificação de um arquivo em `trace --affected`, que a régua não conhece. `[ruler:kind_of]` `[ruler:tiers_of]`
 
 ## Invariantes
 
@@ -35,4 +35,4 @@ O verificador executa processos de build e teste. O oráculo escreve em stdout o
 
 ## Verificação
 
-Na raiz do repositório, execute `scripts/check --selftest` e `scripts/ruler --selftest`. A segunda não usa rede, `meada`, Go nem Node. `[ruler:run_selftest]`
+Na raiz do repositório, execute `scripts/check --selftest` e `scripts/ruler --selftest`. A segunda não usa `meada`, Go nem Node, nem outra rede além de sockets em `127.0.0.1`. Ela pode iniciar processos filhos em Python e rodar `git` em um diretório temporário, e dois dos seus casos também leem arquivos do repositório. `[ruler:run_selftest]`

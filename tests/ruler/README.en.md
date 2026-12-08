@@ -27,7 +27,7 @@ A case whose manifest names a dependency needs the lockfile beside it, or it is 
 
 **The pin** of a public system is the fields `url` and `commit` of its key. The field `recorded` says at which commit the key was recorded.
 
-The ruler refuses a key that is missing, is not JSON or lacks a field, a case's key when the files under `repos/` changed (the `hash` does not match) and a system's key when `commit` and `recorded` differ. The report names the refused one, counts the others and exits 1.
+The ruler refuses a key that is missing, is not JSON, lacks a field or holds something else where a list goes, a case's key when the files under `repos/` changed (the `hash` does not match) and a system's key when `commit` and `recorded` differ. The report names the refused one, counts the others and exits 1.
 
 ## The report
 

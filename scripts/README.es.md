@@ -15,7 +15,7 @@ scripts/ruler record p2 --system <nombre> --capture <dir>             hace la cl
 scripts/ruler --selftest                                              comprueba las reglas con entradas pequeñas
 ```
 
-`report` termina con 1 cuando rechaza una clave o cuando Meada retiró, como código de prueba, una ruta que un sistema sirve. `[ruler:exit_code]`
+`report` termina con 1 cuando rechaza una clave o cuando Meada retiró, como código de prueba, una ruta que un sistema sirve. `[ruler:exit_code]` También se detiene, con 1 y una línea que nombra el valor, ante la causa de un nombre no leído, o la clasificación de un archivo en `trace --affected`, que la regla no conoce. `[ruler:kind_of]` `[ruler:tiers_of]`
 
 ## Invariantes
 
@@ -35,4 +35,4 @@ El verificador ejecuta procesos de compilación y prueba. El oráculo escribe en
 
 ## Verificación
 
-Desde la raíz del repositorio, ejecuta `scripts/check --selftest` y `scripts/ruler --selftest`. La segunda no usa red, `meada`, Go ni Node. `[ruler:run_selftest]`
+Desde la raíz del repositorio, ejecuta `scripts/check --selftest` y `scripts/ruler --selftest`. La segunda no usa `meada`, Go ni Node, ni otra red que sockets en `127.0.0.1`. Puede iniciar procesos hijos de Python y ejecutar `git` en un directorio temporal, y dos de sus casos también leen archivos del repositorio. `[ruler:run_selftest]`

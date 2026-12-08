@@ -27,7 +27,7 @@ Um caso cujo manifesto nomeia uma dependência precisa do lockfile ao lado, ou n
 
 **O pin** de um sistema público são os campos `url` e `commit` do gabarito dele. O campo `recorded` diz em que commit o gabarito foi gravado.
 
-A régua recusa um gabarito que falta, que não é JSON ou que não tem um campo, o de um caso cujos arquivos em `repos/` mudaram (o `hash` não confere) e o de um sistema em que `commit` e `recorded` diferem. O relatório nomeia o recusado, conta os outros e sai com 1.
+A régua recusa um gabarito que falta, que não é JSON, que não tem um campo ou que traz outra coisa onde vai uma lista, o de um caso cujos arquivos em `repos/` mudaram (o `hash` não confere) e o de um sistema em que `commit` e `recorded` diferem. O relatório nomeia o recusado, conta os outros e sai com 1.
 
 ## O relatório
 
