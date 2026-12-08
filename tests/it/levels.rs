@@ -295,3 +295,62 @@ fn status_counts_the_links_a_persons_decision_took_out() {
         assert!(out.lines().any(|l| l == line), "{locale}: {out}");
     }
 }
+
+#[test]
+fn every_decision_in_a_golden_reads_as_the_rules_say() {
+    // What tells two links apart, a decision's mark aside: two image links can share both ends
+    // and the contract, and differ in the name their pattern matched.
+    fn undecided(link: &Value) -> String {
+        let marks: Vec<_> = (link["marks"].as_array().into_iter().flatten())
+            .filter(|m| m["origin"] != "decision")
+            .collect();
+        let ends = ["consumer", "provider", "contract", "root"].map(|k| &link[k]);
+        serde_json::json!([ends, marks]).to_string()
+    }
+    fn chosen(link: &Value) -> Vec<&str> {
+        (link["marks"].as_array().into_iter().flatten())
+            .filter(|m| m["origin"] == "decision")
+            .map(|m| m["variant"].as_str().unwrap())
+            .collect()
+    }
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden");
+    let mut names: Vec<_> = (std::fs::read_dir(&dir).unwrap())
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .filter(|n| n.ends_with(".json"))
+        .collect();
+    names.sort();
+    let (mut model, mut person, mut taken_out, mut wrong) = (0, 0, 0, Vec::new());
+    for name in names {
+        let text = std::fs::read_to_string(dir.join(&name)).unwrap();
+        let export: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
+        let links = || export["links"].as_array().into_iter().flatten();
+        for link in links() {
+            let marks = chosen(link);
+            let by_person = marks.contains(&"person");
+            let by_model = !by_person && marks.contains(&"model");
+            model += usize::from(by_model);
+            person += usize::from(by_person);
+            let level = link["level"].as_str().and_then(Level::parse);
+            if link["by"].is_null() != marks.is_empty()
+                || (!marks.is_empty() && (link["by"] == "human") != by_person)
+                || (by_model && level != Some(Level::Suggested))
+                || (by_person && level.is_none_or(|l| l > Level::Decided))
+            {
+                wrong.push(format!("{name}: {link}"));
+            }
+        }
+        let kept: Vec<_> = links().map(undecided).collect();
+        for link in export["excluded_links"].as_array().into_iter().flatten() {
+            taken_out += 1;
+            if link["by"] != "human" || !chosen(link).is_empty() || kept.contains(&undecided(link))
+            {
+                wrong.push(format!("{name}, taken out: {link}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    assert!(
+        model > 0 && person > 0 && taken_out > 0,
+        "no golden to read"
+    );
+}
