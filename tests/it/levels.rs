@@ -216,6 +216,23 @@ fn excluded_links_follow_the_order_of_links_and_stay_with_the_repositories_they_
     let again = "export function again() {\n  return fetch(\"/api/health\");\n}\n";
     std::fs::write(web.join("src/again.ts"), again).unwrap();
     let first = "example.com/chain/web::src/again.ts::again::fetch#0";
+    // A builder's choice takes a link out too, from a consumer that sorts before the calls'.
+    std::fs::create_dir_all(web.join(".github/workflows")).unwrap();
+    std::fs::write(
+        web.join(".github/workflows/build.yml"),
+        "jobs:\n  image:\n    steps:\n      - uses: docker/build-push-action@v6\n        \
+         with:\n          tags: ghcr.io/chain/svc-${{ matrix.region }}\n",
+    )
+    .unwrap();
+    std::fs::write(
+        web.join("compose.yaml"),
+        "services:\n  east:\n    image: ghcr.io/chain/svc-east\n  \
+         west:\n    image: ghcr.io/chain/svc-west\n",
+    )
+    .unwrap();
+    let builder = "[[decision]]\nkind = \"ambiguous-link\"\n\
+         call = \"image-builder::example.com/chain/web::image::ghcr.io/chain/svc-*\"\n\
+         target = \"example.com/chain/web::image::ghcr.io/chain/svc-west\"\nby = \"human\"\n";
     // The later call in the order of `links` is decided first.
     let saved: String = [HEALTH, first]
         .map(|call| {
@@ -226,15 +243,16 @@ fn excluded_links_follow_the_order_of_links_and_stay_with_the_repositories_they_
             )
         })
         .concat();
-    std::fs::write(web.join("meada.decisions.toml"), saved).unwrap();
+    std::fs::write(web.join("meada.decisions.toml"), saved + builder).unwrap();
 
     let export = export_of(&web);
 
     let consumers: Vec<_> = (export["excluded_links"].as_array().unwrap().iter())
         .map(|l| l["consumer"].as_str().unwrap())
         .collect();
-    assert_eq!(consumers, [first, HEALTH]);
-    // Neither entry, from `web` to the catalog, touches the gateway.
+    let east = "example.com/chain/web::compose.yaml::services.east";
+    assert_eq!(consumers, [east, first, HEALTH]);
+    // No entry, from `web` to the catalog or to itself, touches the gateway.
     let export = export_of(&gateway);
     let links = health(&export, "links");
     assert!(
