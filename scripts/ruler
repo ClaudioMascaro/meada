@@ -1652,6 +1652,23 @@ def lacking_field():
         assert key_problems(key, case) == ["lacks calls[0].base"]
 
 
+@selftest("a key that holds one object where a list goes is refused with the place named")
+def object_for_a_list():
+    where = Path("p2/shop")
+    for place in ("services", "calls", "served_with_no_caller", "topics", "services.0.routes.items",
+                  "services.0.not_of_the_system"):
+        key = p2_key()
+        held, (*path, last) = key, place.split(".")
+        for part in path:
+            held = held[int(part) if part.isdigit() else part]
+        held[last] = held[last][0]
+        named = re.sub(r"\.(\d+)", r"[\1]", place)
+        assert key_problems(key, where) == [f"{named} is not a list"], (place, key_problems(key, where))
+    key = p1_key("any")
+    key["calls"] = key["calls"][0]
+    assert form_problems(key, "p1") == ["calls is not a list"], form_problems(key, "p1")
+
+
 @selftest("a case whose files changed since its key is refused")
 def changed_case():
     with tempfile.TemporaryDirectory() as tmp:
@@ -2135,6 +2152,18 @@ def item_under_each_pair():
     }, report["rows"]
 
 
+@selftest("a call of a case's key with no path judges no consumer and ends no report")
+def case_call_with_no_path():
+    key = p1_key("any")
+    key["calls"] = [{**key["calls"][0], "path": path} for path in (None, "/orders/1")]
+    at = "github.com/zz-prove/orders-client::main.go::"
+    export = exported("r", consumers=[
+        side(f"http::GET::{path}", at + name, marks=marks("http-call/literal"))
+        for path, name in (("/orders/1", "one"), ("/orders/2/lines", "two"))])
+    held = counts(reported("p1", key, export), "M12")
+    assert held == {("http", "go", "consumers right under http-call/literal"): (1, 2)}, held
+
+
 @selftest("every gRPC call of a key is counted as unread")
 def grpc_calls_unread():
     grpc = [{"from": caller, "to": "b", "protocol": "grpc", "seen": 1} for caller in ("gw", "gw", "web")]
@@ -2400,6 +2429,16 @@ def equals_baseline():
     assert report["listed"]["no longer reported"] == []
 
 
+def stopped(function, *arguments):
+    """The line `function` stopped the script with through `sys.exit`, which is printed alone, with no
+    traceback, and exits 1."""
+    try:
+        quietly(function, *arguments)
+    except SystemExit as stop:
+        return stop.code
+    raise AssertionError("it did not stop")
+
+
 def stand_in(tmp, index_seconds=0, held=0, export=None, answer=None, fails=False):
     """A `meada` that writes an index of seven bytes and, for each repository, an export with one
     named call and one unread one, or `export` when given. `index` can be made to take longer and hold
@@ -2521,6 +2560,16 @@ def report_fails_on_refused_key():
         assert report["refused"] == [{"piece": "p2", "entry": "store", "why": "commit and recorded differ"}], report
         assert not [item for item in report["rows"] if item["measure"] == "M11"], report["rows"]
         assert "refused p2 store: commit and recorded differ\n" in text, text
+
+
+@selftest("a cause no table names stops the report with one line that names it")
+def unknown_cause():
+    export = exported("github.com/zz-prove/orders-client", consumers=[left("r::a.go", "some-new-cause", "none")])
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        words = ["report", "--bin", str(stand_in(tmp, export=export)), "--out", str(tmp / "out"), "--only", "p1"]
+        line = stopped(main, words, case_root(tmp))
+    assert line == "unknown cause 'some-new-cause': add it to CAUSE_KINDS in scripts/ruler", line
 
 
 @selftest("a piece that cannot be fetched is not run and does not fail")
@@ -2744,6 +2793,15 @@ def caller_found():
     assert counts(report, "M18")[None, None, "affected tokens of a GET /one"] == (size, None), report["rows"]
     assert report["cost"]["p2"]["affected_seconds"] > 0, report["cost"]
     assert report["cost"]["p2"]["index_seconds"], report["cost"]
+
+
+@selftest("a tier no table names stops the report with one line that names it")
+def unknown_tier():
+    key = shop(call("gw", "a", "GET", "/one"))
+    answer = affected_answer("a/A.java", exact=["gw/c.ts"])
+    with tempfile.TemporaryDirectory() as tmp:
+        line = stopped(affected_run, Path(tmp), key, one_route(), answer, {"a/A.java": JAVA})
+    assert line == "unknown tier 'exact': add it to TIERS in scripts/ruler, strongest first", line
 
 
 @selftest("a route with no provider has none of its callers found")
