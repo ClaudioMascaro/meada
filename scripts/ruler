@@ -364,13 +364,14 @@ def count_routes(report, captured, keys, baseline):
                         if service_of(item["site"], key) is None]
         add_rows(report, "M1", entry, counted)
         for route in key.get("served_with_no_caller", []):
-            if route["protocol"] == "http":
-                report["listed"]["served with no caller"].append({
-                    "piece": entry["piece"], "entry": entry["entry"], "service": route["service"],
-                    "method": route["method"], "path": route["path"],
-                    "matched": any(service_of(provider["site"], key) == route["service"] and http_route(provider)
-                                   and meets(http_route(provider), (route["method"], route["path"]))
-                                   for export in exports for provider in export["providers"])})
+            # Meada has no gRPC kind, so only an HTTP route can have a provider.
+            matched = route["protocol"] == "http" and any(
+                service_of(provider["site"], key) == route["service"] and http_route(provider)
+                and meets(http_route(provider), (route["method"], route["path"]))
+                for export in exports for provider in export["providers"])
+            named = {name: value for name, value in route.items() if name not in ("protocol", "seen")}
+            report["listed"]["served with no caller"].append(
+                {"piece": entry["piece"], "entry": entry["entry"], **named, "matched": matched})
 
 
 @counted_by_compare
@@ -547,13 +548,15 @@ def count_channel_links(report, captured, keys, baseline):
     for entry, key in keyed(captured, keys):
         if entry["piece"] != "p2":
             continue
-        # ponytail: the topic is not compared with the contract, so a link of another topic counts.
-        linked = {(service_of(record["provider"], key), service_of(record["consumer"], key))
+        # ponytail: a contract is `channel::<broker>::<name>`, and the name is compared with the topic as
+        # written, so one that names a subscription or an address reads as not linked.
+        linked = {("::".join(record["contract"].split("::")[2:]), service_of(record["provider"], key),
+                   service_of(record["consumer"], key))
                   for export in entry["exports"].values() for record in export["links"]
                   if record["contract"].startswith("channel::")}
         report["listed"]["channel links"] += [
             {"piece": entry["piece"], "entry": entry["entry"], "topic": topic["topic"], "producer": producer,
-             "consumer": consumer, "linked": (producer, consumer) in linked}
+             "consumer": consumer, "linked": (topic["topic"], producer, consumer) in linked}
             for topic in key["topics"] for producer in topic["producers"] for consumer in topic["consumers"]]
 
 
@@ -1500,7 +1503,8 @@ def service_directory(name, build, run):
 def topics_of(spans, services):
     """Each topic a producing or a consuming span of the `services` names, with the number of such
     spans seen."""
-    # ponytail: the attribute of the public convention alone. No span of a broker has been captured.
+    # ponytail: the attribute of the public convention alone, so a system that names its topic in
+    # another one gets none.
     named = [(span["tags"]["messaging.destination.name"], span["does"], span["service"]) for span in spans
              if span["does"] in ("produces", "consumes") and span["service"] in services
              and "messaging.destination.name" in span["tags"]]
