@@ -2338,6 +2338,23 @@ def count_beside_baseline():
         report_text(report)), report_text(report)
 
 
+@selftest("a count that went to zero keeps its whole, at zero")
+def gone_count_with_a_whole():
+    key = shop(call("gw", "a", "GET", "/r"))
+    before = reported("p2", key, system(to("a", "/r")))
+    report = reported("p2", key, system(), baseline=as_baseline(before))
+    assert split(report, "M12", "links right under host/literal") == ((0, 0), None, (1, 1)), report["rows"]
+
+
+@selftest("a row of items with no identity never reads new")
+def no_identity_no_new():
+    export = exported("r", consumers=[{**left("r::a.go", "other-part", "one"), "test": True}])
+    report = unkeyed(export, baseline=as_baseline(unkeyed(exported("r"))))
+    held = [item for item in report["rows"] if item["count"] == "not linked, of a test"]
+    assert len(held) == 1 and "new" not in held[0], held
+    assert "M8 p4 shop http go not linked, of a test: 1 (baseline -)\n" in report_text(report), report_text(report)
+
+
 @selftest("a name the baseline saw and the run does not is no longer reported")
 def no_longer_reported():
     def orphans(*names, **more):
@@ -2489,6 +2506,21 @@ def report_fails_on_taken_out():
         code, text = quietly(main, [*words, "--only", "p1"], root)
         assert code == 1 and written(out)["refused"] == [], (code, text)
         assert "taken out and served p1 orders: http::GET::/health" in text, text
+
+
+@selftest("the report exits 1 when it refused a key, and the other entries still run")
+def report_fails_on_refused_key():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        root, out = case_root(tmp), tmp / "out"
+        put(root, "p2/store/key.json", p2_key(system="store", recorded="c2"))
+        words = ["report", "--bin", str(stand_in(tmp)), "--out", str(out), "--only", "p1,p2"]
+        code, text = quietly(main, words, root)
+        report = written(out)
+        assert code == 1 and report["pieces"] == {"p1": "run"}, (code, report["pieces"])
+        assert report["refused"] == [{"piece": "p2", "entry": "store", "why": "commit and recorded differ"}], report
+        assert not [item for item in report["rows"] if item["measure"] == "M11"], report["rows"]
+        assert "refused p2 store: commit and recorded differ\n" in text, text
 
 
 @selftest("a piece that cannot be fetched is not run and does not fail")
@@ -2912,6 +2944,8 @@ def dependency_with_no_lockfile():
         "go.mod": (b"module shop\n\nrequire (\n\texample.com/a v1.0.0\n)\n", "go.sum"),
         "package.json": (b'{"dependencies": {"a": "1"}}', "package-lock.json"),
         "web/package.json": (b'{"devDependencies": {"a": "1"}}', "web/package-lock.json"),
+        "opt/package.json": (b'{"optionalDependencies": {"a": "1"}}', "opt/package-lock.json"),
+        "peer/package.json": (b'{"peerDependencies": {"a": "1"}}', "peer/package-lock.json"),
     }
     with tempfile.TemporaryDirectory() as tmp:
         for number, (manifest, (data, lockfile)) in enumerate(manifests.items()):
@@ -2928,7 +2962,7 @@ def dependency_with_no_lockfile():
             assert spoken(record_p1, ["orders"], root)[0] == 0 and ran.exists(), manifest
         root = Path(tmp) / "none"
         where = a_case(root, "orders", {"name": "api", "run": python("pass")})
-        put(where / "repos/api", "go.mod", b"module shop\n\ngo 1.22\n")
+        put(where / "repos/api", "go.mod", b"module shop\n\ngo 1.22\n// require example.com/a v1.0.0\n")
         put(where / "repos/api", "package.json", b'{"name": "shop", "dependencies": {}}')
         assert spoken(record_p1, ["orders"], root)[0] == 0, "a manifest with no dependency was refused"
 
