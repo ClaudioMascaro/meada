@@ -870,11 +870,15 @@ pub(crate) fn replay_repositories(
             .iter()
             .find(|l| l.item_site() == d.call && (d.selected().is_none() || l.contract == contract))
             .map(|l| (l.consumer.clone(), l.root.clone()));
-        let counted = links
-            .iter()
-            .position(|l| {
+        // One step can publish several names a runner's pattern meets: their links share call,
+        // provider and contract, and the target says which was chosen.
+        let name = d.target.split_once("::").map_or("", |(_, name)| name);
+        let counted = (links.iter().enumerate())
+            .filter(|(_, l)| {
                 l.item_site() == d.call && l.provider == provider && l.contract == contract
             })
+            .min_by_key(|(_, l)| !contract::reached_by(l, name))
+            .map(|(at, _)| at)
             .map(|at| links.remove(at));
         if d.by == "human" {
             links.retain(|l| {

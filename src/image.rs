@@ -485,6 +485,10 @@ impl ContractKind for Image {
     fn serves(&self, provider: &Provider, contract: &str) -> bool {
         matches(&provider.contract, contract)
     }
+    fn reached_by(&self, link: &Link, name: &str) -> bool {
+        // `read` writes the builder's published name in the mark of the form.
+        (link.marks.iter()).any(|m| m.origin == "name" && m.detail == name)
+    }
     fn link_candidate(&self, provider: &Provider, link: &Link, exports: &[Export]) -> bool {
         provider.site == link.provider && patterns::active_match(exports, provider, &link.contract)
     }

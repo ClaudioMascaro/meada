@@ -516,6 +516,12 @@ pub trait ContractKind {
         provider.site == link.provider && serves(provider, &link.contract)
     }
 
+    /// Whether `link` reached its provider by the published name `name`: what tells apart the
+    /// links that share consumer, provider and contract.
+    fn reached_by(&self, _link: &Link, _name: &str) -> bool {
+        false
+    }
+
     /// The consumers with no contract that no provider can be a candidate for, by site: the
     /// word of the export and the text an open item shows.
     fn unresolved_causes(
@@ -850,6 +856,10 @@ pub(crate) fn link_candidate(provider: &Provider, link: &Link, exports: &[Export
         provider.site == link.provider && provider.contract == link.contract,
         |kind| kind.link_candidate(provider, link, exports),
     )
+}
+
+pub(crate) fn reached_by(link: &Link, name: &str) -> bool {
+    kind_of(&link.contract).is_some_and(|kind| kind.reached_by(link, name))
 }
 
 /// The levels of a link's two ends: the consumer by its site (and root), the provider by its
