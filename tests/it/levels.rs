@@ -272,6 +272,8 @@ fn status_counts_the_links_a_persons_decision_took_out() {
         assert!(ok, "{out}\n{err}");
         out
     };
+    // `status` evaluates decisions only once every repository is indexed.
+    export_of(&web);
     let english = "links taken out by a person's decision";
     let undecided = status("en_US.UTF-8");
     assert!(!undecided.contains(english), "{undecided}");
