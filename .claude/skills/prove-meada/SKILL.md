@@ -74,6 +74,8 @@ hold nothing.
 
 A pull request labelled `base-diff` runs workflow `Base diff`: `prove.py rebless --added-only` and the same comparison against the merge base.
 
+The ruler (`scripts/ruler`, job `ruler` of `ci.yml`) runs on every commit that changes the product. It compares the exports of that commit with answer keys recorded from running systems and counts the routes, calls and links Meada has and gets right, what is still not linked, the affected set of a change, the routes taken out that a system serves, and the cost of indexing ([tests/ruler](../../../tests/ruler/README.en.md)). A proof flow does not repeat those counts.
+
 ## Scope
 
 Prepare the PR's diff against its actual base branch. CI selects immutable SHAs and their

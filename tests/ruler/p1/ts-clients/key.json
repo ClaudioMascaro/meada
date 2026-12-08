@@ -1,0 +1,136 @@
+{
+  "calls": [
+    {
+      "base": "APP_CFGCTOR_BASEURL",
+      "from": "client",
+      "method": "POST",
+      "path": "/cfgctor/service/rest/v1/security/users",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "APP_CFGKEY_BASEURL",
+      "from": "client",
+      "method": "GET",
+      "path": "/cfgkey/ping",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "APP_CFGMAP_ENVIRONMENTS_SANDBOX_ENDPOINT",
+      "from": "client",
+      "method": "GET",
+      "path": "/cfgmap/api/v1/namespaces/1/flags/2",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "APP_CFGOR_HOST",
+      "from": "client",
+      "method": "GET",
+      "path": "/cfgor/repositories/1/contents/2",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "ENVCTOR_API_URL",
+      "from": "client",
+      "method": "POST",
+      "path": "/envctor/users",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "ENVDIRECT_API_URL",
+      "from": "client",
+      "method": "GET",
+      "path": "/envdirect/ping",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "ENVFIELD_API_URL",
+      "from": "client",
+      "method": "GET",
+      "path": "/envfield/items",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "ENVHELPER_API_URL",
+      "from": "client",
+      "method": "PUT",
+      "path": "/envhelper/orgs/1/teams/2/memberships/3",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "ENVMAP_SANDBOX_URL",
+      "from": "client",
+      "method": "GET",
+      "path": "/envmap/api/v1/namespaces/1/flags/2",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "ENVOR_HOST",
+      "from": "client",
+      "method": "GET",
+      "path": "/envor/repositories/1/contents/2",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "ENVREPLACE_API_URL",
+      "from": "client",
+      "method": "GET",
+      "path": "/envreplace/ping",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "UNREAD_FRAGMENTS_URL",
+      "from": "client",
+      "method": "PUT",
+      "path": "/unread/fragments",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "UNREAD_NOPATH_URL",
+      "from": "client",
+      "method": "GET",
+      "path": "/unread/no-path",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "UNREAD_PARAMETER_URL",
+      "from": "client",
+      "method": "GET",
+      "path": "/unread/parameter",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "UNREAD_RETURNED_URL",
+      "from": "client",
+      "method": "GET",
+      "path": "/unread/returned",
+      "protocol": "http",
+      "seen": 1
+    }
+  ],
+  "case": "ts-clients",
+  "hash": "2c397fc9410501ac01ba4449ed070a0d2dfc524a2ad210924c8719975ddccce6",
+  "services": [
+    {
+      "directory": "client",
+      "name": "client",
+      "routes": {
+        "from": "probe",
+        "items": []
+      }
+    }
+  ]
+}

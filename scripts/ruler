@@ -1,0 +1,3573 @@
+#!/usr/bin/env python3
+"""The ruler: compare a meada binary's exports with answer keys recorded from running systems.
+
+  scripts/ruler report --bin <meada> [--out <dir>] [--only p1,p2,p4]   print the report
+  scripts/ruler record p1 [<case>...]                                   run the cases, write their keys
+  scripts/ruler record p2 --system <name> --capture <dir>               turn a capture of a run into a key
+  scripts/ruler --selftest                                              the rules on small stored inputs
+"""
+
+import argparse
+import contextlib
+import gzip
+import hashlib
+import http.client
+import importlib.util
+import io
+import json
+import os
+import re
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import tomllib
+from collections import Counter
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+PROOF = Path(__file__).resolve().parent.parent / ".claude/skills/prove-meada/scripts"
+RULER = Path(__file__).resolve().parent.parent / "tests/ruler"
+sys.path.insert(0, str(PROOF))  # release-diff.py imports prove by its plain name
+import prove
+
+_spec = importlib.util.spec_from_file_location("release_diff", PROOF / "release-diff.py")
+release_diff = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(release_diff)
+
+CASES = []
+
+
+def selftest(name):
+    """Registers a case of the self-check. A case uses no `meada`, Go or Node, and no network but
+    sockets on 127.0.0.1. It may start Python children and run `git` in a temporary directory. Its
+    inputs are written in this script, and two cases also read files of the repository."""
+    def register(case):
+        CASES.append((name, case))
+        return case
+    return register
+
+
+# The fields each form of key holds. A name in braces opens the fields under it, and one in brackets
+# too, for each item of a list. A field is lacking when its name is not there: a null is a value.
+# ponytail: `method` and `path` are asked of an HTTP route or call alone. A gRPC one holds `rpc_service`
+# and `method`, which nothing checks.
+# ponytail: a list of plain values, the `producers` and `consumers` of a topic, is not checked to be a
+# list. Give it a form here when a person writes a key by hand.
+ROUTE = ["method", "path"]
+P2_KEY = {
+    "system": None, "url": None, "commit": None, "recorded": None, "run": None, "entry": None,
+    "services": [{"name": None, "directory": None, "routes": {"from": None, "items": [{"protocol": None}]},
+                  "not_of_the_system": [{"method": None, "path": None}]}],
+    "calls": [{"from": None, "to": None, "protocol": None, "seen": None}],
+    "served_with_no_caller": [{"service": None, "protocol": None, "seen": None}],
+    "topics": [{"topic": None, "producers": None, "consumers": None, "seen": None}],
+}
+P1_KEY = {
+    "case": None, "hash": None,
+    "services": [{"name": None, "directory": None, "routes": {"from": None, "items": [{"protocol": None}]}}],
+    "calls": [{"from": None, "base": None, "protocol": None, "seen": None}],
+}
+
+
+def lacking(value, form, at):
+    """The fields of `form` that `value` lacks, and its lists that are not lists, each named by its place."""
+    if not isinstance(value, dict):
+        return [f"lacks {at}{name}" for name in form]
+    names = [*form, *(ROUTE if value.get("protocol") == "http" else [])]
+    problems = []
+    for name in names:
+        under = form.get(name)
+        if name not in value:
+            problems.append(f"lacks {at}{name}")
+        elif isinstance(under, list):
+            if isinstance(value[name], list):
+                for number, item in enumerate(value[name]):
+                    problems += lacking(item, under[0], f"{at}{name}[{number}].")
+            else:
+                problems.append(f"{at}{name} is not a list")
+        elif under:
+            problems += lacking(value[name], under, f"{at}{name}.")
+    return problems
+
+
+def form_problems(key, piece):
+    if not isinstance(key, dict):
+        return ["key.json is not an object"]
+    return lacking(key, P1_KEY if piece == "p1" else P2_KEY, "")
+
+
+def case_hash(repos):
+    """The SHA-256 of a case: each file under `repos`, its path then its bytes, in path order."""
+    # ponytail: neither a file's mode nor an empty directory is read, so a change of one leaves the key
+    # fresh. Read them when a case depends on either, and record every case again.
+    files = []
+    for path in [repos, *repos.rglob("*")]:
+        name = os.fsencode(path.relative_to(repos).as_posix())
+        if path.is_symlink():
+            raise ValueError(f"repos/ holds a symbolic link: {os.fsdecode(name)}")
+        if path.is_file():
+            files.append((name, path))
+    digest = hashlib.sha256()
+    for name, path in sorted(files):
+        digest.update(name + b"\0" + path.read_bytes())
+    return digest.hexdigest()
+
+
+def key_problems(key, where):
+    """Why a key is refused, an empty list when it is not. `where` is the directory that holds it."""
+    if key is None:
+        return ["no key.json"]
+    piece = where.parent.name
+    problems = form_problems(key, piece)
+    if not isinstance(key, dict):
+        return problems
+    if piece == "p1" and "hash" in key:
+        try:
+            if case_hash(where / "repos") != key["hash"]:
+                problems.append("hash does not match the files under repos/")
+        except ValueError as error:
+            problems.append(str(error))
+    if piece == "p2" and "commit" in key and "recorded" in key and key["commit"] != key["recorded"]:
+        problems.append("commit and recorded differ")
+    return problems
+
+
+def key_directories(root):
+    return [(piece, where) for piece in ("p1", "p2") for where in sorted((root / piece).glob("*")) if where.is_dir()]
+
+
+def read_keys(root):
+    """`(piece, entry)` to the key as parsed, or to `{"refused": [reasons]}` for a key that is refused."""
+    keys = {}
+    for piece, where in key_directories(root):
+        path = where / "key.json"
+        try:
+            key = json.loads(path.read_bytes()) if path.is_file() else None
+        except ValueError:
+            problems = ["key.json is not JSON"]
+        else:
+            problems = key_problems(key, where)
+        keys[piece, where.name] = {"refused": problems} if problems else key
+    return keys
+
+
+def repository_key_problems(root):
+    """The form of every key under `root`. Whether one is stale is `report`'s question."""
+    return [f"{piece}/{where.name}: {why}" for piece, where in key_directories(root)
+            if (where / "key.json").is_file()
+            for why in form_problems(json.loads((where / "key.json").read_bytes()), piece)]
+
+
+ROW_KEY = ("measure", "piece", "entry", "kind", "language", "count")
+LISTED = ("calls of a case", "served with no caller", "links the key lacks", "channel links", "no longer reported")
+# One function a measure, called as `(report, captured, keys, baseline)`, which adds to the report.
+MEASURES = []
+
+
+def row(measure, piece, entry, kind, language, count, n, of):
+    return {"measure": measure, "piece": piece, "entry": entry, "kind": kind, "language": language, "count": count,
+            "n": n, "of": of}
+
+
+LANGUAGES = {".go": "go", ".ts": "ts", ".tsx": "ts", ".js": "ts", ".jsx": "ts", ".mjs": "ts", ".cjs": "ts",
+             ".py": "python", ".java": "java", ".kt": "kotlin", ".kts": "kotlin", ".cs": "csharp", ".swift": "swift",
+             ".rs": "rust"}
+# The kind of a consumer with no contract, by its cause.
+CAUSE_KINDS = {"returned-value": "http", "parameter": "http", "client-base": "http", "other-part": "http",
+               "composite-action": "ci", "reusable-checkout": "ci", "no-checkout": "ci", "checkout-elsewhere": "ci",
+               "open-install": "package"}
+
+
+def path_of(site):
+    """The path of a site, its second part up to a `#`, or None for a site of one part."""
+    parts = site.split("::")
+    return parts[1].split("#")[0] if len(parts) > 1 else None
+
+
+def language(path):
+    return LANGUAGES.get(os.path.splitext(path or "")[1], "other")
+
+
+def kind_of(side):
+    if side["contract"]:
+        return side["contract"].split("::")[0]
+    cause = side["unread"]["cause"]
+    if cause not in CAUSE_KINDS:  # the job that runs on the change that adds a cause says what to do
+        sys.exit(f"unknown cause {cause!r}: add it to CAUSE_KINDS in scripts/ruler")
+    return CAUSE_KINDS[cause]
+
+
+def service_of(site, key):
+    """The name of the service a site belongs to, or None. In a case a service is a repository,
+    elsewhere it is the one of the longest directory that holds the site's path."""
+    held = [item for item in key["services"] if item["directory"] is not None]
+    if "case" in key:
+        # The identity the capture gives a repository of a case: `<case>-<repository>`.
+        repository = site.split("::")[0]
+        return next((item["name"] for item in held
+                     if repository == f"github.com/zz-prove/{key['case']}-{item['name']}"), None)
+    path = path_of(site) or ""
+    # ponytail: a directory is below the root, no system of a key builds a service from the root itself.
+    holding =[item for item in held if path.startswith(item["directory"] + "/")]
+    return max(holding, key=lambda item: len(item["directory"]))["name"] if holding else None
+
+
+def same_path(a, b):
+    """Whether two paths are equal by position, `{}` equal to any one segment."""
+    a, b = a.split("/"), b.split("/")
+    return len(a) == len(b) and all(x == y or (x == "{}" and y != "") or (y == "{}" and x != "") for x, y in zip(a, b))
+
+
+def http_route(side):
+    """The `(method, path)` of a side of the HTTP kind that has a contract, or None."""
+    contract = side["contract"] or ""
+    return tuple(contract.split("::", 2)[1:]) if contract.startswith("http::") else None
+
+
+def same_method(a, b):
+    """`ANY` on either side is any method: a provider's, or a route of a list that names none."""
+    return "ANY" in (a, b) or a == b
+
+
+def meets(provided, route):
+    """Whether a provider's `(method, path)` serves a key's."""
+    return same_method(provided[0], route[0]) and same_path(provided[1], route[1])
+
+
+def routes_of(key, name):
+    """The HTTP routes a key holds for a service, listed or served with no caller, each once."""
+    listed = [route for item in key["services"] if item["name"] == name for route in item["routes"]["items"]]
+    alone = [route for route in key.get("served_with_no_caller", []) if route["service"] == name]
+    return sorted({(route["method"], route["path"]) for route in listed + alone if route["protocol"] == "http"})
+
+
+def most_language(held):
+    """The language most files have, the first in the alphabet on a tie, `other` for no file."""
+    return min(held.items(), key=lambda item: (-item[1], item[0]))[0] if held else "other"
+
+
+def service_languages(key, exports):
+    """The language most files of each service have, the first in the alphabet on a tie."""
+    files = {}
+    for export in exports:
+        for file in export["files"]:
+            name = service_of(f"{export['repository']}::{file['path']}", key)
+            files.setdefault(name, Counter())[language(file["path"])] += 1
+    return {item["name"]: most_language(files.get(item["name"])) for item in key["services"]}
+
+
+def providers_of(key, exports, item):
+    """The HTTP providers of a service of a key, each with its route, its language, and whether the
+    key sets it apart as not of the system."""
+    routes = routes_of(key, item["name"])
+    apart = [(route["method"], route["path"]) for route in item.get("not_of_the_system", [])]
+    for export in exports:
+        for provider in export["providers"]:
+            route = http_route(provider)
+            if not route or service_of(provider["site"], key) != item["name"]:
+                continue
+            # `/{}` meets `/error` by position, so a route the key holds as written is of the system.
+            written = any(same_method(route[0], method) and route[1] == path for method, path in routes)
+            yield (provider, route, language(path_of(provider["site"])),
+                   not written and any(meets(route, held) for held in apart))
+
+
+def serves(key, item, route):
+    return any(meets(route, held) for held in routes_of(key, item["name"]))
+
+
+# A service whose routes come from its own list or from the probe has its providers judged.
+JUDGED = ("list", "probe")
+
+
+def keyed(captured, keys):
+    """Each captured entry that has a key, with it."""
+    return [(entry, keys[entry["piece"], entry["entry"]]) for entry in captured
+            if (entry["piece"], entry["entry"]) in keys]
+
+
+def add_rows(report, measure, entry, counted):
+    """One row for each `(kind, language, count)` of `counted`. `hit` says whether an item is in the
+    `n` of the row's `of`; None counts it in an `n` with no `of`."""
+    totals = {}
+    for kind, in_language, count, hit in counted:
+        n, of = totals.get((kind, in_language, count), (0, None))
+        totals[kind, in_language, count] = (n + 1, None) if hit is None else (n + hit, (of or 0) + 1)
+    report["rows"] += [row(measure, entry["piece"], entry["entry"], *name, n, of) for name, (n, of) in totals.items()]
+
+
+def starts_of(exports):
+    """The start of the span of each call and symbol, by its id."""
+    return {item["id"]: item["span"]["start"] for export in exports for item in export["symbols"] + export["calls"]}
+
+
+def identity_of(measure, entry, starts, kind, site, contract, under):
+    """One item named in the report: its place in the source, and its site for a person to read."""
+    return {"measure": measure, "piece": entry["piece"], "entry": entry["entry"], "kind": kind,
+            "path": path_of(site), "start": starts.get(site), "site": site, "contract": contract, "under": under}
+
+
+def place(identity):
+    """What makes an item the same one across commits: where its call or its symbol starts, and its
+    site and contract where it has no span. A site's text is left out of the first: a pack that reads
+    one more call renumbers the calls after it."""
+    # ponytail: two items at one place are one, such as two reads in one function whose site is a
+    # symbol, or a file of one path in two repositories of a case. One of them can go unlisted.
+    # ponytail: an item with no span that gets a name changes its contract, so it is listed as gone.
+    where = ("site", "contract") if identity["start"] is None else ("path", "start")
+    return tuple(identity[name] for name in ("measure", "piece", "entry", "kind", *where))
+
+
+def add_split(report, measure, entry, counted, baseline):
+    """`add_rows` over `(kind, language, count, hit, identity)`. With a baseline, each row whose items
+    have an identity also gets `new`: the same count over those the baseline does not hold."""
+    before = len(report["rows"])
+    add_rows(report, measure, entry, [item[:4] for item in counted])
+    if baseline is None:
+        return
+    seen = {place(identity) for identity in baseline["identities"]}
+    fresh = {"rows": []}
+    add_rows(fresh, measure, entry, [item[:4] for item in counted if item[4] and place(item[4]) not in seen])
+    new = {row_key(item): {"n": item["n"], "of": item["of"]} for item in fresh["rows"]}
+    named = {item[:3] for item in counted if item[4]}
+    for item in report["rows"][before:]:
+        if (item["kind"], item["language"], item["count"]) in named:
+            item["new"] = new.get(row_key(item), {"n": 0, "of": None if item["of"] is None else 0})
+
+
+def row_key(item):
+    return tuple(item[name] for name in ROW_KEY)
+
+
+def counted_by_compare(function):
+    MEASURES.append(function)
+    return function
+
+
+@counted_by_compare
+def count_routes(report, captured, keys, baseline):
+    """M1, the routes of each service of a key against its providers, and the sides under no service."""
+    for entry, key in keyed(captured, keys):
+        exports = entry["exports"].values()
+        languages = service_languages(key, exports)
+        counted = []
+        for item in key["services"]:
+            name = item["name"]
+            own = []
+            for _, route, in_language, apart in providers_of(key, exports, item):
+                if apart:
+                    counted.append(("http", in_language, f"providers not of the system in {name}", None))
+                else:
+                    own.append((route, in_language))
+            counted += [("http", languages[name], f"routes found in {name}",
+                         any(meets(provider, route) for provider, _ in own)) for route in routes_of(key, name)]
+            if item["routes"]["from"] in JUDGED:
+                counted += [("http", in_language, f"providers served in {name}", serves(key, item, provider))
+                            for provider, in_language in own]
+        if "case" not in key:
+            counted += [(kind_of(item), language(path_of(item["site"])), f"{sides} outside every service", None)
+                        for export in exports for sides in ("providers", "consumers") for item in export[sides]
+                        if service_of(item["site"], key) is None]
+        add_rows(report, "M1", entry, counted)
+        for route in key.get("served_with_no_caller", []):
+            # Meada has no gRPC kind, so only an HTTP route can have a provider.
+            matched = route["protocol"] == "http" and any(
+                service_of(provider["site"], key) == route["service"] and http_route(provider)
+                and meets(http_route(provider), (route["method"], route["path"]))
+                for export in exports for provider in export["providers"])
+            named = {name: value for name, value in route.items() if name not in ("protocol", "seen")}
+            report["listed"]["served with no caller"].append(
+                {"piece": entry["piece"], "entry": entry["entry"], **named, "matched": matched})
+
+
+@counted_by_compare
+def count_taken_out(report, captured, keys, baseline):
+    """M11, the routes taken out as test code that a key serves, by contradiction."""
+    for entry, key in keyed(captured, keys):
+        counted = []
+        for export in entry["exports"].values():
+            for taken in export.get("excluded", []):
+                name = service_of(taken["site"], key)
+                served = any(meets(http_route(taken), route) for route in routes_of(key, name))
+                counted.append(("http", language(path_of(taken["site"])),
+                                f"taken out and served: {taken['contradiction']}", served))
+                if served:
+                    report["identities"].append(identity_of("M11", entry, starts_of([export]), "http", taken["site"],
+                                                            taken["contract"], taken["contradiction"]))
+        add_rows(report, "M11", entry, counted)
+
+
+def ends(received, path):
+    """Whether `path` equals the end of the path `received`, segment by segment."""
+    held, whole = path.split("/")[1:], received.split("/")[1:]
+    return len(held) <= len(whole) and same_path("/".join(whole[len(whole) - len(held):]), "/".join(held))
+
+
+def held_route(consumer):
+    """The `(method, path)` a consumer holds to find a call by, the method None where it has no name.
+    None for a consumer that finds none: in a test file, or its path not read whole."""
+    if consumer.get("test"):
+        return None
+    if consumer["contract"]:
+        return http_route(consumer)
+    unread = consumer["unread"]
+    if unread.get("whole") and unread["count"] != "no-path-read" and unread.get("path"):
+        return None, unread["path"]
+    return None
+
+
+def takes(consumers, calls):
+    """Which call each consumer takes: index of the call to `(number, named)`. One consumer takes one
+    call and one call is taken once, so a second site of a route adds nothing. A consumer is told by
+    its number in `consumers`, since two can share a site. Every consumer that
+    names a free call takes it first, then each other one takes the first free call it finds."""
+    taken, used = {}, set()
+    for naming in (True, False):
+        for number, (site, caller, (method, path)) in enumerate(consumers):
+            if number in used or (naming and method is None):
+                continue
+            for index, held in enumerate(calls):
+                if index in taken or held["from"] != caller or method not in (None, held["method"], "ANY"):
+                    continue
+                if (same_path if naming else ends)(held["path"], path):
+                    taken[index] = (number, naming)
+                    used.add(number)
+                    break
+    return taken
+
+
+def matched(key, exports):
+    """The HTTP calls of a key in their order, and which consumer takes each: index of the call to
+    `(consumer, named)`."""
+    calls = sorted((held for held in key["calls"] if held["protocol"] == "http" and held["path"] is not None),
+                   key=lambda held: (held["path"].count("/"), held["path"], held["method"], held["from"],
+                                     str(held.get("base"))))
+    found = sorted((item for export in exports for item in export["consumers"] if held_route(item)),
+                   key=lambda item: (item["site"], str(held_route(item))))
+    taken = takes([(item["site"], service_of(item["site"], key), held_route(item)) for item in found], calls)
+    return calls, {index: (found[number], named) for index, (number, named) in taken.items()}
+
+
+@counted_by_compare
+def count_calls(report, captured, keys, baseline):
+    """M2, the calls of each key of a case that a consumer finds, and those it names."""
+    for entry, key in keyed(captured, keys):
+        if entry["piece"] != "p1":
+            continue
+        exports = entry["exports"].values()
+        languages = service_languages(key, exports)
+        calls, taken = matched(key, exports)
+        counted = []
+        for index, held in enumerate(calls):
+            consumer, named = taken.get(index, (None, False))
+            in_language = languages.get(held["from"], "other")
+            counted += [("http", in_language, "calls found", index in taken),
+                        ("http", in_language, "calls named", named)]
+            report["listed"]["calls of a case"].append({
+                "piece": entry["piece"], "entry": entry["entry"], "from": held["from"], "base": held["base"],
+                "method": held["method"], "path": held["path"], "site": consumer and consumer["site"],
+                "found": index in taken, "named": named})
+        add_rows(report, "M2", entry, counted)
+
+
+def key_links(key):
+    """The HTTP links of a key: `(from, to, method, path)`, each once."""
+    return {(held["from"], held["to"], held["method"], held["path"]) for held in key["calls"]
+            if held["protocol"] == "http" and held["path"] is not None}
+
+
+def given(links, caller, route):
+    """The services a key's links give for a caller's route, none when the key lacks the call."""
+    return {to for source, to, method, path in links if source == caller and meets(route, (method, path))}
+
+
+def system_links(key, exports):
+    """The HTTP links of a system's exports, one for each calling service, serving service and
+    contract, with the records of `links` that make it."""
+    # ponytail: a link's contract holds the path the caller wrote, so one behind a gateway prefix
+    # meets no route a key received and is listed as lacked.
+    links = {}
+    for export in exports:
+        for record in export["links"]:
+            route = http_route(record)
+            if route:
+                triple = (service_of(record["consumer"], key), service_of(record["provider"], key), route)
+                links.setdefault(triple, []).append(record)
+    return links
+
+
+def link_language(records):
+    return min(language(path_of(record["consumer"])) for record in records)
+
+
+def precision(held, links, count):
+    """Of the links whose call the key holds, how many reach a service the key gives for it."""
+    return [("http", link_language(records), count, to in services)
+            for (caller, to, route), records in links.items() if (services := given(held, caller, route))]
+
+
+# The origins that name the host or the service a link reaches.
+NAMING = {"host", "chart-pair", "base-url", "peer-env", "kube-service", "compose-service", "ingress"}
+CLASSES = ("links with a named target", "links by path alone", "other links")
+
+
+def target_class(records):
+    origins = {mark["origin"] for record in records for mark in record["marks"]}
+    if origins & NAMING:
+        return CLASSES[0]
+    # `match` and `decision` are the other origins that speak to the target of an HTTP link.
+    return CLASSES[1] if "match" in origins and "decision" not in origins else CLASSES[2]
+
+
+@counted_by_compare
+def count_links(report, captured, keys, baseline):
+    """M3, the links of each key of a system against its exports, and M7, the same apart for what
+    names the target of a link."""
+    for entry, key in keyed(captured, keys):
+        if entry["piece"] != "p2":
+            continue
+        exports = entry["exports"].values()
+        languages = service_languages(key, exports)
+        held, links = key_links(key), system_links(key, exports)
+        counted = [("http", languages.get(source, "other"), "links found",
+                    any(caller == source and to == target and meets(route, (method, path))
+                        for caller, to, route in links)) for source, target, method, path in held]
+        add_rows(report, "M3", entry, counted + precision(held, links, "links at the key's service"))
+        classed = {triple: target_class(records) for triple, records in links.items()}
+        counted = [("http", link_language(links[triple]), name, name == classed[triple])
+                   for triple in links for name in CLASSES]
+        for name in CLASSES:
+            some = {triple: records for triple, records in links.items() if classed[triple] == name}
+            counted += precision(held, some, f"{name} at the key's service")
+        add_rows(report, "M7", entry, counted)
+        for (caller, to, route), records in links.items():
+            if not given(held, caller, route):
+                report["listed"]["links the key lacks"] += [
+                    {"piece": entry["piece"], "entry": entry["entry"], "from": caller, "to": to,
+                     "contract": record["contract"], "consumer": record["consumer"], "provider": record["provider"]}
+                    for record in records]
+
+
+@counted_by_compare
+def count_channel_links(report, captured, keys, baseline):
+    """The pairs of a producer and a consumer of each topic of a system, listed with no number."""
+    for entry, key in keyed(captured, keys):
+        if entry["piece"] != "p2":
+            continue
+        # ponytail: a contract is `channel::<broker>::<name>`, and the name is compared with the topic as
+        # written, so one that names a subscription or an address reads as not linked.
+        linked = {("::".join(record["contract"].split("::")[2:]), service_of(record["provider"], key),
+                   service_of(record["consumer"], key))
+                  for export in entry["exports"].values() for record in export["links"]
+                  if record["contract"].startswith("channel::")}
+        report["listed"]["channel links"] += [
+            {"piece": entry["piece"], "entry": entry["entry"], "topic": topic["topic"], "producer": producer,
+             "consumer": consumer, "linked": (topic["topic"], producer, consumer) in linked}
+            for topic in key["topics"] for producer in topic["producers"] for consumer in topic["consumers"]]
+
+
+def judged(entry, key):
+    """Each item of an entry that its key can judge: what it is, the record, the site that gives its
+    language, and whether it is right."""
+    exports = entry["exports"].values()
+    for item in key["services"]:
+        if item["routes"]["from"] in JUDGED:
+            for provider, route, _, apart in providers_of(key, exports, item):
+                if not apart:
+                    yield "providers", provider, provider["site"], serves(key, item, route)
+    if entry["piece"] == "p1":
+        for export in exports:
+            for consumer in export["consumers"]:
+                route = http_route(consumer)
+                if route and not consumer.get("test"):
+                    caller = service_of(consumer["site"], key)
+                    yield "consumers", consumer, consumer["site"], any(
+                        held["protocol"] == "http" and held["from"] == caller and held["path"] is not None
+                        and meets(route, (held["method"], held["path"])) for held in key["calls"])
+    else:
+        held = key_links(key)
+        for (caller, to, route), records in system_links(key, exports).items():
+            if services := given(held, caller, route):
+                for record in records:
+                    yield "links", record, record["consumer"], to in services
+
+
+@counted_by_compare
+def count_pairs(report, captured, keys, baseline):
+    """M12, each judged item as right or wrong under each pair of origin and variant of its marks."""
+    for entry, key in keyed(captured, keys):
+        starts = starts_of(entry["exports"].values())
+        counted = []
+        for what, record, site, right in judged(entry, key):
+            for origin, variant in {(mark["origin"], mark["variant"]) for mark in record["marks"]}:
+                count = f"{what} right under {origin}/{variant}"
+                name = identity_of("M12", entry, starts, "http", site, record["contract"], count)
+                report["identities"].append(name)
+                counted.append(("http", language(path_of(site)), count, right, name))
+        add_split(report, "M12", entry, counted, baseline)
+
+
+@counted_by_compare
+def count_grpc(report, captured, keys, baseline):
+    """M15, the gRPC calls and routes of each key of a system. There is no gRPC kind, so none is read."""
+    # ponytail: no export is looked at, every call and route counts as unread. When Meada gets a gRPC
+    # kind, count the ones the export reads.
+    for entry, key in keyed(captured, keys):
+        if entry["piece"] != "p2":
+            continue
+        languages = service_languages(key, entry["exports"].values())
+        counted = [("grpc", languages.get(held["from"], "other"), "gRPC calls read", False)
+                   for held in key["calls"] if held["protocol"] == "grpc"]
+        counted += [("grpc", languages[item["name"]], "gRPC routes read", False)
+                    for item in key["services"] for _ in grpc_routes(key, item)]
+        add_rows(report, "M15", entry, counted)
+
+
+def table_read(provider):
+    return bool(http_route(provider)) and any(mark["variant"] == "table" for mark in provider["marks"])
+
+
+def grpc_routes(key, item):
+    """The gRPC routes of a service, listed or served with no caller, each once."""
+    # Two are one when every field but the owner and the number seen is equal.
+    alone = [route for route in key.get("served_with_no_caller", []) if route["service"] == item["name"]]
+    return {json.dumps({name: value for name, value in route.items() if name not in ("service", "seen")},
+                       sort_keys=True)
+            for route in item["routes"]["items"] + alone if route["protocol"] == "grpc"}
+
+
+@counted_by_compare
+def count_no_table(report, captured, keys, baseline):
+    """M16, the HTTP routes in a service where files are read and no provider comes from a framework
+    table. With no key, on `p4`, whether the repository is such a service."""
+    for entry in captured:
+        exports = entry["exports"].values()
+        key = keys.get((entry["piece"], entry["entry"]))
+        counted = []
+        if entry["piece"] == "p4":
+            for export in exports:
+                held = Counter(language(file["path"]) for file in export["files"])
+                if held:
+                    counted.append(("http", most_language(held), "repositories no table reads",
+                                    not any(map(table_read, export["providers"]))))
+                else:
+                    counted.append(("http", "other", "repositories with no file read", None))
+        elif entry["piece"] == "p2" and key:
+            languages = service_languages(key, exports)
+            files = {service_of(f"{export['repository']}::{file['path']}", key)
+                     for export in exports for file in export["files"]}
+            tabled = {service_of(provider["site"], key)
+                      for export in exports for provider in export["providers"] if table_read(provider)}
+            for item in key["services"]:
+                name = item["name"]
+                found = ("routes in a service no table reads", name not in tabled) if name in files else (
+                    "routes in a service with no file read", None)
+                counted += [("http", languages[name], *found)] * len(routes_of(key, name))
+        add_rows(report, "M16", entry, counted)
+
+
+def linking(exports):
+    """Whether a consumer has a link: one of its site and its contract, and of its site alone for a
+    consumer with no contract, which a person's decision links."""
+    # ponytail: a link does not say which consumer of a site it is, so one with no contract takes any.
+    links = {(record["consumer"], record["contract"]) for export in exports for record in export["links"]}
+    sites = {site for site, _ in links}
+    return lambda side: (side["site"], side["contract"]) in links if side["contract"] else side["site"] in sites
+
+
+def open_kind(export, item):
+    """The kind of an open item: its first candidate is `<repository>::<contract>`."""
+    if item["candidates"]:
+        return item["candidates"][0].split("::")[1]
+    return next((kind_of(side) for side in export["consumers"] if side["site"] == item["call"]), "other")
+
+
+def still_open(exports):
+    """Each name that is not linked: `(kind, site, contract, under, real doubt, of a test)`. A side
+    with an unread name, a consumer with a name and no link, and a link with several candidates."""
+    # ponytail: every such consumer is an orphan, also an HTTP call whose base was read to no name.
+    linked = linking(exports)
+    for export in exports:
+        for role in ("providers", "consumers"):
+            for side in export[role]:
+                if role == "consumers" and linked(side):
+                    continue
+                unread = side.get("unread")
+                if unread:
+                    under = " / ".join(unread[name] for name in ("cause", "count", "unmatched") if unread.get(name))
+                elif role == "consumers":
+                    under = "orphan"
+                else:
+                    continue
+                yield (kind_of(side), side["site"], side["contract"], under,
+                       bool(unread) and unread.get("count") == "several", side.get("test", False))
+        tests = {}
+        for side in export["consumers"]:
+            tests[side["site"]] = tests.get(side["site"], True) and side.get("test", False)
+        for item in export.get("open_items", []):
+            # `dynamic-url` is the item of a call with no contract, counted as a side above.
+            if item["kind"] != "dynamic-url":
+                yield (open_kind(export, item), item["call"], None, item["kind"], True,
+                       tests.get(item["call"], False))
+
+
+@counted_by_compare
+def count_unlinked(report, captured, keys, baseline):
+    """M8, what is not linked, as real doubt and everything else, and the calls of a key that are not
+    linked, by cause."""
+    for entry in captured:
+        exports = list(entry["exports"].values())
+        starts = starts_of(exports)
+        counted = []
+        for kind, site, contract, under, doubt, of_test in still_open(exports):
+            in_language = language(path_of(site))
+            if of_test:
+                counted.append((kind, in_language, "not linked, of a test", None, None))
+                continue
+            name = identity_of("M8", entry, starts, kind, site, contract, under)
+            report["identities"].append(name)
+            counted += [(kind, in_language, count, None, name)
+                        for count in ("real doubt" if doubt else "still not linked", under)]
+        add_split(report, "M8", entry, counted, baseline)
+        key = keys.get((entry["piece"], entry["entry"]))
+        if not key:
+            continue
+        languages, linked = service_languages(key, exports), linking(exports)
+        calls, taken = matched(key, exports)
+        # ponytail: a call is judged by the one consumer that takes it, so a second call site of its
+        # route that is linked does not count. A consumer in a test file, or whose path was not read
+        # whole, takes no call: its call is under `no consumer`. So is the second of two calls a
+        # system's key holds with one caller, method and path and two targets.
+        causes = []
+        for index, held in enumerate(calls):
+            consumer = taken.get(index, (None,))[0]
+            why = "no consumer" if consumer is None else None if linked(consumer) else (
+                consumer["unread"]["cause"] if consumer.get("unread") else "named, no link")
+            causes.append((languages.get(held["from"], "other"), why))
+        add_rows(report, "M8", entry, [("http", in_language, f"key calls not linked: {name}", why == name)
+                                       for name in {why for _, why in causes if why}
+                                       for in_language, why in causes])
+
+
+# The tiers of an answer of `trace --affected`, the strongest first.
+TIERS = ("certain", "inferred", "model", "ambiguous")
+# ponytail: the lockfiles of the common package managers by name, one of another name is not edited.
+LOCKFILES = {"Cargo.lock", "Gemfile.lock", "Package.resolved", "composer.lock", "go.sum", "gradle.lockfile",
+             "npm-shrinkwrap.json", "package-lock.json", "packages.lock.json", "pnpm-lock.yaml", "poetry.lock",
+             "uv.lock", "yarn.lock"}
+
+
+def route_of(held):
+    """The route a call of a key shows as called: `(service, protocol, name)`."""
+    if held["protocol"] == "http":
+        return held["to"], "http", f"{held['method']} {held['path']}"
+    # Of another protocol, two calls are of one route when every field but the caller and the number
+    # seen is equal.
+    rest = {name: value for name, value in held.items() if name not in ("from", "to", "protocol", "seen")}
+    return held["to"], held["protocol"], json.dumps(rest, sort_keys=True)
+
+
+def callers_of(key, route):
+    """The services that call a route, those that call any route of one of these, and so on."""
+    found, new = set(), {held["from"] for held in key["calls"] if route_of(held) == route}
+    while new:
+        found |= new
+        new = {held["from"] for held in key["calls"] if held["to"] in new} - found
+    return found
+
+
+def handler_of(key, export, held):
+    """Whether a provider serves the route of a call, and the span of the symbol to edit for it, None
+    where there is none. Of the providers of the serving service, those with the path as written come
+    first, then those with the method as written."""
+    if held["protocol"] != "http":
+        return False, None
+    route = held["method"], held["path"]
+
+    def rank(provider):
+        method, path = http_route(provider)
+        return path != route[1], method != route[0]
+
+    serving = sorted((item for item in export["providers"] if http_route(item)
+                      and service_of(item["site"], key) == held["to"] and meets(http_route(item), route)),
+                     key=lambda item: item["site"])
+    if not serving:
+        return False, None
+    best = min(map(rank, serving))
+    spans = {item["id"]: item["span"] for item in export["symbols"]}
+    # ponytail: of several handlers as close as each other, the first by site alone is edited.
+    return True, next((spans[item["site"]] for item in serving if rank(item) == best and item["site"] in spans), None)
+
+
+def with_comment(data, span):
+    """`data` with one comment line more inside `span`, before the span's last line."""
+    comment = b"# ruler\n" if language(span["path"]) == "python" else b"// ruler\n"
+    at = data.rfind(b"\n", span["start"], span["end"] - 1) + 1
+    if not at:
+        # ponytail: a span of one line is split before its last byte, which in a language with no
+        # braces cuts an expression.
+        at, comment = span["end"] - 1, b"\n" + comment
+    return data[:at] + comment + data[at:]
+
+
+def ask(bin, repo, logs, path, edit):
+    """`trace --affected` over the copy `repo` while its file `path` is edited: the answer and the
+    bytes it printed. The file comes back whatever the command does."""
+    file = repo / path
+    before = file.read_bytes()
+    try:
+        file.write_bytes(edit(before))
+        # The log and the output are named by absolute path: nothing is written into the copy.
+        release_diff.meada(bin, repo, str(logs / "affected"), "trace", "--affected", "--changes", "uncommitted",
+                           stdout=logs / "affected.json")
+    finally:
+        file.write_bytes(before)
+    printed = (logs / "affected.json").read_bytes()
+    return {"path": path, "bytes": len(printed), "answer": json.loads(printed)}
+
+
+def lockfile_of(repo):
+    """The lockfile of a tree to edit, the nearest its root and then the first by path, or None."""
+    held = [path.relative_to(repo) for path in repo.rglob("*")
+            if path.name in LOCKFILES and path.is_file() and not path.is_symlink()]
+    return min(((len(path.parts), path.as_posix()) for path in held), default=(None, None))[1]
+
+
+def ask_affected(bin, repo, logs, key, export):
+    """The step of M9 over the copy of a system: one edit inside the handler of each route its key
+    shows as called, and one of a lockfile, each with the answer of `trace --affected`."""
+    started = time.monotonic()
+    routes = []
+    # A call with a null path names no route: there is no handler of it to edit.
+    asked_of = {route_of(item): item for item in key["calls"] if item.get("path", "") is not None}
+    for route, held in sorted(asked_of.items()):
+        served, span = handler_of(key, export, held)
+        asked = ask(bin, repo, logs, span["path"], lambda before: with_comment(before, span)) if span else None
+        routes.append({"route": route, "asked": asked, "no span": served and not span})
+    lockfile = lockfile_of(repo)
+    # ponytail: a newline more moves no dependency, so the answer may be smaller than a real change gets.
+    asked = ask(bin, repo, logs, lockfile, lambda before: before + b"\n") if lockfile else None
+    return {"routes": routes, "lockfile": asked, "seconds": time.monotonic() - started}
+
+
+def seen_edit(asked):
+    return asked["path"] in {item["path"] for item in asked["answer"]["changed"]}
+
+
+def tiers_of(key, asked):
+    """Each service with a file in an answer, with the strongest tier of its files."""
+    tiers = {}
+    for file in asked["answer"]["files"] if asked else []:
+        if file["tier"] not in TIERS:
+            sys.exit(f"unknown tier {file['tier']!r}: add it to TIERS in scripts/ruler, strongest first")
+        name = service_of(f"{file['repo']}::{file['path']}", key)
+        if name is not None:
+            tiers[name] = min(file["tier"], tiers.get(name, file["tier"]), key=TIERS.index)
+    return tiers
+
+
+@counted_by_compare
+def count_affected(report, captured, keys, baseline):
+    """M9, for each route a key of a system shows as called: which of its callers the answer to an
+    edit of its handler holds, how many changes were answered "everything", and how many services of
+    the answers call it. The size of each answer is a row of M18."""
+    for entry, key in keyed(captured, keys):
+        step = entry.get("affected")
+        if not step:
+            continue
+        languages = service_languages(key, entry["exports"].values())
+        counted, sizes = [], []
+        for item in step["routes"]:
+            service, protocol, name = item["route"]
+            asked, served_in = item["asked"], languages.get(service, "other")
+            unseen = bool(asked) and not seen_edit(asked)
+            counted += [(protocol, served_in, "edit not seen", unseen),
+                        (protocol, served_in, "no span to edit", item["no span"])]
+            if asked:
+                sizes.append((f"{service} {name}", asked["bytes"]))
+            if unseen or item["no span"]:
+                continue
+            callers, tiers = callers_of(key, item["route"]), tiers_of(key, asked)
+            for caller in callers:
+                at = tiers.get(caller)
+                found = [("callers found", at is not None)]
+                found += [(f"callers found at {tier}", at == tier) for tier in TIERS]
+                counted += [(protocol, languages.get(caller, "other"), count, hit) for count, hit in found]
+            if asked:
+                # ponytail: no answer of `trace` says "everything" today, so none is read as one.
+                counted.append((protocol, served_in, "changes answered everything", False))
+                # ponytail: the service edited is in its own answer and counts there as one that does
+                # not call, unless the key shows it calling.
+                counted += [(protocol, languages[at], "services of the answers that call", at in callers)
+                            for at in tiers]
+        asked = step["lockfile"]
+        if asked is None:
+            report["rows"].append(row("M9", entry["piece"], entry["entry"], None, None, "no lockfile to edit",
+                                      None, None))
+        else:
+            sizes.append((f"lockfile {asked['path']}", asked["bytes"]))
+            counted.append((None, None, "edit not seen", not seen_edit(asked)))
+            if seen_edit(asked):
+                counted.append((None, None, "changes answered everything", False))
+        add_rows(report, "M9", entry, counted)
+        # Four bytes a token, rounded up, as the product estimates them.
+        report["rows"] += [row("M18", entry["piece"], entry["entry"], None, None, f"affected tokens of {what}",
+                               (size + 3) // 4, None) for what, size in sizes]
+        spent = report["cost"].setdefault(entry["piece"], {})
+        spent["affected_seconds"] = round(spent.get("affected_seconds", 0) + step["seconds"], 3)
+
+
+@counted_by_compare
+def count_mcp_affected(report, captured, keys, baseline):
+    """M10: `trace` over MCP gives no tiers, so its affected set cannot be compared."""
+    report["rows"].append(row("M10", None, None, None, None, "not comparable", None, None))
+
+
+@counted_by_compare
+def count_cost(report, captured, keys, baseline):
+    """M18: the bytes of each export and of each index as counts, and apart from the counts the
+    seconds and the peak memory of each index. An index is of a workspace: a case, a system, or on
+    `p4` a group of repositories."""
+    # ponytail: on `p4` one index holds a group of repositories, so none there has its own seconds,
+    # memory or index bytes: those rows are of the group.
+    indexes = {}
+    for entry in captured:
+        cost = entry["cost"]
+        if cost:
+            report["rows"] += [row("M18", entry["piece"], entry["entry"], None, None, f"export bytes of {name}",
+                                   size, None) for name, size in cost["export_bytes"].items()]
+            indexes[entry["piece"], cost["workspace"]] = cost
+    for (piece, workspace), cost in indexes.items():
+        report["rows"].append(row("M18", piece, workspace, None, None, "index bytes", cost["index_bytes"], None))
+        spent = report["cost"].setdefault(piece, {})  # another measure may add its own part
+        for part in ("index_seconds", "rss_kb"):
+            spent.setdefault(part, {})[workspace] = cost[part]
+
+
+def read_baseline(root):
+    """The stored report to compare with, or None where `root` holds none."""
+    path = root / "baseline.json"
+    return json.loads(path.read_bytes()) if path.is_file() else None
+
+
+def beside_baseline(report, captured, refused, baseline):
+    """Each count beside its value in the baseline, one the run no longer counts as zero, and the
+    names of the baseline that the run does not report. Only of what ran: not a refused entry, and
+    not a piece left out."""
+    def ran(item):
+        return report["pieces"].get(item["piece"]) == "run" and (item["piece"], item["entry"]) not in refused
+
+    then = {row_key(item): {"n": item["n"], "of": item["of"]} for item in baseline["rows"]}
+    now = {row_key(item) for item in report["rows"]}
+    report["rows"] += [row(*row_key(item), 0, None if item["of"] is None else 0)
+                       for item in baseline["rows"] if row_key(item) not in now and ran(item)]
+    for item in report["rows"]:
+        item["baseline"] = then.get(row_key(item))
+    # Reported is in the export at all: a name that got linked is still there.
+    reported = set()
+    for entry in captured:
+        exports = list(entry["exports"].values())
+        starts = starts_of(exports)
+        names = [(kind_of(side), side["site"], side["contract"])
+                 for export in exports for side in export["providers"] + export["consumers"]]
+        names += [(open_kind(export, item), item["call"], None)
+                  for export in exports for item in export.get("open_items", [])]
+        reported |= {place(identity_of("M8", entry, starts, *name, None)) for name in names}
+    report["listed"]["no longer reported"] = [item for item in baseline["identities"]
+                                              if item["measure"] == "M8" and ran(item) and place(item) not in reported]
+
+
+def compare(captured, keys, baseline):
+    """The report, from exports and keys already read: no file and no process."""
+    refused = {name: key["refused"] for name, key in keys.items() if "refused" in key}
+    report = {
+        "ruler": 1,
+        "meada": None,
+        "pieces": {item["piece"]: "run" for item in captured},
+        "refused": [{"piece": piece, "entry": entry, "why": why}
+                    for (piece, entry), reasons in refused.items() for why in reasons],
+        "rows": [],
+        "identities": [],
+        "listed": {name: [] for name in LISTED},
+        "cost": {},
+    }
+    # A refused entry is named above and no measure sees it.
+    captured = [item for item in captured if (item["piece"], item["entry"]) not in refused]
+    keys = {name: key for name, key in keys.items() if name not in refused}
+    for measure in MEASURES:
+        measure(report, captured, keys, baseline)
+    if baseline is not None:
+        beside_baseline(report, captured, refused, baseline)
+    return report
+
+
+def ordered(items):
+    return sorted(items, key=lambda item: json.dumps(item, sort_keys=True))
+
+
+def row_order(item):
+    return [(item[name] is not None, item[name] or "") for name in ROW_KEY]  # null before any word
+
+
+def numbers_of(count):
+    return f"{count['n']}" + ("" if count["of"] is None else f" of {count['of']}")
+
+
+def report_text(report):
+    lines = [f"meada: {report['meada']}"]
+    lines += [f"{piece}: {state}" for piece, state in sorted(report["pieces"].items())]
+    lines += [f"refused {item['piece']} {item['entry']}: {item['why']}" for item in report["refused"]]
+    for item in report["rows"]:
+        name = " ".join("-" if item[part] is None else item[part] for part in ROW_KEY)
+        if item["n"] is None:
+            lines.append(name)
+            continue
+        beside = []
+        if "baseline" in item:
+            beside.append(f"baseline {'-' if item['baseline'] is None else numbers_of(item['baseline'])}")
+        if "new" in item:
+            beside.append(f"new {numbers_of(item['new'])}")
+        lines.append(f"{name}: {numbers_of(item)}" + (f" ({', '.join(beside)})" if beside else ""))
+    lines += [f"taken out and served {item['piece']} {item['entry']}: {item['contract']} at {item['site']}"
+              f" ({item['under']})" for item in report["identities"] if item["measure"] == "M11"]
+    lines += [f"no longer reported {item['piece']} {item['entry']}: {item['site']} ({item['under']})"
+              for item in report["listed"].get("no longer reported", [])]
+    return "".join(line + "\n" for line in lines)
+
+
+def write_report(report, out):
+    report = {**report, "refused": ordered(report["refused"]), "rows": sorted(report["rows"], key=row_order),
+              "identities": ordered(report["identities"]),
+              "listed": {name: ordered(items) for name, items in report["listed"].items()}}
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "report.json").write_text(json.dumps(report, indent=1, sort_keys=True) + "\n")
+    (out / "report.txt").write_text(report_text(report))
+
+
+def exit_code(report):
+    """1 when a route taken out is served or a key was refused."""
+    served = any(item["measure"] == "M11" and item["n"] for item in report["rows"])
+    return 1 if report["refused"] or served else 0
+
+
+PIECES = ("p1", "p2", "p4")
+
+
+def planned(piece, root, keys):
+    """What a piece indexes: its workspaces (name to the names fetched), those entries as `fetch`
+    takes them (None for the tables of the proof scripts), and each entry of the report with its
+    workspace and its exports (name of the export to name fetched)."""
+    if piece == "p4":
+        public = [name for name, (_, url, _) in prove.corpus().items() if url != "self"]
+        workspaces = release_diff.groups([*public, "boutique"])
+        return workspaces, None, {name: (group, {name: name}) for group, names in workspaces.items() for name in names}
+    entries, workspaces, layout = {}, {}, {}
+    for (of, entry), key in keys.items():
+        if of != piece or "refused" in key:
+            continue
+        if piece == "p1":
+            exports = {}
+            # ponytail: a repository of a case with a `.gitignore` gets `zz-gitignored.yaml` from
+            # `fetch`, as a probe of the proof does. No case has one.
+            for path in sorted((root / "p1" / entry / "repos").iterdir()):
+                if path.is_dir():
+                    exports[path.name] = f"{entry}-{path.name}"
+                    entries[exports[path.name]] = ([], f"probe:{path.resolve()}", "-")
+        else:
+            exports = {entry: entry}
+            entries[entry] = ([], key["url"], key["commit"])
+        workspaces[entry] = list(exports.values())
+        layout[entry] = (entry, exports)
+    return workspaces, entries, layout
+
+
+def capture_piece(piece, bin, root, keys, run, fetch):
+    """The captured entries of a piece and the version of the binary, which is None where the piece
+    has nothing to index. None for a piece with a pin that two tries could not fetch."""
+    workspaces, entries, layout = planned(piece, root, keys)
+    sources = {}
+    for name in (name for names in workspaces.values() for name in names):
+        sources[name] = run / "src" / piece / name
+        # ponytail: the second try follows at once and neither has a time limit, as `fetch` has none:
+        # a remote that stalls holds the run until the job's own limit.
+        for last in (False, True):
+            shutil.rmtree(sources[name], ignore_errors=True)
+            try:
+                fetch(name, sources[name], entries)
+                break
+            except (OSError, subprocess.CalledProcessError) as error:
+                if piece == "p1":  # a case is copied from the repository: this is the script failing
+                    raise
+                if last:
+                    why = getattr(error, "stderr", None) or error
+                    print(f"{piece} {name}: could not fetch: {why}", file=sys.stderr)
+                    return None
+        # A table of a system could name a base or a host, and its links are counted with none.
+        if piece == "p2" and (sources[name] / "meada.toml").exists():
+            raise RuntimeError(f"p2 {name}: the pinned tree holds a meada.toml")
+    if not workspaces:
+        return [], None
+    release_diff.capture(piece, bin, workspaces, sources, run, entries)
+    spent = json.loads((run / piece / "capture.json").read_text())
+    captured = []
+    for entry, (workspace, exports) in layout.items():
+        captured.append({
+            "piece": piece, "entry": entry,
+            "exports": {name: json.loads((run / piece / workspace / f"{fetched}.export.json").read_bytes())
+                        for name, fetched in exports.items()},
+            "cost": {"workspace": workspace,
+                     **{part: spent[part][workspace] for part in ("index_seconds", "rss_kb", "index_bytes")},
+                     "export_bytes": {name: spent["export_bytes"][workspace][fetched]
+                                      for name, fetched in exports.items()}}})
+    return captured, spent["version"]
+
+
+def run_report(bin, out, only, root=RULER, fetch=prove.fetch):
+    """Captures each piece of `only`, compares it with the keys and the baseline under `root`, writes
+    the report into `out`, prints its text and returns the exit code."""
+    keys = {name: key for name, key in read_keys(root).items() if name[0] in only}
+    bin = str(Path(bin).resolve())
+    captured, not_run, version = [], {}, None
+    with tempfile.TemporaryDirectory(prefix="ruler-run-") as run:
+        for piece in only:
+            held = capture_piece(piece, bin, root, keys, Path(run), fetch)
+            if held is None:
+                not_run[piece] = "not run: could not fetch"
+            else:
+                captured += held[0]
+                version = held[1] or version
+                for item in held[0] if piece == "p2" else []:
+                    system = item["entry"]
+                    # The copy `capture` indexed: a git checkout alone in its directory, so the
+                    # workspace `trace` finds from it is that one repository.
+                    item["affected"] = ask_affected(bin, Path(run) / "work" / piece / system / system,
+                                                    Path(run) / piece / system, keys[piece, system],
+                                                    item["exports"][system])
+    report = compare(captured, keys, read_baseline(root))
+    report["meada"] = version
+    # Added after `compare`, so a piece that did not run is out of the baseline's lists.
+    report["pieces"].update(not_run)
+    write_report(report, out)
+    print((out / "report.txt").read_text(), end="")
+    return exit_code(report)
+
+
+@contextlib.contextmanager
+def recording_server(seen):
+    """A server on a port of its own that adds to `seen` the `(method, path)` of each request, without
+    the query, and answers 200 with `{}`. Gives its address."""
+    # ponytail: a request whose sender does not wait for the answer can come after the key is built.
+    class Handler(BaseHTTPRequestHandler):
+        def answer(self):
+            # ponytail: a chunked body is not read, so the connection can reset before its sender reads.
+            self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            seen.append((self.command, self.path.split("?")[0]))
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", "2")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(b"{}")
+
+        def __getattr__(self, name):  # every method is answered
+            if name.startswith("do_"):
+                return self.answer
+            raise AttributeError(name)
+
+        def log_message(self, *words):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        yield f"http://127.0.0.1:{server.server_port}"
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+@contextlib.contextmanager
+def started(command, directory, variables):
+    """`command` running in `directory` in a process group of its own, which is killed at the end. A
+    failure inside is raised with what the command printed."""
+    with tempfile.TemporaryFile() as output:
+        process = subprocess.Popen(command, cwd=directory, env={**os.environ, **variables}, stdin=subprocess.DEVNULL,
+                                   stdout=output, stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            yield process
+        except Exception as error:
+            output.seek(0)
+            raise RuntimeError(f"{error}\n{output.read().decode(errors='replace')}") from None
+        finally:
+            # ponytail: what starts a session of its own leaves the group and outlives the recording.
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(process.pid, signal.SIGKILL)
+            process.wait()
+
+
+def probed(command, directory, requests, wait):
+    """The `(method, path)` of each of `requests` that the server `command` starts answers with neither
+    404 nor 405. The server is told its port by `PORT` and has `wait` seconds to answer on it."""
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        port = free.getsockname()[1]
+    routes = set()
+    # ponytail: the port is free when picked and another process can take it before the server does.
+    with started(command, directory, {"PORT": str(port)}) as server:
+        deadline = time.monotonic() + wait
+        while True:
+            try:
+                # ponytail: a server that listens on `::1` alone is not seen.
+                socket.create_connection(("127.0.0.1", port), timeout=1).close()
+                break
+            except OSError:
+                if server.poll() is not None:
+                    raise RuntimeError(f"the server exited {server.returncode} before port {port} answered")
+                if time.monotonic() > deadline:
+                    raise RuntimeError(f"nothing answered on port {port} in {wait} seconds")
+                time.sleep(0.1)
+        for method, path in requests:
+            connection = http.client.HTTPConnection("127.0.0.1", port, timeout=wait)
+            connection.request(method, path)
+            if connection.getresponse().status not in (404, 405):
+                routes.add((method, path.split("?")[0]))
+            connection.close()
+    return routes
+
+
+def unlocked(repos):
+    """The manifests under `repos` that name a dependency and have no lockfile beside them."""
+    # ponytail: Go and npm alone, the two ecosystems a case is written in.
+    held = [manifest for manifest in repos.rglob("go.mod")
+            if re.search(r"(?m)^\s*require\b", manifest.read_text()) and not manifest.with_name("go.sum").is_file()]
+    for manifest in repos.rglob("package.json"):
+        named = json.loads(manifest.read_bytes())
+        if (any(named.get(f"{of}ependencies") for of in ("d", "devD", "optionalD", "peerD"))
+                and not manifest.with_name("package-lock.json").is_file()):
+            held.append(manifest)
+    return sorted(manifest.relative_to(repos).as_posix() for manifest in held)
+
+
+def record_case(where, wait):
+    """The key of the case at `where`, from running each repository as its `case.toml` says."""
+    hashed = case_hash(where / "repos")  # before any command can write there
+    entries = tomllib.loads((where / "case.toml").read_text())["repo"]
+    repos = {repo["name"]: repo for repo in entries}
+    held = sorted(path.name for path in (where / "repos").iterdir() if path.is_dir())
+    if len(repos) < len(entries) or set(repos) - set(held):
+        raise RuntimeError(f"case.toml names {sorted(repo['name'] for repo in entries)} and repos/ holds {held}")
+    idle = [name for name, repo in repos.items() if "run" not in repo and "serve" not in repo]
+    if idle:
+        raise RuntimeError(f"neither run nor serve for {idle}")
+    refused = unlocked(where / "repos")
+    if refused:
+        raise RuntimeError(f"a dependency is named and no lockfile is beside it: {', '.join(refused)}")
+    services, calls = [], Counter()
+    for name in held:  # a repository with no entry is a service with no routes and no calls
+        repo, directory, routes = repos.get(name, {}), where / "repos" / name, set()
+        if "run" in repo:
+            seen = {base: [] for base in repo.get("bases", [])}
+            with contextlib.ExitStack() as servers:
+                addresses = {base: servers.enter_context(recording_server(seen[base])) for base in seen}
+                with started(repo["run"], directory, addresses) as client:
+                    if client.wait(timeout=prove.TIMEOUT):
+                        raise RuntimeError(f"the run of {name} exited {client.returncode}")
+            calls.update((name, base, *request) for base, requests in seen.items() for request in requests)
+        if "serve" in repo:
+            routes = probed(repo["serve"], directory, repo["probe"], wait)
+        services.append({"name": name, "directory": name, "routes": {"from": "probe", "items": [
+            {"protocol": "http", "method": method, "path": path} for method, path in sorted(routes)]}})
+    return {"case": where.name, "hash": hashed, "services": services, "calls": [
+        {"from": name, "base": base, "protocol": "http", "method": method, "path": path, "seen": seen}
+        for (name, base, method, path), seen in sorted(calls.items())]}
+
+
+def record_p1(names, root, wait=60):
+    """Writes the key of each case named, or with none named of each case whose key is refused, and
+    returns 1 when one could not be recorded, which leaves its key as it was."""
+    # ponytail: the hash is of repos/ alone, so after a change to `case.toml` the case has to be named.
+    if not names:
+        names = [entry for (piece, entry), key in read_keys(root).items() if piece == "p1" and "refused" in key]
+        if not names:
+            print("no case is stale")
+    failed = 0
+    for name in names:
+        where = root / "p1" / name
+        try:
+            key = record_case(where, wait)
+        except Exception as error:
+            failed = 1
+            print(f"p1/{name}: not recorded: {error}", file=sys.stderr)
+            continue
+        (where / "key.json").write_text(json.dumps(key, indent=2, sort_keys=True) + "\n")
+        routes = sum(len(item["routes"]["items"]) for item in key["services"])
+        print(f"recorded p1/{name}: {len(key['calls'])} call{'s' * (len(key['calls']) != 1)}, "
+              f"{routes} route{'s' * (routes != 1)}")
+    return failed
+
+
+# What a span does, by the number of its kind in the demo's capture and its word in the Java system's.
+DOES = {2: "serves", 3: "calls", 4: "produces", 5: "consumes",
+        "SERVER": "serves", "CLIENT": "calls", "PRODUCER": "produces", "CONSUMER": "consumes"}
+
+
+def otlp_value(value):
+    """The value of an attribute in OTLP JSON, which writes a whole number as text."""
+    kind, held = next(iter(value.items()), (None, None))
+    if kind == "arrayValue":
+        return [otlp_value(item) for item in held.get("values", [])]
+    return int(held) if kind == "intValue" else held
+
+
+def otlp_tags(attributes):
+    return {item["key"]: otlp_value(item["value"]) for item in attributes}
+
+
+def one_span(service, trace, id_, parent, kind, tags):
+    return {"service": service, "trace": trace, "id": id_, "parent": parent or None, "does": DOES.get(kind),
+            "tags": tags}
+
+
+def capture_spans(capture):
+    """The spans of a capture of a system in one form, from whichever of the two files it holds."""
+    zipkin = capture / "zipkin-traces.json"
+    if zipkin.is_file():
+        return [one_span(span.get("localEndpoint", {}).get("serviceName"), span["traceId"], span["id"],
+                         span.get("parentId"), span.get("kind"), span.get("tags", {}))
+                for trace in json.loads(zipkin.read_bytes()) for span in trace]
+    spans = []
+    with gzip.open(capture / "traces.jsonl.gz", "rt", encoding="utf-8") as lines:
+        for line in lines:
+            for resource in json.loads(line)["resourceSpans"]:
+                service = otlp_tags(resource["resource"]["attributes"]).get("service.name")
+                spans += [one_span(service, span["traceId"], span["spanId"], span.get("parentSpanId"),
+                                   span.get("kind"), otlp_tags(span.get("attributes", [])))
+                          for scope in resource["scopeSpans"] for span in scope["spans"]]
+    return spans
+
+
+def first_tag(tags, *names):
+    return next((tags[name] for name in names if name in tags), None)
+
+
+def method_of(tags):
+    return first_tag(tags, "http.request.method", "http.method", "method")
+
+
+def segments_of(path):
+    return [segment for segment in path.split("?")[0].split("/") if segment]
+
+
+def parameter(segment):
+    """Whether a segment of a template is a parameter, in any framework's form."""
+    return (segment[0] in ":*" or ("{" in segment and "}" in segment)
+            or (segment[0] + segment[-1]) in ("[]", "<>"))
+
+
+def key_path(segments):
+    """The path of a template's segments as a key writes it."""
+    return "/" + "/".join("{}" if parameter(segment) else segment for segment in segments)
+
+
+def route_named(tags):
+    """The route a serving span names, as a key writes it, or None."""
+    if str(first_tag(tags, "http.response.status_code", "http.status_code", "status")) in ("404", "405"):
+        return None
+    if first_tag(tags, "rpc.system", "rpc.system.name") and "rpc.method" in tags:
+        # ponytail: every RPC system is written as gRPC, such as `connect_rpc`.
+        service, method = ((tags["rpc.service"], tags["rpc.method"]) if "rpc.service" in tags
+                           else tags["rpc.method"].rpartition("/")[::2])
+        return {"protocol": "grpc", "rpc_service": service, "method": method} if service else None
+    method, template = method_of(tags), tags.get("http.route")
+    if template:
+        # ponytail: a POST to an HTTP path of this shape is read as gRPC too.
+        called = method == "POST" and re.fullmatch(r"/(\w+(?:\.\w+)+)/(\w+)", template)
+        if called:
+            return {"protocol": "grpc", "rpc_service": called[1], "method": called[2]}
+        # ponytail: the catch-all a framework registers for what it does not serve, as ASP.NET's for gRPC,
+        # is written as a route, `/{}/{}`.
+        segments, received = segments_of(template), first_tag(tags, "url.path", "http.target")
+        # A template can name a file and not a path, as `/api/products/index` for `/api/products`.
+        if received is not None:
+            segments = segments[:len(segments_of(received))]
+        elif segments[-1:] == ["index"]:
+            segments.pop()
+    elif tags.get("uri", "UNKNOWN") != "UNKNOWN":
+        segments = segments_of(tags["uri"])
+    else:
+        return None
+    return {"protocol": "http", "method": method, "path": key_path(segments)} if method else None
+
+
+def requests_of(spans, services):
+    """The requests the `services` served. Serving spans of one service, one inside the other, are
+    one request: it has the route the outermost of them that names one gives, and its `caller` is the
+    other service whose calling span the outermost is under, or None."""
+    # ponytail: a span is told by its trace and its id, so a client and a server span that share one,
+    # which Zipkin allows, are one span. Neither system writes them so.
+    held = {(span["trace"], span["id"]): span for span in spans}
+    inside = {}
+    for span in spans:
+        if span["does"] != "serves" or span["service"] not in services:
+            continue
+        root, depth = span, 0
+        # The bound ends a capture whose parents go round.
+        while (depth < len(spans) and (up := held.get((root["trace"], root["parent"])))
+               and up["does"] == "serves" and up["service"] == root["service"]):
+            root, depth = up, depth + 1
+        inside.setdefault((root["trace"], root["id"]), (root, []))[1].append((depth, span["id"], span["tags"]))
+    requests = []
+    for root, group in inside.values():
+        tags = [item[2] for item in sorted(group, key=lambda item: item[:2])]
+        up = held.get((root["trace"], root["parent"]))
+        called = up and up["does"] == "calls" and up["service"] != root["service"] and up["service"] in services
+        requests.append({"service": root["service"], "root": root, "caller": up["service"] if called else None,
+                         "method": next(filter(None, map(method_of, tags)), None),
+                         "route": next(filter(None, map(route_named, tags)), None)})
+    return requests
+
+
+def calls_and_routes(spans, services):
+    """The calls between two of the `services`, each with the number of requests seen, and the routes
+    the serving spans of each service name. A call that names no route has a null path."""
+    calls, routes = Counter(), {}
+    for request in requests_of(spans, services):
+        route = request["route"]
+        if route:
+            routes.setdefault(request["service"], set()).add(json.dumps(route, sort_keys=True))
+        if request["caller"]:
+            # ponytail: a call that names no route is written as HTTP, a gRPC one answered 404 too.
+            named = route or {"protocol": "http", "method": request["method"], "path": None}
+            calls[json.dumps({"from": request["caller"], "to": request["service"], **named}, sort_keys=True)] += 1
+    return ([{**json.loads(held), "seen": seen} for held, seen in sorted(calls.items())],
+            {name: [json.loads(route) for route in sorted(held)] for name, held in sorted(routes.items())})
+
+
+def reflected(capture):
+    """The `(rpc_service, method)` pairs each service listed to a request for its gRPC list. A service
+    that gave no list is not there."""
+    # ponytail: a list names no class, so none of it is set apart: health and reflection are routes too.
+    path = capture / "grpc-reflection.txt"
+    lists, name = {}, None
+    for line in path.read_text().splitlines() if path.is_file() else []:
+        if line.startswith("== "):
+            name = line[3:].rsplit(":", 1)[0]
+        elif line.startswith("no list:"):  # what follows is the tool's own output
+            name = None
+        elif name and (listed := re.fullmatch(r"  ([\w.]+)\.(\w+)", line)):
+            lists.setdefault(name, set()).add(listed.groups())
+    return lists
+
+
+def declared_types(directory):
+    """`<package>.<Type>` for each type the Java files under `directory` declare."""
+    # ponytail: Java alone, the one language of a list that names classes. A declaration written in a
+    # comment counts, a nested type is named as one of the package, and a file with no package gives
+    # nothing. A handler a shared module outside the directory declares is set apart.
+    declared = set()
+    for path in directory.rglob("*.java"):
+        text = path.read_text(errors="replace")
+        package = re.search(r"(?m)^\s*package\s+([\w.]+)\s*;", text)
+        if package:
+            declared.update(f"{package[1]}.{name}"
+                            for name in re.findall(r"\b(?:class|interface|enum|record)\s+(\w+)", text))
+    return declared
+
+
+def mapped_routes(listed, declared):
+    """The `(method, path)` of a Java service's list of routes, apart: those of a handler's class the
+    service declares, and the others. A route that names no method is of `ANY`."""
+    own, others = set(), set()
+    for context in listed["contexts"].values():
+        for part in ("dispatcherServlets", "dispatcherHandlers"):  # a servlet service, a reactive one
+            for entry in (entry for held in context["mappings"].get(part, {}).values() for entry in held):
+                details = entry.get("details") or {}
+                handler, asked = details.get("handlerMethod"), details.get("requestMappingConditions")
+                # ponytail: a resource handler and a route registered as a function name no method of
+                # a class and no pattern, so neither list gets them.
+                if not handler or not asked:
+                    continue
+                parts = handler["className"].replace("$", ".").split(".")
+                held = own if any(".".join(parts[:end]) in declared for end in range(1, len(parts) + 1)) else others
+                held.update((method, key_path(segments_of(pattern)))
+                            for method in asked["methods"] or ["ANY"] for pattern in asked["patterns"])
+    return own, others
+
+
+def service_directory(name, build, run):
+    """The directory of a service under the checkout: the one the job gives, else the one its build
+    reads. None for a service that builds nothing, and for what is not below the checkout."""
+    root = os.path.realpath(run["root"])
+    held = run.get("directories", {}).get(name)
+    if held is not None:
+        held = os.path.join(root, held)
+    elif build:
+        held = build["context"]
+        if os.path.realpath(held) == root:
+            # ponytail: a Dockerfile at the root itself gives no directory.
+            held = os.path.dirname(os.path.join(held, build.get("dockerfile", "Dockerfile")))
+    else:
+        return None
+    below = os.path.relpath(os.path.realpath(held), root)
+    return None if below.split(os.sep)[0] in (".", "..") else Path(below).as_posix()
+
+
+def topics_of(spans, services):
+    """Each topic a producing or a consuming span of the `services` names, with the number of such
+    spans seen."""
+    # ponytail: the attribute of the public convention alone, so a system that names its topic in
+    # another one gets none.
+    named = [(span["tags"]["messaging.destination.name"], span["does"], span["service"]) for span in spans
+             if span["does"] in ("produces", "consumes") and span["service"] in services
+             and "messaging.destination.name" in span["tags"]]
+    return [{"topic": topic,
+             "producers": sorted({service for of, does, service in named if of == topic and does == "produces"}),
+             "consumers": sorted({service for of, does, service in named if of == topic and does == "consumes"}),
+             "seen": sum(of == topic for of, _, _ in named)}
+            for topic in sorted({of for of, _, _ in named})]
+
+
+def system_key(system, capture, pin):
+    """The key of a system from a capture of its run. It parses JSON and text, reads the checkout's
+    source for the classes it declares, and runs nothing."""
+    run = json.loads((capture / "ruler.json").read_bytes())
+    for name, pinned in (("system", system), ("commit", pin["commit"])):
+        if run[name] != pinned:
+            raise RuntimeError(f"the capture's {name} is {run[name]}, and the pin's is {pinned}")
+    compose = json.loads((capture / "compose-config.json").read_bytes())["services"]
+    spans = capture_spans(capture)
+    calls, traced = calls_and_routes(spans, set(compose))
+    lists = reflected(capture)
+    services = []
+    for name in sorted(compose):
+        directory = service_directory(name, compose[name].get("build"), run)
+        source, items, apart = "trace", traced.get(name, []), []
+        mappings = capture / f"{name}-actuator-mappings.json"
+        if mappings.is_file():
+            declared = declared_types(Path(run["root"]) / directory) if directory else set()
+            if not declared:  # every route of the service would be set apart
+                raise RuntimeError(f"{name} has a list of routes and no Java type is declared in its directory")
+            own, others = mapped_routes(json.loads(mappings.read_bytes()), declared)
+            source = "list"
+            items = [{"protocol": "http", "method": method, "path": path} for method, path in sorted(own)]
+            apart = [{"method": method, "path": path} for method, path in sorted(others)]
+        elif name in lists:
+            source = "list"
+            items = [{"protocol": "grpc", "rpc_service": of, "method": method} for of, method in sorted(lists[name])]
+        services.append({"name": name, "directory": directory, "routes": {"from": source, "items": items},
+                         "not_of_the_system": apart})
+    # ponytail: a serving span whose parent the capture lacks has a caller nobody can name, and is not
+    # listed as one with no caller.
+    alone = Counter(json.dumps({"service": request["service"], **request["route"]}, sort_keys=True)
+                    for request in requests_of(spans, set(compose))
+                    if request["route"] and request["root"]["parent"] is None and request["service"] != run["entry"])
+    return {"system": system, "url": pin["url"], "commit": pin["commit"], "recorded": run["commit"],
+            "run": run["run"], "entry": run["entry"], "services": services, "calls": calls,
+            "served_with_no_caller": [{**json.loads(held), "seen": seen} for held, seen in sorted(alone.items())],
+            "topics": topics_of(spans, set(compose))}
+
+
+def record_p2(system, capture, root):
+    """Writes the key of a system over its pin, from a capture of its run. Returns 1 when it cannot,
+    which leaves the key as it was."""
+    path = root / "p2" / system / "key.json"
+    try:
+        key = system_key(system, capture, json.loads(path.read_bytes()))
+    except Exception as error:
+        print(f"p2/{system}: not recorded: {error}", file=sys.stderr)
+        return 1
+    path.write_text(json.dumps(key, indent=2, sort_keys=True) + "\n")
+    print(f"recorded p2/{system}: {len(key['calls'])} calls, "
+          f"{sum(len(item['routes']['items']) for item in key['services'])} routes, {len(key['topics'])} topics")
+    return 0
+
+
+def run_selftest():
+    failed = 0
+    for name, case in CASES:
+        try:
+            case()
+        except Exception as error:
+            failed += 1
+            print(f"FAILED {name}: {error!r}")
+        else:
+            print(f"ok {name}")
+    return 1 if failed else 0
+
+
+@selftest("the proof scripts load")
+def proof_scripts_load():
+    assert prove.fetch and prove.MEASURE and release_diff.capture
+
+
+def put(root, name, data):
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data if isinstance(data, bytes) else json.dumps(data).encode())
+
+
+def p2_key(**changes):
+    route = {"protocol": "http", "method": "GET", "path": "/owners/{}"}
+    return {
+        "system": "shop", "url": "https://github.com/example/shop", "commit": "c1", "recorded": "c1",
+        "run": "https://github.com/example/shop/actions/runs/1", "entry": "gateway",
+        "services": [{"name": "owners", "directory": None, "routes": {"from": "list", "items": [dict(route)]},
+                      "not_of_the_system": [{"method": "GET", "path": "/error"}]}],
+        "calls": [{"from": "gateway", "to": "owners", **route, "seen": 10}],
+        "served_with_no_caller": [{"service": "owners", **route, "seen": 10}],
+        "topics": [{"topic": "orders", "producers": ["owners"], "consumers": ["gateway"], "seen": 1}],
+        **changes,
+    }
+
+
+def p1_key(hash_):
+    return {
+        "case": "orders", "hash": hash_,
+        "services": [{"name": "client", "directory": "client", "routes": {"from": "probe", "items": []}}],
+        "calls": [{"from": "client", "base": "ORDERS_URL", "protocol": "http", "method": "GET", "path": "/orders/1",
+                   "seen": 1}],
+    }
+
+
+@selftest("a key whose pin and recorded commit differ is refused")
+def pin_and_recording_differ():
+    where = Path("p2/shop")
+    assert key_problems(p2_key(), where) == []
+    assert key_problems(p2_key(recorded="c2"), where) == ["commit and recorded differ"]
+
+
+@selftest("a key with a pin and no recording is refused for one reason")
+def pin_with_no_recording():
+    key = p2_key(recorded=None, run=None, entry=None, services=[], calls=[], served_with_no_caller=[], topics=[])
+    problems = key_problems(key, Path("p2/shop"))
+    assert problems == ["commit and recorded differ"], problems
+
+
+@selftest("a key that lacks a field is refused with the field named")
+def lacking_field():
+    where = Path("p2/shop")
+    key = p2_key()
+    del key["recorded"], key["services"][0]["routes"]["items"][0]["path"], key["calls"][0]["to"]
+    problems = key_problems(key, where)
+    assert problems == ["lacks recorded", "lacks services[0].routes.items[0].path", "lacks calls[0].to"], problems
+    grpc = {"from": "gateway", "to": "owners", "protocol": "grpc", "seen": 1}
+    assert key_problems(p2_key(calls=[grpc]), where) == []
+    assert key_problems([], where) == ["key.json is not an object"]
+    with tempfile.TemporaryDirectory() as tmp:
+        case = Path(tmp) / "p1/orders"
+        put(case, "repos/client/main.go", b"package main\n")
+        key = p1_key(case_hash(case / "repos"))
+        assert key_problems(key, case) == []
+        del key["calls"][0]["base"]
+        assert key_problems(key, case) == ["lacks calls[0].base"]
+
+
+@selftest("a key that holds one object where a list goes is refused with the place named")
+def object_for_a_list():
+    where = Path("p2/shop")
+    for place in ("services", "calls", "served_with_no_caller", "topics", "services.0.routes.items",
+                  "services.0.not_of_the_system"):
+        key = p2_key()
+        held, (*path, last) = key, place.split(".")
+        for part in path:
+            held = held[int(part) if part.isdigit() else part]
+        held[last] = held[last][0]
+        named = re.sub(r"\.(\d+)", r"[\1]", place)
+        assert key_problems(key, where) == [f"{named} is not a list"], (place, key_problems(key, where))
+    key = p1_key("any")
+    key["calls"] = key["calls"][0]
+    assert form_problems(key, "p1") == ["calls is not a list"], form_problems(key, "p1")
+
+
+@selftest("a case whose files changed since its key is refused")
+def changed_case():
+    with tempfile.TemporaryDirectory() as tmp:
+        case = Path(tmp) / "p1/orders"
+        put(case, "repos/client/main.go", b"package main\n")
+        put(case, "repos/api/main.go", b"package main\n")
+        key = p1_key(case_hash(case / "repos"))
+        assert key_problems(key, case) == []
+        put(case, "repos/api/main.go", b"package maim\n")
+        assert key_problems(key, case) == ["hash does not match the files under repos/"]
+
+
+@selftest("the hash of a case reads each path and its bytes, in path order")
+def hash_order():
+    with tempfile.TemporaryDirectory() as tmp:
+        repos = Path(tmp)
+        # As strings "a-b" sorts before "a/z"; part by part it would sort after.
+        for name, data in (("b", b"3"), ("a/z", b"2"), ("a-b", b"1")):
+            put(repos, name, data)
+        assert case_hash(repos) == hashlib.sha256(b"a-b\0" b"1" b"a/z\0" b"2" b"b\0" b"3").hexdigest()
+
+
+@selftest("a symbolic link in a case is refused")
+def linked_case():
+    for target in ("main.go", "."):  # a link to a file, and one to a directory
+        with tempfile.TemporaryDirectory() as tmp:
+            case = Path(tmp) / "p1/orders"
+            put(case, "repos/client/main.go", b"package main\n")
+            (case / "repos/client/link").symlink_to(target)
+            problems = key_problems(p1_key("any"), case)
+            assert problems == ["repos/ holds a symbolic link: client/link"], problems
+
+
+@selftest("a case with no key is refused")
+def case_with_no_key():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        put(root, "p1/bare/repos/client/main.go", b"package main\n")
+        put(root, "p1/broken/key.json", b"{")
+        keys = read_keys(root)
+        assert keys == {("p1", "bare"): {"refused": ["no key.json"]},
+                        ("p1", "broken"): {"refused": ["key.json is not JSON"]}}, keys
+
+
+@selftest("a refused key is named and the run goes on")
+def refused_key():
+    entries = [{"piece": "p2", "entry": name, "exports": {}, "cost": None} for name in ("shop", "store")]
+    seen = []
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        put(root, "p2/shop/key.json", p2_key())
+        put(root, "p2/store/key.json", p2_key(recorded="c2"))
+        MEASURES.append(lambda report, captured, keys, baseline: seen.append(
+            ([item["entry"] for item in captured], list(keys))))
+        try:
+            report = compare(entries, read_keys(root), None)
+        finally:
+            MEASURES.pop()
+        assert report["refused"] == [{"piece": "p2", "entry": "store", "why": "commit and recorded differ"}]
+        assert seen == [(["shop"], [("p2", "shop")])], seen
+        assert report["pieces"] == {"p2": "run"} and exit_code(report) == 1
+        put(root, "p2/store/key.json", p2_key())
+        report = compare(entries, read_keys(root), None)
+        assert report["refused"] == [] and exit_code(report) == 0
+
+
+@selftest("a served route taken out fails the run")
+def served_route_taken_out():
+    for taken, code in ((0, 0), (1, 1)):
+        report = compare([], {}, None)
+        report["rows"] = [row("M11", "p1", "orders", "http", "ts", "taken out and served: test-file-name", taken, 1)]
+        assert exit_code(report) == code
+
+
+@selftest("the same input gives the same report")
+def same_report():
+    rows = [row("M1", "p1", "b", "http", "ts", "routes found", 1, 2),
+            row("M1", "p1", "a", "http", "ts", "routes found", 2, 2),
+            row("M18", "p1", "a", "http", "ts", "export bytes", 7, None),
+            row("M18", "p1", "a", None, None, "index bytes", 5, None)]
+    two = [{"entry": "a"}, {"entry": "b"}]
+    named = [{"measure": "M8", **item} for item in two]
+    first = {**compare([], {}, None), "rows": rows, "refused": [{"piece": "p1", "why": "x", **item} for item in two],
+             "identities": named, "listed": {"channel links": two}}
+    second = {name: first[name] for name in reversed(list(first))}
+    second.update(rows=[{name: item[name] for name in reversed(list(item))} for item in reversed(rows)],
+                  refused=first["refused"][::-1], identities=named[::-1], listed={"channel links": two[::-1]})
+    with tempfile.TemporaryDirectory() as tmp:
+        for report, name in ((first, "first"), (second, "second")):
+            write_report(report, Path(tmp) / name)
+        for file in ("report.json", "report.txt"):
+            assert (Path(tmp) / "first" / file).read_bytes() == (Path(tmp) / "second" / file).read_bytes(), file
+        written = json.loads((Path(tmp) / "first/report.json").read_text())
+        assert written["rows"] == [rows[1], rows[0], rows[3], rows[2]], written["rows"]
+        text = (Path(tmp) / "first/report.txt").read_text()
+        assert "M1 p1 b http ts routes found: 1 of 2\n" in text, text
+        assert "M18 p1 a - - index bytes: 5\n" in text, text
+
+
+def side(contract, site, **more):
+    return {"contract": contract, "site": site, "marks": [], **more}
+
+
+def exported(repository, providers=(), consumers=(), files=(), **more):
+    return {"repository": repository, "files": [{"path": path} for path in files], "symbols": [], "calls": [],
+            "providers": list(providers), "consumers": list(consumers), "links": [], **more}
+
+
+def marks(*pairs):
+    """Marks as a side or a link holds them, each pair written `origin/variant`."""
+    return [dict(zip(("origin", "variant"), pair.split("/"))) for pair in pairs]
+
+
+def link(consumer, provider, contract, *pairs):
+    return {"consumer": consumer, "provider": provider, "contract": contract, "marks": marks(*pairs)}
+
+
+def call(from_, to, method, path, **more):
+    return {"from": from_, "to": to, "protocol": "http", "method": method, "path": path, "seen": 1, **more}
+
+
+def service(name, directory, *routes, source="list", apart=()):
+    return {"name": name, "directory": directory,
+            "routes": {"from": source, "items": [{"protocol": "http", "method": m, "path": p} for m, p in routes]},
+            "not_of_the_system": [{"method": m, "path": p} for m, p in apart]}
+
+
+def captured_entry(piece, *exports, name="shop"):
+    return {"piece": piece, "entry": name, "exports": dict(enumerate(exports)), "cost": None}
+
+
+def reported(piece, key, *exports, baseline=None):
+    """The report of one entry: `key`, and its exports."""
+    return compare([captured_entry(piece, *exports)], {(piece, "shop"): key}, baseline)
+
+
+def unkeyed(*exports, baseline=None):
+    """The report of one repository of P4, which has no key."""
+    return compare([captured_entry("p4", *exports)], {}, baseline)
+
+
+def as_baseline(report):
+    """The report as the next run reads it: written, put in place as the baseline and read back."""
+    with tempfile.TemporaryDirectory() as tmp:
+        write_report(report, Path(tmp))
+        (Path(tmp) / "report.json").rename(Path(tmp) / "baseline.json")
+        return read_baseline(Path(tmp))
+
+
+def counts(report, measure):
+    rows = [item for item in report["rows"] if item["measure"] == measure]
+    held = {(item["kind"], item["language"], item["count"]): (item["n"], item["of"]) for item in rows}
+    assert len(held) == len(rows), rows  # two rows of one key
+    return held
+
+
+@selftest("a route is matched by service, method and path")
+def route_matched():
+    key = p2_key(
+        services=[
+            service("orders", "svc", ("GET", "/orders/{}"), ("GET", "/health"), ("PUT", "/orders/{}")),
+            service("admin", "svc/admin", ("GET", "/orders/{}")),
+            service("feed", "feed", ("GET", "/feed"), source="trace"),
+            service("browser", None),
+        ],
+        served_with_no_caller=[{"service": "orders", "protocol": "http", "method": method, "path": path, "seen": 1}
+                               for method, path in (("GET", "/health"), ("GET", "/lines"))])
+    key["services"][0]["routes"]["items"].append({"protocol": "grpc"})
+    assert service_of("r::svc/admin/b.py::h", key) == "admin"  # the longer of two directories
+    assert service_of("r::svc/a.go", key) == "orders"
+    assert service_of("r::svc-old/a.go::h", key) is None
+    assert service_of("r", key) is None
+    assert path_of("r::infra/main.tf#queue") == "infra/main.tf" and path_of("r") is None
+    assert same_path("/a/{}", "/a/7") and same_path("/a/7", "/a/{}") and same_path("/", "/")
+    assert not any(same_path(a, b) for a, b in (("/a/{}", "/a"), ("/{}", "/"), ("/a/x", "/a/y")))
+    export = exported("r", files=["svc/a.ts", "svc/b.ts", "svc/c.go", "svc/admin/a.ts", "svc/admin/b.py", "feed/a.go"],
+                      providers=[side("http::GET::/orders/{}", "r::svc/a.go::get"),
+                                 side("http::ANY::/health", "r::svc/a.go::health"),
+                                 side("http::POST::/orders/{}", "r::svc/a.go::post"),
+                                 side("channel::kafka::orders", "r::svc/a.go::publish"),
+                                 side("http::GET::/users", "r::svc/admin/b.py::users"),
+                                 side("http::GET::/feed", "r::feed/a.go::feed"),
+                                 side("http::GET::/other", "r::feed/a.go::other")])
+    held = counts(reported("p2", key, export), "M1")
+    assert held == {
+        ("http", "ts", "routes found in orders"): (2, 4),
+        ("http", "go", "providers served in orders"): (2, 3),
+        ("http", "python", "routes found in admin"): (0, 1),  # a tie of its files: the first in the alphabet
+        ("http", "python", "providers served in admin"): (0, 1),
+        ("http", "go", "routes found in feed"): (1, 1),  # from the trace: recall alone
+    }, held
+    key = p1_key("any")
+    key["services"] = [service("client", "client", source="probe"),
+                       service("api", "api", ("GET", "/orders/{}"), source="probe")]
+    assert service_of("github.com/zz-prove/orders-api::main.go::get", key) == "api"
+    assert service_of("github.com/zz-prove/orders-api", key) == "api"
+    exports = [exported(f"github.com/zz-prove/orders-{name}", files=["main.go"],
+                        providers=[side("http::GET::/orders/{}", f"github.com/zz-prove/orders-{name}::main.go::get")])
+               for name in ("client", "api")]
+    held = counts(reported("p1", key, *exports), "M1")
+    assert held == {
+        ("http", "go", "providers served in client"): (0, 1),
+        ("http", "go", "routes found in api"): (1, 1),
+        ("http", "go", "providers served in api"): (1, 1),
+    }, held
+
+
+@selftest("a provider that is not of the system is in neither number")
+def not_of_the_system():
+    key = p2_key(services=[service("a", "a", ("GET", "/{}"), apart=[("GET", "/error")]),
+                           service("b", "b", ("GET", "/{}"), apart=[("GET", "/error")])], served_with_no_caller=[])
+    export = exported("r", files=["a/a.go", "b/b.go"],
+                      providers=[side("http::GET::/{}", "r::a/a.go::any"),
+                                 side("http::GET::/error", "r::a/a.go::error"),
+                                 side("http::GET::/error", "r::b/b.go::error")])
+    held = counts(reported("p2", key, export), "M1")
+    assert held == {
+        ("http", "go", "routes found in a"): (1, 1),
+        ("http", "go", "providers served in a"): (1, 1),  # `/{}` is the key's route, though it meets `/error` too
+        ("http", "go", "providers not of the system in a"): (1, None),
+        ("http", "go", "routes found in b"): (0, 1),
+        ("http", "go", "providers not of the system in b"): (1, None),
+    }, held
+
+
+@selftest("a route served with no caller is listed with what matched it")
+def served_with_no_caller():
+    seen = [{"service": "a", "protocol": "http", "method": "GET", "path": path, "seen": 1} for path in ("/in", "/out")]
+    rpc = {"service": "a", "protocol": "grpc", "rpc_service": "shop.Flags", "method": "Resolve", "seen": 1}
+    key = p2_key(services=[service("a", "a"), service("b", "b")], served_with_no_caller=[*seen, rpc])
+    export = exported("r", files=["a/a.go", "b/b.go"],
+                      providers=[side("http::GET::/in", "r::a/a.go::in"), side("http::GET::/out", "r::b/b.go::out")])
+    report = reported("p2", key, export)
+    listed = ordered(report["listed"]["served with no caller"])
+    held = [{"piece": "p2", "entry": "shop", "service": "a", "method": "GET", "path": path, "matched": matched}
+            for path, matched in (("/in", True), ("/out", False))]
+    # Meada has no gRPC kind, so no provider matches such a route.
+    held.append({"piece": "p2", "entry": "shop", "service": "a", "rpc_service": "shop.Flags", "method": "Resolve",
+                 "matched": False})
+    assert listed == ordered(held), listed
+    assert counts(report, "M1")["http", "go", "routes found in a"] == (1, 2)
+
+
+@selftest("a site under no service is counted apart")
+def outside_every_service():
+    key = p2_key(services=[service("a", "a", ("GET", "/orders"))], served_with_no_caller=[])
+    export = exported("r", files=["a/a.go", "tools/t.go"],
+                      providers=[side("http::GET::/orders", "r::tools/t.go::get"), side("image::shop", "r"),
+                                 side("http::GET::/orders", "r::a/a.go::get")],
+                      consumers=[side(None, "r::tools/t.go::call", unread={"cause": "other-part"}),
+                                 side(None, "r::tools/ci.yml::step", unread={"cause": "no-checkout"}),
+                                 side(None, "r::package.json", unread={"cause": "open-install"}),
+                                 side("channel::kafka::orders", "r::a/a.go::read")])
+    held = counts(reported("p2", key, export), "M1")
+    assert held == {
+        ("http", "go", "providers outside every service"): (1, None),
+        ("image", "other", "providers outside every service"): (1, None),
+        ("http", "go", "consumers outside every service"): (1, None),
+        ("ci", "other", "consumers outside every service"): (1, None),
+        ("package", "other", "consumers outside every service"): (1, None),
+        ("http", "go", "routes found in a"): (1, 1),
+        ("http", "go", "providers served in a"): (1, 1),
+    }, held
+    # A case has no such count, even for an export of a repository its key does not name.
+    held = counts(reported("p1", p1_key("any"), export), "M1")
+    assert not any(count.endswith("outside every service") for _, _, count in held), held
+
+
+@selftest("a route taken out that its key serves fails the report")
+def taken_out_and_served():
+    repository = "github.com/zz-prove/test-routes-mock"
+    site = f"{repository}::__tests__/server.js::get"
+    taken = side("http::GET::/orders", site, contradiction="test-file-name", pattern="__tests__/")
+    export = exported(repository, excluded=[taken],
+                      symbols=[{"id": site, "span": {"path": "__tests__/server.js", "start": 12, "end": 90}}])
+    key = p1_key("any")
+    key.update(case="test-routes", services=[service("mock", "mock", ("GET", "/orders"), source="probe")])
+    report = reported("p1", key, export)
+    assert counts(report, "M11") == {("http", "ts", "taken out and served: test-file-name"): (1, 1)}, report["rows"]
+    assert exit_code(report) == 1
+    assert report["identities"] == [{
+        "measure": "M11", "piece": "p1", "entry": "shop", "kind": "http", "path": "__tests__/server.js", "start": 12,
+        "site": site, "contract": "http::GET::/orders", "under": "test-file-name"}], report["identities"]
+    line = f"taken out and served p1 shop: http::GET::/orders at {site} (test-file-name)\n"
+    assert line in report_text(report), report_text(report)
+    key["services"] = [service("mock", "mock", ("POST", "/orders"), source="probe")]
+    report = reported("p1", key, export)
+    assert counts(report, "M11") == {("http", "ts", "taken out and served: test-file-name"): (0, 1)}, report["rows"]
+    assert exit_code(report) == 0 and report["identities"] == []
+    # One Go entry holds both contradictions, and a site under no service is served by none.
+    key = p2_key(services=[service("a", "a", ("GET", "/orders"))], served_with_no_caller=[])
+    export = exported("r", excluded=[
+        side("http::GET::/orders", "r::a/a_test.go::get", contradiction="go-test-file", pattern="_test.go"),
+        side("http::GET::/orders", "r::tests/server.go::get", contradiction="test-file-name", pattern="tests/")])
+    assert counts(reported("p2", key, export), "M11") == {
+        ("http", "go", "taken out and served: go-test-file"): (1, 1),
+        ("http", "go", "taken out and served: test-file-name"): (0, 1),
+    }
+
+
+def client_case(*calls, consumers, api_consumers=()):
+    """The report of a case of two repositories, `client` in Go and `api` in TypeScript."""
+    key = p1_key("any")
+    key["services"] = [service("client", "client", source="probe"), service("api", "api", source="probe")]
+    key["calls"] = list(calls)
+    exports = [exported(f"github.com/zz-prove/orders-{name}", files=[file],
+                        consumers=[{**item, "site": f"github.com/zz-prove/orders-{name}::{item['site']}"}
+                                   for item in items])
+               for name, file, items in (("client", "main.go", consumers), ("api", "a.ts", api_consumers))]
+    return reported("p1", key, *exports)
+
+
+def received(method, path, from_="client", base="ORDERS_URL"):
+    """A call as the key of a case holds it."""
+    return {"from": from_, "base": base, "protocol": "http", "method": method, "path": path, "seen": 1}
+
+
+def unread(site, path, whole=True, count="one", **more):
+    return side(None, site, unread={"cause": "other-part", "path": path, "whole": whole, "count": count}, **more)
+
+
+@selftest("a call is found by its path and named by its contract")
+def call_found_and_named():
+    calls = [received("GET", path) for path in ("/api/orders", "/api/items/7", "/carts", "/users", "/jobs", "/notes",
+                                                  "/", "/y")]
+    report = client_case(
+        *calls, received("GET", "/ping", from_="api"), {"from": "client", "base": "B", "protocol": "grpc", "seen": 1},
+        consumers=[
+            side("http::GET::/api/orders", "main.go::orders"),
+            unread("main.go::items", "/items/{}"),  # the end of the path received, a prefix of its base missing
+            unread("main.go::carts", "/carts", whole=False),
+            side("http::GET::/users", "main.go::users"),
+            side("http::GET::/users", "main.go::users-again"),
+            side("http::GET::/jobs", "main_test.go::jobs", test=True),
+            side("http::PUT::/notes", "main.go::notes"),
+            unread("main.go::root", "/", count="no-path-read"),
+            unread("main.go::longer", "/x/y"),
+            side("http::GET::/ping", "main.go::ping"),  # the call is of the other service
+            side("channel::kafka::orders", "main.go::read"),
+        ])
+    assert counts(report, "M2") == {
+        ("http", "go", "calls found"): (3, 8),
+        ("http", "go", "calls named"): (2, 8),
+        ("http", "ts", "calls found"): (0, 1),
+        ("http", "ts", "calls named"): (0, 1),
+    }, report["rows"]
+
+
+@selftest("each call of a case is listed with what found it")
+def calls_listed():
+    calls = [received("GET", "/v2/orders", base="V2_URL"), received("GET", "/orders"), received("GET", "/gone"),
+             {"from": "client", "base": "B", "protocol": "grpc", "seen": 1}]
+    consumers = [unread("main.go::a", "/orders"), side("http::GET::/orders", "main.go::b"),
+                 side("http::GET::/orders", "main.go::c")]
+
+    def listed(report):
+        return ordered([(item["from"], item["base"], item["method"], item["path"], item["site"], item["found"],
+                         item["named"]) for item in report["listed"]["calls of a case"]])
+
+    site = "github.com/zz-prove/orders-client::main.go::"
+    held = listed(client_case(*calls, consumers=consumers))
+    # `b` names `/orders`, so `a`, first by its site, is left the other call, and `c` none.
+    assert held == ordered([("client", "ORDERS_URL", "GET", "/orders", site + "b", True, True),
+                            ("client", "V2_URL", "GET", "/v2/orders", site + "a", True, False),
+                            ("client", "ORDERS_URL", "GET", "/gone", None, False, False)]), held
+    # A consumer takes one call, the one with the shortest path received.
+    held = listed(client_case(*calls, consumers=consumers[:1]))
+    assert [item[3] for item in held if item[5]] == ["/orders"], held
+    report = client_case(*calls, consumers=consumers)
+    assert {(item["piece"], item["entry"]) for item in report["listed"]["calls of a case"]} == {("p1", "shop")}
+
+
+def shop(*calls, **more):
+    """A key of a system of three services in one repository: `gw`, `a` and `b`, each its directory."""
+    return p2_key(services=[service(name, name) for name in ("gw", "a", "b")], calls=list(calls),
+                  served_with_no_caller=[], topics=[], **more)
+
+
+def system(*links, **more):
+    """The export of `shop`: each service mostly Go."""
+    return exported("r", files=["gw/a.go", "gw/b.go", "gw/c.ts", "a/a.go", "b/b.go"], links=list(links), **more)
+
+
+def to(provider, path, *pairs, caller="gw", file="c.ts", site="f", method="GET"):
+    return link(f"r::{caller}/{file}::{site}", f"r::{provider}/{provider}.go::h", f"http::{method}::{path}",
+                *(pairs or ("host/literal", "name/equal")))
+
+
+@selftest("a link is right when its key holds its call and its target")
+def link_right():
+    key = shop(call("gw", "a", "GET", "/orders/{}"), call("gw", "a", "GET", "/orders/{}", seen=2),
+               call("gw", "a", "GET", "/items"), call("gw", "a", "GET", "/missing"),
+               call("gw", "a", "GET", "/both"), call("gw", "b", "GET", "/both"))
+    export = system(
+        to("a", "/orders/{}"), to("a", "/orders/{}", file="a.go"),  # two call sites, one link
+        to("b", "/items"),
+        to("b", "/both"),
+        to("a", "/nope"),
+        to("b", "/orders/{}", caller="a", file="a.go"),  # the key holds this route for another caller
+        to("a", "/missing", caller="b", file="b.go"),  # and this one, so the key's link is not found
+        link("r::gw/c.ts::f", "r::a/a.go::h", "channel::kafka::orders", "name/equal"))
+    report = reported("p2", key, export)
+    assert counts(report, "M3") == {
+        ("http", "go", "links found"): (2, 5),  # the language of the calling service of the key
+        ("http", "ts", "links at the key's service"): (1, 2),  # and of the consumer's file in the export
+        ("http", "go", "links at the key's service"): (1, 1),  # the first in the alphabet of a link's two
+    }, report["rows"]
+    lacked = ordered([(item["from"], item["to"], item["contract"], item["consumer"], item["provider"])
+                      for item in report["listed"]["links the key lacks"]])
+    assert lacked == ordered([("gw", "a", "http::GET::/nope", "r::gw/c.ts::f", "r::a/a.go::h"),
+                              ("b", "a", "http::GET::/missing", "r::b/b.go::f", "r::a/a.go::h"),
+                              ("a", "b", "http::GET::/orders/{}", "r::a/a.go::f", "r::b/b.go::h")]), lacked
+
+
+@selftest("a link is counted by what names its target")
+def link_by_target():
+    named = ("host/literal", "chart-pair/table", "base-url/literal", "peer-env/literal", "kube-service/literal",
+             "compose-service/literal", "ingress/literal")
+    links = [to("a", f"/named/{number}", pair) for number, pair in enumerate(named)]
+    links += [
+        to("a", "/path", "match/path-only", "serve-gateway/literal"),
+        to("a", "/person", "decision/person"),
+        to("a", "/mixed", "match/path-only", "decision/person"),
+        to("a", "/form", "name/equal"),  # no mark of its target at all
+        to("a", "/union", "match/path-only"), to("a", "/union", "host/literal", site="g"),  # one link, named
+    ]
+    key = shop(call("gw", "a", "GET", "/held"), call("gw", "a", "GET", "/astray"))
+    held = counts(reported("p2", key, system(*links)), "M7")
+    assert held == {
+        ("http", "ts", "links with a named target"): (8, 12),
+        ("http", "ts", "links by path alone"): (1, 12),
+        ("http", "ts", "other links"): (3, 12),
+    }, held
+    held = counts(reported("p2", key, system(*links, to("a", "/held"), to("b", "/astray"))), "M7")
+    assert held == {
+        ("http", "ts", "links with a named target"): (10, 14),
+        ("http", "ts", "links by path alone"): (1, 14),
+        ("http", "ts", "other links"): (3, 14),
+        ("http", "ts", "links with a named target at the key's service"): (1, 2),
+    }, held
+
+
+def route_side(path, site, *pairs):
+    return side(f"http::GET::{path}", site, marks=marks(*pairs))
+
+
+@selftest("an item is counted under each pair of its marks")
+def item_under_each_pair():
+    key = shop(call("gw", "a", "GET", "/r"), call("gw", "a", "GET", "/s"))
+    key["services"] = [service("gw", "gw", source="trace"), service("a", "a", ("GET", "/r"), apart=[("GET", "/error")]),
+                       service("b", "b")]
+    export = system(
+        to("a", "/r"), to("b", "/s"), to("a", "/unheld"),
+        providers=[route_side("/r", "r::a/a.go::h", "route/table", "handler/absent"),
+                   route_side("/wrong", "r::a/a.go::w", "route/table", "route/table"),
+                   route_side("/error", "r::a/a.go::e", "route/table"),
+                   route_side("/traced", "r::gw/a.go::t", "route/table")])
+    held = counts(reported("p2", key, export), "M12")
+    assert held == {
+        ("http", "go", "providers right under route/table"): (1, 2),
+        ("http", "go", "providers right under handler/absent"): (1, 1),
+        ("http", "ts", "links right under host/literal"): (1, 2),
+        ("http", "ts", "links right under name/equal"): (1, 2),
+    }, held
+
+    def called(contract, site, *pairs, **more):
+        return side(contract, site, marks=marks(*pairs), **more)
+
+    # `/v1/orders` is a call of the other service, and of this one by another method alone.
+    calls = (received("GET", "/orders"), received("GET", "/v1/orders", from_="api"), received("PUT", "/v1/orders"))
+    report = client_case(*calls, consumers=[
+        called("http::GET::/orders", "main.go::a", "call/table", "import/resolved"),
+        called("http::GET::/orders", "main.go::b", "call/table"),  # a second site of the route is right too
+        called("http::GET::/v1/orders", "main.go::c", "call/table"),
+        called("http::GET::/orders", "main_test.go::d", "call/table", test=True),
+        unread("main.go::e", "/orders"),
+    ])
+    assert counts(report, "M12") == {
+        ("http", "go", "consumers right under call/table"): (2, 3),
+        ("http", "go", "consumers right under import/resolved"): (1, 1),
+    }, report["rows"]
+
+
+@selftest("a call of a case's key with no path judges no consumer and ends no report")
+def case_call_with_no_path():
+    key = p1_key("any")
+    key["calls"] = [{**key["calls"][0], "path": path} for path in (None, "/orders/1")]
+    at = "github.com/zz-prove/orders-client::main.go::"
+    export = exported("r", consumers=[
+        side(f"http::GET::{path}", at + name, marks=marks("http-call/literal"))
+        for path, name in (("/orders/1", "one"), ("/orders/2/lines", "two"))])
+    held = counts(reported("p1", key, export), "M12")
+    assert held == {("http", "go", "consumers right under http-call/literal"): (1, 2)}, held
+
+
+@selftest("every gRPC call of a key is counted as unread")
+def grpc_calls_unread():
+    grpc = [{"from": caller, "to": "b", "protocol": "grpc", "seen": 1} for caller in ("gw", "gw", "web")]
+    report = reported("p2", shop(*grpc, call("gw", "a", "GET", "/r")), system())
+    assert counts(report, "M15") == {
+        ("grpc", "go", "gRPC calls read"): (0, 2),
+        ("grpc", "other", "gRPC calls read"): (0, 1),  # a caller the key lists no service for
+    }, report["rows"]
+
+
+@selftest("every gRPC route of a key is counted as unread")
+def grpc_routes_unread():
+    alone = [{"service": "a", "protocol": "grpc", "name": name, "seen": 1} for name in ("Get", "Watch")]
+    key = p2_key(services=[service("a", "a"), service("b", "b")], calls=[], served_with_no_caller=alone)
+    key["services"][0]["routes"]["items"] += [{"protocol": "grpc", "name": "Get"}, {"protocol": "grpc", "name": "Put"}]
+    key["services"][1]["routes"]["items"] += [{"protocol": "grpc", "name": "Get"}]  # another service's
+    report = reported("p2", key, exported("r", files=["a/a.go", "b/b.ts"]))
+    assert counts(report, "M15") == {
+        ("grpc", "go", "gRPC routes read"): (0, 3),  # `Get` is listed and served with no caller: one route
+        ("grpc", "ts", "gRPC routes read"): (0, 1),
+    }, report["rows"]
+
+
+@selftest("the pairs of a topic are listed with whether the export links them")
+def topic_pairs_listed():
+    key = shop()
+    key["topics"] = [{"topic": "orders", "producers": ["a", "b"], "consumers": ["gw"], "seen": 1}]
+    export = system(
+        link("r::gw/a.go::read", "r::a/a.go::publish", "channel::kafka::orders", "name/equal"),
+        link("r::b/b.go::read", "r::gw/a.go::publish", "channel::kafka::orders", "name/equal"),  # the other way round
+        link("r::gw/a.go::read", "r::b/b.go::publish", "channel::kafka::refunds", "name/equal"),  # another topic
+        link("r::gw/a.go::call", "r::b/b.go::get", "http::GET::/orders", "host/literal"))
+    listed = ordered(reported("p2", key, export)["listed"]["channel links"])
+    assert listed == ordered([{"piece": "p2", "entry": "shop", "topic": "orders", "producer": producer,
+                               "consumer": "gw", "linked": linked} for producer, linked in (("a", True), ("b", False))
+                              ]), listed
+
+
+@selftest("the routes of a service no table reads are counted")
+def routes_no_table_reads():
+    key = p2_key(
+        services=[service("tabled", "t", ("GET", "/t")), service("bare", "s", ("GET", "/s")),
+                  service("empty", "e", ("GET", "/e"))],
+        served_with_no_caller=[{"service": "bare", "protocol": "http", "method": "GET", "path": "/alone", "seen": 1},
+                               {"service": "bare", "protocol": "grpc", "name": "Get", "seen": 1}])
+    key["services"][1]["routes"]["items"] += [{"protocol": "grpc", "name": "Get"}, {"protocol": "grpc", "name": "Put"}]
+    export = exported("r", files=["t/t.go", "s/s.ts"], providers=[
+        route_side("/t", "r::t/t.go::h", "route/table"),
+        route_side("/s", "r::s/s.ts::h", "openapi-operation/literal"),
+        side("channel::kafka::orders", "r::s/s.ts::publish", marks=marks("channel-call/table"))])
+    held = counts(reported("p2", key, export), "M16")
+    assert held == {
+        ("http", "go", "routes in a service no table reads"): (0, 1),
+        ("http", "ts", "routes in a service no table reads"): (2, 2),
+        ("http", "other", "routes in a service with no file read"): (1, None),
+    }, held
+    # On P4 there is no key: the repository is the service.
+    for files, providers, expected in (
+            (["a.py", "b.py", "c.go"], [], {("http", "python", "repositories no table reads"): (1, 1)}),
+            (["a.py"], [route_side("/a", "r::a.py::h", "route/table")],
+             {("http", "python", "repositories no table reads"): (0, 1)}),
+            ([], [], {("http", "other", "repositories with no file read"): (1, None)})):
+        entry = {"piece": "p4", "entry": "flask", "cost": None,
+                 "exports": {"flask": exported("r", files=files, providers=providers)}}
+        held = counts(compare([entry], {}, None), "M16")
+        assert held == expected, held
+
+
+def left(site, cause, count, contract=None, **more):
+    """A side that holds an unread name."""
+    return side(contract, site, unread={"cause": cause, "count": count, **more})
+
+
+def open_item(site, kind, *candidates):
+    return {"call": site, "kind": kind, "candidates": list(candidates)}
+
+
+def split(report, measure, count):
+    """The row of one count, as `(n, new since, value in the baseline)`."""
+    held = [item for item in report["rows"] if item["measure"] == measure and item["count"] == count]
+    assert len(held) == 1, (count, held)
+    pair = lambda value: value if value is None else (value["n"], value["of"])
+    return (held[0]["n"], held[0]["of"]), pair(held[0].get("new")), pair(held[0]["baseline"])
+
+
+@selftest("real doubt is a call with several candidates")
+def real_doubt():
+    linked = link("r::a.go::l", "r::api.go::h", "http::GET::/linked")
+    export = exported("r", links=[linked, link("r::a.go::decided", "r::api.go::h", "http::GET::/x"),
+                                  link("r::a_test.go::amb", "r::api.go::h", "http::GET::/y")], consumers=[
+        left("r::a.go::several", "other-part", "several"),
+        left("r::a.go::path", "other-part", "no-path-read"),
+        left("r::a.go::none", "other-part", "none", unmatched="no-path"),
+        left("r::a.go::one", "other-part", "one"),
+        left("r::a.go::topic", "name-not-read", "not-counted", contract="channel::kafka"),  # a name, and unread
+        left("r::a.go::decided", "other-part", "several"),  # a person's decision links it
+        side("http::GET::/orphan", "r::a.go::o"),
+        side("http::GET::/linked", "r::a.go::l"),
+        side("http::GET::/sibling", "r::a.go::l"),  # the link at its site is of another contract
+        side("http::GET::/t", "r::a_test.go::t", test=True),
+        side("http::GET::/y", "r::a_test.go::amb", test=True),
+    ], providers=[
+        left("r::a.go::publish", "name-not-read", "not-counted", contract="channel::kafka"),
+        side("http::GET::/nobody", "r::a.go::h"),  # a route nobody calls is not counted
+    ], open_items=[
+        open_item("r::a.go::amb", "ambiguous-link", "r::http::POST::/run"),
+        open_item("r::a_test.go::amb", "ambiguous-link", "r::http::GET::/y"),
+        open_item("r::a.go::several", "dynamic-url"),  # its consumer is counted already
+    ])
+    report = unkeyed(export)
+    held = counts(report, "M8")
+    assert held == {
+        ("http", "go", "real doubt"): (2, None),
+        ("http", "go", "other-part / several"): (1, None),
+        ("http", "go", "ambiguous-link"): (1, None),
+        ("http", "go", "still not linked"): (5, None),
+        ("http", "go", "other-part / no-path-read"): (1, None),
+        ("http", "go", "other-part / none / no-path"): (1, None),
+        ("http", "go", "other-part / one"): (1, None),
+        ("http", "go", "orphan"): (2, None),
+        ("channel", "go", "still not linked"): (2, None),
+        ("channel", "go", "name-not-read / not-counted"): (2, None),
+        ("http", "go", "not linked, of a test"): (2, None),
+    }, held
+    assert len([item for item in report["identities"] if item["measure"] == "M8"]) == 9, report["identities"]
+    assert counts(report, "M10") == {(None, None, "not comparable"): (None, None)}, report["rows"]
+    assert "M10 - - - - not comparable\n" in report_text(report), report_text(report)
+
+
+@selftest("a call of a key that the export does not link is counted by cause")
+def key_calls_not_linked():
+    key = shop(*(call("gw", "a", "GET", path) for path in ("/unread", "/named", "/missing", "/linked")))
+    export = system(to("a", "/linked", site="l"), consumers=[
+        unread("r::gw/c.ts::u", "/unread"),
+        side("http::GET::/named", "r::gw/c.ts::n"),
+        side("http::GET::/linked", "r::gw/c.ts::l"),
+    ])
+
+    def by_cause(report):
+        return {name: value for name, value in counts(report, "M8").items() if name[2].startswith("key calls")}
+
+    held = by_cause(reported("p2", key, export))
+    assert held == {("http", "go", f"key calls not linked: {why}"): (1, 4)
+                    for why in ("other-part", "named, no link", "no consumer")}, held
+    held = by_cause(client_case(received("GET", "/orders"), consumers=[unread("main.go::a", "/orders")]))
+    assert held == {("http", "go", "key calls not linked: other-part"): (1, 1)}, held
+
+
+@selftest("a name is the same name when its place in the source is")
+def same_name():
+    def export(number, start=120, bucket="resource::s3::a"):
+        at = f"r::a.go::f::fetch#{number}"
+        return exported("r", consumers=[left(at, "other-part", "none"), side(bucket, "r::bucket.tf")],
+                        calls=[{"id": at, "span": {"path": "a.go", "start": start, "end": start + 10}}])
+
+    def gone(report):
+        return [(item["site"], item["contract"]) for item in report["listed"]["no longer reported"]]
+
+    first = unkeyed(export(0))
+    held = ordered([{name: item[name] for name in ("measure", "kind", "path", "start", "site", "contract", "under")}
+                    for item in first["identities"]])
+    assert held == ordered([
+        {"measure": "M8", "kind": "http", "path": "a.go", "start": 120, "site": "r::a.go::f::fetch#0",
+         "contract": None, "under": "other-part / none"},
+        {"measure": "M8", "kind": "resource", "path": "bucket.tf", "start": None, "site": "r::bucket.tf",
+         "contract": "resource::s3::a", "under": "orphan"},
+    ]), held
+    baseline = as_baseline(first)
+    renumbered = unkeyed(export(1), baseline=baseline)
+    assert split(renumbered, "M8", "other-part / none") == ((1, None), (0, None), (1, None))
+    assert split(renumbered, "M8", "orphan") == ((1, None), (0, None), (1, None))
+    assert gone(renumbered) == [], gone(renumbered)
+    moved = unkeyed(export(0, start=200, bucket="resource::s3::b"), baseline=baseline)
+    assert split(moved, "M8", "other-part / none") == ((1, None), (1, None), (1, None))
+    assert split(moved, "M8", "orphan") == ((1, None), (1, None), (1, None))
+    assert ordered(gone(moved)) == ordered([("r::a.go::f::fetch#0", None), ("r::bucket.tf", "resource::s3::a")])
+
+
+@selftest("a count stands beside its value in the baseline")
+def count_beside_baseline():
+    first = exported("r", consumers=[side("http::GET::/a", "r::a.go"), side("http::GET::/b", "r::b.go")],
+                     open_items=[open_item("r::c.go", "ambiguous-link", "r::http::GET::/c")])
+    after = exported("r", consumers=[side("http::GET::/a", "r::a.go"), side("http::GET::/new", "r::new.go"),
+                                     left("r::d.go", "other-part", "one")])
+    report = unkeyed(after, baseline=as_baseline(unkeyed(first)))
+    assert split(report, "M8", "orphan") == ((2, None), (1, None), (2, None))
+    assert split(report, "M8", "still not linked") == ((3, None), (2, None), (2, None))
+    assert split(report, "M8", "other-part / one") == ((1, None), (1, None), None)
+    gone = [item for item in report["rows"] if item["count"] == "ambiguous-link"]  # a count that went to zero
+    assert [(item["n"], item["of"], item["baseline"]) for item in gone] == [(0, None, {"n": 1, "of": None})], gone
+    text = report_text(report)
+    assert "M8 p4 shop http go orphan: 2 (baseline 2, new 1)\n" in text, text
+    assert "M8 p4 shop http go other-part / one: 1 (baseline -, new 1)\n" in text, text
+    assert "M10 - - - - not comparable\n" in text, text
+    key = shop(call("gw", "a", "GET", "/r"))
+    before = reported("p2", key, system(to("a", "/r")))
+    report = reported("p2", key, system(to("a", "/r"), to("b", "/r", site="g")), baseline=as_baseline(before))
+    assert split(report, "M12", "links right under host/literal") == ((1, 2), (0, 1), (1, 1))
+    assert split(report, "M3", "links found")[2] == (1, 1), report["rows"]
+    assert "M12 p2 shop http ts links right under host/literal: 1 of 2 (baseline 1 of 1, new 0 of 1)\n" in (
+        report_text(report)), report_text(report)
+
+
+@selftest("a count that went to zero keeps its whole, at zero")
+def gone_count_with_a_whole():
+    key = shop(call("gw", "a", "GET", "/r"))
+    before = reported("p2", key, system(to("a", "/r")))
+    report = reported("p2", key, system(), baseline=as_baseline(before))
+    assert split(report, "M12", "links right under host/literal") == ((0, 0), None, (1, 1)), report["rows"]
+
+
+@selftest("a row of items with no identity never reads new")
+def no_identity_no_new():
+    export = exported("r", consumers=[{**left("r::a.go", "other-part", "one"), "test": True}])
+    report = unkeyed(export, baseline=as_baseline(unkeyed(exported("r"))))
+    held = [item for item in report["rows"] if item["count"] == "not linked, of a test"]
+    assert len(held) == 1 and "new" not in held[0], held
+    assert "M8 p4 shop http go not linked, of a test: 1 (baseline -)\n" in report_text(report), report_text(report)
+
+
+@selftest("a name the baseline saw and the run does not is no longer reported")
+def no_longer_reported():
+    def orphans(*names, **more):
+        return exported("r", consumers=[side(f"http::GET::/{name}", f"r::{name}.go") for name in names], **more)
+
+    amb = open_item("r::amb.go", "ambiguous-link", "r::http::GET::/amb")
+    first = [captured_entry("p4", orphans("a", "b", "c", open_items=[amb])),
+             captured_entry("p4", orphans("d"), name="refused"), captured_entry("p1", orphans("e"))]
+    baseline = as_baseline(compare(first, {}, None))
+    baseline["identities"].append({**baseline["identities"][0], "measure": "M12", "site": "r::z.go", "path": "z.go"})
+    # `a` is gone, `b` got linked and `c` is as it was: `p1` was not run and one entry is refused.
+    after = [captured_entry("p4", orphans("b", "c", open_items=[amb],
+                                          links=[link("r::b.go", "r::api.go::h", "http::GET::/b")])),
+             captured_entry("p4", orphans("d"), name="refused")]
+    report = compare(after, {("p4", "refused"): {"refused": ["why"]}}, baseline)
+    held = [(item["piece"], item["entry"], item["site"], item["under"])
+            for item in report["listed"]["no longer reported"]]
+    assert held == [("p4", "shop", "r::a.go", "orphan")], held
+    assert "no longer reported p4 shop: r::a.go (orphan)\n" in report_text(report), report_text(report)
+    assert {(item["piece"], item["entry"]) for item in report["rows"] if item["piece"]} == {("p4", "shop")}
+
+
+@selftest("the report at the baseline's own commit equals the baseline")
+def equals_baseline():
+    key = shop(call("gw", "a", "GET", "/r"), call("gw", "a", "GET", "/missing"))
+    export = system(to("a", "/r"), consumers=[left("r::gw/c.ts::u", "other-part", "one"),
+                                              side("http::GET::/o", "r::gw/c.ts::o")],
+                    providers=[route_side("/r", "r::a/a.go::h", "route/table")],
+                    open_items=[open_item("r::gw/c.ts::amb", "ambiguous-link", "r::http::GET::/c")])
+    first = reported("p2", key, export)
+    with tempfile.TemporaryDirectory() as tmp:
+        assert read_baseline(Path(tmp)) is None
+    report = reported("p2", key, export, baseline=as_baseline(first))
+
+    def numbers(rows):
+        return ordered([{name: item[name] for name in (*ROW_KEY, "n", "of")} for item in rows])
+
+    assert numbers(report["rows"]) == numbers(first["rows"])
+    assert all(item["baseline"] == {"n": item["n"], "of": item["of"]} for item in report["rows"]), report["rows"]
+    split_rows = [item for item in report["rows"] if "new" in item]
+    assert {item["measure"] for item in split_rows} == {"M8", "M12"}, split_rows
+    assert all(item["new"]["n"] == 0 and not item["new"]["of"] for item in split_rows), split_rows
+    assert report["listed"]["no longer reported"] == []
+
+
+def stopped(function, *arguments):
+    """The line `function` stopped the script with through `sys.exit`, which is printed alone, with no
+    traceback, and exits 1."""
+    try:
+        quietly(function, *arguments)
+    except SystemExit as stop:
+        return stop.code
+    raise AssertionError("it did not stop")
+
+
+def stand_in(tmp, index_seconds=0, held=0, export=None, answer=None, fails=False):
+    """A `meada` that writes an index of seven bytes and, for each repository, an export with one
+    named call and one unread one, or `export` when given. `index` can be made to take longer and hold
+    more memory. `trace` keeps in `seen/` the words and the files it was run over, prints `answer` and
+    exits 1 when `fails`."""
+    path = tmp / "meada"
+    path.write_text(f"""#!{sys.executable}
+import json, os, sys, time
+words = sys.argv[1:]
+if words == ["--version"]:
+    print("meada stand-in")
+elif words[0] == "index":
+    memory = b"x" * {held}
+    time.sleep({index_seconds})
+    os.mkdir("indexes")
+    open("indexes/index", "w").write("7 bytes")
+elif words[0] == "export":
+    repository = words[words.index("--repo") + 1]
+    named = {{"contract": "http::GET::/orders/1", "site": repository + "::main.go::named",
+             "marks": [{{"origin": "http-call", "variant": "literal"}}]}}
+    unread = {{"contract": None, "site": repository + "::main.go::unread", "marks": [],
+              "unread": {{"cause": "parameter", "count": "none"}}}}
+    given = {json.dumps(export)!r}
+    print(json.dumps(json.loads(given) or {{"repository": repository, "files": [{{"path": "main.go"}}],
+                      "symbols": [], "calls": [], "providers": [], "consumers": [named, unread], "links": []}}))
+elif words[0] == "trace":
+    seen = {str(tmp / "seen")!r}
+    os.makedirs(seen, exist_ok=True)
+    files = {{os.path.relpath(os.path.join(at, name)): open(os.path.join(at, name), "rb").read().decode()
+             for at, _, names in os.walk(".") for name in names}}
+    with open(os.path.join(seen, f"{{len(os.listdir(seen)):03}}.json"), "w") as out:
+        json.dump({{"words": words, "files": files}}, out)
+    print({json.dumps(answer)!r})
+    sys.exit({int(fails)})
+""")
+    path.chmod(0o755)
+    return path
+
+
+def case_root(tmp):
+    """A root with one case and its key: two repositories, one of them with a `meada.toml`."""
+    root = tmp / "ruler"
+    put(root, "p1/orders/repos/client/main.go", b"package main\n")
+    put(root, "p1/orders/repos/api/meada.toml", b"test_routes = true\n")
+    put(root, "p1/orders/key.json", p1_key(case_hash(root / "p1/orders/repos")))
+    return root
+
+
+def quietly(function, *arguments):
+    """What `function` returns, and what it printed."""
+    printed = io.StringIO()
+    with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(io.StringIO()):
+        result = function(*arguments)
+    return result, printed.getvalue()
+
+
+def written(out):
+    return json.loads((out / "report.json").read_text())
+
+
+@selftest("the report runs a case with a stand-in binary")
+def report_runs_a_case():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        root, out = case_root(tmp), tmp / "out"
+        put(root, "p2/store/key.json", p2_key(recorded="c2"))  # a refused key of a piece not asked for
+        words = ["report", "--bin", str(stand_in(tmp)), "--out", str(out), "--only", "p1,p1"]
+        try:
+            quietly(main, [*words[:-1], "p3"], root)
+        except SystemExit as refused:
+            assert refused.code == 2, refused
+        else:
+            raise AssertionError("a piece nobody defines was asked for")
+        code, text = quietly(main, words, root)
+        report = written(out)
+        assert (code, report["refused"], report["pieces"]) == (0, [], {"p1": "run"}), (code, report)
+        assert report["meada"] == "meada stand-in" and text == (out / "report.txt").read_text(), text
+        assert counts(report, "M2")["http", "go", "calls named"] == (1, 1), report["rows"]
+        sizes = counts(report, "M18")
+        assert sizes[None, None, "index bytes"] == (7, None), sizes
+        assert {name for _, _, name in sizes} == {"index bytes", "export bytes of api", "export bytes of client"}
+        shutil.copy(out / "report.json", root / "baseline.json")
+        code, _ = quietly(main, words, root)
+        again = written(out)
+        assert code == 0 and all(item["baseline"] == {"n": item["n"], "of": item["of"]} for item in again["rows"]), again
+        new = [item["new"]["n"] for item in again["rows"] if "new" in item]
+        assert new and not any(new), again["rows"]
+        assert again["listed"]["no longer reported"] == []
+
+
+@selftest("the report exits 1 when a stored export takes out a route its key serves")
+def report_fails_on_taken_out():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        root, out = case_root(tmp), tmp / "out"
+        key = p1_key(case_hash(root / "p1/orders/repos"))
+        key["services"].append(service("api", "api", ("GET", "/health"), source="probe"))
+        put(root, "p1/orders/key.json", key)
+        repository = "github.com/zz-prove/orders-api"
+        taken = side("http::GET::/health", f"{repository}::__tests__/server.js::health",
+                     contradiction="test-file-name", pattern="__tests__/")
+        export = exported(repository, excluded=[taken])
+        words = ["report", "--bin", str(stand_in(tmp, export=export)), "--out", str(out)]
+        code, text = quietly(main, [*words, "--only", "p1"], root)
+        assert code == 1 and written(out)["refused"] == [], (code, text)
+        assert "taken out and served p1 orders: http::GET::/health" in text, text
+
+
+@selftest("the report exits 1 when it refused a key, and the other entries still run")
+def report_fails_on_refused_key():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        root, out = case_root(tmp), tmp / "out"
+        put(root, "p2/store/key.json", p2_key(system="store", recorded="c2"))
+        words = ["report", "--bin", str(stand_in(tmp)), "--out", str(out), "--only", "p1,p2"]
+        code, text = quietly(main, words, root)
+        report = written(out)
+        assert code == 1 and report["pieces"] == {"p1": "run"}, (code, report["pieces"])
+        assert report["refused"] == [{"piece": "p2", "entry": "store", "why": "commit and recorded differ"}], report
+        assert not [item for item in report["rows"] if item["measure"] == "M11"], report["rows"]
+        assert "refused p2 store: commit and recorded differ\n" in text, text
+
+
+@selftest("a cause no table names stops the report with one line that names it")
+def unknown_cause():
+    export = exported("github.com/zz-prove/orders-client", consumers=[left("r::a.go", "some-new-cause", "none")])
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        words = ["report", "--bin", str(stand_in(tmp, export=export)), "--out", str(tmp / "out"), "--only", "p1"]
+        line = stopped(main, words, case_root(tmp))
+    assert line == "unknown cause 'some-new-cause': add it to CAUSE_KINDS in scripts/ruler", line
+
+
+@selftest("a piece that cannot be fetched is not run and does not fail")
+def piece_not_fetched():
+    asked = []
+
+    def fetch(name, into, entries=None):
+        if entries[name][1].startswith("probe:"):
+            return prove.fetch(name, into, entries)
+        asked.append(name)
+        if name == "store" or asked.count(name) == 1:  # `store` never comes, the other on the second try
+            put(into, "half", b"")
+            raise subprocess.CalledProcessError(128, "git fetch")
+        into.mkdir(parents=True)  # fails over what the first try left
+
+    def broken(name, into, entries=None):
+        raise OSError("no space left")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        root, out, meada = case_root(tmp), tmp / "out", stand_in(tmp)
+        put(root, "p2/petclinic/key.json", p2_key(system="petclinic"))
+        put(root, "p2/store/key.json", p2_key(system="store"))
+        gone = {"measure": "M8", "piece": "p2", "entry": "petclinic", "kind": "http", "path": "a.go", "start": 1,
+                "site": "a", "contract": None, "under": "orphan"}
+        put(root, "baseline.json", {"rows": [row("M8", "p2", "petclinic", "http", "go", "still not linked", 1, None)],
+                                    "identities": [gone]})
+        code, _ = quietly(run_report, meada, out, ["p1", "p2"], root, fetch)
+        report = written(out)
+        assert code == 0 and report["pieces"] == {"p1": "run", "p2": "not run: could not fetch"}, (code, report)
+        assert not [item for item in report["rows"] if item["piece"] == "p2"], report["rows"]
+        assert report["listed"]["no longer reported"] == [], report["listed"]
+        assert asked == ["petclinic", "petclinic", "store", "store"], asked
+        shutil.rmtree(root / "p2/store")
+        asked.clear()
+        quietly(run_report, meada, out, ["p2"], root, fetch)
+        report = written(out)
+        assert report["pieces"] == {"p2": "run"} and asked == ["petclinic", "petclinic"], (report, asked)
+        # The repository is the one of the key's URL, not of the corpus row of the same name.
+        assert {item["site"].split("::")[0] for item in report["identities"]} == {"github.com/example/shop"}, report
+        try:
+            quietly(run_report, meada, out, ["p1"], root, broken)
+        except OSError:
+            return
+        raise AssertionError("a case that could not be copied was left out in silence")
+
+
+@selftest("a pinned tree that holds a meada.toml fails the report")
+def tree_with_a_config():
+    asked = []
+
+    def fetch(name, into, entries=None):
+        asked.append(name)
+        put(into, "meada.toml", b"")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        root = tmp / "ruler"
+        put(root, "p2/old/key.json", p2_key(system="old", recorded="c2"))  # refused, so never fetched
+        put(root, "p2/shop/key.json", p2_key())
+        try:
+            quietly(run_report, stand_in(tmp), tmp / "out", ["p2"], root, fetch)
+        except RuntimeError as error:
+            assert "p2 shop" in str(error) and "meada.toml" in str(error), error
+        else:
+            raise AssertionError("the report ran")
+        assert asked == ["shop"], asked
+
+
+@selftest("p4 is the public repositories of the corpus and boutique")
+def public_repositories():
+    asked = {}
+
+    def fetch(name, into, entries=None):
+        asked[name] = entries
+        put(into, "meada.toml", b"")  # a repository with no key may hold one
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        code, _ = quietly(run_report, stand_in(tmp), tmp / "out", ["p4"], tmp / "ruler", fetch)
+        report = written(tmp / "out")
+        assert code == 0 and report["pieces"] == {"p4": "run"}, report
+        public = {name for name, (_, url, _) in prove.corpus().items() if url != "self"}
+        assert set(asked) == public | {"boutique"} and set(asked.values()) == {None}, asked
+        indexes = sorted(item["entry"] for item in report["rows"] if item["count"] == "index bytes")
+        assert indexes == ["code", "infra"] == sorted(report["cost"]["p4"]["index_seconds"]), (indexes, report["cost"])
+
+
+@selftest("the cost is apart from the counts")
+def cost_apart():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        root, reports = case_root(tmp), []
+        for number, spent in enumerate(((0, 0), (1, 60_000_000))):
+            out = tmp / f"out{number}"
+            quietly(run_report, stand_in(tmp, *spent), out, ["p1"], root)
+            reports.append(written(out))
+        first, second = reports
+        for part in ("index_seconds", "rss_kb"):
+            assert first["cost"]["p1"][part]["orders"] < second["cost"]["p1"][part]["orders"], (part, reports)
+        assert {**first, "cost": None} == {**second, "cost": None}, reports
+
+
+def seen_by(tmp):
+    """What each `trace` of the stand-in under `tmp` was run with, in order."""
+    return [json.loads(path.read_text()) for path in sorted((tmp / "seen").glob("*.json"))]
+
+
+def affected_answer(*changed, **tiers):
+    """An answer of `trace --affected`: the changed files, and under each tier the files of the set."""
+    return {"changed": [{"repo": "r", "path": path, "change": "lines"} for path in changed],
+            "files": [{"repo": "r", "path": path, "tier": tier} for tier, paths in tiers.items() for path in paths]}
+
+
+def affected_run(tmp, key, export, answer, tree):
+    """The M9 rows and the whole report of one system whose pinned tree is `tree`, a value that is a
+    path being a symbolic link to it, and what each `trace` saw."""
+    root = tmp / "ruler"
+    put(root, "p2/shop/key.json", key)
+
+    def fetch(name, into, entries=None):
+        into.mkdir(parents=True)
+        for path, data in tree.items():
+            if isinstance(data, Path):
+                (into / path).symlink_to(data)
+            else:
+                put(into, path, data)
+
+    quietly(run_report, stand_in(tmp, export=export, answer=answer), tmp / "out", ["p2"], root, fetch)
+    report = written(tmp / "out")
+    return counts(report, "M9"), report, seen_by(tmp)
+
+
+def symbol(site, path, data, first, last):
+    """A symbol whose span runs from the first `first` of `data` to the end of the first `last` after it."""
+    start = data.index(first)
+    return {"id": site, "span": {"path": path, "start": start, "end": data.index(last, start) + len(last)}}
+
+
+JAVA = b"class A {\n    Object one() {\n        return null;\n    }\n}\n"
+
+
+def one_route(provider_site="r::a/A.java::A.one", *providers, symbols=()):
+    """The export of a system whose service `a` serves `GET /one` in `A.java`."""
+    return exported("r", files=["gw/a.go", "gw/b.go", "gw/c.ts", "a/A.java", "b/x.ts"],
+                    providers=[*providers, route_side("/one", provider_site, "route/table")],
+                    symbols=[symbol("r::a/A.java::A.one", "a/A.java", JAVA, b"Object", b"    }"), *symbols])
+
+
+@selftest("the edit is one comment line inside the span, and the file comes back")
+def edit_inside_the_span():
+    tree = {"a/A.java": JAVA,
+            "b/two.go": b"package b\n\nfunc Two() {\n\twork()\n}\n",
+            "b/one.go": b"package b\n\nfunc One() { work() }\n",
+            "b/h.py": b"def four():\n    x = 1\n    return x\n\n\nfour()\n"}
+    after = {"a/A.java": b"class A {\n    Object one() {\n        return null;\n// ruler\n    }\n}\n",
+             "b/two.go": b"package b\n\nfunc Two() {\n\twork()\n// ruler\n}\n",
+             "b/one.go": b"package b\n\nfunc One() { work() \n// ruler\n}\n",  # a span of one line
+             "b/h.py": b"def four():\n    x = 1\n# ruler\n    return x\n\n\nfour()\n"}
+    symbols = [symbol("r::a/A.java::A.one", "a/A.java", JAVA, b"Object", b"    }"),
+               symbol("r::b/two.go::Two", "b/two.go", tree["b/two.go"], b"func", b"\n}"),
+               symbol("r::b/one.go::One", "b/one.go", tree["b/one.go"], b"func", b"}"),
+               # A span that ends with its newline.
+               symbol("r::b/h.py::four", "b/h.py", tree["b/h.py"], b"def", b"return x\n")]
+    routes = {"/one": "a", "/two": "b", "/short": "b", "/four": "b"}
+    key = shop(*(call("gw", to_, "GET", path) for path, to_ in routes.items()))
+    export = exported("r", symbols=symbols, providers=[
+        route_side(path, item["id"], "route/table") for path, item in zip(routes, symbols)])
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        repo, logs = tmp / "copy", tmp / "logs"
+        logs.mkdir()
+        for path, data in tree.items():
+            put(repo, path, data)
+
+        def held():
+            return {path.relative_to(repo).as_posix(): path.read_bytes() for path in repo.rglob("*") if path.is_file()}
+
+        ask_affected(stand_in(tmp, answer=affected_answer()), repo, logs, key, export)
+        seen = seen_by(tmp)
+        assert [item["words"] for item in seen] == [["trace", "--affected", "--changes", "uncommitted"]] * 4, seen
+        changed = [{path: data.encode() for path, data in item["files"].items() if data.encode() != tree.get(path)}
+                   for item in seen]
+        assert sorted(changed, key=str) == sorted(({path: data} for path, data in after.items()), key=str), changed
+        assert held() == tree, held()
+        try:
+            ask_affected(stand_in(tmp, answer=affected_answer(), fails=True), repo, logs, key, export)
+        except RuntimeError:
+            assert held() == tree, held()
+        else:
+            raise AssertionError("a trace that failed was read as an answer")
+
+
+@selftest("a caller is found when one of its files is in the answer")
+def caller_found():
+    # `gw` calls the route and `b` calls `gw`, so both are its callers. The answer holds files of `gw`.
+    key = shop(call("gw", "a", "GET", "/one"), call("b", "gw", "GET", "/x"))
+    # Providers that also meet the route and are not the one to edit: a looser path, any method, and
+    # one under no service.
+    export = one_route("r::a/A.java::A.one",
+                       route_side("/{}", "r::a/0.java::loose"),
+                       side("http::ANY::/one", "r::a/1.java::every"),
+                       route_side("/one", "r::0/dup.java::other"),
+                       symbols=[{"id": site, "span": {"path": site.split("::")[1], "start": 0, "end": 3}}
+                                for site in ("r::a/0.java::loose", "r::a/1.java::every", "r::0/dup.java::other")])
+    answer = affected_answer("a/A.java", certain=["a/A.java", "README.md"], ambiguous=["gw/c.ts"],
+                             inferred=["gw/a.go", "gw/b.go"])
+    with tempfile.TemporaryDirectory() as tmp:
+        held, report, seen = affected_run(Path(tmp), key, export, answer, {"a/A.java": JAVA})
+    assert len(seen) == 1 and seen[0]["files"]["a/A.java"] != JAVA.decode(), seen
+    assert held["http", "go", "callers found"] == (1, 1), held
+    assert held["http", "ts", "callers found"] == (0, 2), held  # `b`, of the route of `a` and of the one of `gw`
+    # A caller is at the strongest tier its files have.
+    assert [held["http", "go", f"callers found at {tier}"] for tier in TIERS] == [(0, 1), (1, 1), (0, 1), (0, 1)], held
+    assert held["http", "java", "changes answered everything"] == (0, 1), held
+    assert held["http", "go", "services of the answers that call"] == (1, 1), held
+    assert held["http", "java", "services of the answers that call"] == (0, 1), held
+    assert held["http", "java", "edit not seen"] == (0, 1) == held["http", "java", "no span to edit"], held
+    assert held[None, None, "no lockfile to edit"] == (None, None), held
+    size = (len(json.dumps(answer)) + 1 + 3) // 4  # the printed answer and its newline, four bytes a token
+    assert counts(report, "M18")[None, None, "affected tokens of a GET /one"] == (size, None), report["rows"]
+    assert report["cost"]["p2"]["affected_seconds"] > 0, report["cost"]
+    assert report["cost"]["p2"]["index_seconds"], report["cost"]
+
+
+@selftest("a tier no table names stops the report with one line that names it")
+def unknown_tier():
+    key = shop(call("gw", "a", "GET", "/one"))
+    answer = affected_answer("a/A.java", exact=["gw/c.ts"])
+    with tempfile.TemporaryDirectory() as tmp:
+        line = stopped(affected_run, Path(tmp), key, one_route(), answer, {"a/A.java": JAVA})
+    assert line == "unknown tier 'exact': add it to TIERS in scripts/ruler, strongest first", line
+
+
+@selftest("a route with no provider has none of its callers found")
+def route_with_no_provider():
+    grpc = {"to": "b", "protocol": "grpc", "service": "Stock", "method": "Take", "seen": 1}
+    # `gw` and `a` call each other, so each is a caller of every route here, its own included.
+    key = shop(call("gw", "a", "GET", "/one"), call("a", "gw", "GET", "/back"), {"from": "gw", **grpc},
+               {"from": "a", **grpc, "seen": 5})
+    export = exported("r", files=["gw/a.go", "a/A.java"])
+    with tempfile.TemporaryDirectory() as tmp:
+        held, _, seen = affected_run(Path(tmp), key, export, affected_answer(), {})
+    assert seen == [], seen
+    found = {name[:2]: numbers for name, numbers in held.items() if name[2] == "callers found"}
+    assert found == {("http", "go"): (0, 2), ("http", "java"): (0, 2),
+                     ("grpc", "go"): (0, 1), ("grpc", "java"): (0, 1)}, found
+    assert not [name for name in held if name[2] == "changes answered everything"], held
+
+
+@selftest("an edit the answer does not hold is counted apart")
+def edit_not_seen():
+    answer = affected_answer("a/other.java", certain=["gw/c.ts"])
+    with tempfile.TemporaryDirectory() as tmp:
+        held, report, seen = affected_run(Path(tmp), shop(call("gw", "a", "GET", "/one")), one_route(), answer,
+                                          {"a/A.java": JAVA})
+    assert len(seen) == 1, seen
+    assert held == {("http", "java", "edit not seen"): (1, 1), ("http", "java", "no span to edit"): (0, 1),
+                    (None, None, "no lockfile to edit"): (None, None)}, held
+    assert counts(report, "M18")[None, None, "affected tokens of a GET /one"][0], report["rows"]
+
+
+@selftest("a route whose provider has no span is counted apart, and no file is edited")
+def provider_with_no_span():
+    with tempfile.TemporaryDirectory() as tmp:
+        held, report, seen = affected_run(Path(tmp), shop(call("gw", "a", "GET", "/one")),
+                                          one_route("r::a/openapi.yaml"), affected_answer(), {"a/A.java": JAVA})
+    assert seen == [], seen
+    assert held == {("http", "java", "edit not seen"): (0, 1), ("http", "java", "no span to edit"): (1, 1),
+                    (None, None, "no lockfile to edit"): (None, None)}, held
+    assert not [name for _, _, name in counts(report, "M18") if name.startswith("affected")], report["rows"]
+
+
+@selftest("one lockfile of a system is edited, the one nearest its root")
+def one_lockfile():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        put(tmp, "outside", b"kept\n")
+        # A link is never written through, and the nearest file wins over the first by name.
+        tree = {"a/deep/Cargo.lock": b"c\n", "z/package-lock.json": b"{}", "b/go.sum": b"g\n",
+                "yarn.lock": tmp / "outside"}
+        answer = affected_answer("b/go.sum", certain=["b/x.ts"])
+        held, report, seen = affected_run(tmp, shop(), one_route(), answer, tree)
+        assert [item["files"]["b/go.sum"] for item in seen] == ["g\n\n"], seen
+        assert {path for path, data in seen[0]["files"].items() if tree[path] != tmp / "outside"
+                and data.encode() != tree[path]} == {"b/go.sum"}, seen
+        assert (tmp / "outside").read_bytes() == b"kept\n"
+        assert held == {(None, None, "changes answered everything"): (0, 1),
+                        (None, None, "edit not seen"): (0, 1)}, held
+        assert counts(report, "M18")[None, None, "affected tokens of lockfile b/go.sum"][0], report["rows"]
+        held, _, _ = affected_run(tmp, shop(), one_route(), affected_answer(), tree)
+        assert held == {(None, None, "edit not seen"): (1, 1)}, held
+
+
+def a_case(root, name, *repos):
+    """A case of Python stand-ins: each of `repos` is the fields of its entry in `case.toml`."""
+    for repo in repos:
+        put(root, f"p1/{name}/repos/{repo['name']}/main.py", b"\n")
+    entries = ("".join(f"{field} = {json.dumps(value)}\n" for field, value in repo.items()) for repo in repos)
+    put(root, f"p1/{name}/case.toml", "".join(f"[[repo]]\n{entry}" for entry in entries).encode())
+    return root / "p1" / name
+
+
+def python(code):
+    return [sys.executable, "-c", code]
+
+
+def sends(*requests):
+    """Code that sends each `(variable, method, path)` to the address the variable holds."""
+    return f"""import http.client, os
+for variable, method, path in {list(requests)!r}:
+    held = http.client.HTTPConnection(os.environ[variable].removeprefix("http://"), timeout=10)
+    held.request(method, path, b"{{}}" if method == "POST" else None)
+    answer = held.getresponse()
+    assert (answer.status, answer.read()) == (200, b"{{}}"), answer.status
+"""
+
+
+def answers(statuses):
+    """Code of a server on `PORT` that answers each `(method, path)` with its status, and 404 elsewhere."""
+    return f"""import http.server, os
+class Handler(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response({statuses!r}.get((self.command, self.path.split("?")[0]), 404))
+        self.send_header("Location", "/nope")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+    do_POST = do_DELETE = do_GET
+    def log_message(self, *words):
+        pass
+http.server.HTTPServer(("127.0.0.1", int(os.environ["PORT"])), Handler).serve_forever()
+"""
+
+
+def starts_a_child(code, pid):
+    """Code that runs `code` in a child and waits for it, as `go run` does. The child writes its pid first."""
+    code = f"import os\nopen({str(pid)!r}, 'w').write(str(os.getpid()))\n{code}"
+    return f"""import subprocess, sys
+print("starting the child", flush=True)
+subprocess.Popen([sys.executable, "-c", {code!r}]).wait()
+"""
+
+
+def gone(pid):
+    """Whether the process whose pid the file holds ends within five seconds. One that does not is killed,
+    so a failed case leaves nothing behind."""
+    held = int(pid.read_text())
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        try:
+            if Path(f"/proc/{held}/stat").read_text().rsplit(")", 1)[1].split()[0] == "Z":
+                return True
+        except (FileNotFoundError, ProcessLookupError):  # gone before the read, or during it
+            return True
+        time.sleep(0.05)
+    os.kill(held, signal.SIGKILL)
+    return False
+
+
+def spoken(function, *arguments):
+    """What `function` returns, and what it printed to each stream."""
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        result = function(*arguments)
+    return result, out.getvalue(), err.getvalue()
+
+
+@selftest("a case is recorded from the wire")
+def recorded_from_the_wire():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        pid = tmp / "pid"
+        where = a_case(tmp / "ruler", "orders",
+                       {"name": "client", "bases": ["ORDERS_URL", "BILLING_URL"],
+                        "run": python(sends(("ORDERS_URL", "GET", "/orders/1?page=2"),
+                                            ("BILLING_URL", "POST", "/orders"),
+                                            ("ORDERS_URL", "GET", "/orders/1")) + "open('built', 'w')")},
+                       {"name": "api", "serve": python(starts_a_child(answers({("GET", "/health"): 200}), pid)),
+                        "probe": [["GET", "/health"], ["GET", "/nope"]]})
+        before = case_hash(where / "repos")
+        try:
+            code, out, err = spoken(main, ["record", "p1", "orders"], tmp / "ruler")
+        except SystemExit as refused:
+            raise AssertionError(f"the command line has no `record p1`: {refused}") from None
+        assert code == 0, err
+        assert gone(pid), "what the server started is still running"
+        assert out.splitlines() == ["recorded p1/orders: 2 calls, 1 route"], out
+        key = json.loads((where / "key.json").read_bytes())
+        (where / "repos/client/built").unlink()  # what a run wrote is in no checkout of the case
+        assert key_problems(key, where) == [], key_problems(key, where)
+        route = {"protocol": "http", "method": "GET", "path": "/health"}
+        assert key == {
+            "case": "orders", "hash": before,
+            "services": [{"name": "api", "directory": "api", "routes": {"from": "probe", "items": [route]}},
+                         {"name": "client", "directory": "client", "routes": {"from": "probe", "items": []}}],
+            "calls": [{"from": "client", "base": "BILLING_URL", "protocol": "http", "method": "POST",
+                       "path": "/orders", "seen": 1},
+                      {"from": "client", "base": "ORDERS_URL", "protocol": "http", "method": "GET",
+                       "path": "/orders/1", "seen": 2}],
+        }, key
+
+
+@selftest("a second recording of the same case writes the same key")
+def second_recording():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        root, ran = tmp / "ruler", tmp / "ran"
+        calls = [("ORDERS_URL", "GET", "/b"), ("ORDERS_URL", "GET", "/a")]
+        # The second run sends its calls the other way round, as threads of a client can.
+        code = f"""import os
+turn = os.path.exists({str(ran)!r})
+open({str(ran)!r}, "a").write("run\\n")
+exec({sends(*calls)!r} if not turn else {sends(*calls[::-1])!r})
+"""
+        where = a_case(root, "orders", {"name": "client", "bases": ["ORDERS_URL"], "run": python(code)})
+        assert spoken(record_p1, [], root)[0] == 0, "a case with no key was not recorded"
+        first = (where / "key.json").read_bytes()
+        code, out, _ = spoken(record_p1, [], root)
+        assert (code, out, ran.read_text()) == (0, "no case is stale\n", "run\n"), (out, ran.read_text())
+        assert spoken(record_p1, ["orders"], root)[0] == 0
+        assert ran.read_text() == "run\nrun\n" and (where / "key.json").read_bytes() == first
+        put(where, "repos/client/main.py", b"changed\n")
+        assert spoken(record_p1, [], root)[0] == 0
+        assert ran.read_text() == "run\n" * 3 and (where / "key.json").read_bytes() != first
+
+
+@selftest("a manifest that names a dependency and no lockfile is refused")
+def dependency_with_no_lockfile():
+    manifests = {
+        "go.mod": (b"module shop\n\nrequire (\n\texample.com/a v1.0.0\n)\n", "go.sum"),
+        "package.json": (b'{"dependencies": {"a": "1"}}', "package-lock.json"),
+        "web/package.json": (b'{"devDependencies": {"a": "1"}}', "web/package-lock.json"),
+        "opt/package.json": (b'{"optionalDependencies": {"a": "1"}}', "opt/package-lock.json"),
+        "peer/package.json": (b'{"peerDependencies": {"a": "1"}}', "peer/package-lock.json"),
+    }
+    with tempfile.TemporaryDirectory() as tmp:
+        for number, (manifest, (data, lockfile)) in enumerate(manifests.items()):
+            at = Path(tmp) / str(number)
+            root, ran = at / "ruler", at / "ran"
+            where = a_case(root, "orders", {"name": "api", "run": python(f"open({str(ran)!r}, 'w')")})
+            put(where / "repos/api", manifest, data)
+            if "/" in manifest:  # a lockfile elsewhere is not the one beside it
+                put(where / "repos/api", "package-lock.json", b"{}")
+            code, _, err = spoken(record_p1, ["orders"], root)
+            assert code == 1 and manifest in err and not ran.exists(), (manifest, code, err)
+            assert not (where / "key.json").exists(), manifest
+            put(where / "repos/api", lockfile, b"")
+            assert spoken(record_p1, ["orders"], root)[0] == 0 and ran.exists(), manifest
+        root = Path(tmp) / "none"
+        where = a_case(root, "orders", {"name": "api", "run": python("pass")})
+        put(where / "repos/api", "go.mod", b"module shop\n\ngo 1.22\n// require example.com/a v1.0.0\n")
+        put(where / "repos/api", "package.json", b'{"name": "shop", "dependencies": {}}')
+        assert spoken(record_p1, ["orders"], root)[0] == 0, "a manifest with no dependency was refused"
+
+
+@selftest("a server that never answers fails the case and writes no key")
+def server_never_answers():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        root, pid = tmp / "ruler", tmp / "pid"
+        where = a_case(root, "orders", {"name": "api", "probe": [["GET", "/health"]],
+                                        "serve": python(starts_a_child("import time; time.sleep(60)", pid))})
+        code, _, err = spoken(record_p1, ["orders"], root, 2)
+        assert gone(pid), "what the server started is still running"
+        assert code == 1 and "starting the child" in err and not (where / "key.json").exists(), (code, err)
+        a_case(root, "orders", {"name": "api", "probe": [], "serve": python("print('no port'); raise SystemExit(3)")})
+        started_at = time.monotonic()
+        code, _, err = spoken(record_p1, ["orders"], root, 30)
+        assert code == 1 and "no port" in err and time.monotonic() - started_at < 15, (code, err)
+
+
+@selftest("every answer but 404 and 405 is a route")
+def answers_that_are_routes():
+    statuses = {("GET", "/health"): 200, ("GET", "/moved"): 301, ("POST", "/orders"): 500, ("GET", "/search"): 200,
+                ("DELETE", "/health"): 405}
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        probe = [["POST", "/orders"], ["GET", "/search?q=1"], ["GET", "/moved"], ["DELETE", "/health"],
+                 ["GET", "/nope"], ["GET", "/health"], ["GET", "/health"]]
+        where = a_case(root, "orders", {"name": "api", "serve": python(answers(statuses)), "probe": probe})
+        code, _, err = spoken(record_p1, ["orders"], root)
+        assert code == 0, err
+        items = json.loads((where / "key.json").read_bytes())["services"][0]["routes"]["items"]
+        assert [(item["method"], item["path"]) for item in items] == [
+            ("GET", "/health"), ("GET", "/moved"), ("GET", "/search"), ("POST", "/orders")], items
+
+
+@selftest("a case that cannot be run writes no key and the others are recorded")
+def case_that_cannot_run():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        fails = a_case(root, "fails", {"name": "api", "run": python("print('boom'); raise SystemExit(3)")})
+        quiet = a_case(root, "quiet", {"name": "api", "run": python("pass")})
+        put(quiet, "repos/web/main.py", b"\n")  # a repository with nothing to run is a service all the same
+        ghost = a_case(root, "ghost", {"name": "api", "run": python("pass")}, {"name": "web", "run": python("pass")})
+        shutil.rmtree(ghost / "repos/web")
+        twice = a_case(root, "twice", {"name": "api", "run": python("pass")}, {"name": "api", "run": python("pass")})
+        idle = a_case(root, "idle", {"name": "api"})
+        good = a_case(root, "good", {"name": "api", "run": python("pass")})
+        code, out, err = spoken(record_p1, [], root)
+        recorded = ["recorded p1/good: 0 calls, 0 routes", "recorded p1/quiet: 0 calls, 0 routes"]
+        assert code == 1 and out.splitlines() == recorded, (code, out, err)
+        assert "boom" in err and all(f"p1/{name}: not recorded" in err for name in ("fails", "ghost", "idle", "twice")), err
+        assert (good / "key.json").exists()
+        assert not any((where / "key.json").exists() for where in (fails, ghost, idle, twice))
+        services = json.loads((quiet / "key.json").read_bytes())["services"]
+        assert [(item["name"], item["routes"]["items"]) for item in services] == [("api", []), ("web", [])], services
+
+
+def demo_span(service, span, kind, parent=None, tags=(), trace="t1"):
+    """A span as the demo's capture writes it, in OTLP JSON, with the service of its resource."""
+    held = {"traceId": trace, "spanId": span, "kind": kind, "attributes": [
+        {"key": key, "value": {"intValue": str(value)} if isinstance(value, int) else {"stringValue": value}}
+        for key, value in dict(tags).items()]}
+    if parent:
+        held["parentSpanId"] = parent
+    return service, held
+
+
+def demo_traces(*spans):
+    """The trace file of the demo's capture that holds those spans, one document a line."""
+    lines = [json.dumps({"resourceSpans": [{
+        "resource": {"attributes": [{"key": "service.name", "value": {"stringValue": service}}]},
+        "scopeSpans": [{"spans": [span]}]}]}) + "\n" for service, span in spans]
+    return gzip.compress("".join(lines).encode())
+
+
+def demo_spans(*spans):
+    """What `capture_spans` reads from a capture of those spans."""
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "traces.jsonl.gz").write_bytes(demo_traces(*spans))
+        return capture_spans(Path(tmp))
+
+
+def rpc(system, **fields):
+    return {system: "grpc", **{f"rpc.{name}": value for name, value in fields.items()}}
+
+
+def web(route, method="GET", path=None, **more):
+    return {"http.route": route, "http.request.method": method, "url.path": path or route, **more}
+
+
+def over_http(from_, to, method, path, seen=1):
+    return {"from": from_, "to": to, "protocol": "http", "method": method, "path": path, "seen": seen}
+
+
+def over_grpc(from_, to, rpc_service, method, seen=1):
+    return {"from": from_, "to": to, "protocol": "grpc", "rpc_service": rpc_service, "method": method, "seen": seen}
+
+
+def http_item(method, path):
+    return {"protocol": "http", "method": method, "path": path}
+
+
+def grpc_item(rpc_service, method):
+    return {"protocol": "grpc", "rpc_service": rpc_service, "method": method}
+
+
+FLAGS = grpc_item("flagd.evaluation.v2.Service", "ResolveBoolean")
+FLAGD = {"rpc.system": "connect_rpc", "rpc.service": FLAGS["rpc_service"], "rpc.method": FLAGS["method"]}
+
+
+@selftest("a span belongs to the service it names, and the browser is no service")
+def rule_service():
+    spans = demo_spans(
+        demo_span("frontend-web", "w1", 3, tags={"http.request.method": "GET"}),
+        demo_span("frontend-proxy", "p1", 2, "w1",
+                  {"http.method": "GET", "http.url": "http://frontend-proxy:8080/", "http.status_code": "200"}),
+        demo_span("frontend-proxy", "p2", 3, "p1"),
+        demo_span("frontend", "f1", 2, "p2", web("/api/cart")),
+        demo_span("frontend-web", "w2", 2, "p2", web("/cart")))
+    assert [item["service"] for item in spans] == ["frontend-web", "frontend-proxy", "frontend-proxy", "frontend",
+                                                   "frontend-web"], spans
+    held = calls_and_routes(spans, {"frontend-proxy", "frontend"})
+    assert held == ([over_http("frontend-proxy", "frontend", "GET", "/api/cart")],
+                    {"frontend": [http_item("GET", "/api/cart")]}), held
+
+
+@selftest("two serving spans of one service, one inside the other, are one request")
+def rule_one_request():
+    spans = demo_spans(
+        # The inner spans come first: the order of a capture is not the order of a request.
+        demo_span("flagd", "s3", 2, "s2"),
+        demo_span("flagd", "s2", 2, "s1"),
+        demo_span("cart", "c1", 3, tags=rpc("rpc.system", service="x", method="y")),
+        demo_span("flagd", "s1", 2, "c1", FLAGD),
+        demo_span("frontend", "i1", 2, "o1", {"http.route": "/api/data", "http.method": "GET",
+                                              "http.target": "/api/data", "http.status_code": "200"}),
+        demo_span("frontend-proxy", "c2", 3),
+        demo_span("frontend", "o1", 2, "c2", {"http.request.method": "GET", "url.path": "/api/data/"}),
+        demo_span("shipping", "x1", 2, "s1", web("/get-quote", "POST")),
+        demo_span("email", "e2", 2, "e1", web("/inner")),  # both name a route: the outer one's stands
+        demo_span("email", "e1", 2, tags=web("/outer")))
+    services = {"cart", "email", "flagd", "frontend", "frontend-proxy", "shipping"}
+    held = requests_of(spans, services)
+    assert sorted(item["service"] for item in held) == ["email", "flagd", "frontend", "shipping"], held
+    held = calls_and_routes(spans, services)
+    assert held == ([over_grpc("cart", "flagd", "flagd.evaluation.v2.Service", "ResolveBoolean"),
+                     over_http("frontend-proxy", "frontend", "GET", "/api/data")],
+                    {"email": [http_item("GET", "/outer")], "flagd": [FLAGS],
+                     "frontend": [http_item("GET", "/api/data")],
+                     "shipping": [http_item("POST", "/get-quote")]}), held
+
+
+@selftest("a call is a serving span under a calling span of another service")
+def rule_one_call():
+    cart = web("/oteldemo.CartService/GetCart", "POST")
+    spans = demo_spans(
+        *(each for trace in ("t1", "t2") for each in (
+            demo_span("frontend", "c1", 3, tags=rpc("rpc.system", service="oteldemo.CartService", method="GetCart"),
+                      trace=trace),
+            demo_span("cart", "s1", 2, "c1", cart, trace=trace))),
+        demo_span("product-catalog", "d1", 3, tags={"server.address": "astronomy-db", "db.system.name": "postgresql"}),
+        demo_span("frontend", "n1", 1),  # an internal span above a serving one makes no call
+        demo_span("flagd", "s2", 2, "n1", FLAGD),
+        demo_span("quote", "c3", 3),  # a service that calls itself
+        demo_span("quote", "s3", 2, "c3", web("/getquote", "POST")),
+        demo_span("email", "s4", 2, "s3", web("/send_order_confirmation", "POST")))  # under a serving span
+    held, _ = calls_and_routes(spans, {"frontend", "cart", "product-catalog", "flagd", "quote", "email"})
+    assert held == [over_grpc("frontend", "cart", "oteldemo.CartService", "GetCart", seen=2)], held
+
+
+@selftest("each way a span names its route gives that route")
+def rule_route_ways():
+    product = web("/api/products/[productId]/index", path="/api/products/9SIQT8TOJO")
+    given = [
+        # A gRPC span with the service and the method apart, whatever the RPC system.
+        (rpc("rpc.system", service="oteldemo.AdService", method="GetAds"), grpc_item("oteldemo.AdService", "GetAds")),
+        (FLAGD, FLAGS),
+        # A gRPC span with the whole name in the method, under either name of the system.
+        (rpc("rpc.system.name", method="oteldemo.CheckoutService/PlaceOrder"),
+         grpc_item("oteldemo.CheckoutService", "PlaceOrder")),
+        # A gRPC method reported as HTTP. The same route with another method, or no package, is not.
+        (web("/oteldemo.CartService/GetCart", "POST"), grpc_item("oteldemo.CartService", "GetCart")),
+        (web("/oteldemo.CartService/GetCart"), http_item("GET", "/oteldemo.CartService/GetCart")),
+        (web("/orders/{id}", "POST", "/orders/1"), http_item("POST", "/orders/{}")),
+        (web("/cart/checkout", "POST"), http_item("POST", "/cart/checkout")),
+        # An HTTP template, cut to the segments of the path received.
+        (product, http_item("GET", "/api/products/{}")),
+        ({"http.route": "/api/products/[productId]/index", "http.method": "GET",
+          "http.target": "/api/products/9SIQT8TOJO?currencyCode=a/b"}, http_item("GET", "/api/products/{}")),
+        (web("/api/products/index", path="/api/products"), http_item("GET", "/api/products")),
+        (web("/api/data", path="/api/data/"), http_item("GET", "/api/data")),
+        (web("/"), http_item("GET", "/")),
+        ({"http.route": "/api/products/[productId]/index", "http.request.method": "GET"},
+         http_item("GET", "/api/products/{}")),
+        (web("/files/index", path="/files/index"), http_item("GET", "/files/index")),
+        ({"http.route": "/files/index", "http.method": "GET", "http.target": "/files/index?a=1"},
+         http_item("GET", "/files/index")),
+        ({"http.route": "/a/:id/<int:n>/{path:.*}/**", "http.request.method": "GET"},
+         http_item("GET", "/a/{}/{}/{}/{}")),
+        # HTTP with no template.
+        ({"http.method": "GET", "http.url": "http://frontend-proxy:8080/"}, None),
+        # The Java system's two tags, `method` and `uri`.
+        ({"method": "GET", "uri": "/owners/*/pets/{petId}/visits", "status": "200"},
+         http_item("GET", "/owners/{}/pets/{}/visits")),
+        ({"method": "GET", "uri": "UNKNOWN", "status": "200"}, None),
+        # A template with no method names no route: a key orders its routes by method.
+        ({"http.route": "/status"}, None),
+    ]
+    for tags, route in given:
+        assert route_named(tags) == route, (tags, route_named(tags))
+
+
+@selftest("a request answered 404 or 405 names no route")
+def rule_failed_request():
+    answered = [("404", 404), ("405", 405), ("503", 503)]
+    spans = demo_spans(*(each for trace, status in answered for each in (
+        demo_span("checkout", "c1", 3, trace=trace),
+        demo_span("shipping", "s1", 2, "c1",
+                  web("/get-quote", "POST", **{"http.response.status_code": status}), trace=trace))))
+    held = calls_and_routes(spans, {"checkout", "shipping"})
+    assert held == ([over_http("checkout", "shipping", "POST", "/get-quote"),
+                     over_http("checkout", "shipping", "POST", None, seen=2)],
+                    {"shipping": [http_item("POST", "/get-quote")]}), held
+    # The names the other two conventions give the status.
+    assert route_named({"http.route": "/status", "http.method": "GET", "http.status_code": "404"}) is None
+    assert route_named({"method": "GET", "uri": "/vets", "status": "405"}) is None
+    assert route_named({"method": "GET", "uri": "/fallback", "status": "503"}) == http_item("GET", "/fallback")
+
+
+@selftest("both captures are read into one form")
+def one_form():
+    attributes = [
+        {"key": "rpc.method", "value": {"stringValue": "GetCart"}},
+        {"key": "http.response.status_code", "value": {"intValue": "200"}},
+        {"key": "app.cart.cached", "value": {"boolValue": False}},
+        {"key": "app.quote.cost", "value": {"doubleValue": 8.5}},
+        {"key": "app.products", "value": {"arrayValue": {"values": [{"stringValue": "9SIQT8TOJO"}]}}},
+        {"key": "app.none", "value": {"arrayValue": {}}}]
+    spans = demo_spans(
+        ("cart", {"traceId": "t", "spanId": "a", "kind": 3, "attributes": attributes, "status": {}}),
+        ("checkout", {"traceId": "t", "spanId": "b", "parentSpanId": "a", "kind": 4}),
+        ("accounting", {"traceId": "t", "spanId": "c", "parentSpanId": "b", "kind": 5}),
+        ("accounting", {"traceId": "t", "spanId": "d", "parentSpanId": "c", "kind": 1}))
+    tags = {"rpc.method": "GetCart", "http.response.status_code": 200, "app.cart.cached": False,
+            "app.quote.cost": 8.5, "app.products": ["9SIQT8TOJO"], "app.none": []}
+    form = lambda service, id_, parent, does, tags=None, trace="t": {
+        "service": service, "trace": trace, "id": id_, "parent": parent, "does": does, "tags": tags or {}}
+    assert spans == [form("cart", "a", None, "calls", tags), form("checkout", "b", "a", "produces"),
+                     form("accounting", "c", "b", "consumes"), form("accounting", "d", "c", None)], spans
+    served = {"method": "GET", "uri": "/pets/visits", "http.url": "/pets/visits", "status": "200"}
+    local = {"serviceName": "visits-service"}
+    traces = [[{"traceId": "z", "id": "1", "kind": "SERVER", "localEndpoint": local, "tags": served},
+               {"traceId": "z", "id": "2", "parentId": "1", "kind": "CLIENT", "localEndpoint": local}],
+              [{"traceId": "y", "id": "3", "kind": "PRODUCER", "localEndpoint": local},
+               {"traceId": "y", "id": "4", "kind": "CONSUMER", "localEndpoint": local},
+               {"traceId": "y", "id": "5", "localEndpoint": local}]]
+    with tempfile.TemporaryDirectory() as tmp:
+        put(Path(tmp), "zipkin-traces.json", traces)
+        spans = capture_spans(Path(tmp))
+    assert spans == [
+        form("visits-service", "1", None, "serves", served, "z"), form("visits-service", "2", "1", "calls", trace="z"),
+        form("visits-service", "3", None, "produces", trace="y"),
+        form("visits-service", "4", None, "consumes", trace="y"),
+        form("visits-service", "5", None, None, trace="y")], spans
+
+
+@selftest("a call that names no route is no link and is still a caller")
+def call_with_no_route():
+    # `b` calls `gw` with no route named, and `gw` calls the route of `a`: `b` is a caller through `gw`.
+    key = shop(call("gw", "a", "GET", "/one"), call("b", "gw", "GET", None))
+    export = one_route()
+    export["links"] = [to("gw", "/x", caller="b", file="x.ts")]
+    with tempfile.TemporaryDirectory() as tmp:
+        held, report, seen = affected_run(Path(tmp), key, export, affected_answer("a/A.java"), {"a/A.java": JAVA})
+    assert len(seen) == 1, seen
+    assert held["http", "ts", "callers found"] == (0, 1), held  # `b`
+    assert ("http", "go", "edit not seen") not in held, held  # no route of `gw` was asked about
+    assert counts(report, "M3") == {("http", "go", "links found"): (0, 1)}, report["rows"]
+    not_linked = {name: held for name, held in counts(report, "M8").items() if name[2].startswith("key calls")}
+    assert not_linked == {("http", "go", "key calls not linked: no consumer"): (1, 1)}, not_linked
+
+
+RUN = "https://github.com/example/shop/actions/runs/2"
+
+
+def a_capture(tmp, builds, spans=(), files=(), **run):
+    """A capture of the system `shop`, and a root that holds its pin. `builds` is each service of the
+    compose file to None, or to its build's context and Dockerfile under the checkout."""
+    capture, root, checkout = tmp / "capture", tmp / "ruler", tmp / "checkout"
+    put(root, "p2/shop/key.json", p2_key(recorded=None, run=None, entry=None, services=[], calls=[],
+                                         served_with_no_caller=[], topics=[]))
+    put(capture, "ruler.json", {"system": "shop", "commit": "c1", "run": RUN, "root": str(checkout), "entry": "gw",
+                                **run})
+    services = {}
+    for name, build in builds.items():
+        services[name] = {"image": name}
+        if build:
+            context, dockerfile = build
+            services[name]["build"] = {"context": os.path.normpath(checkout / context),
+                                       **({"dockerfile": dockerfile} if dockerfile else {})}
+    put(capture, "compose-config.json", {"services": services})
+    put(capture, "traces.jsonl.gz", demo_traces(*spans))
+    for name, data in files:
+        put(capture, name, data)
+    return capture, root
+
+
+def recording(capture, root):
+    """The exit code of `record p2`, what it printed, and the key as it then is."""
+    code, out, err = spoken(record_p2, "shop", capture, root)
+    return code, out + err, json.loads((root / "p2/shop/key.json").read_bytes())
+
+
+def mapping(handler, methods, *patterns):
+    """An entry of a Java service's list of routes."""
+    return {"handler": f"{handler}#handle", "details": {
+        "handlerMethod": {"className": handler, "name": "handle"},
+        "requestMappingConditions": {"methods": methods, "patterns": list(patterns)}}}
+
+
+def actuator(name, *entries, servlet=True):
+    """The list as a servlet service writes it, or as a reactive one does."""
+    held = {"dispatcherServlets": {"dispatcherServlet": list(entries)}, "servletFilters": []} if servlet else {
+        "dispatcherHandlers": {"webHandler": list(entries)}}
+    return f"{name}-actuator-mappings.json", {"contexts": {name: {"mappings": held}}}
+
+
+@selftest("a request with no caller named is a route served with no caller")
+def rule_no_caller():
+    job = web("/jobs/{id}", path="/jobs/1")
+    spans = [
+        demo_span("api", "a1", 2, tags=job), demo_span("api", "a1", 2, tags=job, trace="t2"),
+        demo_span("gw", "g1", 2, tags=job),  # the same span in the service the load enters
+        demo_span("api", "a2", 2, "gone", web("/under-a-span-not-captured")),
+        demo_span("api", "a3", 2, tags=web("/missing", **{"http.response.status_code": "404"}))]
+    with tempfile.TemporaryDirectory() as tmp:
+        code, said, key = recording(*a_capture(Path(tmp), {"gw": None, "api": None}, spans))
+    assert code == 0 and key["entry"] == "gw", (code, said)
+    alone = [{"service": "api", **http_item("GET", "/jobs/{}"), "seen": 2}]
+    assert key["served_with_no_caller"] == alone and key["calls"] == [], key
+
+
+REFLECTION = """== catalog:3550
+shop.CatalogService
+  shop.CatalogService.UpdateProduct
+  shop.CatalogService.ListProducts
+  shop.CatalogService.GetProduct
+  shop.CatalogService.SearchProducts
+  shop.CatalogService.AddProduct
+  shop.CatalogService.DeleteProduct
+== cart:7070
+no list: Unable to find image 'tool:1' locally
+  pulled.from.noise
+Failed to list services: server does not support the reflection API
+== datastore:6379
+datastore.Service
+  datastore.Service.Get
+"""
+
+
+@selftest("a service's own list gives its routes, apart from what is not of the system")
+def rule_own_list():
+    pets = "a.web.PetResource"
+    error = mapping("org.framework.ErrorController", [], "/error")
+    customers = actuator(
+        "customers",
+        mapping(pets, ["PUT"], "/owners/*/pets/{petId}"),
+        mapping(f"{pets}.Inner", ["GET"], "/petTypes"),
+        mapping(f"{pets}$Nested", ["GET"], "/vets", "/vets/{*rest}"),
+        error, error,
+        mapping("b.web.PetResource", ["GET"], "/same/name/other/package"),
+        mapping("a.web.Gateway", ["GET"], "/declared/in/another/service"),
+        mapping("org.framework.Endpoint.OperationHandler", ["GET"], "/actuator/health/**"),
+        {"predicate": "/webjars/**", "handler": "ResourceHttpRequestHandler"})
+    gateway = actuator(
+        "gw",
+        {"predicate": "(GET && /)", "details": {"handlerFunction": {"className": "a.web.Gateway$$Lambda"}}},
+        mapping("a.web.Gateway", ["GET", "POST"], "/fallback"), servlet=False)
+    spans = [
+        demo_span("gw", "c1", 3), demo_span("cart", "s1", 2, "c1", web("/cart", "POST")),
+        demo_span("gw", "c2", 3), demo_span("catalog", "s2", 2, "c2", rpc("rpc.system", service="x.Y", method="Z"))]
+    builds = {"gw": ("gw", None), "customers": ("customers", None), "cart": None, "catalog": None}
+    with tempfile.TemporaryDirectory() as tmp:
+        capture, root = a_capture(Path(tmp), builds, spans,
+                                  [customers, gateway, ("grpc-reflection.txt", REFLECTION.encode())])
+        put(Path(tmp), "checkout/customers/src/PetResource.java",
+            b"package a.web;\n\n@RestController\nclass PetResource {\n    record Inner() {}\n}\n")
+        put(Path(tmp), "checkout/gw/src/Gateway.java", b"package a.web;\npublic final class Gateway {}\n")
+        code, said, key = recording(capture, root)
+    assert code == 0, said
+    held = {item["name"]: (item["routes"]["from"], item["routes"]["items"], item["not_of_the_system"])
+            for item in key["services"]}
+    assert held == {
+        "cart": ("trace", [http_item("POST", "/cart")], []),
+        "catalog": ("list", [grpc_item("shop.CatalogService", name) for name in (
+            "AddProduct", "DeleteProduct", "GetProduct", "ListProducts", "SearchProducts", "UpdateProduct")], []),
+        "customers": ("list", [http_item("GET", "/petTypes"), http_item("GET", "/vets"),
+                               http_item("GET", "/vets/{}"), http_item("PUT", "/owners/{}/pets/{}")],
+                      [{"method": "ANY", "path": "/error"}, {"method": "GET", "path": "/actuator/health/{}"},
+                       {"method": "GET", "path": "/declared/in/another/service"},
+                       {"method": "GET", "path": "/same/name/other/package"}]),
+        "gw": ("list", [http_item("GET", "/fallback"), http_item("POST", "/fallback")], [])}, held
+    # A route of any method, as `/error` is, sets apart a provider of one method that meets it.
+    export = exported("r", providers=[side("http::GET::/{}", "r::customers/A.java::A.one")])
+    named = counts(reported("p2", key, export), "M1")
+    assert named["http", "java", "providers not of the system in customers"] == (1, None), named
+    assert meets(("GET", "/x"), ("ANY", "/x")) and not meets(("GET", "/x"), ("POST", "/x"))
+    # With no source under its directory, nothing can be told apart: no key is written.
+    with tempfile.TemporaryDirectory() as tmp:
+        code, said, key = recording(*a_capture(Path(tmp), {"customers": None}, files=[customers]))
+    assert code == 1 and "customers" in said and key["recorded"] is None, (code, said, key)
+
+
+def topic_span(service, id_, kind, topic="orders"):
+    return demo_span(service, id_, kind, tags={"messaging.destination.name": topic} if topic else {})
+
+
+@selftest("a topic has its producers and its consumers")
+def rule_topics():
+    spans = [
+        topic_span("checkout", "p1", 4), topic_span("checkout", "p2", 4),
+        topic_span("fraud", "c1", 5), topic_span("accounting", "c2", 5),
+        topic_span("checkout", "p3", 4, "audit"),
+        topic_span("browser", "p4", 4),  # no service of the compose file
+        topic_span("checkout", "p5", 4, None),
+        topic_span("gw", "c3", 3)]  # a calling span makes no producer
+    builds = {name: None for name in ("gw", "checkout", "accounting", "fraud")}
+    with tempfile.TemporaryDirectory() as tmp:
+        code, said, key = recording(*a_capture(Path(tmp), builds, spans))
+    assert code == 0, said
+    assert key["topics"] == [
+        {"topic": "audit", "producers": ["checkout"], "consumers": [], "seen": 1},
+        {"topic": "orders", "producers": ["checkout"], "consumers": ["accounting", "fraud"], "seen": 4}], key["topics"]
+
+
+@selftest("the directory of a service is read from its build, or from the job that built it")
+def rule_directory():
+    builds = {
+        "ad": (".", "./src/ad/Dockerfile"), "cart": (".", "./src/cart/src/Dockerfile"),
+        "web": ("modules/web", "Dockerfile"), "flagd": None, "plain": (".", None),
+        "outside": ("../elsewhere", None), "built": None, "rebuilt": ("old", None), "escaped": None}
+    pairs = {"built": "mods/built", "rebuilt": "mods/rebuilt", "escaped": "../checkout-2"}
+    with tempfile.TemporaryDirectory() as tmp:
+        code, said, key = recording(*a_capture(Path(tmp), builds, directories=pairs))
+    assert code == 0, said
+    held = {item["name"]: item["directory"] for item in key["services"]}
+    assert held == {"ad": "src/ad", "cart": "src/cart/src", "web": "modules/web", "flagd": None, "plain": None,
+                    "outside": None, "built": "mods/built", "rebuilt": "mods/rebuilt", "escaped": None}, held
+
+
+@selftest("a capture of another commit than the pin is refused")
+def another_commit():
+    for other, word in (({"commit": "c2"}, "c2"), ({"system": "petshop"}, "petshop")):
+        with tempfile.TemporaryDirectory() as tmp:
+            capture, root = a_capture(Path(tmp), {"gw": None}, **other)
+            before = (root / "p2/shop/key.json").read_bytes()
+            code, said, _ = recording(capture, root)
+            assert code == 1 and word in said, (code, said)
+            assert (root / "p2/shop/key.json").read_bytes() == before
+
+
+@selftest("a capture read twice writes the same key")
+def same_key_twice():
+    builds = {"gw": None, "api": ("api", None), "worker": None}
+    routes = [mapping("a.Api", ["GET"], "/one"), mapping("a.Api", ["POST", "GET"], "/two", "/three"),
+              mapping("o.Error", [], "/error"), mapping("o.Health", ["GET"], "/health")]
+    spans = [
+        demo_span("gw", "c1", 3), demo_span("api", "s1", 2, "c1", web("/one")),
+        demo_span("gw", "c2", 3), demo_span("worker", "s2", 2, "c2", web("/work", "POST")),
+        demo_span("worker", "s3", 2, tags=web("/tick")), demo_span("api", "s4", 2, tags=web("/two")),
+        topic_span("worker", "p1", 4), topic_span("api", "p2", 4), topic_span("gw", "q1", 5, "audit"),
+        topic_span("api", "q2", 5, "audit")]
+    keys = []
+    for order in (1, -1):
+        with tempfile.TemporaryDirectory() as tmp:
+            capture, root = a_capture(Path(tmp), dict(list(builds.items())[::order]), spans[::order],
+                                      [actuator("api", *routes[::order])])
+            put(Path(tmp), "checkout/api/Api.java", b"package a;\nclass Api {}\n")
+            if order == 1:
+                code, said, key = recording(capture, root)
+                assert key_problems(key, Path("p2/shop")) == [], key
+                assert key["url"] == "https://github.com/example/shop" and key["recorded"] == "c1", key
+                assert key["run"] == RUN and len(key["calls"]) == 2 and len(key["served_with_no_caller"]) == 2, key
+            else:
+                arguments = ["record", "p2", "--system", "shop", "--capture", str(capture)]
+                code, said = quietly(main, arguments, root)
+            assert code == 0, said
+            keys.append((root / "p2/shop/key.json").read_bytes())
+    assert keys[0] == keys[1], keys
+
+
+@selftest("every key of the repository has its form")
+def repository_keys():
+    assert repository_key_problems(RULER) == []
+    with tempfile.TemporaryDirectory() as tmp:
+        put(Path(tmp), "p2/shop/key.json", {"system": "shop"})
+        assert repository_key_problems(Path(tmp))
+
+
+def main(argv=None, root=RULER):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--selftest", action="store_true", help="run the rules on small stored inputs")
+    commands = parser.add_subparsers(dest="command")
+    report = commands.add_parser("report", help="print the report")
+    report.add_argument("--bin", required=True, help="the meada binary to measure")
+    report.add_argument("--out", type=Path, help="where report.json and report.txt are written")
+    report.add_argument("--only", default=",".join(PIECES), help="the pieces to run (default: %(default)s)")
+    record = commands.add_parser("record", help="write answer keys").add_subparsers(dest="piece", required=True)
+    cases = record.add_parser("p1", help="run the cases, write their keys")
+    cases.add_argument("cases", nargs="*", help="the cases to record (default: each whose key is stale)")
+    captured = record.add_parser("p2", help="turn a capture of a run into a key")
+    captured.add_argument("--system", required=True, help="the system under tests/ruler/p2/")
+    captured.add_argument("--capture", required=True, type=Path, help="the directory the recording job wrote")
+    arguments = parser.parse_args(argv)
+    if arguments.selftest:
+        return run_selftest()
+    if arguments.command is None:
+        parser.error("give a command or --selftest")
+    if arguments.command == "record":
+        if arguments.piece == "p2":
+            return record_p2(arguments.system, arguments.capture, root)
+        return record_p1(arguments.cases, root)
+    asked = arguments.only.split(",")
+    if set(asked) - set(PIECES):
+        parser.error(f"--only takes {', '.join(PIECES)}")
+    out = arguments.out
+    if out is None:
+        out = Path(tempfile.mkdtemp(prefix="ruler-report-"))
+        print(f"the report is in {out}", file=sys.stderr)
+    return run_report(arguments.bin, out, [piece for piece in PIECES if piece in asked], root)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

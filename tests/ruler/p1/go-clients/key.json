@@ -1,0 +1,168 @@
+{
+  "calls": [
+    {
+      "base": "CTORARGDEPS_API_URL",
+      "from": "client",
+      "method": "POST",
+      "path": "/ctorargdeps/repos/o/r/git/blobs",
+      "protocol": "http",
+      "seen": 2
+    },
+    {
+      "base": "CTORARGTRIM_API_URL",
+      "from": "client",
+      "method": "POST",
+      "path": "/ctorargtrim/repos/o/r/git/blobs",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "CTORARG_API_URL",
+      "from": "client",
+      "method": "POST",
+      "path": "/ctorarg/repos/o/r/git/blobs",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "CTORDEPS_API_URL",
+      "from": "client",
+      "method": "POST",
+      "path": "/ctordeps/repos/o/r/git/blobs",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "CTXONLY_HOST",
+      "from": "client",
+      "method": "GET",
+      "path": "/ctx/orders",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "EMBEDONLY_HOST",
+      "from": "client",
+      "method": "GET",
+      "path": "/embed/orders",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "FAITHFUL_HOST",
+      "from": "client",
+      "method": "GET",
+      "path": "/applications",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "FAITHFUL_HOST",
+      "from": "client",
+      "method": "GET",
+      "path": "/applications/1",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "LITERAL1B_API_URL",
+      "from": "client",
+      "method": "GET",
+      "path": "/literal1b/ping",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "LITERAL1C_API_URL",
+      "from": "client",
+      "method": "GET",
+      "path": "/literal1c/repos/1/2",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "LITERAL1D_API_URL",
+      "from": "client",
+      "method": "GET",
+      "path": "/literal1d/repos/o/r",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "LITERAL1_API_URL",
+      "from": "client",
+      "method": "GET",
+      "path": "/literal1/repos/1/2",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "LITERAL2_API_URL",
+      "from": "client",
+      "method": "GET",
+      "path": "/literal2/repos/1/2",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "TRIMONLY_HOST",
+      "from": "client",
+      "method": "GET",
+      "path": "/trim/orders",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "TWOWRAP_HOST",
+      "from": "client",
+      "method": "GET",
+      "path": "/two/orders",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "UNREAD_FRAGMENTS_URL",
+      "from": "client",
+      "method": "PUT",
+      "path": "/unread/fragments",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "UNREAD_NOPATH_URL",
+      "from": "client",
+      "method": "GET",
+      "path": "/unread/no-path",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "UNREAD_PARAMETER_URL",
+      "from": "client",
+      "method": "GET",
+      "path": "/unread/parameter",
+      "protocol": "http",
+      "seen": 1
+    },
+    {
+      "base": "UNREAD_RETURNED_URL",
+      "from": "client",
+      "method": "GET",
+      "path": "/unread/returned",
+      "protocol": "http",
+      "seen": 1
+    }
+  ],
+  "case": "go-clients",
+  "hash": "42f348b20df1530a40a04d649587922a179c2658c5909652fa7daa72cf9b8a3f",
+  "services": [
+    {
+      "directory": "client",
+      "name": "client",
+      "routes": {
+        "from": "probe",
+        "items": []
+      }
+    }
+  ]
+}

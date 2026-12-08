@@ -1,0 +1,11 @@
+# A route served from a directory of tests that its repository's setting keeps, and a test that
+# starts a server of its own, whose route no running service has.
+[[repo]]
+name = "api"
+serve = ["go", "run", "."]
+probe = [["GET", "/health"], ["GET", "/test"]]
+
+[[repo]]
+name = "mock"
+serve = ["node", "__tests__/server.js"]
+probe = [["GET", "/orders"]]

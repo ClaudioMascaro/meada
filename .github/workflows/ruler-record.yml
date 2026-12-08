@@ -1,0 +1,240 @@
+name: Ruler record
+
+# On a pull request labelled `ruler-record`: record the ruler's answer keys that are stale and keep
+# them as one artifact. The job runs the cases' code and two public systems, so it holds no secret
+# and pushes nothing.
+on:
+  pull_request:
+    types: [labeled, synchronize]
+
+concurrency:
+  # Another label's event gets a group of its own, so it never cancels a recording that runs.
+  group: >-
+    ruler-record-${{ github.event.pull_request.number }}${{ github.event.action == 'labeled' &&
+    github.event.label.name != 'ruler-record' && format('-{0}', github.run_id) || '' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    if: >-
+      contains(github.event.pull_request.labels.*.name, 'ruler-record') &&
+      (github.event.action == 'synchronize' || github.event.label.name == 'ruler-record')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.3'
+          cache: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: ui/.nvmrc
+          package-manager-cache: false
+      - name: Install what the script reads
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --disable-pip-version-check PyYAML==6.0.3
+      # No case names a dependency, so nothing is installed for one.
+      - name: Record the stale cases
+        env:
+          GOFLAGS: -mod=readonly
+        run: '"$RUNNER_TEMP/venv/bin/python" scripts/ruler record p1'
+      # A system is stale when its key was recorded at another commit, or holds no call.
+      - name: Find the stale systems
+        id: stale
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          found=
+          # ponytail: the systems are named here and in a step each, so a third key under tests/ruler/p2/
+          # is refused as stale by the job `ruler` and never recorded here. Name it when one is added.
+          for system in otel-demo petclinic; do
+            stale=$(jq '.commit != .recorded or (.calls | length) == 0' "tests/ruler/p2/$system/key.json")
+            echo "$system=$stale" >> "$GITHUB_OUTPUT"
+            if [ "$stale" = true ]; then echo "p2/$system: stale"; found=1; fi
+          done
+          [ -n "$found" ] || echo "no system is stale"
+      # The demo comes down when this step ends: the next system listens on the same port.
+      - name: Run the demo and capture it
+        if: ${{ !cancelled() && steps.stale.outputs.otel-demo == 'true' }}
+        shell: bash
+        env:
+          # The release the pinned commit is tagged with: its .env says `latest`.
+          DEMO_VERSION: '3.1.0'
+        run: |
+          key="$GITHUB_WORKSPACE/tests/ruler/p2/otel-demo/key.json"
+          url=$(jq -r .url "$key")
+          commit=$(jq -r .commit "$key")
+          test "$(git ls-remote "$url" "refs/tags/$DEMO_VERSION" | cut -f1)" = "$commit"
+          root="$RUNNER_TEMP/otel-demo" capture="$RUNNER_TEMP/captures/otel-demo"
+          mkdir -p "$capture"
+          git init --quiet "$root"
+          git -C "$root" fetch --quiet --depth 1 "$url" "$commit"
+          git -C "$root" checkout --quiet FETCH_HEAD
+          cd "$root"
+          # The collector replaces a list when it merges two files, so the base file's two
+          # exporters are repeated here.
+          cat > src/otel-collector/otelcol-config-extras.yml <<'EOF'
+          exporters:
+            file/capture:
+              path: /capture/traces.jsonl
+          service:
+            pipelines:
+              traces:
+                exporters: [debug, span_metrics, file/capture]
+          EOF
+          cat > compose.capture.yaml <<EOF
+          services:
+            otel-collector:
+              volumes:
+                - $capture:/capture
+          EOF
+          compose=(docker compose --env-file .env --env-file .env.override
+            -f compose.yaml -f compose.full.yaml -f compose.capture.yaml)
+          finish() {
+            status=$?
+            "${compose[@]}" ps -a --format 'table {{.Service}}\t{{.State}}\t{{.Status}}' || true
+            [ "$status" = 0 ] || "${compose[@]}" logs --no-color --tail 40 || true
+            "${compose[@]}" down --timeout 5 > /dev/null 2>&1 || true
+          }
+          trap finish EXIT
+          "${compose[@]}" up -d --no-build --quiet-pull
+          code=000
+          for _ in $(seq 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/ || true)
+            [ "$code" = 200 ] && break
+            sleep 5
+          done
+          test "$code" = 200
+          sleep 300  # the demo's own load
+          # The collector stops before the lists are asked for, so those requests leave no span.
+          "${compose[@]}" stop otel-collector
+          image=fullstorydev/grpcurl:v1.9.3
+          docker pull --quiet "$image"
+          ask() { docker run --rm --network opentelemetry-demo "$image" -plaintext -max-time 10 "$@" 2>&1; }
+          for target in ad:9555 cart:7070 checkout:5050 currency:7001 payment:50051 product-catalog:3550 recommendation:9001 flagd:8013; do
+            echo "== $target"
+            if services=$(ask "$target" list); then
+              for service in $services; do
+                echo "$service"
+                ask "$target" list "$service" | sed 's/^/  /' || true
+              done
+            else
+              echo "no list: $services"
+            fi
+          done > "$capture/grpc-reflection.txt"
+          cat "$capture/grpc-reflection.txt"
+          "${compose[@]}" config --format json > "$capture/compose-config.json"
+          sudo chmod -R a+rX "$capture"
+          test -s "$capture/traces.jsonl"
+          gzip -9 "$capture/traces.jsonl"
+          # Written last: a capture with no `ruler.json` is not recorded.
+          jq -n --arg system otel-demo --arg commit "$(git rev-parse HEAD)" --arg root "$root" \
+            --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --arg entry frontend-proxy '$ARGS.named' > "$capture/ruler.json"
+      - name: Build the Java system from its pinned commit
+        id: build
+        if: ${{ !cancelled() && steps.stale.outputs.petclinic == 'true' }}
+        shell: bash
+        run: |
+          key="$GITHUB_WORKSPACE/tests/ruler/p2/petclinic/key.json"
+          root="$RUNNER_TEMP/petclinic"
+          git init --quiet "$root"
+          git -C "$root" fetch --quiet --depth 1 "$(jq -r .url "$key")" "$(jq -r .commit "$key")"
+          git -C "$root" checkout --quiet FETCH_HEAD
+          cd "$root"
+          JAVA_HOME="$JAVA_HOME_17_X64" ./mvnw --batch-mode --no-transfer-progress clean install \
+            -P buildDocker -DskipTests
+      - name: Run the Java system and capture it
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: bash
+        run: |
+          root="$RUNNER_TEMP/petclinic" capture="$RUNNER_TEMP/captures/petclinic"
+          mkdir -p "$capture"
+          cd "$root"
+          finish() {
+            status=$?
+            docker compose ps -a --format 'table {{.Service}}\t{{.State}}\t{{.Status}}' || true
+            [ "$status" = 0 ] || docker compose logs --no-color --tail 40 || true
+            docker compose down --timeout 5 > /dev/null 2>&1 || true
+          }
+          trap finish EXIT
+          # The services that need no key. `--pull never`: each runs the image just built, or none.
+          docker compose pull --quiet tracing-server
+          docker compose up -d --no-build --pull never config-server discovery-server customers-service \
+            visits-service vets-service api-gateway tracing-server
+          for path in /api/customer/owners /api/vet/vets /api/visit/owners/1/pets/1/visits; do
+            code=000
+            for _ in $(seq 72); do
+              code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080$path" || true)
+              [ "$code" = 200 ] && break
+              sleep 5
+            done
+            echo "$path answered $code"
+            test "$code" = 200
+          done
+          for _ in $(seq 10); do
+            for path in / /api/customer/owners /api/customer/owners/1 /api/customer/petTypes /api/vet/vets \
+              /api/visit/owners/1/pets/1/visits /api/gateway/owners/1; do
+              echo "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080$path" || true) $path"
+            done
+          done | sort | uniq -c
+          sleep 20  # the last spans reach the trace store
+          # The traces first: asking a service for its list is a request it would trace.
+          curl -fsS -o "$capture/zipkin-traces.json" \
+            "http://localhost:9411/api/v2/traces?limit=1000&lookback=3600000&endTs=$(date +%s000)"
+          test "$(head -c 2 "$capture/zipkin-traces.json")" != '[]'
+          for service in api-gateway:8080 customers-service:8081 visits-service:8082 vets-service:8083; do
+            curl -fsS -o "$capture/${service%:*}-actuator-mappings.json" "http://localhost:${service#*:}/actuator/mappings"
+          done
+          docker compose config --format json > "$capture/compose-config.json"
+          # Each module the build made an image of, as the compose service of the same name.
+          directories=$(printf '%s\n' spring-petclinic-*/ |
+            jq -R 'rtrimstr("/") | {(ltrimstr("spring-petclinic-")): .}' | jq -s add)
+          jq -n --arg system petclinic --arg commit "$(git rev-parse HEAD)" --arg root "$root" \
+            --arg run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --arg entry api-gateway --argjson directories "$directories" '$ARGS.named' > "$capture/ruler.json"
+      - name: Record the systems captured
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          failed=0
+          for capture in "$RUNNER_TEMP"/captures/*/; do
+            [ -f "${capture}ruler.json" ] || continue
+            "$RUNNER_TEMP/venv/bin/python" scripts/ruler record p2 --system "$(basename "$capture")" \
+              --capture "$capture" || failed=1
+          done
+          exit "$failed"
+      # Only what this run wrote, under its path in the tree. A key that failed keeps the others'.
+      - name: Collect the keys written
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir "$RUNNER_TEMP/keys"
+          git ls-files -z --others --modified -- 'tests/ruler/*/*/key.json' |
+            xargs -0 -r cp --parents -t "$RUNNER_TEMP/keys"
+      - name: Keep the keys
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ruler-keys-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/keys
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 30
+      # What the systems' keys were read from, to see the span behind a rule a run refutes.
+      - name: Keep the captures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ruler-captures-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/captures
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7

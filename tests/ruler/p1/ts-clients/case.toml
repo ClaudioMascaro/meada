@@ -1,0 +1,25 @@
+# TypeScript clients, each with its base read in its own way, and calls whose name Meada does not read.
+[[repo]]
+name = "client"
+run = ["node", "--experimental-transform-types", "exercise.ts"]
+bases = [
+  "ENVDIRECT_API_URL",
+  "ENVFIELD_API_URL",
+  "ENVHELPER_API_URL",
+  "ENVCTOR_API_URL",
+  "ENVREPLACE_API_URL",
+  "APP_CFGKEY_BASEURL",
+  "ENVMAP_SANDBOX_URL",
+  "ENVMAP_STAGING_URL",
+  "ENVMAP_PRODUCTION_URL",
+  "ENVOR_HOST",
+  "APP_CFGCTOR_BASEURL",
+  "APP_CFGMAP_ENVIRONMENTS_SANDBOX_ENDPOINT",
+  "APP_CFGMAP_ENVIRONMENTS_STAGING_ENDPOINT",
+  "APP_CFGMAP_ENVIRONMENTS_PRODUCTION_ENDPOINT",
+  "APP_CFGOR_HOST",
+  "UNREAD_RETURNED_URL",
+  "UNREAD_PARAMETER_URL",
+  "UNREAD_FRAGMENTS_URL",
+  "UNREAD_NOPATH_URL",
+]
