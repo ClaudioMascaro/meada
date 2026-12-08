@@ -229,7 +229,7 @@ fn a_saved_compose_handler_replays_after_a_clean_reopen() {
         .collect();
     assert_eq!(edges.len(), 1);
     assert_eq!(edges[0]["provider"], selected);
-    assert_eq!(edges[0]["level"], "declared");
+    assert_eq!(edges[0]["level"], "decided");
     assert_eq!(edges[0]["by"], "human");
     assert!(edges[0].get("p").is_none());
     assert!(
@@ -1209,7 +1209,7 @@ fn a_deployment_prefix_competes_with_the_direct_directory_for_the_same_call() {
             .filter(|l| l["consumer"] == call)
             .collect();
         assert_eq!(linked.len(), 1, "{linked:?}");
-        assert_eq!(linked[0]["level"], "declared");
+        assert_eq!(linked[0]["level"], "decided");
         assert_eq!(linked[0]["provider"], format!("{MONO}::{site}"));
     }
 }
