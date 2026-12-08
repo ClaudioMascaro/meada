@@ -438,6 +438,55 @@ fn a_decision_on_a_runner_marks_the_link_of_the_published_name_it_chose() {
 }
 
 #[test]
+fn a_person_s_choice_lists_the_link_of_a_rejected_name_its_step_also_keeps_by_another() {
+    let (infra, app) = workspace("pattern_rejected_name_beside_kept");
+    fs::write(infra.join("main.tf"), "").unwrap();
+    fs::remove_file(app.join("app.ts")).unwrap();
+    fs::write(
+        app.join("meada.toml"),
+        "[[peer]]\nrepo = \"example.com/pattern/infra\"\n",
+    )
+    .unwrap();
+    fs::create_dir_all(app.join(".github/workflows")).unwrap();
+    // One step publishes two wildcards that both meet `svc-a-1`: its two links share the provider.
+    fs::write(app.join(".github/workflows/build.yml"), "jobs:\n  image:\n    steps:\n      - uses: docker/build-push-action@v6\n        with:\n          tags: |\n            ghcr.io/pattern/svc-${{ matrix.name }}:v1\n            ghcr.io/pattern/svc-a-${{ matrix.n }}:v1\n").unwrap();
+    fs::write(
+        infra.join("compose.yaml"),
+        "services:\n  a:\n    image: ghcr.io/pattern/svc-a-1:v1\n  b:\n    image: ghcr.io/pattern/svc-b-1:v1\n",
+    )
+    .unwrap();
+    let wide = "image::ghcr.io/pattern/svc-*";
+    let narrow = "image::ghcr.io/pattern/svc-a-*";
+    let name = |link: &Value| {
+        let marks = link["marks"].as_array().unwrap();
+        let mark = marks.iter().find(|m| m["origin"] == "name").unwrap();
+        mark["detail"].as_str().unwrap().to_owned()
+    };
+    choose(
+        &app,
+        &format!("image-builder::example.com/pattern/app::{wide}"),
+        "example.com/pattern/infra::image::ghcr.io/pattern/svc-b-1",
+    );
+    let text = Engine::open(&app).unwrap().export().unwrap();
+    let data: Value = serde_json::from_str(&text).unwrap();
+    let rows = |list: &str| -> Vec<(String, String)> {
+        let links = data[list].as_array().into_iter().flatten();
+        links
+            .map(|l| (l["contract"].as_str().unwrap().to_owned(), name(l)))
+            .collect()
+    };
+    let a = "image::ghcr.io/pattern/svc-a-1".to_owned();
+    let b = "image::ghcr.io/pattern/svc-b-1".to_owned();
+    let links = rows("links");
+    assert!(links.contains(&(a.clone(), narrow.into())), "{text}");
+    assert!(links.contains(&(b, wide.into())), "{text}");
+    assert!(!links.contains(&(a.clone(), wide.into())), "{text}");
+    assert_eq!(rows("excluded_links"), [(a, wide.to_owned())], "{text}");
+    let out = data["excluded_links"].as_array().unwrap();
+    assert!(out.iter().all(|l| l["by"] == "human"), "{text}");
+}
+
+#[test]
 fn one_image_pattern_lists_thousands_of_runner_names_in_bounded_time() {
     let (infra, app) = workspace("pattern_candidate_growth");
     fs::write(infra.join("main.tf"), "").unwrap();
