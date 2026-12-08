@@ -179,6 +179,8 @@ pub(crate) fn links(exports: &[Export]) -> Vec<Provision> {
         };
         if literal != *chosen {
             // A model's choice settles nothing: the other names stay as they are.
+            // ponytail: a person's choice drops the other provisions and records none of them:
+            // `excluded_links` lists links, and a provision is no link and carries no marks.
             return *level != Level::Decided;
         }
         link.level = *level;
@@ -451,6 +453,9 @@ pub(crate) fn handles(decision: &crate::decisions::Decision) -> bool {
 }
 
 pub(crate) fn decision_context(links: &[Provision], identity: &str, root: &str) -> Vec<String> {
+    // ponytail: a provision keeps no record of what set its level, so a name its side reads at
+    // `decided` or `suggested` (through an image link a decision chose) is listed beside a saved
+    // provision decision's; a field on the provision would tell the two apart.
     let choices = links
         .iter()
         .filter(|l| {

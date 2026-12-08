@@ -519,6 +519,8 @@ pub trait ContractKind {
     /// Whether `link` reached its provider by the published name `name`: what tells apart the
     /// links that share consumer, provider and contract.
     fn reached_by(&self, _link: &Link, _name: &str) -> bool {
+        // ponytail: with no name of its own on a link, a kind's decision counts the first of the
+        // links that share call, provider and contract; only images publish several names a step.
         false
     }
 
@@ -1082,6 +1084,14 @@ mod tests {
         // A site whose records the kind's rule does not reach: they stand in, uncertain.
         export.consumers.truncate(1);
         export.providers[0].contract = "http::GET::/other".into();
+        assert_eq!(of(&export), (inferred, exact, false));
+
+        // Two such records: the weaker stands in, in either order.
+        let mut stronger = provider("r::p", Pair::RouteTable);
+        stronger.contract = "http::GET::/other".into();
+        export.providers.insert(0, stronger);
+        assert_eq!(of(&export), (inferred, exact, false));
+        export.providers.swap(0, 1);
         assert_eq!(of(&export), (inferred, exact, false));
     }
 

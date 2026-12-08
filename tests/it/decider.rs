@@ -573,6 +573,38 @@ fn a_models_saved_answer_stays_open_for_a_person_and_leaves_the_deciders_queue()
     );
 }
 
+#[test]
+fn item_takes_an_item_a_models_saved_answer_left_out_of_the_deciders_queue() {
+    let (web, _, _) = chain("decider_item_answered");
+    let first = Stub::start(vec![
+        Reply::chat("local/test-model", answer("2", 0.9)),
+        Reply::chat("local/test-model", answer("1", 0.9)),
+    ]);
+    let (out, err, ok) = meada(
+        &web,
+        &["decide", "--decider"],
+        &chat(&first),
+        "",
+        Some(&first),
+    );
+    assert!(ok && written(&web).is_some(), "{out}\n{err}");
+
+    let stub = Stub::start(vec![]);
+    let args = ["decide", "--decider", "--item", HEALTH, "--show-request"];
+    let (out, err, ok) = meada(&web, &args, &chat(&stub), "", Some(&stub));
+    assert!(ok, "{out}\n{err}");
+    assert_eq!(
+        out.matches("POST <stub>/v1/chat/completions").count(),
+        1,
+        "{out}"
+    );
+    assert!(
+        out.contains("/api/health") && !out.contains("/api/events"),
+        "{out}"
+    );
+    assert!(stub.requests().is_empty());
+}
+
 fn raw(content: &str) -> Reply {
     Reply::ok(serde_json::json!({
         "model": "local/test-model",
