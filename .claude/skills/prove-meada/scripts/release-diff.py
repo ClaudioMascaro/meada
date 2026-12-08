@@ -42,14 +42,14 @@ from pathlib import Path
 import prove
 from prove import corpus, fetch, infra
 
-LEVELS = ("exact", "declared", "inferred", "decided", "ambiguous")
+LEVELS = ("exact", "declared", "decided", "inferred", "suggested", "ambiguous")
 ORPHAN = re.compile(r"^\s+orphan (.+?): (no [a-z]+)(?: in [^;]+)?; (.*?)(?: \[(" + "|".join(LEVELS) + r")\])?$")
 LINK_TYPES = ("new", "vanished", "raised", "dropped")
 ORPHAN_TYPES = ("appeared", "vanished", "level moved")
 # What a calls row can show between the two sides; one row can show several.
 CALL_TYPES = ("new", "vanished", "raised", "dropped", "retargeted", "candidates removed", "candidates gained",
               "certain lost")
-CERTAIN = ("exact", "declared")
+CERTAIN = ("exact", "declared", "decided")
 # What a judge reads of the changed calls rows: at most SAMPLE of each group, the same for the same captures.
 GROUPS = ("new exact", "raised to exact", "lost a candidate", "certain lost")
 SEED, SAMPLE = 852, 20
@@ -524,6 +524,10 @@ def selftest_calls():
     entries, pairs = call_tally([{**c, "workspace": "w", "entry": "e"} for c in got.values()])
     assert entries["w", "e"]["certain lost"] == 3 and entries["w", "e"]["candidates removed n"] == 3
     assert pairs["type", "exact"]["new"] == 1 and pairs["call", "ambiguous -> exact"]["raised"] == 1
+    # A person's decision is certain, and stronger than an inference.
+    fell = call_changes({"calls": [call("picked", "decided", "r::b.ts::f")]},
+                        {"calls": [call("picked", "inferred", "r::b.ts::f")]})
+    assert [c["types"] for c in fell] == [["dropped", "certain lost"]], fell
     return base, head
 
 
