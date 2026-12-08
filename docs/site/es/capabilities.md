@@ -573,7 +573,7 @@ La consola y el modo servidor muestran el tipo como la CLI y el MCP por stdio. E
 
 Una comunidad agrupa símbolos que se llaman más entre sí que al resto. `meada export` calcula los grupos con Leiden, sin aleatoriedad y con aritmética entera. El nombre viene de la carpeta de la mayoría de sus miembros (`src`, `src#2`), igual en cada máquina.
 
-Cada vínculo tiene nivel `exact`, `declared`, `inferred`, `decided` o `ambiguous`. Una URL sin resolver solo se convierte en vínculo tras una decisión, con nivel `decided`. Una ruta cuyo lugar de servicio se desconoce queda fuera del mapa.
+Cada vínculo tiene nivel `exact`, `declared`, `decided`, `inferred`, `suggested` o `ambiguous`, del más firme al más débil. Una URL sin resolver solo se convierte en vínculo tras una decisión: `decided` en la de una persona, `suggested` en la de un modelo, que deja el ítem abierto. Los vínculos que la decisión de una persona saca de `links` quedan en el export en `excluded_links`. Una ruta cuyo lugar de servicio se desconoce queda fuera del mapa.
 
 Un proceso es el árbol de llamadas desde un punto de entrada, entre repositorios. Son puntos de entrada las rutas, los handlers de canales y las funciones o métodos exportados sin llamadores en su propio repositorio. También se incluyen:
 
@@ -679,8 +679,9 @@ Un canal, recurso o imagen con partes desconocidas conserva un patrón como `*-o
 al menos tres letras o dígitos literales (los separadores no cuentan) y cada `*` debe ocupar
 segmentos completos delimitados por `-`, `_`, `.` o `/`. Un patrón nunca coincide con otro patrón.
 Varios nombres literales compatibles quedan `ambiguous`, todos enumerados, y se convierten en
-elementos abiertos. `meada decide` guarda la elección en `meada.decisions.toml`; el vínculo elegido
-queda `decided`. Las decisiones de aprovisionamiento pertenecen al lado que contiene el patrón y
+elementos abiertos. `meada decide` guarda la elección en `meada.decisions.toml`; en la elección de una persona el vínculo
+elegido queda `decided` y los otros salen; en la de un modelo queda `suggested`, los otros se quedan
+y el ítem sigue abierto. Las decisiones de aprovisionamiento pertenecen al lado que contiene el patrón y
 conservan su raíz de evaluación.
 
 Los elementos de claves de configuración usan metadatos del archivo, la línea, la clave y el contrato, también cuando el valor está marcado `redacted` o recortado.

@@ -33,7 +33,7 @@ Estas herramientas, siempre con estos nombres. Ninguna escribe. Una versión men
 La salida de las herramientas es texto en líneas, y su gramática está especificada en el [documento de referencia de la gramática de salida](https://github.com/ClaudioMascaro/meada/blob/main/docs/reference/output-grammar.md) (en inglés, como la superficie MCP). Están congelados:
 
 - cada tipo de línea de cada herramienta y el significado de cada uno de sus campos;
-- la notación de link `→[nivel: motivo]`, con los niveles `exact`, `declared`, `inferred`, `decided` y `ambiguous`;
+- la notación de link `→[nivel: motivo]`, con los niveles `exact`, `declared`, `decided`, `inferred`, `suggested` y `ambiguous`, del más firme al más débil;
 - los identificadores de contrato, cada uno comenzando por su tipo de contrato: `http::`, `channel::`, `package::`, `resource::`, `ci::`;
 - el pie de `trace` (`chain: <nivel más débil> · <n> hops · <n> repos · <n> tokens`);
 - la nota que cierra una respuesta cortada por el presupuesto;
@@ -136,6 +136,7 @@ El export de un repositorio es JSON con sangría y terminado en un salto de lín
 | `imports` | `site`, `specifier`, `name`, `level`, `how`, `target`. |
 | `communities` | `name`, `members`. |
 | `links` | `consumer`, `provider`, `contract`, `level`, `reason`, `marks`, `by`, `p`, `drift` (`missing`, `unchecked`). |
+| `excluded_links` | Los vínculos que la decisión guardada de una persona sacó de `links`: cada entrada trae el vínculo como estaba (sus marcas, `level` y `reason` de antes), con `by` igual a `human`. La lista se omite cuando está vacía. El export de un repositorio trae las entradas que lo tocan, y `meada status` cuenta las de todo el workspace. La elección de un modelo no saca ningún vínculo. |
 | `processes` | `entry_point`, `kind` (`route`, `export`, `channel` o `program`), `label`, `steps`. |
 | `open_items` | Ítems abiertos del repositorio: `call`, `kind` (`ambiguous-link` o `dynamic-url`), `candidates` (targets completos, únicos y ordenados), y `limit` cuando está presente. |
 | `stale_decisions` | Decisiones que no se aplican: `call`, `target`, `cause` y `expected_kind` para `wrong-kind`. |
@@ -144,7 +145,7 @@ El export de un repositorio es JSON con sangría y terminado en un salto de lín
 
 Los campos de `shape` (`source`, `fields`, `open`, `scalars`, `declared`, `optional`, `guessed`) y de cada paso de `steps` (`depth`, `repository`, `level`, `via`, `node`, `reason`, `mark`, `candidates`, `contract`) son parte del formato, y también estos valores:
 
-- `level`: `exact`, `declared`, `inferred`, `decided` y `ambiguous`;
+- `level`: `exact`, `declared`, `decided`, `inferred`, `suggested` y `ambiguous`, del más firme al más débil. El orden cambió (`decided` pasó delante de `inferred`) y `suggested` es nuevo, y `format` sigue en 1;
 - `shape.source`: un objeto con una clave, `document`, `zod`, `literals` o `reads`, cuyo valor es la ruta del archivo;
 - `drift.missing`: cada ruta con su nivel; `drift.unchecked`: cada ruta con la ruta abierta que la cubre;
 - `imports[].how`: `exports`, `types`, `module`, `main`, `path`, `outDir`, `moduleName`, `topLevel`, `crateName`, `modulePath`, `package` y `namespace`;
@@ -207,7 +208,8 @@ Pares en un proveedor:
 | `app-config` | `several` | `value` | `inferred` | Leído con varios valores, o como los valores de un registro. |
 | `workload-env` | `agreed` | `value` | `declared` | El nombre viene del entorno de una carga, y todo entorno del chart da el mismo literal. |
 | `workload-env` | `value` | `value` | `inferred` | El nombre viene del entorno de una carga de cualquier otro modo. |
-| `workload-env` | `decided-image` | `value` | `decided` | El valor llega al contenedor por un vínculo de imagen que una decisión guardada eligió. |
+| `workload-env` | `decided-image` | `value` | `decided` | El valor llega al contenedor por un vínculo de imagen `decided`, que la decisión guardada de una persona eligió. |
+| `workload-env` | `suggested-image` | `value` | `suggested` | El valor llega al contenedor por un vínculo de imagen `suggested`, que la decisión guardada de un modelo eligió. |
 | `ci-build` | `literal` | `statement` | `exact` | Un paso de build que nombra su imagen. |
 | `ci-build` | `template-pattern` | `statement` | `declared` | Un comodín escrito en el texto literal de una plantilla. |
 | `ci-build` | `pattern` | `statement` | `inferred` | Cualquier otro comodín en el nombre de la imagen. |
@@ -239,7 +241,7 @@ Pares en un consumidor. `sdk-call`, `resource-declaration`, `asyncapi-channel`, 
 | `alert-route` | `literal` | `statement` | `exact` | Una ruta de una configuración de alertas. |
 | `ci-uses` | `literal` | `statement` | `exact` | Un `uses` de un workflow. |
 
-Pares en un vínculo. Un vínculo lleva la marca de la forma por la que coincidieron sus dos nombres y, cuando la hay, la marca de su destino, su salto o su elección. Un vínculo que una decisión guardada eligió para un ítem abierto lleva solo la marca `decision`; un vínculo de imagen cuyo builder eligió una decisión conserva la marca de su forma junto a ella. El `level` de un vínculo es el más débil entre el nivel que dan sus marcas y los niveles de sus dos extremos; un extremo que no es un registro (una publicación, el símbolo que alcanza un salto, un repositorio) no impone límite. Un vínculo queda `ambiguous`, sean cuales sean sus marcas, cuando quedan dos o más candidatos, o cuando el único que queda salió de algo que Meada no pudo resolver: una coordenada Maven o SwiftPM calculada, un import emparejado por el nombre de un símbolo porque no se encontró la entrada de su paquete, un host para el que una segunda regla de Ingress o un segundo Service no resuelve a nada. Una vez leído, el nivel de un vínculo solo cambia hacia abajo.
+Pares en un vínculo. Un vínculo lleva la marca de la forma por la que coincidieron sus dos nombres y, cuando la hay, la marca de su destino, su salto o su elección. Una decisión guardada añade la marca `decision` a las marcas que el vínculo elegido ya tenía; cuando el proveedor elegido no tenía vínculo antes (el de una URL dinámica, por ejemplo), el vínculo lleva solo la marca `decision`. El `level` de un vínculo es el más débil entre el nivel que dan sus marcas y los niveles de sus dos extremos; un extremo que no es un registro (una publicación, el símbolo que alcanza un salto, un repositorio) no impone límite. La marca de una decisión cambia esa cuenta: con la de un modelo y ninguna de persona, el vínculo es `suggested`; con la de una persona y otras marcas, es el más firme entre `decided` y lo que dan las otras marcas y los dos extremos; cuando la de una persona es la única marca, es `decided`. Si ninguna decisión lo eligió, un vínculo queda `ambiguous`, sean cuales sean sus marcas, cuando quedan dos o más candidatos, o cuando el único que queda salió de algo que Meada no pudo resolver: una coordenada Maven o SwiftPM calculada, un import emparejado por el nombre de un símbolo porque no se encontró la entrada de su paquete, un host para el que una segunda regla de Ingress o un segundo Service no resuelve a nada. Una vez leído, solo una decisión guardada sube el nivel de un vínculo.
 
 | Origen | Variante | Hecho | Nivel | Qué se leyó |
 | --- | --- | --- | --- | --- |
@@ -251,8 +253,8 @@ Pares en un vínculo. Un vínculo lleva la marca de la forma por la que coincidi
 | `kube-service` | `literal` | `target` | `inferred` | Alcanzado por un Service de Kubernetes. |
 | `compose-service` | `literal` | `target` | `inferred` | Alcanzado por un servicio de Compose. |
 | `ingress` | `literal` | `target` | `inferred` | Alcanzado por un Ingress. |
-| `decision` | `person` | `target` | `decided` | Una decisión guardada de una persona eligió al proveedor. |
-| `decision` | `model` | `target` | `decided` | Una decisión guardada de un modelo eligió al proveedor. |
+| `decision` | `person` | `target` | `decided` | Una decisión guardada de una persona eligió al proveedor; los otros candidatos de la llamada van a `excluded_links`. |
+| `decision` | `model` | `target` | `suggested` | Una decisión guardada de un modelo eligió al proveedor; los otros candidatos quedan, y el ítem sigue abierto. |
 | `alertmanager-config` | `namespaced` | `target` | `inferred` | Una ruta de `AlertmanagerConfig`, que añade un matcher de namespace. |
 | `name` | `equal` | `form` | `exact` | Los dos nombres son iguales. |
 | `name` | `wildcard` | `form` | `inferred` | Un nombre de canal con comodín coincidió con el otro. |

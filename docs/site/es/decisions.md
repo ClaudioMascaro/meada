@@ -31,8 +31,7 @@ El array opcional `open_items` del export contiene `call`, `kind`, la lista comp
 `meada.decisions.toml` es un archivo versionado en git, como un lockfile: su diff es lo que se
 revisa. Cada `[[decision]]` trae la llamada (`call`), el proveedor elegido (`target`), quién
 decidió (`by`: `human` o el id del modelo) y, para un modelo, la probabilidad (`p`). La
-indexación solo vuelve a leer el archivo: el enlace decidido recibe el nivel `decided` y su
-motivo dice quién decidió. Cuando el código cambia y una decisión deja de encajar (la llamada
+indexación solo vuelve a leer el archivo: la decisión añade su marca al enlace elegido, y su motivo dice quién decidió. Cuando el código cambia y una decisión deja de encajar (la llamada
 desapareció, el ítem ya no está abierto, el proveedor desapareció o ya no es candidato),
 `meada status` la muestra como obsoleta, bajo su repositorio, y `meada decide --prune` elimina las decisiones con `call-gone`, `item-not-open`, `target-gone` o `not-candidate`. El comando conserva las decisiones que esperan un par ausente o tienen la causa `wrong-kind`,
 `unknown-repository` o `no-candidates`. Las causas indican, respectivamente, qué tipo usar, que
@@ -51,6 +50,22 @@ En un checkout local, `meada.decisions.toml` puede ser un enlace simbólico: la 
 grabar (el interactivo, `--item`, `--decider` y `--prune`) rechazan el enlace, también uno roto,
 antes de preguntar o enviar nada, y salen con error sin grabar nada, tengan o no algo que grabar:
 Meada graba este archivo solo en la raíz del repositorio, nunca en el destino de un enlace.
+
+### Qué vale cada elección
+
+Los niveles, del más firme al más débil, son `exact`, `declared`, `decided`, `inferred`,
+`suggested` y `ambiguous`.
+
+- La elección de una persona deja el enlace en `decided`, o en un nivel más firme (`exact` o
+  `declared`) cuando lo que Meada ya había leído de él lo sostiene. Los otros candidatos de la
+  llamada salen de `links` y quedan en el export, en `excluded_links`, y `meada status` los cuenta
+  en una línea propia.
+- La elección de un modelo deja el enlace en `suggested` y no saca nada: los otros candidatos
+  siguen `ambiguous`, y el ítem sigue abierto para una persona. `meada decide` y `open_items` aún
+  lo muestran, y `meada decide --decider` no lo envía de nuevo, salvo con `--item`.
+
+Una decisión de aprovisionamiento es sobre `provisions`, no sobre `links`: la de una persona
+descarta los otros nombres sin registrarlos, y la de un modelo no descarta nada.
 
 ### Decisor por modelo
 
@@ -86,7 +101,7 @@ antes, con la clave cambiada por `<hidden>`. Cada respuesta se valida por ítem;
 una solicitud que falló, se informa sin grabar ese ítem, y el comando termina con error.
 
 El decisor guarda cada respuesta aceptada antes de enviar la siguiente solicitud. Si la ejecución
-se interrumpe, al repetir el comando con los mismos archivos se envían los ítems que siguen abiertos.
+se interrumpe, al repetir el comando con los mismos archivos se envían los ítems que ninguna decisión guardada respondió.
 
 Constantes fijas:
 

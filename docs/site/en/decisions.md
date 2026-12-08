@@ -31,7 +31,7 @@ The optional `open_items` array in the export holds `call`, `kind`, the full sor
 `meada.decisions.toml` is a file versioned in git, like a lockfile: its diff is what you
 review. Each `[[decision]]` holds the call (`call`), the chosen provider (`target`), who decided
 (`by`: `human` or the model id) and, for a model, the probability (`p`). Indexing only reads
-the file back: the decided link gets the level `decided` and its reason says who decided. When
+the file back: the decision adds its mark to the chosen link, and the reason says who decided. When
 the code changes and a decision no longer fits (the call is gone, the item is no longer open,
 the provider is gone or is no longer a candidate), `meada status` reports it as stale, under
 its repository, and `meada decide --prune` removes decisions with `call-gone`, `item-not-open`, `target-gone` or `not-candidate`. The command keeps decisions waiting for a missing peer or with the cause `wrong-kind`,
@@ -49,6 +49,22 @@ In a local checkout, `meada.decisions.toml` may be a symbolic link: indexing, `m
 `--item`, `--decider` and `--prune`) refuse the link, a dangling one too, before they ask or send
 anything, and exit with an error writing nothing, whether or not they had something to write:
 Meada writes this file in the repository root only, never at a link's target.
+
+### What each choice is worth
+
+The levels, from firmest to weakest, are `exact`, `declared`, `decided`, `inferred`, `suggested`
+and `ambiguous`.
+
+- A person's choice leaves the link at `decided`, or at a firmer level (`exact` or `declared`)
+  when what Meada had already read of it supports that. The other candidates of the call leave
+  `links` and stay in the export, in `excluded_links`, and `meada status` counts them in a line of
+  its own.
+- A model's choice leaves the link at `suggested` and takes nothing out: the other candidates stay
+  `ambiguous`, and the item stays open for a person. `meada decide` and `open_items` still show it,
+  and `meada decide --decider` does not send it again, unless `--item` names it.
+
+A provisioning decision is about `provisions`, not `links`: a person's drops the other names
+without recording them, and a model's drops nothing.
 
 ### Model decider
 
@@ -84,7 +100,7 @@ replaced by `<hidden>`. Each answer is validated per item; an invalid one, or a 
 failed, is reported without writing that item, and the command exits with an error.
 
 The decider saves each accepted answer before it sends the next request. After an interruption,
-rerun the command with the same files to send the items that are still open.
+rerun the command with the same files to send the items that no saved decision answers.
 
 Fixed constants:
 

@@ -105,5 +105,6 @@ meada decide --decider
 2. Abre un pull request con ese archivo: una persona revisa cada salida del modelo como un diff.
 3. Tras el merge, el job de fetch actualiza el espejo y `meada index --workspace <manifiesto>`
    reaplica las decisiones en el índice.
-4. El servidor las sirve como `decided`. Lee `meada.decisions.toml` una sola vez, al arrancar;
+4. El servidor las sirve como `suggested`, por ser elecciones de un modelo, y los ítems siguen
+   abiertos hasta que una persona decida con `meada decide`. Lee `meada.decisions.toml` una sola vez, al arrancar;
    reinícialo cuando el espejo reciba el archivo nuevo.

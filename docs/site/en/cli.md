@@ -12,7 +12,9 @@ At the root of the repository:
   why (`run meada index`, or the repository and the error), and the exit code does not change.
   When it evaluates and some HTTP route of the workspace was taken out for being in a test file,
   one line after the repositories counts those routes
-  (`routes taken out as test code: 2 (go-test-file: 1, test-file-name: 1)`);
+  (`routes taken out as test code: 2 (go-test-file: 1, test-file-name: 1)`). When a person's
+  decision took some link out, another line, in the same place, counts them across the whole
+  workspace (`links taken out by a person's decision: 1`);
 - `meada export` prints the whole index as sorted JSON, good for diffing two runs;
 - `meada decide` resolves ambiguous links and dynamic URLs, see Decisions.
   `meada decide --list` shows the kind the TOML takes, for example `kind = "ambiguous-link"`;

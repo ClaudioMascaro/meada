@@ -254,8 +254,9 @@ Every link between repositories carries `→[level: reason]`. The level says how
 | --- | --- |
 | `exact` | certain: the code or the configuration proves the link |
 | `declared` | comes from a declaration of yours in `meada.toml`, such as a shared resource |
+| `decided` | a person chose it, in `meada.decisions.toml`; the reason says who decided |
 | `inferred` | a match by name or by convention |
-| `decided` | comes from `meada.decisions.toml`; the reason says who decided |
+| `suggested` | a model chose it, in `meada.decisions.toml`, and no person has confirmed it; the item stays open |
 | `ambiguous` | several candidates fit, and Meada lists all of them without choosing |
 
 `trace` ends with a footer: the weakest level of the chain, the number of hops, the repositories
@@ -956,8 +957,11 @@ p = 0.62
 | `by` | text | yes | `human`, or the model's id |
 | `p` | number from 0 to 1 | only for a model | The probability the model declared; forbidden with `by = "human"` |
 
-The file has one entry per `call`: repeating a call is an error that names the line. The decided
-link gets level `decided`, and the reason shows who decided.
+The file has one entry per `call`: repeating a call is an error that names the line. The
+decision adds its mark to the chosen link, and the reason shows who decided. A person's leaves the
+link at `decided`, or firmer (`exact` or `declared`) when what Meada had already read of it supports
+that, and the other candidates of the call move from `links` to `excluded_links`. A model's leaves
+the link at `suggested`, takes nothing out and keeps the item open for a person.
 
 When the code changes and a decision no longer fits (the call is gone, the item is no longer open,
 the provider is gone or is no longer a candidate), `meada status` shows it as **stale** under the
@@ -972,6 +976,9 @@ known parts of the URL do not fit) is stale, and the item stays open.
 `meada decide --decider` swaps the person for a model. It is Meada's only path to a language
 model, and it runs only when you ask for it with that flag. No other part of Meada, indexing and
 querying included, uses an LLM or the network.
+
+A model's answer reads as `suggested`: the item stays open for a person, and a new `--decider` run
+does not send it again, unless `--item` names it.
 
 #### Environment variables
 
@@ -1096,6 +1103,9 @@ When some HTTP route of the workspace was taken out for being in a test file, on
 repositories counts those routes by what spoke against them: `routes taken out as test code: 2
 (go-test-file: 1, test-file-name: 1)`.
 
+When a person's decision took some link out of `links`, another line, in the same place, counts them
+across the whole workspace: `links taken out by a person's decision: 1`.
+
 #### `meada export`
 
 ```sh
@@ -1190,6 +1200,7 @@ which always appear (like `repository`, which is text).
 | `excluded` | The HTTP routes taken out of `providers` for being in a test file: the provider as it was when taken out, plus `contradiction` (`go-test-file` or `test-file-name`) and `pattern`; a document that lists the same route still gives a provider of that contract. What an entry does not receive and the values of `unread` and `pattern` are in [stability](site/en/stability.md) |
 | `consumers` | The consumer side: `contract` (null if the URL was not evaluated), `site`, `via` (how it names the provider's repository, such as `host:api.example.com` or `env:API_URL`) and `shape`. On a consumer of a CI contract, `via` is the `uses` as written, with the optional fields `ref` (the Git ref after the `@`), `with` (the keys passed, sorted) `secrets` (the keys, or the word `inherit`), `absent` (`true` when no repository of the workspace provides the contract at its indexed commit) and, on a consumer at a CI job, `permissions` (the declared block that governs the job). `unread` when the name was not read, and `test` (`true`) in a test file |
 | `links` | The links: `consumer`, `provider`, `contract`, `level`, `reason`, and if present `by`, `p` and `drift` |
+| `excluded_links` | The links a person's decision took out of `links`, each as it was, with `by` (`human`); left out when empty |
 | `bindings`, `publishes` | The bindings (`contract`, `exchange`, `pattern`, `site`) and the publications (`exchange`, `key`, `site`) of RabbitMQ that the repository declares |
 | `documents` | The OpenAPI and AsyncAPI documents read: `path`, `format`, `version` and `contracts` |
 | `packages` | The packages the repository provides: `name`, `version`, `repository`, `directory` and `ecosystem` |
@@ -1202,7 +1213,7 @@ which always appear (like `repository`, which is text).
 
 ### Recurring values
 
-- **`level`**: `exact`, `declared`, `inferred`, `decided` or `ambiguous`, from firmest to weakest.
+- **`level`**: `exact`, `declared`, `decided`, `inferred`, `suggested` or `ambiguous`, from firmest to weakest.
 - **Contract identifiers**: always start with the kind, `http::GET::/api/health`,
   `channel::kafka::orders.created`, `package::...` or `resource::postgres::orders`.
 - **Symbol identity**: `<repository>::<path>::<name>`, for example
@@ -2486,7 +2497,9 @@ A channel, resource or image with unknown parts retains a pattern such as `*-ord
 letters or digits are required (separators do not count), and each `*` must occupy whole segments
 bounded by `-`, `_`, `.` or `/`. A pattern never matches another pattern. Several matching literal
 names stay `ambiguous`, all listed, and become open items. `meada decide` records the choice in
-`meada.decisions.toml`; the chosen link becomes `decided`. Provisioning decisions belong to the side
+`meada.decisions.toml`; with a person's choice the chosen link
+becomes `decided` and the others leave; with a model's it becomes `suggested`, the others stay and
+the item stays open. Provisioning decisions belong to the side
 containing the pattern and retain its evaluation root.
 
 Configuration-key items use file, line, key and contract metadata, including when the value is redacted or cut.

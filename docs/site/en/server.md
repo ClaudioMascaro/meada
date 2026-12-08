@@ -104,5 +104,6 @@ meada decide --decider
 2. It opens a pull request with that file: a person reviews every model output as a diff.
 3. After the merge, the fetch job updates the mirror and `meada index --workspace <manifest>`
    replays the decisions into the index.
-4. The server serves them as `decided`. It reads `meada.decisions.toml` once, at start, so
+4. The server serves them as `suggested`, since they are a model's choices, and the items stay
+   open until a person decides with `meada decide`. It reads `meada.decisions.toml` once, at start, so
    restart it after the mirror gets the new file.

@@ -33,7 +33,7 @@ These tools, always with these names. None of them writes. A minor version may a
 The output of the tools is line-oriented text, and its grammar is specified in the [output grammar reference document](https://github.com/ClaudioMascaro/meada/blob/main/docs/reference/output-grammar.md) (in English, like the MCP surface). Frozen are:
 
 - every line kind of each tool and the meaning of each of its fields;
-- the link notation `→[level: reason]`, with the levels `exact`, `declared`, `inferred`, `decided` and `ambiguous`;
+- the link notation `→[level: reason]`, with the levels `exact`, `declared`, `decided`, `inferred`, `suggested` and `ambiguous`, from firmest to weakest;
 - contract identifiers, each starting with its contract kind: `http::`, `channel::`, `package::`, `resource::`, `ci::`;
 - the footer of `trace` (`chain: <weakest level> · <n> hops · <n> repos · <n> tokens`);
 - the note that ends an answer cut by the budget;
@@ -136,6 +136,7 @@ A repository's export is indented JSON ending in a newline, with every list sort
 | `imports` | `site`, `specifier`, `name`, `level`, `how`, `target`. |
 | `communities` | `name`, `members`. |
 | `links` | `consumer`, `provider`, `contract`, `level`, `reason`, `marks`, `by`, `p`, `drift` (`missing`, `unchecked`). |
+| `excluded_links` | The links a person's saved decision took out of `links`: each entry holds the link as it was (its marks, `level` and `reason` from before), with `by` set to `human`. The list is left out when empty. A repository's export holds the entries that touch it, and `meada status` counts those of the whole workspace. A model's choice takes no link out. |
 | `processes` | `entry_point`, `kind` (`route`, `export`, `channel` or `program`), `label`, `steps`. |
 | `open_items` | Open items in the repository: `call`, `kind` (`ambiguous-link` or `dynamic-url`), `candidates` (all targets, sorted and unique), and `limit` when present. |
 | `stale_decisions` | Decisions that do not apply: `call`, `target`, `cause` and `expected_kind` for `wrong-kind`. |
@@ -144,7 +145,7 @@ A repository's export is indented JSON ending in a newline, with every list sort
 
 The fields of `shape` (`source`, `fields`, `open`, `scalars`, `declared`, `optional`, `guessed`) and of each step in `steps` (`depth`, `repository`, `level`, `via`, `node`, `reason`, `mark`, `candidates`, `contract`) are part of the format, and so are these values:
 
-- `level`: `exact`, `declared`, `inferred`, `decided` and `ambiguous`;
+- `level`: `exact`, `declared`, `decided`, `inferred`, `suggested` and `ambiguous`, from firmest to weakest. The order changed (`decided` moved ahead of `inferred`) and `suggested` is new, and `format` stays 1;
 - `shape.source`: an object with one key, `document`, `zod`, `literals` or `reads`, whose value is the file path;
 - `drift.missing`: each path with its level; `drift.unchecked`: each path with the open path that covers it;
 - `imports[].how`: `exports`, `types`, `module`, `main`, `path`, `outDir`, `moduleName`, `topLevel`, `crateName`, `modulePath`, `package` and `namespace`;
@@ -208,7 +209,8 @@ Pairs on a provider:
 | `app-config` | `several` | `value` | `inferred` | Read with several values, or as the values of a record. |
 | `workload-env` | `agreed` | `value` | `declared` | The name comes from a workload's environment, and every environment of the chart gives the same literal. |
 | `workload-env` | `value` | `value` | `inferred` | The name comes from a workload's environment in any other way. |
-| `workload-env` | `decided-image` | `value` | `decided` | The value reaches the container through an image link a saved decision chose. |
+| `workload-env` | `decided-image` | `value` | `decided` | The value reaches the container through a `decided` image link, which a person's saved decision chose. |
+| `workload-env` | `suggested-image` | `value` | `suggested` | The value reaches the container through a `suggested` image link, which a model's saved decision chose. |
 | `ci-build` | `literal` | `statement` | `exact` | A build step that names its image. |
 | `ci-build` | `template-pattern` | `statement` | `declared` | A wildcard written in a template's literal text. |
 | `ci-build` | `pattern` | `statement` | `inferred` | Any other wildcard in the image's name. |
@@ -240,7 +242,7 @@ Pairs on a consumer. `sdk-call`, `resource-declaration`, `asyncapi-channel`, `ap
 | `alert-route` | `literal` | `statement` | `exact` | A route of an alert configuration. |
 | `ci-uses` | `literal` | `statement` | `exact` | A `uses` of a workflow. |
 
-Pairs on a link. A link carries the mark of the form its two names met by and, where it has one, the mark of its target, its hop or its choice. A link that a saved decision chose for an open item carries the `decision` mark alone; an image link whose builder a decision chose keeps its form mark beside it. A link's `level` is the weakest of the level its marks give and the levels of its two ends; an end that is no record (a publish, the symbol a hop reaches, a repository) puts no bound. A link stays `ambiguous`, whatever its marks, when two or more candidates remain, or when the one that remains came from something Meada could not resolve: a computed Maven or SwiftPM coordinate, an import matched by a symbol's name because its package's entry was not found, a host for which a second Ingress rule or Service resolves to nothing. The level of a link changes after it is read only to fall.
+Pairs on a link. A link carries the mark of the form its two names met by and, where it has one, the mark of its target, its hop or its choice. A saved decision adds the `decision` mark to the marks the chosen link already had; when the chosen provider had no link before (that of a dynamic URL, for example), the link carries the `decision` mark alone. A link's `level` is the weakest of the level its marks give and the levels of its two ends; an end that is no record (a publish, the symbol a hop reaches, a repository) puts no bound. A decision's mark changes that: with a model's and no person's, the link is `suggested`; with a person's and other marks, it is the firmer of `decided` and what the other marks and the two ends give; when a person's is the only mark, it is `decided`. Where no decision chose it, a link stays `ambiguous`, whatever its marks, when two or more candidates remain, or when the one that remains came from something Meada could not resolve: a computed Maven or SwiftPM coordinate, an import matched by a symbol's name because its package's entry was not found, a host for which a second Ingress rule or Service resolves to nothing. After a link is read, only a saved decision raises its level.
 
 | Origin | Variant | Fact | Level | What was read |
 | --- | --- | --- | --- | --- |
@@ -252,8 +254,8 @@ Pairs on a link. A link carries the mark of the form its two names met by and, w
 | `kube-service` | `literal` | `target` | `inferred` | Reached through a Kubernetes Service. |
 | `compose-service` | `literal` | `target` | `inferred` | Reached through a Compose service. |
 | `ingress` | `literal` | `target` | `inferred` | Reached through an Ingress. |
-| `decision` | `person` | `target` | `decided` | A person's saved decision chose the provider. |
-| `decision` | `model` | `target` | `decided` | A model's saved decision chose the provider. |
+| `decision` | `person` | `target` | `decided` | A person's saved decision chose the provider; the other candidates of the call go to `excluded_links`. |
+| `decision` | `model` | `target` | `suggested` | A model's saved decision chose the provider; the other candidates stay, and the item stays open. |
 | `alertmanager-config` | `namespaced` | `target` | `inferred` | An `AlertmanagerConfig` route, which adds a namespace matcher. |
 | `name` | `equal` | `form` | `exact` | The two names are equal. |
 | `name` | `wildcard` | `form` | `inferred` | A channel name with a wildcard met the other. |

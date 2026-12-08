@@ -58,7 +58,7 @@ There are three tools, always in English, and none of them writes:
   with the kind `ambiguous` or `unresolved`, it lists the open items (see
   Decisions);
 - `context` describes one symbol: its code read from disk, its callers, its callees and the
-  contracts it touches; an `inferred` or `decided` link on a call shows its level, reason and
+  contracts it touches; an `inferred` link on a call, or one a decision chose, shows its level, reason and
   provider, including the base URL variable and selected peer;
   the annotations, attributes and decorators written on a definition (`@Override`,
   `[Fact]`, `@app.get("/x")`) are calls of the enclosing scope, so `context` lists them apart,
@@ -86,7 +86,8 @@ and the tokens used.
 
 The skill [`skills/meada/SKILL.md`](https://github.com/ClaudioMascaro/meada/blob/main/skills/meada/SKILL.md)
 teaches an agent to choose between `search`, `context` and `trace` and to read the levels in an
-answer: `inferred` and `ambiguous` are name matches, and a missing caller is unproven. It holds
+answer: `inferred` and `ambiguous` are name matches, `suggested` is a model's choice that no
+person has confirmed, and a missing caller is unproven. It holds
 for the version it was published with; fetch the one for your version.
 
 - **Claude Code**: copy it to `~/.claude/skills/meada/` (every session) or to a project's
