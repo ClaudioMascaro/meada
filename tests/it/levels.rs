@@ -1,7 +1,10 @@
 //! The six levels, and what a decision's mark does to the level of a link.
 
+use crate::common::{HEALTH, TRACK, chain, decisions};
+use meada::engine::Engine;
 use meada_core::export::{Level, Link, Reading};
 use meada_core::marks::{Chosen, Ends, Pair, link_level};
+use serde_json::Value;
 
 fn read(pairs: &[Pair]) -> Vec<Reading> {
     pairs.iter().map(|p| p.read("", "")).collect()
@@ -88,4 +91,25 @@ fn a_decision_computes_the_level_again_even_on_a_contested_link() {
 
     assert_eq!(link.level.name(), "exact");
     assert_eq!(link.chosen(), Some(Chosen::Person));
+}
+
+#[test]
+fn context_explains_a_link_a_model_chose() {
+    let (web, _, _) = chain("levels_model_context");
+    decisions(&web, "chain-web");
+    let engine = Engine::open(&web).unwrap();
+
+    let answer = engine.context("track", None).unwrap();
+    assert!(
+        answer
+            .lines()
+            .any(|l| l.contains("suggested") && l.contains("openrouter/jev")),
+        "{answer}"
+    );
+
+    // A person's choice closes the item, a model's does not.
+    let export: Value = serde_json::from_str(&engine.export().unwrap()).unwrap();
+    let open = export["open_items"].as_array().unwrap();
+    assert!(open.iter().any(|i| i["call"] == TRACK), "{open:?}");
+    assert!(open.iter().all(|i| i["call"] != HEALTH), "{open:?}");
 }
