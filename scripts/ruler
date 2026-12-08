@@ -1874,14 +1874,18 @@ def not_of_the_system():
 @selftest("a route served with no caller is listed with what matched it")
 def served_with_no_caller():
     seen = [{"service": "a", "protocol": "http", "method": "GET", "path": path, "seen": 1} for path in ("/in", "/out")]
-    key = p2_key(services=[service("a", "a"), service("b", "b")],
-                 served_with_no_caller=[*seen, {"service": "a", "protocol": "grpc", "seen": 1}])
+    rpc = {"service": "a", "protocol": "grpc", "rpc_service": "shop.Flags", "method": "Resolve", "seen": 1}
+    key = p2_key(services=[service("a", "a"), service("b", "b")], served_with_no_caller=[*seen, rpc])
     export = exported("r", files=["a/a.go", "b/b.go"],
                       providers=[side("http::GET::/in", "r::a/a.go::in"), side("http::GET::/out", "r::b/b.go::out")])
     report = reported("p2", key, export)
     listed = ordered(report["listed"]["served with no caller"])
-    assert listed == ordered([{"piece": "p2", "entry": "shop", "service": "a", "method": "GET", "path": path,
-                               "matched": matched} for path, matched in (("/in", True), ("/out", False))]), listed
+    held = [{"piece": "p2", "entry": "shop", "service": "a", "method": "GET", "path": path, "matched": matched}
+            for path, matched in (("/in", True), ("/out", False))]
+    # Meada has no gRPC kind, so no provider matches such a route.
+    held.append({"piece": "p2", "entry": "shop", "service": "a", "rpc_service": "shop.Flags", "method": "Resolve",
+                 "matched": False})
+    assert listed == ordered(held), listed
     assert counts(report, "M1")["http", "go", "routes found in a"] == (1, 2)
 
 
@@ -2142,6 +2146,7 @@ def topic_pairs_listed():
     export = system(
         link("r::gw/a.go::read", "r::a/a.go::publish", "channel::kafka::orders", "name/equal"),
         link("r::b/b.go::read", "r::gw/a.go::publish", "channel::kafka::orders", "name/equal"),  # the other way round
+        link("r::gw/a.go::read", "r::b/b.go::publish", "channel::kafka::refunds", "name/equal"),  # another topic
         link("r::gw/a.go::call", "r::b/b.go::get", "http::GET::/orders", "host/literal"))
     listed = ordered(reported("p2", key, export)["listed"]["channel links"])
     assert listed == ordered([{"piece": "p2", "entry": "shop", "topic": "orders", "producer": producer,
