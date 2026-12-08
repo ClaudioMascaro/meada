@@ -1,0 +1,69 @@
+# Los datos de la regla
+
+La regla ([`scripts/ruler`](../../scripts/README.es.md)) compara los exports de un binario `meada` con lo que hicieron sistemas en ejecución. Este directorio guarda lo que compara.
+
+## Qué hay aquí
+
+| Ruta | Qué es |
+| --- | --- |
+| `p1/<caso>/repos/<nombre>/` | los repositorios de un caso pequeño, tal como Meada los indexa |
+| `p1/<caso>/case.toml` | cómo se ejecuta el caso |
+| `p1/<caso>/key.json` | la clave de respuestas del caso |
+| `p2/<sistema>/key.json` | la clave de un sistema público, con su pin |
+| `baseline.json` | cuando existe, el informe con el que se compara cada commit |
+
+El informe tiene tres piezas: `p1` son los casos, `p2` son los sistemas públicos y `p4` son los repositorios públicos que la prueba ya fija en `corpus.tsv`, más `boutique` de `infra.tsv`. La regla indexa los de `p4` y no los ejecuta, así que no tienen clave ni archivo aquí.
+
+## Caso, clave y pin
+
+**Un caso** es uno o más repositorios, cada uno un servicio, y el `case.toml` que dice cómo ejecutarlos:
+
+- `run` es el comando de un cliente. Cada nombre de `bases` es una variable de entorno que recibe la dirección de un servidor de la regla, que anota cada llamada.
+- `serve` es el comando de un servidor, que recibe su puerto en `PORT`. La regla envía las peticiones de `probe`, y es ruta la que no responde 404 ni 405.
+
+Un caso cuyo manifiesto nombra una dependencia necesita el lockfile al lado, o no se graba.
+
+**Una clave de respuestas** (`key.json`) es lo que hizo el sistema al ejecutarse: las rutas que sirvió y las llamadas que recibió. La de un caso sale de su ejecución. La de un sistema público sale de las trazas de una ejecución y de las listas de rutas que dan sus servicios.
+
+**El pin** de un sistema público son los campos `url` y `commit` de su clave. El campo `recorded` dice en qué commit se grabó la clave.
+
+La regla rechaza una clave que falta, que no es JSON o a la que le falta un campo, la de un caso cuyos archivos en `repos/` cambiaron (el `hash` no coincide) y la de un sistema en el que `commit` y `recorded` difieren. El informe nombra la rechazada, cuenta las demás y termina con 1.
+
+## El informe
+
+El job `ruler` del CI se ejecuta en cada commit que cambia el producto. Escribe el texto en el resumen del job y guarda `report.json` en el artefacto `ruler-report`. El job falla cuando se rechaza una clave, cuando M11 es mayor que cero o cuando falla el propio script. Una pieza cuyos pins no se pudieron descargar aparece como `not run: could not fetch`.
+
+Cada fila es un recuento (`measure`, `piece`, `entry`, `kind`, `language`, `count`) con sus dos números, `n` de `of`. Un recuento sin un total tiene `of` nulo. Los segundos y la memoria van aparte, en `cost`, y son lo que cambia entre dos ejecuciones del mismo commit. Lo que el informe nombra uno por uno está en `listed` y en `identities`.
+
+## Los recuentos y sus preguntas
+
+| Medida | Pregunta | Recuentos | Piezas |
+| --- | --- | --- | --- |
+| M1 | De las rutas que sirve un sistema, ¿cuántas tiene Meada? De las rutas de Meada, ¿cuántas se sirven? | `routes found in <servicio>`; `providers served in <servicio>`, donde las rutas salen de la lista del servicio o de las peticiones de `probe`; `providers not of the system in <servicio>`; en `p2`, `providers outside every service` y `consumers outside every service`, que cuentan todos los tipos | p1, p2 |
+| M2 | De las llamadas que hace un sistema, ¿cuántas encontró Meada y cuántas nombró? | `calls found`, `calls named` | p1 |
+| M3 | De los enlaces entre servicios, ¿cuántos tiene Meada, y cuántos de los suyos son verdaderos? | `links found`, `links at the key's service` | p2 |
+| M7 | M3 otra vez, separado según qué nombra el destino del enlace | `links with a named target` (se nombra un host o un servicio), `links by path alone` (solo coincidió la ruta), `other links`, cada uno también `at the key's service`. Sin enlace no hay fila | p2 |
+| M8 | ¿Qué sigue sin enlazar, y por qué? | `real doubt` (hay más de un candidato, o un elemento abierto), `still not linked`, una fila por causa, `not linked, of a test`; `key calls not linked: <causa>` | p1, p2, p4 (las llamadas de la clave solo en p1 y p2) |
+| M9 | Tras un cambio en un handler, ¿cuántos de sus llamadores están en el conjunto afectado? | `callers found` y `callers found at <tier>`, `services of the answers that call`, `changes answered everything`, `edit not seen`, `no span to edit`, `no lockfile to edit` | p2 |
+| M10 | ¿El conjunto afectado por MCP es igual al de `meada trace --affected`? | `not comparable`: `trace` por MCP no da los tiers | ninguna |
+| M11 | ¿Retiró Meada algo que un sistema sirve? La meta es cero | `taken out and served: <contradicción>` | p1, p2 |
+| M12 | ¿Con qué frecuencia acierta cada par de origen y variante? | `providers right under <origen>/<variante>`, `consumers right under …` (p1), `links right under …` (p2) | p1, p2 |
+| M15 | ¿Cuántas llamadas gRPC quedan sin leer? | `gRPC calls read`: Meada no tiene un tipo gRPC, así que hoy no se lee ninguna | p2 |
+| M16 | ¿Cuántas rutas están en un servicio cuyo framework ninguna tabla nombra? | en `p2`, `routes in a service no table reads`, `routes in a service with no file read` y `gRPC routes`; en `p4`, `repositories no table reads` y `repositories with no file read` | p2, p4 |
+| M18 | ¿Cuánto cuesta? | `export bytes of <repositorio>`, `index bytes`, `affected tokens of <ruta o lockfile>` (los bytes de la respuesta divididos por cuatro); en `cost`, los segundos y la memoria | p1, p2, p4 |
+
+Los recuentos de rutas, llamadas y enlaces de M1, M2, M3, M7 y M12 son de HTTP.
+
+Para M9, la regla inserta una línea de comentario en el handler de cada ruta que la clave muestra llamada, y una línea en un lockfile, y pide el conjunto afectado. Los llamadores de una ruta son los servicios que la llaman, los que llaman alguna ruta de esos, y así sucesivamente. Una ruta sin provider cuenta sin ningún llamador encontrado. El `of` de `edit not seen` y de `no span to edit` cuenta todas las rutas preguntadas, también las que no tienen provider, que no se editan.
+
+## El baseline
+
+`baseline.json` es una copia del `report.json` del artefacto, que una persona descarga y sube al repositorio. **Ningún comando y ningún job escribe el baseline.** Cuando el archivo existe, el informe pone cada recuento junto a su valor allí, cuenta aparte lo nuevo en M8 y M12 y lista en `no longer reported` los nombres de M8 que desaparecieron. Un elemento es el mismo entre commits por el archivo y el inicio de su llamada o su símbolo en el código y, donde no hay un fragmento de código, por su site y su contrato.
+
+## Grabar una clave de nuevo
+
+1. Cambia el caso o el pin. Un archivo cambiado en `repos/` deja vieja la clave del caso. Un cambio solo en `case.toml` no: borra el `key.json` del caso. Para un sistema, cambia `commit` y deja `recorded` como está. En el demo de OpenTelemetry, cambia también `DEMO_VERSION` en `.github/workflows/ruler-record.yml`, que es la etiqueta de git del commit.
+2. Pon la label `ruler-record` en el pull request. El workflow `Ruler record` graba solo lo que está viejo, y vuelve a grabar en cada push mientras la label siga puesta.
+3. Descarga el artefacto `ruler-keys-<PR>-<SHA>`. Trae cada clave grabada en la ruta que tiene desde la raíz del repositorio. Cópiala, lee el diff y haz el commit: el job no hace push. El artefacto `ruler-captures-<PR>-<SHA>` guarda las capturas de los sistemas.
+
+Hasta ese commit, el informe rechaza la clave vieja y el job `ruler` queda en rojo.

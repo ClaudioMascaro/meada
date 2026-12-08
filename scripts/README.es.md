@@ -1,10 +1,21 @@
 # Herramientas de mantenimiento
 
-Comprobación local de la rama, validación de perfiles de despliegue y herramientas que usan las pruebas.
+Comprobación local de la rama, validación de perfiles de despliegue, herramientas que usan las pruebas y la regla, que cuenta las respuestas de Meada contra sistemas en ejecución.
 
 ## Interfaz
 
 `scripts/check` selecciona las comprobaciones según el alcance del cambio. El oráculo de expresiones regulares recibe un vector JSON y comprueba cada patrón con el motor de Go. `[check:main]` `[regexp-oracle.go:main]`
+
+`scripts/ruler`, la regla, compara los exports de un binario `meada` con claves de respuestas grabadas de sistemas en ejecución e imprime un informe. Necesita PyYAML. Los datos que lee y lo que responde cada recuento están en [tests/ruler](../tests/ruler/README.es.md). `[ruler:main]`
+
+```text
+scripts/ruler report --bin <meada> [--out <dir>] [--only p1,p2,p4]   imprime el informe
+scripts/ruler record p1 [<caso>...]                                   ejecuta los casos y graba sus claves
+scripts/ruler record p2 --system <nombre> --capture <dir>             hace la clave de un sistema a partir de una captura
+scripts/ruler --selftest                                              comprueba las reglas con entradas pequeñas
+```
+
+`report` termina con 1 cuando rechaza una clave o cuando Meada retiró, como código de prueba, una ruta que un sistema sirve. `[ruler:exit_code]`
 
 ## Invariantes
 
@@ -14,10 +25,14 @@ El oráculo devuelve dos resultados por patrón en el orden de entrada. Una comp
 
 El verificador ejecuta procesos de compilación y prueba. El oráculo escribe en stdout o en el archivo del segundo argumento. `[check:bounded]` `[regexp-oracle.go:main]`
 
+- `ruler report` descarga con git los repositorios públicos fijados y los guarda en la caché de la prueba (`~/.cache/prove-meada`, o `PROVE_MEADA_CACHE`). Ejecuta el binario que recibe (`index`, `export`, `status`, `trace --affected`) sobre copias en un directorio temporal. En los sistemas públicos, edita un archivo de la copia, hace la pregunta y deshace la edición. Escribe `report.json` y `report.txt` en `--out`, o en un directorio temporal nuevo. `[ruler:run_report]` `[ruler:ask]`
+- `ruler record p1` ejecuta el código de cada caso, con los comandos de su `case.toml`, abre servidores en `127.0.0.1` y escribe el `key.json` del caso. `[ruler:record_case]`
+- `ruler record p2` lee la captura y el código Java del checkout que esta indica, no ejecuta nada y escribe el `key.json` del sistema. `[ruler:record_p2]`
+
 ## Componentes
 
 - [Compilación del sitio](./docs/README.es.md)
 
 ## Verificación
 
-Desde la raíz del repositorio, ejecuta `scripts/check --selftest`.
+Desde la raíz del repositorio, ejecuta `scripts/check --selftest` y `scripts/ruler --selftest`. La segunda no usa red, `meada`, Go ni Node. `[ruler:run_selftest]`
