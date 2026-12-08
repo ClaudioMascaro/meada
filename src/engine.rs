@@ -437,7 +437,7 @@ impl Engine {
     /// The workspace's links with its decisions applied, what each repository's decisions come
     /// to, and the links a person's decision took out.
     fn links_and_decisions(&self, exports: &[Export]) -> (Vec<Link>, Vec<Evaluation>, Vec<Link>) {
-        let (mut links, mut evaluations, excluded) =
+        let (mut links, mut evaluations, mut excluded) =
             decisions::replay(self.core_links(exports), &self.workspace, exports, |d| {
                 !iac::provision::handles(d) && !KINDS.iter().any(|k| k.owns_decision(d))
             });
@@ -457,7 +457,9 @@ impl Engine {
                 evaluation.waiting.extend(extra.waiting);
             }
             kind.after_links(&mut links, exports);
+            excluded.extend(kind.excluded_links(exports, &self.workspace.repos));
         }
+        excluded.sort_by(|a, b| (&a.consumer, &a.provider).cmp(&(&b.consumer, &b.provider)));
         (links, evaluations, excluded)
     }
 

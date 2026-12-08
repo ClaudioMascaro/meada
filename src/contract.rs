@@ -493,6 +493,12 @@ pub trait ContractKind {
         Vec::new()
     }
 
+    /// The links a person's decision on one of this kind's own items takes out, each as it would
+    /// be with no such decision, with `by`.
+    fn excluded_links(&self, _exports: &[Export], _repositories: &[Repository]) -> Vec<Link> {
+        Vec::new()
+    }
+
     fn decision_reports(
         &self,
         _workspace: &crate::workspace::Workspace,

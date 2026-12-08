@@ -77,6 +77,7 @@ pairs! {
     WorkloadEnvAgreed = "workload-env" "agreed" Value Declared,
     WorkloadEnvValue = "workload-env" "value" Value Inferred,
     WorkloadEnvDecidedImage = "workload-env" "decided-image" Value Decided,
+    WorkloadEnvSuggestedImage = "workload-env" "suggested-image" Value Suggested,
     CiBuildLiteral = "ci-build" "literal" Statement Exact,
     CiBuildTemplatePattern = "ci-build" "template-pattern" Statement Declared,
     CiBuildPattern = "ci-build" "pattern" Statement Inferred,

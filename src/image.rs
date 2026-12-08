@@ -25,7 +25,12 @@ pub(crate) use config::named_file;
 
 pub struct Image;
 
-pub(crate) fn execution_links(exports: &[Export], repositories: &[Repository]) -> Vec<Link> {
+/// What `link` gives for each consumer of an image, with the workspace's image providers.
+fn each_runner(
+    exports: &[Export],
+    repositories: &[Repository],
+    link: impl Fn(&Consumer, &Repository, &[(&Repository, &Provider)]) -> Vec<Link>,
+) -> Vec<Link> {
     let providers = exports
         .iter()
         .zip(repositories)
@@ -36,7 +41,7 @@ pub(crate) fn execution_links(exports: &[Export], repositories: &[Repository]) -
                 .map(move |p| (r, p))
         })
         .collect::<Vec<_>>();
-    let links = exports
+    exports
         .iter()
         .zip(repositories)
         .flat_map(|(e, r)| {
@@ -47,9 +52,15 @@ pub(crate) fn execution_links(exports: &[Export], repositories: &[Repository]) -
                         .as_deref()
                         .is_some_and(|c| c.starts_with("image::"))
                 })
-                .flat_map(|c| Image.link(c, r, &providers, exports))
+                .flat_map(|c| link(c, r, &providers))
         })
-        .collect();
+        .collect()
+}
+
+pub(crate) fn execution_links(exports: &[Export], repositories: &[Repository]) -> Vec<Link> {
+    let links = each_runner(exports, repositories, |c, r, providers| {
+        Image.link(c, r, providers, exports)
+    });
     crate::decisions::replay_repositories(links, repositories, &[], exports, |d| {
         d.target
             .split_once("::")
@@ -57,6 +68,144 @@ pub(crate) fn execution_links(exports: &[Export], repositories: &[Repository]) -
             && !patterns::handles(d)
     })
     .0
+}
+
+impl Image {
+    /// The links of one consumer of an image. `undecided` reads a person's choice of a runner name
+    /// as not made, which is what the choice takes out.
+    fn read(
+        &self,
+        consumer: &Consumer,
+        from: &Repository,
+        providers: &[(&Repository, &Provider)],
+        exports: &[Export],
+        undecided: bool,
+    ) -> Vec<Link> {
+        let Some(contract) = consumer
+            .contract
+            .as_deref()
+            .filter(|c| c.starts_with("image::"))
+        else {
+            return Vec::new();
+        };
+        if exports
+            .iter()
+            .find(|e| e.repository == from.identity)
+            .is_some_and(|e| e.executions.iter().any(|x| runs_locally(x, consumer)))
+        {
+            return Vec::new();
+        }
+        let mut candidates = std::collections::BTreeMap::new();
+        for (builder, p) in providers
+            .iter()
+            .filter(|(_, p)| matches(&p.contract, contract))
+        {
+            let evidence = consumer
+                .via
+                .as_deref()
+                .into_iter()
+                .chain(p.evidence.as_deref())
+                .collect::<Vec<_>>();
+            let pattern = p.contract.contains('*') || contract.contains('*');
+            // The two names meet: a wildcard's doubt is on the end that wrote it.
+            let form = match pattern {
+                true => Pair::NamePattern,
+                false => Pair::NameEqual,
+            };
+            let mut marks = vec![form.read(&p.contract, &consumer.site)];
+            let mut reason: String = if evidence.is_empty() {
+                contract.into()
+            } else {
+                format!("{contract}; {}", evidence.join("; "))
+            };
+            if pattern {
+                reason.push_str(&format!("; pattern {} on {contract}", p.contract));
+            }
+            let mut attribution = None;
+            let mut contested = false;
+            let at = p.at.clone().unwrap_or_else(|| p.site.clone());
+            if let Some(names) = patterns::several(exports, p) {
+                marks.push(Pair::RunnerNamesSeveral.read(names.join(", "), &at));
+                reason.push_str("; multiple literal runner names");
+            } else if let Some(choice) = patterns::builder(exports, p) {
+                let selected = (choice.selected()).filter(|(_, d)| !(undecided && d.by == "human"));
+                // A person's choice takes the other names out; a model's leaves them as they are.
+                match selected {
+                    Some((selected, decision)) if selected == contract => {
+                        marks.push(crate::decisions::mark(&decision.by, &consumer.site));
+                        reason = decision.reason();
+                        attribution = Some((decision.by.clone(), decision.p));
+                    }
+                    Some((_, decision)) if decision.by == "human" => continue,
+                    _ => {
+                        contested = true;
+                        reason.push_str("; multiple literal runner names");
+                    }
+                }
+            }
+            let ends = Ends {
+                provider: meada_core::marks::level(&p.marks),
+                consumer: meada_core::marks::level(&consumer.marks),
+            };
+            let mut link = Link::read(
+                consumer.site.clone(),
+                p.site.clone(),
+                contract.into(),
+                marks,
+                ends,
+                reason,
+            );
+            if contested {
+                link.contest();
+            }
+            link.root = consumer.root.clone();
+            if let Some((by, p)) = attribution {
+                link.by = Some(by);
+                link.p = p;
+            }
+            let key = (
+                builder.identity.as_str(),
+                p.site.clone(),
+                p.contract.clone(),
+            );
+            let found = (p.evidence.is_some(), patterns::template(p), link);
+            let prior = candidates.entry(key).or_insert_with(|| found.clone());
+            if (found.2.level, &found.2.reason) < (prior.2.level, &prior.2.reason) {
+                *prior = found;
+            }
+        }
+        let literal = (candidates.keys())
+            .filter(|(_, _, c)| !c.contains('*'))
+            .map(|&(repository, ..)| repository)
+            .collect::<std::collections::BTreeSet<_>>();
+        candidates
+            .retain(|(repository, _, c), _| !c.contains('*') || !literal.contains(repository));
+        // A declared wildcard and a wildcard supplied by an expression have independent evidence.
+        let rank = |(weak, _, link): &(bool, bool, Link)| (link.level, *weak);
+        let mut best = std::collections::HashMap::new();
+        for ((repository, _, contract), found) in &candidates {
+            let held =
+                (best.entry((*repository, contract.clone(), found.1))).or_insert(rank(found));
+            *held = rank(found).min(*held);
+        }
+        candidates.retain(|(repository, _, contract), found| {
+            best[&(*repository, contract.clone(), found.1)] == rank(found)
+        });
+        let builders = (candidates.keys())
+            .map(|(repository, _, contract)| (*repository, contract.as_str()))
+            .collect::<std::collections::BTreeSet<_>>()
+            .len();
+        let mut links: Vec<Link> = candidates.into_values().map(|(_, _, link)| link).collect();
+        if builders > 1 {
+            for l in &mut links {
+                l.contest();
+                l.by = None;
+                l.p = None;
+                l.reason.push_str("; multiple builder repositories");
+            }
+        }
+        links
+    }
 }
 
 impl ContractKind for Image {
@@ -292,130 +441,7 @@ impl ContractKind for Image {
         providers: &[(&Repository, &Provider)],
         exports: &[Export],
     ) -> Vec<Link> {
-        let Some(contract) = consumer
-            .contract
-            .as_deref()
-            .filter(|c| c.starts_with("image::"))
-        else {
-            return Vec::new();
-        };
-        if exports
-            .iter()
-            .find(|e| e.repository == from.identity)
-            .is_some_and(|e| e.executions.iter().any(|x| runs_locally(x, consumer)))
-        {
-            return Vec::new();
-        }
-        let mut candidates = std::collections::BTreeMap::new();
-        for (builder, p) in providers
-            .iter()
-            .filter(|(_, p)| matches(&p.contract, contract))
-        {
-            let evidence = consumer
-                .via
-                .as_deref()
-                .into_iter()
-                .chain(p.evidence.as_deref())
-                .collect::<Vec<_>>();
-            let pattern = p.contract.contains('*') || contract.contains('*');
-            // The two names meet: a wildcard's doubt is on the end that wrote it.
-            let form = match pattern {
-                true => Pair::NamePattern,
-                false => Pair::NameEqual,
-            };
-            let mut marks = vec![form.read(&p.contract, &consumer.site)];
-            let mut reason: String = if evidence.is_empty() {
-                contract.into()
-            } else {
-                format!("{contract}; {}", evidence.join("; "))
-            };
-            if pattern {
-                reason.push_str(&format!("; pattern {} on {contract}", p.contract));
-            }
-            let mut attribution = None;
-            let mut contested = false;
-            let at = p.at.clone().unwrap_or_else(|| p.site.clone());
-            if let Some(names) = patterns::several(exports, p) {
-                marks.push(Pair::RunnerNamesSeveral.read(names.join(", "), &at));
-                reason.push_str("; multiple literal runner names");
-            } else if let Some(choice) = patterns::builder(exports, p) {
-                match choice.selected() {
-                    Some((selected, decision)) => {
-                        if selected != contract {
-                            continue;
-                        }
-                        marks.push(crate::decisions::mark(&decision.by, &consumer.site));
-                        reason = decision.reason();
-                        attribution = Some((decision.by.clone(), decision.p));
-                    }
-                    None => {
-                        contested = true;
-                        reason.push_str("; multiple literal runner names");
-                    }
-                }
-            }
-            let ends = Ends {
-                provider: meada_core::marks::level(&p.marks),
-                consumer: meada_core::marks::level(&consumer.marks),
-            };
-            let mut link = Link::read(
-                consumer.site.clone(),
-                p.site.clone(),
-                contract.into(),
-                marks,
-                ends,
-                reason,
-            );
-            if contested {
-                link.contest();
-            }
-            link.root = consumer.root.clone();
-            if let Some((by, p)) = attribution {
-                link.by = Some(by);
-                link.p = p;
-            }
-            let key = (
-                builder.identity.as_str(),
-                p.site.clone(),
-                p.contract.clone(),
-            );
-            let found = (p.evidence.is_some(), patterns::template(p), link);
-            let prior = candidates.entry(key).or_insert_with(|| found.clone());
-            if (found.2.level, &found.2.reason) < (prior.2.level, &prior.2.reason) {
-                *prior = found;
-            }
-        }
-        let literal = (candidates.keys())
-            .filter(|(_, _, c)| !c.contains('*'))
-            .map(|&(repository, ..)| repository)
-            .collect::<std::collections::BTreeSet<_>>();
-        candidates
-            .retain(|(repository, _, c), _| !c.contains('*') || !literal.contains(repository));
-        // A declared wildcard and a wildcard supplied by an expression have independent evidence.
-        let rank = |(weak, _, link): &(bool, bool, Link)| (link.level, *weak);
-        let mut best = std::collections::HashMap::new();
-        for ((repository, _, contract), found) in &candidates {
-            let held =
-                (best.entry((*repository, contract.clone(), found.1))).or_insert(rank(found));
-            *held = rank(found).min(*held);
-        }
-        candidates.retain(|(repository, _, contract), found| {
-            best[&(*repository, contract.clone(), found.1)] == rank(found)
-        });
-        let builders = (candidates.keys())
-            .map(|(repository, _, contract)| (*repository, contract.as_str()))
-            .collect::<std::collections::BTreeSet<_>>()
-            .len();
-        let mut links: Vec<Link> = candidates.into_values().map(|(_, _, link)| link).collect();
-        if builders > 1 {
-            for l in &mut links {
-                l.contest();
-                l.by = None;
-                l.p = None;
-                l.reason.push_str("; multiple builder repositories");
-            }
-        }
-        links
+        self.read(consumer, from, providers, exports, false)
     }
     fn unread_cause(&self, contract: &str) -> Option<UnreadCause> {
         let name = contract.strip_prefix("image::")?;
@@ -430,6 +456,21 @@ impl ContractKind for Image {
     }
     fn decision_items(&self, exports: &[Export]) -> Vec<(crate::items::OpenItem, bool)> {
         patterns::items(exports)
+    }
+    fn excluded_links(&self, exports: &[Export], repositories: &[Repository]) -> Vec<Link> {
+        let mut decisions = exports.iter().flat_map(|e| &e.decisions.items);
+        if !decisions.any(|d| d.by == "human" && patterns::handles(d)) {
+            return Vec::new();
+        }
+        each_runner(exports, repositories, |c, r, providers| {
+            let kept = self.link(c, r, providers, exports);
+            let mut out = self.read(c, r, providers, exports, true);
+            out.retain(|l| !kept.iter().any(|k| k.provider == l.provider));
+            for l in &mut out {
+                l.by = Some("human".into());
+            }
+            out
+        })
     }
     fn decision_reports(
         &self,
