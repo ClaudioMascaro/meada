@@ -201,6 +201,9 @@ impl Image {
                 l.contest();
                 l.by = None;
                 l.p = None;
+                // A choice of a runner name chose none of these links: no decision's mark stays.
+                l.marks
+                    .retain(|m| meada_core::marks::chosen(std::slice::from_ref(m)).is_none());
                 l.reason.push_str("; multiple builder repositories");
             }
         }
