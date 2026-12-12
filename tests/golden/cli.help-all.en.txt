@@ -40,6 +40,7 @@ Print the index as sorted JSON, with the links that touch it.
 Usage: meada export [OPTIONS]
 
 Options:
+      --package-evidence       Include indexed package declarations and lockfile read outcomes
       --workspace <WORKSPACE>  Server mode: every repository the workspace manifest at this path lists
       --repo <REPO>            Server mode: the identity of the repository to export
   -h, --help                   Print help
