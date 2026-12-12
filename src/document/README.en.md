@@ -4,6 +4,8 @@ OpenAPI and AsyncAPI documents as sources of contracts and payload shapes, with 
 
 ## Interface
 
+Single-document mode rejects duplicate keys and inputs with more than one document. [`events.rs:unique`](events.rs)
+
 The entry point takes document bytes and produces a summary of HTTP routes or channel sides. The event readers also expose scalar locations for other configuration readers. `[mod.rs:read]` `[openapi.rs:read]` `[asyncapi.rs:read]` `[events.rs:read_located]`
 
 ## Invariants

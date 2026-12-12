@@ -672,6 +672,18 @@ pub struct PackageLock {
     pub path: String,
     pub blake3: Option<String>,
     pub state: String,
+    /// Direct registry pins compatible with the indexed manifest, if available.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub direct: Vec<DirectPin>,
+}
+
+/// A lockfile observation scoped to an importer. It does not prove installation.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[non_exhaustive]
+pub struct DirectPin {
+    pub manifest: String,
+    pub name: String,
+    pub version: String,
 }
 
 /// A dependency entry that names a package of the workspace.

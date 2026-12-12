@@ -8,6 +8,8 @@ Reads manifests to connect dependencies to packages provided by other workspace 
 
 ## Interface
 
+The `lockfiles[].direct` field associates direct npm registry versions with each compatible `package.json`. [`importers.rs:read`](importers.rs)
+
 The optional export of local declarations preserves the manifest field and separates declaration from resolution. [`../package.rs:manifest_ecosystem`](../package.rs)
 
 `Ecosystem` adapters cover npm, PyPI, Cargo, Go, Maven/Gradle, NuGet and SwiftPM. `read_manifest`

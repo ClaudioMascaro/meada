@@ -22,6 +22,7 @@ mod cargo;
 mod go;
 #[cfg(test)]
 mod hostile;
+pub(crate) mod importers;
 pub(crate) mod lock;
 mod maven;
 pub(crate) mod npm;

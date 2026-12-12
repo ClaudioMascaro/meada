@@ -8,7 +8,7 @@ All notable changes to Meada are recorded here. The format follows
 
 ### Added
 
-- `meada export --package-evidence` includes local manifest declarations even without a workspace provider, indexed lockfile outcomes and BLAKE3 fingerprints for fully read inputs. Other lockfiles and checksum files, including npm, pnpm, Go and Cargo inputs, are fingerprinted without inferring resolutions. The default export stays unchanged (part of #537).
+- `meada export --package-evidence` includes local manifest declarations even without a workspace provider, indexed lockfile outcomes and BLAKE3 fingerprints for fully read inputs. The `direct` list on each npm v2/v3 or pnpm v9 lockfile reports direct registry versions compatible with each importer. Go and Cargo inputs are fingerprinted without inferring resolutions. The default export stays unchanged (part of #537).
 
 - The export says why a provider or a consumer has no name, in `unread`, marks a consumer in a test file with `test`, and lists in `excluded` each HTTP route taken out for being in a test file. `meada status` counts those routes, and an open item whose path fits only one of them says so. No level or link changes, and the export stays format 1 (#989).
 - Every link of the export records how it was read, in `marks`: the form it matched by and, where there is one, its target, hop or choice, or the decision that chose it. Its `level` is the one those marks and the levels of its two ends give, so a linker no longer names a level. No link changes level, the export stays format 1, and the index drops a column, so the first index after the upgrade rebuilds (#988).

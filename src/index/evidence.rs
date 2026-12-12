@@ -1,11 +1,14 @@
 //! Project local stored inputs before workspace inheritance or linking.
 use crate::{Result, lang, package};
+use meada_core::export::DirectPin;
 use meada_core::export::{PackageDeclaration, PackageEvidence, PackageLock, PackageManifest};
 use rusqlite::Connection;
+use std::collections::BTreeMap;
 
 pub(crate) fn read(db: &Connection) -> Result<PackageEvidence> {
     let mut inputs = PackageEvidence::default();
     inputs.schema = 1;
+    let mut ranges = BTreeMap::new();
     let mut query = db.prepare("SELECT path,hash,size,summary FROM manifests ORDER BY path")?;
     let mut rows = query.query([])?;
     while let Some(row) = rows.next()? {
@@ -34,6 +37,13 @@ pub(crate) fn read(db: &Connection) -> Result<PackageEvidence> {
                         .range
                         .as_deref()
                         .is_some_and(|r| r.contains([':', '/', '@', '$']));
+                if ecosystem == "npm" && declaration.field != "peerDependencies" {
+                    let range = entry.range.filter(|_| !declaration.qualified);
+                    ranges
+                        .entry((manifest.path.clone(), declaration.name.clone()))
+                        .and_modify(|previous| *previous = None)
+                        .or_insert(range);
+                }
                 manifest.declarations.push(declaration);
             }
             manifest.declarations.sort();
@@ -41,6 +51,7 @@ pub(crate) fn read(db: &Connection) -> Result<PackageEvidence> {
         }
         inputs.manifests.push(manifest);
     }
+    let mut pins = db.prepare("SELECT manifest,name,version FROM resolved WHERE lockfile=?1 ORDER BY manifest,name,version")?;
     let mut query = db.prepare("SELECT path,hash,size,state FROM lockfiles ORDER BY path")?;
     let mut rows = query.query([])?;
     while let Some(row) = rows.next()? {
@@ -50,6 +61,22 @@ pub(crate) fn read(db: &Connection) -> Result<PackageEvidence> {
             lock.blake3 = Some(row.get(1)?);
         }
         lock.state = row.get(3)?;
+        if lock.state == "read" && lock.blake3.is_some() && package::importers::supports(&lock.path)
+        {
+            let mut rows = pins.query([&lock.path])?;
+            while let Some(row) = rows.next()? {
+                let key: (String, String) = (row.get(0)?, row.get(1)?);
+                let version: String = row.get(2)?;
+                if let Some(Some(range)) = ranges.get(&key)
+                    && package::importers::accepts(range, &version)
+                {
+                    let mut pin = DirectPin::default();
+                    (pin.manifest, pin.name) = key;
+                    pin.version = version;
+                    lock.direct.push(pin);
+                }
+            }
+        }
         inputs.lockfiles.push(lock);
     }
     Ok(inputs)

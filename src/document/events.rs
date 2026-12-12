@@ -110,6 +110,20 @@ pub(crate) fn read_located(
     Ok(documents)
 }
 
+/// Read exactly one document and reject duplicate mapping keys at any depth.
+pub(crate) fn unique(syntax: Syntax, src: &[u8]) -> Result<Value, Error> {
+    let mut ignore = |_: Scalar<'_>| {};
+    let mut reader = Reader::new(syntax, src, &mut ignore)?;
+    reader.builder.unique = true;
+    let value = reader
+        .document()?
+        .ok_or_else(|| (1, "missing document".into()))?;
+    if reader.document()?.is_some() {
+        return Err((1, "multiple documents".into()));
+    }
+    Ok(value)
+}
+
 pub fn first(syntax: Syntax, src: &[u8]) -> Result<Value, Error> {
     let mut ignore = |_: Scalar<'_>| {};
     let mut reader = Reader::new(syntax, src, &mut ignore)?;
@@ -165,6 +179,7 @@ impl<'s, 'f> Reader<'s, 'f> {
             error: None,
             each,
             tags: false,
+            unique: false,
             keyed: false,
             keys: Vec::new(),
             collections: None,
@@ -306,6 +321,7 @@ struct Builder<'f> {
     error: Option<Error>,
     each: &'f mut dyn FnMut(Scalar<'_>),
     tags: bool,
+    unique: bool,
     keyed: bool,
     keys: Vec<KeyLine>,
     collections: Option<CollectionCallback<'f>>,
@@ -513,7 +529,10 @@ impl Builder<'_> {
         match &mut open.node {
             Node::Sequence(items) => items.push(value),
             Node::Mapping(map, key @ Some(_)) => {
-                map.insert(key.take().unwrap_or_default(), value);
+                let previous = map.insert(key.take().unwrap_or_default(), value);
+                if self.unique && previous.is_some() {
+                    self.fail(line, "duplicate mapping key");
+                }
             }
             Node::Mapping(_, key @ None) => match value {
                 Value::String(text) => {

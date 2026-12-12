@@ -1067,7 +1067,7 @@ accepts `--help` and `--version`.
 | `meada index` | Builds the indexes of the workspace of the repository in the current directory |
 | `meada status` | Shows the workspace: each repository, the state of its index and the peers not found |
 | `meada export` | Prints the index as sorted JSON, with the links that touch it |
-| `meada export --package-evidence` | Includes names, fields and paths from indexed local manifests in `package_evidence` (schema 1), even without a workspace provider. The `qualified` field flags detected indirections such as aliases. The section also records indexed lockfile reader outcomes and the BLAKE3 of each fully read input. A declaration proves neither installation nor use. An empty list can indicate a read failure. |
+| `meada export --package-evidence` | Includes names, fields and paths from indexed local manifests in `package_evidence` (schema 1), even without a workspace provider. The `qualified` field flags detected indirections such as aliases. The section also records indexed lockfile reader outcomes and the BLAKE3 of each fully read input. A declaration proves neither installation nor use. An empty list can indicate a read failure. The `lockfiles[].direct` field associates direct npm registry versions with each compatible `package.json`. |
 | `meada mcp` | Serves the repository in the current directory to agents over MCP (stdio) |
 | `meada decide` | Resolves this repository's open items and records the choices in `meada.decisions.toml` |
 

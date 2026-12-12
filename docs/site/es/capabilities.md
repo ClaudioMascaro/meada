@@ -206,7 +206,9 @@ En C#, fuera de las formas AWS, un cliente cuenta por el tipo que el código esc
 
 ## Declaraciones de dependencias
 
-`meada export --package-evidence` incluye en `package_evidence` (esquema 1) los nombres, campos y rutas de los manifiestos locales indexados, incluso sin un proveedor en el workspace. El campo `qualified` señala indirecciones detectadas, como alias. El bloque también registra el estado de lectura de los archivos de bloqueo indexados y el BLAKE3 de cada entrada leída por completo. Un nombre declarado no demuestra instalación ni uso. Una lista vacía puede indicar un fallo de lectura. El estado `fingerprinted` identifica el contenido por su hash sin resolver versiones. Incluye archivos de npm, pnpm, Cargo y Go.
+`meada export --package-evidence` incluye en `package_evidence` (esquema 1) los nombres, campos y rutas de los manifiestos locales indexados, incluso sin un proveedor en el workspace. El campo `qualified` señala indirecciones detectadas, como alias. El bloque también registra el estado de lectura de los archivos de bloqueo indexados y el BLAKE3 de cada entrada leída por completo. Un nombre declarado no demuestra instalación ni uso. Una lista vacía puede indicar un fallo de lectura. El estado `fingerprinted` indica que solo se dispone del hash, como en `Cargo.lock` y `go.sum`.
+
+El campo `lockfiles[].direct` asocia versiones directas del registro npm a cada `package.json` compatible. Meada lee `package-lock.json` y `npm-shrinkwrap.json` v2 o v3 y `pnpm-lock.yaml` v9. Cada versión debe cumplir los rangos del archivo de bloqueo y del manifiesto. Cada archivo conserva su propia respuesta. Se omiten enlaces, alias y fuentes sin soporte. Una entrada no demuestra instalación. La lista `resolved` de la exportación predeterminada sigue siendo exclusiva de Yarn Berry.
 
 ## Paquetes npm
 

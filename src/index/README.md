@@ -4,7 +4,7 @@ Cache de valores que evita repetir a análise de arquivos inalterados durante a 
 
 ## Interface
 
-A exportação opcional de declarações locais preserva o campo do manifesto e separa a declaração da resolução. [`evidence.rs:read`](evidence.rs) O estado `fingerprinted` indica que o Meada registrou o conteúdo pelo hash, sem resolver versões. Isso inclui arquivos do npm, pnpm, Cargo e Go.
+A exportação opcional de declarações locais preserva o campo do manifesto e separa a declaração da resolução. [`evidence.rs:read`](evidence.rs) O estado `fingerprinted` indica que só o hash está disponível, como em `Cargo.lock` e `go.sum`. O campo `lockfiles[].direct` associa versões diretas do registro npm a cada `package.json` compatível.
 
 O índice abre o cache sob demanda, consulta os fatos por caminho e chave, enfileira novos fatos e retém as entradas necessárias após a extração. `[values.rs:beside]` `[values.rs:get]` `[values.rs:put]` `[values.rs:keep]`
 
