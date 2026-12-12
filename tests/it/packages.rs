@@ -976,3 +976,54 @@ fn package_evidence_preserves_external_names_and_invalidates_on_manifest_only_ed
     fs::remove_file(&lock).unwrap();
     assert_eq!(read(&args)["package_evidence"], changed["package_evidence"]);
 }
+
+#[test]
+fn package_evidence_scopes_source_imports_to_the_nearest_npm_manifest() {
+    let root = fixture_repo(
+        "source-imports",
+        "ts-basic",
+        Some("https://example.com/team/app.git"),
+    );
+    fs::write(
+        root.join("package.json"),
+        r#"{"dependencies":{"@org/sample":"^1","local":"file:../local","tools":"^1"}}"#,
+    )
+    .unwrap();
+    fs::write(
+        root.join("app.ts"),
+        r#"
+        import { a, b } from "@org/sample/sub";
+        import "./tools";
+        import "local";
+        import "undeclared";
+        const name = "tools";
+        import(name);
+    "#,
+    )
+    .unwrap();
+    fs::create_dir(root.join("web")).unwrap();
+    fs::write(
+        root.join("web/package.json"),
+        r#"{"devDependencies":{"tools":"^2"}}"#,
+    )
+    .unwrap();
+    fs::write(
+        root.join("web/app.js"),
+        r#"require("tools"); import("tools"); import "@org/sample";"#,
+    )
+    .unwrap();
+    let read = || {
+        let (out, err, ok) = common::meada(&root, &["export", "--package-evidence"], "", |_| {});
+        assert!(ok, "{err}");
+        serde_json::from_str::<serde_json::Value>(&out).unwrap()["package_evidence"]["imports"]
+            .clone()
+    };
+    let outer = serde_json::json!({"manifest":"package.json","name":"@org/sample","path":"app.ts"});
+    let inner =
+        serde_json::json!({"manifest":"web/package.json","name":"tools","path":"web/app.js"});
+    assert_eq!(read(), serde_json::json!([outer, inner]));
+    fs::write(root.join("web/package.json"), "{").unwrap();
+    assert_eq!(read(), serde_json::json!([outer]));
+    fs::write(root.join("app.ts"), "export const a = 1;").unwrap();
+    assert!(read().is_null());
+}

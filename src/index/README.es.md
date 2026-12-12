@@ -10,6 +10,8 @@ El índice abre su caché bajo demanda, consulta los hechos por ruta y clave, en
 
 ## Invariantes
 
+En JS y TS, `meada export --package-evidence` incluye en `package_evidence.imports` cada archivo que importa o carga por nombre literal una dependencia sin indirección del `package.json` indexado más cercano. El campo solo aparece cuando hay resultados. La lista puede incluir tipos y pruebas. No demuestra resolución, ejecución ni ausencia. [`evidence.rs:source_imports`](evidence.rs)
+
 La clave incluye los bytes, la configuración del lenguaje, el pack y el build de Meada. Una caché ausente o ilegible da un fallo de caché y permite volver a analizar el archivo. `[values.rs:key]` `[values.rs:get]`
 
 Una entrada que supera los 8 MiB de JSON descomprimido no se reutiliza. El índice vuelve a analizar el archivo cuando necesita esos valores. `[values.rs:ENTRY_BYTES]` `[values.rs:facts_of]`

@@ -211,6 +211,8 @@ In C#, outside the AWS forms, a client counts by the type the code writes for it
 
 Each named `package.json` produces `package::npm::<name>`. Entries in `dependencies`, `devDependencies`, `peerDependencies` and `optionalDependencies` link to workspace packages, including those in the same repository. The range is compared with the local version: `range mismatch` when it rejects that version, `range unchecked` when it cannot be checked.
 
+For JS and TS, `meada export --package-evidence` lists each file that imports or loads a literal dependency name from the nearest indexed `package.json` in `package_evidence.imports`. It skips qualified declarations and omits the field when empty. The list can include types and tests. It proves neither resolution, execution nor absence.
+
 Calls to imported functions cross into provider code through `exports`, `types`, `module`, `main` and re-exports. If the entry points to build output, `tsconfig.json`'s `outDir` maps back to `rootDir`. `search` with kind `package` reports name, repository, directory, version and consumers. `context` on an exported function lists callers throughout the workspace.
 
 ## Python packages

@@ -642,6 +642,18 @@ pub struct PackageEvidence {
     pub schema: u32,
     pub manifests: Vec<PackageManifest>,
     pub lockfiles: Vec<PackageLock>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub imports: Vec<PackageImport>,
+}
+
+/// A file with a literal JS/TS import or load of a declared name.
+/// This includes type imports and does not establish module resolution or execution.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
+#[non_exhaustive]
+pub struct PackageImport {
+    pub manifest: String,
+    pub name: String,
+    pub path: String,
 }
 
 /// One indexed manifest, with no fingerprint when its bytes exceeded the reader's limit.

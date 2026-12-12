@@ -212,6 +212,8 @@ En C#, fuera de las formas AWS, un cliente cuenta por el tipo que el código esc
 
 Cada `package.json` con nombre genera `package::npm::<nombre>`. Entradas en `dependencies`, `devDependencies`, `peerDependencies` y `optionalDependencies` se vinculan con paquetes del workspace, incluidos los del mismo repositorio. Se compara el rango con la versión local: `range mismatch` si no la acepta, `range unchecked` si no puede comprobarse.
 
+En JS y TS, `meada export --package-evidence` incluye en `package_evidence.imports` cada archivo que importa o carga por nombre literal una dependencia sin indirección del `package.json` indexado más cercano. El campo solo aparece cuando hay resultados. La lista puede incluir tipos y pruebas. No demuestra resolución, ejecución ni ausencia.
+
 Las llamadas a funciones importadas llegan al código del proveedor mediante `exports`, `types`, `module`, `main` y re-exports. Si la entrada apunta al build, el `outDir` del `tsconfig.json` se mapea de vuelta al `rootDir`. `search` con tipo `package` muestra nombre, repositorio, carpeta, versión y consumidores. `context` de una función exportada lista sus llamadores en todo el workspace.
 
 ## Paquetes Python

@@ -10,6 +10,8 @@ The index opens its cache on demand, looks up facts by path and key, queues new 
 
 ## Invariants
 
+For JS and TS, `meada export --package-evidence` lists each file that imports or loads a literal dependency name from the nearest indexed `package.json` in `package_evidence.imports`. It skips qualified declarations and omits the field when empty. The list can include types and tests. It proves neither resolution, execution nor absence. [`evidence.rs:source_imports`](evidence.rs)
+
 The key includes file bytes, language settings, pack and Meada build. A missing or unreadable cache yields a miss so the file can be parsed again. `[values.rs:key]` `[values.rs:get]`
 
 An entry larger than 8 MiB of uncompressed JSON cannot be reused. The index reparses the file when those values are needed. `[values.rs:ENTRY_BYTES]` `[values.rs:facts_of]`
