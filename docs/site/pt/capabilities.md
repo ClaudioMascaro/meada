@@ -666,6 +666,11 @@ o contexto ou o caminho do Dockerfile passou por um valor sobrescrevível. Um Do
 pode ser lido deixa o contexto inteiro em `inferred`, e o motivo diz isso. O `.dockerignore` não
 é lido.
 
+Se o serviço Compose declara uma imagem concreta e o Dockerfile não usa arquivos do contexto,
+o Meada mantém a ligação com o construtor da imagem. Essa ligação sozinha não atribui ao
+serviço o código do repositório inteiro. Se um `COPY` aponta para um arquivo ausente, o
+contexto continua em `inferred`.
+
 Literais ligam em `exact`; defaults Compose e valores Helm em `inferred`, com sua origem no motivo.
 Trechos não resolvidos permanecem padrões e só correspondem a nomes literais nos limites de
 segmentos; vários candidatos ficam `ambiguous` e podem receber uma decisão. `status` só lista

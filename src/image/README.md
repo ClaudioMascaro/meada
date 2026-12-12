@@ -12,6 +12,11 @@ Com `[[helm_env]]`, o leitor extrai as entradas escalares da chave declarada em 
 
 Um ligador não atribui nível, e um lado não tem teto: o nível de cada lado e de cada vínculo vem das suas marcas, calculado em `meada_core::marks`. `[../../meada-core/src/marks.rs:level](../../meada-core/src/marks.rs)`
 
+Se o serviço Compose declara uma imagem concreta e o Dockerfile não usa arquivos do contexto,
+o Meada mantém a ligação com o construtor da imagem. Essa ligação sozinha não atribui ao
+serviço o código do repositório inteiro. Se um `COPY` aponta para um arquivo ausente, o
+contexto continua em `inferred`. `[dockerfile.rs:executions]` `[rows.rs:image_rows]`
+
 Quando não consegue determinar as entradas do Dockerfile, o leitor pode atribuir o contexto inteiro com evidência inferida. Caminhos de código verificados permanecem dentro do repositório. `[dockerfile.rs:executions]` `[code.rs:checked]`
 
 Apenas o pacote dono do chart recebe esse ambiente para resolver canais. Se todos os ambientes dos charts que definem a variável concordarem no literal, a evidência pode atingir `declared`. Ausência em um desses ambientes ou valores divergentes limitam os resultados a `inferred`. `[environment.rs:entries]` `[environment.rs:values]` `[environment.rs:resolve]`

@@ -219,6 +219,16 @@ pub(super) fn image_rows(exports: &[Export], links: &[Link]) -> Vec<Execution> {
             }
             let mut paths = BTreeMap::new();
             for (link, row) in &rows {
+                // A service can name its own Compose build without copying local
+                // code. Its image link alone cannot make the whole repository run.
+                if row.is_none()
+                    && n.ty == "service"
+                    && n.build_image
+                    && n.build.is_some()
+                    && link.provider == export.repository
+                {
+                    continue;
+                }
                 let level = if multiple || row.is_some_and(|b| b.inferred) {
                     link.level.max(Level::Inferred)
                 } else {

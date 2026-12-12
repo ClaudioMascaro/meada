@@ -26,6 +26,8 @@ branch from the merge of this release. Release notes in
 
 ### Added
 
+- Helm image values can reach the Dockerfile inputs of a matching CI build. Multiple
+  candidate builders and unresolved image patterns retain their uncertainty (#980).
 - `meada export --package-evidence` includes local manifest declarations even without a workspace provider, indexed lockfile outcomes and BLAKE3 fingerprints for fully read inputs. The `direct` list on each npm v2/v3 or pnpm v9 lockfile reports direct registry versions compatible with each importer. Go and Cargo inputs are fingerprinted without inferring resolutions. The default export stays unchanged (#992, #993).
 - For Yarn Berry, `--package-evidence` adds direct registry pins when the indexed lockfile
   matches the local bytes and a unique workspace and explicit npm descriptor agree on
@@ -106,6 +108,9 @@ branch from the merge of this release. Release notes in
 
 ### Fixed
 
+- A Compose service with a concrete image keeps its builder link when the Dockerfile reads
+  no local source. An empty local input set no longer turns into a whole-repository
+  execution through that service's own image link (#997).
 - Builds with the `oidc` or `github-app` feature take `jsonwebtoken` 12.0.0 and, through it, `rsa` 0.10.0. That closes the timing side channel of CVE-2023-49092 (GHSA-c38w-74pg-36hr) in RSA private-key operations, which `github-app` runs when it signs as the GitHub App. The default build holds neither crate (#987).
 - A Go function whose `defer` may write its named result (directly or through a field, element
   or pointee, by a function literal, its address, or a deferred method call on it) no longer folds

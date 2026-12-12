@@ -483,6 +483,10 @@ a symbolic link, a source with a variable, a form it does not parse) leaves the 
 `inferred`, and the reason says it was not read. `.dockerignore` is not read. Paths never cross
 symbolic links.
 
+When a Compose service names a concrete image and its Dockerfile reads no files from the
+build context, Meada keeps the link to the image builder. That link alone cannot make the
+service run the entire repository. A missing `COPY` source keeps the context at `inferred`.
+
 `meada status` asks for image orphans per registry and namespace (the first segment of the
 repository path of the normalized name): `ghcr.io/acme/shop` and `ghcr.io/acme/tools/lint` are in
 `ghcr.io/acme`, `docker.io/library/postgres` is in `docker.io/library`, and an image whose path has

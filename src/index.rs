@@ -38,7 +38,7 @@ pub(crate) mod evidence;
 mod values;
 
 #[cfg(test)]
-const EXTRACTION_REVISION: u32 = 17;
+const EXTRACTION_REVISION: u32 = 18;
 
 pub(crate) fn schema_version() -> i32 {
     let hash = blake3::hash(include_bytes!("../tests/golden/schema.txt"));

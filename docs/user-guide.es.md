@@ -489,6 +489,11 @@ Meada no puede leer (ausente, tras un enlace simbólico, un origen con variable,
 analiza) deja el contexto entero en `inferred`, y el motivo dice que no se leyó. `.dockerignore` no
 se lee. Las rutas no cruzan enlaces simbólicos.
 
+Si el servicio Compose nombra una imagen concreta y el Dockerfile leído no usa archivos del
+contexto, Meada conserva el enlace con el constructor de la imagen. Ese enlace por sí solo
+no atribuye al servicio el código de todo el repositorio. Si falta un archivo de `COPY`,
+el contexto se mantiene en `inferred`.
+
 `meada status` pregunta por las imágenes huérfanas por registro y namespace (el primer segmento de
 la ruta del repositorio en el nombre normalizado): `ghcr.io/acme/shop` y `ghcr.io/acme/tools/lint`
 están en `ghcr.io/acme`, `docker.io/library/postgres` en `docker.io/library`, y una imagen cuya ruta
