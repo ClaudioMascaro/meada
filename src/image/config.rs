@@ -19,6 +19,9 @@ pub(super) struct Summary {
     pub runners: Vec<Runner>,
     #[serde(default)]
     pub code: Vec<super::code::Code>,
+    /// Compose builder locations whose Dockerfile reads no local inputs.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub image_only: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub envs: Vec<ChartEnv>,
     /// Sibling environments of the chart this values file belongs to.
@@ -148,7 +151,17 @@ pub(super) fn read(
         let room = IMAGE_STORED_MAX - out.bytes;
         let codes = match super::code::checked(root, node, room) {
             Some(code) => vec![code],
-            None => super::dockerfile::executions(root, node, room),
+            None => match super::dockerfile::executions(root, node, room) {
+                super::dockerfile::Compose::Code(codes) => codes,
+                super::dockerfile::Compose::ImageOnly => {
+                    let at = format!("{}#{}.image", node.path, node.block);
+                    if at.len() <= room {
+                        out.bytes += at.len();
+                        out.image_only.push(at);
+                    }
+                    continue;
+                }
+            },
         };
         for code in codes {
             out.bytes += code.address.len() + code.root.len() + code.path.len() + code.reason.len();
