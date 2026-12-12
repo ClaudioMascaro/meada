@@ -4,6 +4,8 @@ A CLI e os dois transportes MCP compartilham o motor de consultas. Adaptadores p
 
 ## Interface
 
+A exportação opcional de declarações locais preserva o campo do manifesto e separa a declaração da resolução. [`engine.rs:Engine.export_with_package_evidence`](engine.rs)
+
 O motor expõe busca, contexto, rastreamento e exportação. O servidor publica as três consultas por stdio ou HTTP. `[engine.rs:Engine]` `[mcp.rs:serve]` `[mcp.rs:listen]`
 
 ## Invariantes

@@ -4,6 +4,8 @@ Tipos e operações sobre manifestos, identidades, permissões e exportações.
 
 ## Interface
 
+A exportação opcional de declarações locais preserva o campo do manifesto e separa a declaração da resolução. [`export.rs:PackageEvidence`](export.rs)
+
 Valida entradas TOML, calcula diferenças de versões, autoriza mudanças e interpreta exportações do índice. A feature `wasm-bindgen` expõe essas operações ao navegador. `[manifest.rs:validate]` `[workspace.rs:diff]` `[authorize.rs:authorize_entries]` `[export.rs:Export]` `[lib.rs:wasm]`
 
 O manifesto também descreve a base HTTP por variável de ambiente (`[[base_url]]`), o caminho do ambiente de um contêiner nos valores de Helm (`[[helm_env]]`) e o cliente de canal cuja chamada contém o tópico (`[[channel_client]]`). `[manifest.rs:BaseUrl]` `[manifest.rs:HelmEnv]` `[manifest.rs:ChannelClient]`

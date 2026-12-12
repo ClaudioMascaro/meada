@@ -8,6 +8,8 @@ Lê manifestos para ligar dependências aos pacotes que outros repositórios do 
 
 ## Interface
 
+A exportação opcional de declarações locais preserva o campo do manifesto e separa a declaração da resolução. [`../package.rs:manifest_ecosystem`](../package.rs)
+
 Os adaptadores de `Ecosystem` cobrem npm, PyPI, Cargo, Go, Maven/Gradle, NuGet e SwiftPM.
 `read_manifest` produz o resumo. O leitor de `yarn.lock` Berry compara resoluções e encontra
 workspaces afetados.

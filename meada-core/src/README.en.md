@@ -4,6 +4,8 @@ Types and operations for manifests, identities, permissions and exports.
 
 ## Interface
 
+The optional export of local declarations preserves the manifest field and separates declaration from resolution. [`export.rs:PackageEvidence`](export.rs)
+
 Validates TOML entries, compares versions, authorizes changes and parses index exports. The `wasm-bindgen` feature exposes these operations to the browser. `[manifest.rs:validate]` `[workspace.rs:diff]` `[authorize.rs:authorize_entries]` `[export.rs:Export]` `[lib.rs:wasm]`
 
 The manifest also models an HTTP base selected by environment variable (`[[base_url]]`), the container environment path in Helm values (`[[helm_env]]`) and the channel client call that supplies the topic (`[[channel_client]]`). `[manifest.rs:BaseUrl]` `[manifest.rs:HelmEnv]` `[manifest.rs:ChannelClient]`

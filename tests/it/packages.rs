@@ -885,3 +885,68 @@ fn the_default_a_backend_adds_is_no_export_door() {
     fs::remove_file(bare.join("packages/backend/src/subpath.ts")).unwrap();
     assert!(doors(&bare).iter().any(|d| d == alpha));
 }
+
+#[test]
+fn package_evidence_preserves_external_names_and_invalidates_on_manifest_only_edits() {
+    let root = fixture_repo(
+        "package-evidence",
+        "ts-basic",
+        Some("https://example.com/team/app.git"),
+    );
+    let file = root.join("package.json");
+    let write = |version: &str| {
+        fs::write(&file,format!(r#"{{"dependencies":{{"sample":"{version}"}},"devDependencies":{{"tools":"file:../private-location"}}}}"#)).unwrap()
+    };
+    write("^1");
+    fs::write(
+        root.join("go.mod"),
+        "module example.org/app\nrequire example.org/Team/core v1.0.0\n",
+    )
+    .unwrap();
+    fs::write(root.join("requirements.txt"), "My_Library==1.0\n").unwrap();
+    fs::write(root.join("pom.xml"),r#"<project><dependencies><dependency><groupId>org.demo</groupId><artifactId>lib</artifactId></dependency></dependencies></project>"#).unwrap();
+    fs::write(root.join("yarn.lock"), "# yarn lockfile v1\n").unwrap();
+    let read = |args: &[&str]| {
+        let (out, err, ok) = common::meada(&root, args, "", |_| {});
+        assert!(ok, "{err}");
+        serde_json::from_str::<serde_json::Value>(&out).unwrap()
+    };
+    let ordinary = read(&["export"]);
+    assert!(ordinary.get("package_evidence").is_none());
+    let args = ["export", "--package-evidence"];
+    let mut enriched = read(&args);
+    assert_eq!(enriched, read(&args));
+    let evidence = enriched
+        .as_object_mut()
+        .unwrap()
+        .remove("package_evidence")
+        .unwrap();
+    assert_eq!(ordinary, enriched);
+    assert_eq!(evidence["schema"], 1);
+    assert_ne!(evidence["lockfiles"][0]["state"], "read");
+    assert!(!evidence.to_string().contains("private-location"));
+    let manifests = evidence["manifests"].as_array().unwrap();
+    let by_path = |path: &str| manifests.iter().find(|m| m["path"] == path).unwrap();
+    for (path, eco, name) in [
+        ("package.json", "npm", "sample"),
+        ("go.mod", "go", "example.org/Team/core"),
+        ("requirements.txt", "pypi", "my-library"),
+        ("pom.xml", "maven", "org.demo:lib"),
+    ] {
+        assert_eq!(by_path(path)["ecosystem"], eco);
+        assert_eq!(by_path(path)["declarations"][0]["name"], name);
+    }
+    let npm = by_path("package.json");
+    assert_eq!(npm["declarations"][1]["field"], "devDependencies");
+    assert_eq!(npm["declarations"][1]["qualified"], true);
+    write("^2");
+    let changed = read(&args);
+    let after = changed["package_evidence"]["manifests"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|m| m["path"] == "package.json")
+        .unwrap();
+    assert_eq!(npm["declarations"], after["declarations"]);
+    assert_ne!(npm["blake3"], after["blake3"]);
+}

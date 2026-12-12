@@ -34,6 +34,7 @@ use crate::shape::{Shape, Want};
 pub(crate) use meada_core::export as written;
 pub(crate) use meada_core::export::{Binding, CallSite, File, Process, Publish, Span, Symbol};
 
+pub(crate) mod evidence;
 mod values;
 
 #[cfg(test)]

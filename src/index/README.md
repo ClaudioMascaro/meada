@@ -4,6 +4,8 @@ Cache de valores que evita repetir a análise de arquivos inalterados durante a 
 
 ## Interface
 
+A exportação opcional de declarações locais preserva o campo do manifesto e separa a declaração da resolução. [`evidence.rs:read`](evidence.rs)
+
 O índice abre o cache sob demanda, consulta os fatos por caminho e chave, enfileira novos fatos e retém as entradas necessárias após a extração. `[values.rs:beside]` `[values.rs:get]` `[values.rs:put]` `[values.rs:keep]`
 
 ## Invariantes

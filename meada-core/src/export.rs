@@ -124,6 +124,9 @@ pub struct Export {
     /// The packages the repository provides, by name, then directory.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub packages: Vec<Package>,
+    /// Optional manifest observations, independent of workspace links and installation.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub package_evidence: Option<PackageEvidence>,
     /// The dependency entries naming a package of the workspace, by manifest, field, name.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub dependencies: Vec<Dependency>,
@@ -190,6 +193,7 @@ impl Default for Export {
             documents: Vec::new(),
             publishes: Vec::new(),
             packages: Vec::new(),
+            package_evidence: None,
             dependencies: Vec::new(),
             resolved: Vec::new(),
             imports: Vec::new(),
@@ -629,6 +633,45 @@ pub struct Package {
     /// Its ecosystem, given only when it is not npm's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ecosystem: Option<String>,
+}
+
+/// Indexed inputs only. Missing entries never establish absence or completeness.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[non_exhaustive]
+pub struct PackageEvidence {
+    pub schema: u32,
+    pub manifests: Vec<PackageManifest>,
+    pub lockfiles: Vec<PackageLock>,
+}
+
+/// One indexed manifest, with no fingerprint when its bytes exceeded the reader's limit.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[non_exhaustive]
+pub struct PackageManifest {
+    pub path: String,
+    pub ecosystem: String,
+    pub blake3: Option<String>,
+    /// Empty also covers unrecognized input and parse failures.
+    pub declarations: Vec<PackageDeclaration>,
+}
+
+/// A name observed in a manifest field, never an installed version or an import.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
+#[non_exhaustive]
+pub struct PackageDeclaration {
+    pub field: String,
+    pub name: String,
+    /// The reader saw an alias, special source, substitution or other indirection.
+    pub qualified: bool,
+}
+
+/// An indexed lockfile and the reader's outcome. Oversized files have no full digest.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[non_exhaustive]
+pub struct PackageLock {
+    pub path: String,
+    pub blake3: Option<String>,
+    pub state: String,
 }
 
 /// A dependency entry that names a package of the workspace.

@@ -4,6 +4,8 @@ The CLI and both MCP transports share the query engine. Language and contract ad
 
 ## Interface
 
+The optional export of local declarations preserves the manifest field and separates declaration from resolution. [`engine.rs:Engine.export_with_package_evidence`](engine.rs)
+
 The engine provides search, context, trace and export. The server exposes the three queries over stdio or HTTP. `[engine.rs:Engine]` `[mcp.rs:serve]` `[mcp.rs:listen]`
 
 ## Invariants

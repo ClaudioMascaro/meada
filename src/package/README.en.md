@@ -8,6 +8,8 @@ Reads manifests to connect dependencies to packages provided by other workspace 
 
 ## Interface
 
+The optional export of local declarations preserves the manifest field and separates declaration from resolution. [`../package.rs:manifest_ecosystem`](../package.rs)
+
 `Ecosystem` adapters cover npm, PyPI, Cargo, Go, Maven/Gradle, NuGet and SwiftPM. `read_manifest`
 produces the summary. The Yarn Berry `yarn.lock` reader compares resolutions and finds affected
 workspaces.
