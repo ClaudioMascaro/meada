@@ -4,7 +4,7 @@ Cache de valores que evita repetir a análise de arquivos inalterados durante a 
 
 ## Interface
 
-A exportação opcional de declarações locais preserva o campo do manifesto e separa a declaração da resolução. [`evidence.rs:read`](evidence.rs) O estado `fingerprinted` indica que só o hash está disponível, como em `Cargo.lock` e `go.sum`. O campo `lockfiles[].direct` associa versões diretas do registro npm a cada `package.json` compatível.
+A exportação opcional de declarações locais preserva o campo do manifesto e separa a declaração da resolução. [`evidence.rs:read`](evidence.rs) O estado `fingerprinted` indica que só o hash está disponível, como em `Cargo.lock` e `go.sum`. O campo `lockfiles[].direct` associa versões diretas do registro npm a cada `package.json` compatível. No checkout local, uma versão do Yarn Berry exige um descritor npm explícito do workspace e a conferência do hash do lockfile. Índices abertos apenas para leitura omitem essas versões. [`evidence.rs:berry_pins`](evidence.rs)
 
 O índice abre o cache sob demanda, consulta os fatos por caminho e chave, enfileira novos fatos e retém as entradas necessárias após a extração. `[values.rs:beside]` `[values.rs:get]` `[values.rs:put]` `[values.rs:keep]`
 

@@ -290,7 +290,10 @@ impl Engine {
         export.stale_decisions = evaluations.swap_remove(0).stale;
         let mut written = export.written();
         if include {
-            written.package_evidence = Some(index::evidence::read(&self.dbs[0])?);
+            written.package_evidence = Some(index::evidence::read(
+                &self.dbs[0],
+                (!self.read_only).then_some(self.root.as_path()),
+            )?);
         }
         written.executions.extend(chart_image_rows);
         written.open_items = open_items;
