@@ -4,6 +4,8 @@ Documentos OpenAPI e AsyncAPI como fontes de contratos e formas de payload, com 
 
 ## Interface
 
+O modo de documento único rejeita chaves repetidas e entradas com mais de um documento. [`events.rs:unique`](events.rs)
+
 A entrada recebe os bytes de um documento e produz um resumo de rotas HTTP ou lados de canais. Os leitores de eventos também expõem posições de escalares para outros leitores de configuração. `[mod.rs:read]` `[openapi.rs:read]` `[asyncapi.rs:read]` `[events.rs:read_located]`
 
 ## Invariantes

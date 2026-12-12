@@ -205,7 +205,9 @@ In C#, outside the AWS forms, a client counts by the type the code writes for it
 
 ## Dependency declarations
 
-`meada export --package-evidence` includes names, fields and paths from indexed local manifests in `package_evidence` (schema 1), even without a workspace provider. The `qualified` field flags detected indirections such as aliases. The section also records indexed lockfile reader outcomes and the BLAKE3 of each fully read input. A declaration proves neither installation nor use. An empty list can indicate a read failure. The `fingerprinted` state identifies content by hash without resolving versions. It covers inputs from npm, pnpm, Cargo and Go, among others.
+`meada export --package-evidence` includes names, fields and paths from indexed local manifests in `package_evidence` (schema 1), even without a workspace provider. The `qualified` field flags detected indirections such as aliases. The section also records indexed lockfile reader outcomes and the BLAKE3 of each fully read input. A declaration proves neither installation nor use. An empty list can indicate a read failure. The `fingerprinted` state means only the digest is available, as for `Cargo.lock` and `go.sum`.
+
+The `lockfiles[].direct` field associates direct npm registry versions with each compatible `package.json`. Meada reads `package-lock.json` and `npm-shrinkwrap.json` v2 or v3 and `pnpm-lock.yaml` v9. Each version must satisfy both the lockfile and manifest ranges. Each lockfile keeps its own answer. Links, aliases and unsupported sources are skipped. A lock entry does not prove installation. The default `resolved` list remains specific to Yarn Berry.
 
 ## npm packages
 

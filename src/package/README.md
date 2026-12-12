@@ -8,6 +8,8 @@ Lê manifestos para ligar dependências aos pacotes que outros repositórios do 
 
 ## Interface
 
+O campo `lockfiles[].direct` associa versões diretas do registro npm a cada `package.json` compatível. [`importers.rs:read`](importers.rs)
+
 A exportação opcional de declarações locais preserva o campo do manifesto e separa a declaração da resolução. [`../package.rs:manifest_ecosystem`](../package.rs)
 
 Os adaptadores de `Ecosystem` cobrem npm, PyPI, Cargo, Go, Maven/Gradle, NuGet e SwiftPM.

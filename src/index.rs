@@ -725,7 +725,12 @@ fn refresh_attempt(
         "lockfiles",
         &lockfiles_found(&all),
         now,
-        |_| Ok(false),
+        |path| {
+            // Revisit opaque rows from before these readers existed, even on a warm index.
+            Ok(package::importers::supports(path) && tx.query_row(
+                "SELECT EXISTS(SELECT 1 FROM lockfiles WHERE path=?1 AND state='fingerprinted')",
+                [path], |r| r.get::<_, bool>(0))?)
+        },
         |abs| read_up_to(abs, lock::MAX_LOCK_BYTES),
         |path, src| resolve_lockfile(&tx, root, path, src),
     )?;
@@ -2164,25 +2169,28 @@ fn lockfiles_found(walked: &[(String, PathBuf)]) -> Vec<(String, PathBuf)> {
 
 fn resolve_lockfile(tx: &Transaction, root: &Path, path: &str, src: &[u8]) -> Result<String> {
     tx.execute("DELETE FROM resolved WHERE lockfile = ?1", params![path])?;
-    // A change to an opaque lock is observable without implying any resolved versions.
-    if path.rsplit('/').next() != Some("yarn.lock") {
+    let folder = path.rsplit_once('/').map_or("", |(dir, _)| dir);
+    let pins = if package::importers::supports(path) {
+        package::importers::read(path, src)
+    } else if path.rsplit('/').next() == Some("yarn.lock") {
+        let manifest = repo::relative(folder, "package.json").unwrap_or_default();
+        let overrides = (repo::regular(&root.join(&manifest), lang::MAX_BYTES))
+            .filter(|b| b.len() <= lang::MAX_BYTES)
+            .map_or_else(BTreeMap::new, |b| lock::overrides(&b));
+        lock::read(src, &overrides).map(|lock| lock::direct(&lock))
+    } else {
         return Ok(if src.len() > lock::MAX_LOCK_BYTES {
             "too-large"
         } else {
             "fingerprinted"
         }
         .to_string());
-    }
-    let folder = path.rsplit_once('/').map_or("", |(dir, _)| dir);
-    let manifest = repo::relative(folder, "package.json").unwrap_or_default();
-    let overrides = (repo::regular(&root.join(&manifest), lang::MAX_BYTES))
-        .filter(|b| b.len() <= lang::MAX_BYTES)
-        .map_or_else(BTreeMap::new, |b| lock::overrides(&b));
-    let lock = match lock::read(src, &overrides) {
-        Ok(lock) => lock,
+    };
+    let pins = match pins {
+        Ok(pins) => pins,
         Err(unread) => return Ok(unread.name().to_string()),
     };
-    for r in lock::direct(&lock) {
+    for r in pins {
         let Some(member) = repo::relative(folder, &format!("{}/package.json", r.dir))
             .filter(|m| m != ".." && !m.starts_with("../"))
         else {
@@ -2200,6 +2208,7 @@ fn resolve_lockfile(tx: &Transaction, root: &Path, path: &str, src: &[u8]) -> Re
 fn resolved_rows(db: &Connection, manifests: &[Manifest]) -> Result<Vec<written::Resolved>> {
     let mut rows = db.prepare(
         "SELECT DISTINCT manifest, name, origin, version FROM resolved \
+         WHERE lockfile = 'yarn.lock' OR lockfile GLOB '*/yarn.lock' \
          ORDER BY manifest, name, origin, version",
     )?;
     let rows = rows.query_map([], |r| {

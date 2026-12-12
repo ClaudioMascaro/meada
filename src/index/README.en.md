@@ -4,7 +4,7 @@ Value cache that avoids reanalyzing unchanged files during index refresh.
 
 ## Interface
 
-The optional export of local declarations preserves the manifest field and separates declaration from resolution. [`evidence.rs:read`](evidence.rs) The `fingerprinted` state identifies content by hash without resolving versions. It covers inputs from npm, pnpm, Cargo and Go, among others.
+The optional export of local declarations preserves the manifest field and separates declaration from resolution. [`evidence.rs:read`](evidence.rs) The `fingerprinted` state means only the digest is available, as for `Cargo.lock` and `go.sum`. The `lockfiles[].direct` field associates direct npm registry versions with each compatible `package.json`.
 
 The index opens its cache on demand, looks up facts by path and key, queues new facts, and retains the needed entries after extraction. `[values.rs:beside]` `[values.rs:get]` `[values.rs:put]` `[values.rs:keep]`
 

@@ -9,6 +9,8 @@ espacio de trabajo.
 
 ## Interfaz
 
+El campo `lockfiles[].direct` asocia versiones directas del registro npm a cada `package.json` compatible. [`importers.rs:read`](importers.rs)
+
 La exportación opcional de declaraciones locales conserva el campo del manifiesto y separa la declaración de la resolución. [`../package.rs:manifest_ecosystem`](../package.rs)
 
 Los adaptadores de `Ecosystem` cubren npm, PyPI, Cargo, Go, Maven/Gradle, NuGet y SwiftPM.

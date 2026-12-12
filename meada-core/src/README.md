@@ -4,6 +4,8 @@ Tipos e operações sobre manifestos, identidades, permissões e exportações.
 
 ## Interface
 
+O campo `lockfiles[].direct` associa versões diretas do registro npm a cada `package.json` compatível. [`export.rs:DirectPin`](export.rs)
+
 A exportação opcional de declarações locais preserva o campo do manifesto e separa a declaração da resolução. [`export.rs:PackageEvidence`](export.rs)
 
 Valida entradas TOML, calcula diferenças de versões, autoriza mudanças e interpreta exportações do índice. A feature `wasm-bindgen` expõe essas operações ao navegador. `[manifest.rs:validate]` `[workspace.rs:diff]` `[authorize.rs:authorize_entries]` `[export.rs:Export]` `[lib.rs:wasm]`

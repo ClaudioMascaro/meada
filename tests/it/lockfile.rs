@@ -226,3 +226,81 @@ fn a_sibling_folder_sharing_a_prefix_is_not_a_member() {
         answer["open"]
     );
 }
+
+#[test]
+fn importer_lock_evidence_separates_managers_and_rechecks_the_manifest() {
+    let root = fixture_repo(
+        "lock-evidence",
+        "ts-basic",
+        Some("https://example.com/team/app.git"),
+    );
+    let manifest = root.join("package.json");
+    fs::write(&manifest, r#"{"dependencies":{"sample":"^1"}}"#).unwrap();
+    fs::create_dir_all(root.join("apps/site")).unwrap();
+    fs::write(
+        root.join("apps/site/package.json"),
+        r#"{"dependencies":{"sample":"^2"}}"#,
+    )
+    .unwrap();
+    let npm = root.join("package-lock.json");
+    fs::write(&npm,r#"{"lockfileVersion":3,"packages":{
+        "":{"dependencies":{"sample":"^1"}},
+        "node_modules/sample":{"version":"1.2.0","resolved":"https://registry.npmjs.org/sample/-/sample-1.2.0.tgz"},
+        "apps/site":{"dependencies":{"sample":"^2"}},
+        "apps/site/node_modules/sample":{"version":"2.0.1","resolved":"https://registry.npmjs.org/sample/-/sample-2.0.1.tgz"}
+    }}"#).unwrap();
+    fs::write(
+        root.join("pnpm-lock.yaml"),
+        r#"lockfileVersion: '9.0'
+importers:
+  .:
+    dependencies:
+      sample:
+        specifier: ^1
+        version: 1.3.0
+packages:
+  sample@1.3.0:
+    resolution: {integrity: sha512-test}
+snapshots:
+  sample@1.3.0: {}
+"#,
+    )
+    .unwrap();
+    let read = || {
+        let json = Engine::open(&root)
+            .unwrap()
+            .export_with_package_evidence(true)
+            .unwrap();
+        let doc: Value = serde_json::from_str(&json).unwrap();
+        assert!(doc.get("resolved").is_none());
+        doc["package_evidence"]["lockfiles"].clone()
+    };
+    let locks = read();
+    assert_eq!(
+        locks[0]["direct"],
+        serde_json::json!([
+            {"manifest":"apps/site/package.json","name":"sample","version":"2.0.1"},
+            {"manifest":"package.json","name":"sample","version":"1.2.0"}
+        ])
+    );
+    assert_eq!(
+        locks[1]["direct"],
+        serde_json::json!([
+            {"manifest":"package.json","name":"sample","version":"1.3.0"}
+        ])
+    );
+    assert_eq!(read(), locks);
+    fs::write(&manifest, r#"{"dependencies":{"sample":"^3"}}"#).unwrap();
+    let stale = read();
+    assert_eq!(
+        stale[0]["direct"],
+        serde_json::json!([locks[0]["direct"][0]])
+    );
+    assert!(stale[1].get("direct").is_none());
+    fs::write(&npm, "{").unwrap();
+    let broken = read();
+    assert_eq!(broken[0]["state"], "unparsable");
+    assert!(broken[0].get("direct").is_none());
+    fs::remove_file(npm).unwrap();
+    assert_eq!(read(), serde_json::json!([stale[1]]));
+}

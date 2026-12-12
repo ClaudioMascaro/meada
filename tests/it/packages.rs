@@ -950,11 +950,11 @@ fn package_evidence_preserves_external_names_and_invalidates_on_manifest_only_ed
     assert_eq!(npm["declarations"], after["declarations"]);
     assert_ne!(npm["blake3"], after["blake3"]);
 
-    let lock = root.join("package-lock.json");
-    fs::write(&lock, r#"{"lockfileVersion":3}"#).unwrap();
+    let lock = root.join("Cargo.lock");
+    fs::write(&lock, "version = 3\n").unwrap();
     let added = read(&args);
     let locks = &added["package_evidence"]["lockfiles"];
-    assert_eq!(locks[0]["path"], "package-lock.json");
+    assert_eq!(locks[0]["path"], "Cargo.lock");
     assert_eq!(locks[0]["state"], "fingerprinted");
     assert_eq!(locks[1]["path"], "yarn.lock");
     assert!(
@@ -963,7 +963,7 @@ fn package_evidence_preserves_external_names_and_invalidates_on_manifest_only_ed
             .is_some_and(|hash| hash.len() == 64)
     );
     assert_eq!(added["resolved"], changed["resolved"]);
-    fs::write(&lock, r#"{"lockfileVersion":2}"#).unwrap();
+    fs::write(&lock, "version = 2\n").unwrap();
     let edited = read(&args);
     assert_ne!(
         locks[0]["blake3"],

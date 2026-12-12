@@ -1071,7 +1071,7 @@ invocação aceita `--help` e `--version`.
 | `meada index` | Monta os índices do workspace do repositório no diretório atual |
 | `meada status` | Mostra o workspace: cada repositório, o estado do índice e os pares não encontrados |
 | `meada export` | Imprime o índice como JSON ordenado, com os links que o tocam |
-| `meada export --package-evidence` | Inclui em `package_evidence` (esquema 1) os nomes, campos e caminhos dos manifestos locais indexados, mesmo sem um provedor no workspace. O campo `qualified` sinaliza indireções detectadas, como aliases. O bloco também registra o estado de leitura dos arquivos de lock indexados e o BLAKE3 de cada entrada lida por inteiro. Um nome declarado não comprova instalação nem uso. Uma lista vazia pode indicar falha de leitura. |
+| `meada export --package-evidence` | Inclui em `package_evidence` (esquema 1) os nomes, campos e caminhos dos manifestos locais indexados, mesmo sem um provedor no workspace. O campo `qualified` sinaliza indireções detectadas, como aliases. O bloco também registra o estado de leitura dos arquivos de lock indexados e o BLAKE3 de cada entrada lida por inteiro. Um nome declarado não comprova instalação nem uso. Uma lista vazia pode indicar falha de leitura. O campo `lockfiles[].direct` associa versões diretas do registro npm a cada `package.json` compatível. |
 | `meada mcp` | Serve o repositório do diretório atual a agentes por MCP (stdio) |
 | `meada decide` | Resolve os itens abertos deste repositório e registra as escolhas em `meada.decisions.toml` |
 
