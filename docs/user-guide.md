@@ -484,6 +484,11 @@ link simbólico, origem com variável, forma que não interpreta) deixa o contex
 `inferred`, e o motivo diz que não foi lido. O `.dockerignore` não é lido. Caminhos não atravessam
 links simbólicos.
 
+Se o serviço Compose declara uma imagem concreta e o Dockerfile não usa arquivos do contexto,
+o Meada mantém a ligação com o construtor da imagem. Essa ligação sozinha não atribui ao
+serviço o código do repositório inteiro. Se um `COPY` aponta para um arquivo ausente, o
+contexto continua em `inferred`.
+
 `meada status` pergunta pelos órfãos de imagens por registro e namespace (o primeiro segmento do
 caminho do repositório no nome normalizado): `ghcr.io/acme/shop` e `ghcr.io/acme/tools/lint` ficam
 em `ghcr.io/acme`, `docker.io/library/postgres` em `docker.io/library`, e uma imagem cujo caminho

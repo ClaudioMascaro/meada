@@ -672,6 +672,11 @@ incluso sin `image`, dentro de la raíz y sin atravesar enlaces simbólicos, o e
 el contexto o la ruta del Dockerfile pasó por un valor reemplazable. Un Dockerfile que no se puede
 leer deja el contexto entero en `inferred`, y el motivo lo dice. `.dockerignore` no se lee.
 
+Si el servicio Compose nombra una imagen concreta y el Dockerfile leído no usa archivos del
+contexto, Meada conserva el enlace con el constructor de la imagen. Ese enlace por sí solo
+no atribuye al servicio el código de todo el repositorio. Si falta un archivo de `COPY`,
+el contexto se mantiene en `inferred`.
+
 Los literales enlazan en `exact`; los defaults Compose y valores Helm, en `inferred`, con su origen
 en el motivo. Las partes no resueltas permanecen patrones y solo corresponden a nombres literales en
 límites de segmentos; varios candidatos quedan `ambiguous` y admiten una decisión. `status` solo

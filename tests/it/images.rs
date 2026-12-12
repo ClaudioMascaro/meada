@@ -1766,6 +1766,58 @@ fn a_wildcard_source_runs_exactly_the_files_it_matches() {
 }
 
 #[test]
+fn a_compose_image_without_local_inputs_keeps_its_builder_link() {
+    use meada::engine::{Direction, Start};
+    let repo = fixture_repo(
+        "images_no_input_link",
+        "orphan-image",
+        Some("https://example.com/acme/shop.git"),
+    );
+    let parsed = export(&repo);
+    let links = parsed["links"].as_array().unwrap();
+    assert_eq!(links.len(), 1, "{parsed}");
+    let link = &links[0];
+    assert_eq!(link["contract"], "image::ghcr.io/acme/shop");
+    assert_eq!(link["provider"], "example.com/acme/shop");
+    assert_eq!(
+        link["consumer"],
+        "example.com/acme/shop::docker-compose.yaml::services.app"
+    );
+    assert_eq!(link["level"], "exact");
+    assert_eq!(link["root"], ".");
+    assert!(runs(&parsed).is_empty(), "{parsed}");
+    write(&repo, "app.py", "def local_only(): pass\n");
+    let trace = Engine::open(&repo)
+        .unwrap()
+        .trace(Start::From("services.app"), Direction::Down, None)
+        .unwrap();
+    assert!(!trace.contains("runs code"), "{trace}");
+
+    write(&repo, "Dockerfile", "FROM scratch\nCOPY app.py /app/\n");
+    let local = export(&repo);
+    assert!(local["links"].as_array().unwrap().is_empty());
+    assert_eq!(runs(&local), [run("services.app", "app.py", "exact")]);
+
+    write(
+        &repo,
+        "Dockerfile",
+        "FROM scratch\nCOPY missing.jar /app/\n",
+    );
+    let incomplete = export(&repo);
+    assert!(incomplete["links"].as_array().unwrap().is_empty());
+    assert_eq!(runs(&incomplete), [run("services.app", ".", "inferred")]);
+
+    write(
+        &repo,
+        "Dockerfile",
+        "FROM scratch\nCOPY --from=base /lib /lib\n",
+    );
+    let restored = export(&repo);
+    assert_eq!(restored["links"], parsed["links"]);
+    assert!(runs(&restored).is_empty(), "{restored}");
+}
+
+#[test]
 fn a_compose_build_with_a_literal_image_is_an_exact_builder() {
     let repo = repo(
         "images_compose_literal",

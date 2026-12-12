@@ -534,12 +534,18 @@ fn taken(
     Ok((walk.found, missing))
 }
 
+enum Build {
+    Pipeline,
+    Compose,
+    ComposeWithImage,
+}
+
 fn footprint(
     root: &Path,
     context: &str,
     text: Result<String, Unread>,
     label: &str,
-    include_file: bool,
+    build: Build,
 ) -> (BTreeSet<String>, bool, String, Vec<String>) {
     let mut missing = Vec::new();
     let why = match text.and_then(|s| taken(root, context, &s)) {
@@ -552,9 +558,14 @@ fn footprint(
             missing = absent;
             why
         }
+        // A readable Dockerfile can prove that no source comes from the local
+        // context. Keep the named image as the route to its builder in that case.
+        Ok((paths, _)) if paths.is_empty() && matches!(build, Build::ComposeWithImage) => {
+            return (paths, false, format!("Dockerfile {label}"), missing);
+        }
         Ok((paths, _)) if paths.is_empty() => format!("Dockerfile {label}: no local source"),
         Ok((mut paths, _)) => {
-            if include_file
+            if matches!(build, Build::Pipeline)
                 && !paths.iter().any(|p| {
                     p == "."
                         || p == label
@@ -581,7 +592,8 @@ pub(super) fn built(
     let text = contract::read(root, dockerfile)
         .and_then(|b| String::from_utf8(b).ok())
         .ok_or("unreadable, too large or not UTF-8");
-    let (paths, inferred, reason, missing) = footprint(root, context, text, dockerfile, true);
+    let (paths, inferred, reason, missing) =
+        footprint(root, context, text, dockerfile, Build::Pipeline);
     Ok(super::config::Built {
         at: at.into(),
         dockerfile: dockerfile.into(),
@@ -592,16 +604,22 @@ pub(super) fn built(
     })
 }
 
-/// A partial or upstream-only build falls back to its context at inferred.
-pub(super) fn executions(root: &Path, node: &Node, room: usize) -> Vec<Code> {
+pub(super) enum Compose {
+    Code(Vec<Code>),
+    /// A named build with a readable Dockerfile and no inputs from its context.
+    ImageOnly,
+}
+
+/// Partial inputs retain the inferred context even when the service names an image.
+pub(super) fn executions(root: &Path, node: &Node, room: usize) -> Compose {
     let Some(context) = node.build.as_ref().filter(|_| {
         node.ty == "service"
             && crate::iac::types::workload("compose", &node.ty).is_some_and(|w| w.code.is_some())
     }) else {
-        return Vec::new();
+        return Compose::Code(Vec::new());
     };
     if context.text.contains([':', '\\']) || reach(root, &context.text) != Probe::Dir {
-        return Vec::new();
+        return Compose::Code(Vec::new());
     }
     let base = format!("Compose build {}#{}.build", node.path, node.block);
     let (label, text) = load(root, &context.text, node.dockerfile.as_ref());
@@ -628,16 +646,29 @@ pub(super) fn executions(root: &Path, node: &Node, room: usize) -> Vec<Code> {
         let reason = format!("{base}; Dockerfile {label} not read: {why}");
         made(BTreeSet::from([context.text.clone()]), reason, true)
     };
-    let (paths, inferred, why, _) = footprint(root, &context.text, text, &label, false);
+    let build = if node.build_image
+        && node
+            .image
+            .as_ref()
+            .is_some_and(|image| super::normalize(&image.text).is_some())
+    {
+        Build::ComposeWithImage
+    } else {
+        Build::Compose
+    };
+    let (paths, inferred, why, _) = footprint(root, &context.text, text, &label, build);
+    if paths.is_empty() {
+        return Compose::ImageOnly;
+    }
     let codes = made(paths, format!("{base}; {why}"), inferred || overridable);
     if cost(&codes) <= room {
-        return codes;
+        return Compose::Code(codes);
     }
     let codes = unread("more stored paths than the summary has room for");
     if cost(&codes) <= room {
-        codes
+        Compose::Code(codes)
     } else {
-        Vec::new()
+        Compose::Code(Vec::new())
     }
 }
 
@@ -684,6 +715,13 @@ mod tests {
                 inline,
             }),
             ..Default::default()
+        }
+    }
+
+    fn executions(root: &Path, node: &Node, room: usize) -> Vec<Code> {
+        match super::executions(root, node, room) {
+            Compose::Code(codes) => codes,
+            Compose::ImageOnly => panic!("unnamed build cannot produce an image link"),
         }
     }
 
@@ -1056,6 +1094,26 @@ mod tests {
         assert_eq!(paths(&codes), ["svc/src"]);
         assert!(codes[0].inferred && codes[0].reason.contains("svc/src/pkg.json"));
         let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn only_a_readable_build_can_rule_out_local_inputs() {
+        let root = repo("named-empty", &["svc/Dockerfile"]);
+        std::fs::write(root.join("svc/Dockerfile"), "FROM scratch\n").unwrap();
+        let mut service = node("svc", None);
+        service.build_image = true;
+        service.image = Some(Resolved {
+            text: "acme/shop:1".into(),
+            overridable: false,
+        });
+        let read = || super::executions(&root, &service, usize::MAX);
+        assert!(matches!(read(), Compose::ImageOnly));
+        std::fs::remove_file(root.join("svc/Dockerfile")).unwrap();
+        assert!(
+            matches!(read(), Compose::Code(c) if c.len() == 1 && c[0].inferred && c[0].path == "svc")
+        );
+        std::fs::remove_dir(root.join("svc")).unwrap();
+        assert!(matches!(read(), Compose::Code(c) if c.is_empty()));
     }
 
     #[test]

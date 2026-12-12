@@ -661,6 +661,10 @@ and through no symbolic link, or at `inferred` when the context or the Dockerfil
 an overridable value. A Dockerfile that cannot be read leaves the whole context at `inferred`, and
 the reason says so. `.dockerignore` is not read.
 
+When a Compose service names a concrete image and its Dockerfile reads no files from the
+build context, Meada keeps the link to the image builder. That link alone cannot make the
+service run the entire repository. A missing `COPY` source keeps the context at `inferred`.
+
 Literals link at `exact`; Compose defaults and Helm values at `inferred`, with their source in the
 reason. Unresolved parts remain patterns and match only literal names at segment boundaries; several
 candidates remain `ambiguous` and can receive a decision. `status` lists image orphans only for a

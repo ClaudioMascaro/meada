@@ -19,18 +19,23 @@ pub(super) enum NoDir {
 #[derive(Default)]
 struct Builds {
     rows: Vec<Built>,
+    image_only: BTreeSet<String>,
     by_site: BTreeMap<String, BTreeMap<String, Vec<Option<usize>>>>,
 }
 
 fn builds(configurations: &[(String, serde_json::Value)]) -> Builds {
     let mut out = Builds::default();
     for (_, config) in configurations {
-        let Some(image) = config.get("image").filter(|v| v.get("built").is_some()) else {
+        let Some(image) = config
+            .get("image")
+            .filter(|v| v.get("built").is_some() || v.get("image_only").is_some())
+        else {
             continue;
         };
         let Ok(summary) = serde_json::from_value::<super::config::Summary>(image.clone()) else {
             continue;
         };
+        out.image_only.extend(summary.image_only);
         // Earlier summaries only associated a footprint with a location.
         let mut legacy = BTreeMap::new();
         if summary.builders.iter().all(|b| b.footprint.is_none()) {
@@ -197,6 +202,9 @@ pub(super) fn image_rows(exports: &[Export], links: &[Link]) -> Vec<Execution> {
             .flat_map(|link| {
                 kept(builder, built, &[link])
                     .into_iter()
+                    // Only a successfully read Compose build can rule out local code.
+                    // A missing context keeps the ordinary builder fallback.
+                    .filter(|(at, _)| !built.image_only.contains(*at))
                     .map(move |(_, row)| (*link, row))
             })
             .collect();
