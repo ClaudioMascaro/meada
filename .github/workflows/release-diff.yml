@@ -65,6 +65,8 @@ jobs:
         env:
           REFERENCE: a81a1767f1a82f7b7de44c495740c652b274928a
         run: |
+          # The pinned reader predates a squash merge and may be unreachable from any branch.
+          git fetch --no-tags origin "$REFERENCE"
           git worktree add --detach "$RUNNER_TEMP/reader-source" "$REFERENCE"
           (cd "$RUNNER_TEMP/reader-source" && cargo build --locked --profile dist --target-dir "$RUNNER_TEMP/reader-target")
           mkdir -p "$RUNNER_TEMP/reader-matrix"
