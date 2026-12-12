@@ -239,7 +239,7 @@ Each `go.mod` with `module` produces `package::go::<module path>`. `require` and
 
 The link is `exact`, with the `require` version as its range, `(local none)` as the local version and `range unchecked`. An import of `<module>/<directory>` reaches the directory's exported functions, types and methods. When the directory exists, the link is `exact`, with `; import module path` in its reason.
 
-Meada reads neither `go.sum` nor lockfiles, including `Cargo.lock`. It queries no module proxy, npm registry, PyPI or crates.io.
+Meada fingerprints `go.sum` and `Cargo.lock` without resolving versions from them. It queries no module proxy, npm registry, PyPI or crates.io.
 
 ## Maven and Gradle packages
 

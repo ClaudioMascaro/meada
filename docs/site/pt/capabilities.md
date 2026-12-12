@@ -239,7 +239,7 @@ Cada `go.mod` com `module` gera `package::go::<caminho do módulo>`. `require` e
 
 A ligação é `exact`, com a versão do `require` como faixa, `(local none)` como versão local e `range unchecked`. Um import de `<módulo>/<pasta>` chega às funções, tipos e métodos exportados da pasta. Quando ela existe, a ligação é `exact`, com `; import module path` na razão.
 
-O Meada não lê `go.sum` nem lockfiles, incluindo `Cargo.lock`. Não consulta o proxy de módulos, o registro npm, PyPI ou crates.io.
+O Meada registra os hashes de `go.sum` e `Cargo.lock` sem resolver versões a partir deles. Não consulta o proxy de módulos, o registro npm, PyPI ou crates.io.
 
 ## Pacotes Maven e Gradle
 

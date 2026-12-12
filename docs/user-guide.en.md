@@ -1460,9 +1460,7 @@ Rules that apply to all of them:
 A **package** links whoever declares it in a manifest (the provider) to whoever lists it as a
 dependency (the consumer), and goes further: an `import` of a function of the package reaches the
 provider's code, so the `context` of an exported function lists the callers from the whole
-workspace and `trace` crosses the hop. Only packages that some repository in the workspace
-provides enter; dependencies from outside the workspace appear nowhere, Meada queries no registry
-and does not read lockfiles (`go.sum`, `Cargo.lock` and the like).
+workspace and `trace` crosses the hop. The link requires a workspace provider. The `meada export --package-evidence` option also lists external declarations. Meada queries no registry. Meada fingerprints `go.sum` and `Cargo.lock` without resolving versions from them.
 
 The reason of a package link carries the range as written and, where it applies, ends with
 `range unchecked` (the range was not checked) or, on npm, `range mismatch` (the range rejects the
@@ -1957,7 +1955,7 @@ then `strings.TrimSuffix`, `TrimRight` and `TrimSpace`. A field of a struct tagg
 where the field is read (`cfg.API.URL`), nested structs included, when the struct is declared in
 the same file.
 
-**Manifests.** `go.mod` (`module`, `require`, `replace`). `go.sum` is not read. See Go in section
+**Manifests.** `go.mod` (`module`, `require`, `replace`). The index fingerprints `go.sum` without inferring the selected version. See Go in section
 8.5.
 
 **Channels.**
