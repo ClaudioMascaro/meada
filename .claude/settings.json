@@ -29,7 +29,8 @@
     "maintain-prove-it": "user-invocable-only",
     "migrate-to-shoehorn": "off",
     "scaffold-exercises": "off",
-    "setup-pre-commit": "off"
+    "setup-pre-commit": "off",
+    "writing-for-agents": "off"
   },
   "hooks": {
     "SessionStart": [

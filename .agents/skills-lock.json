@@ -50,12 +50,7 @@
     "retro": {
       "path": "skills/engineering/retro",
       "upstreamTree": "335c1862a43da9d629abafdb79ca0c0de118be08",
-      "tree": "0e093396eea9fe55fd611fe16ab9f19c5e6f4c88"
-    },
-    "writing-for-agents": {
-      "path": "skills/productivity/writing-for-agents",
-      "upstreamTree": "ad2925850efb8973a72d2e666f7a975f9a2d4a9b",
-      "tree": "ad2925850efb8973a72d2e666f7a975f9a2d4a9b"
+      "tree": "f037effb55179c942bb756b7ef335c07a8feb46f"
     }
   }
 }

@@ -1,44 +1,38 @@
 ---
 name: retro
-description: "Conduct a retrospective on a coding session."
+description: "Review a coding session and propose improvements supported by observed failures."
 disable-model-invocation: true
 ---
 
-The user has asked for a **retrospective**. You are suggesting improvements to the coding agent's **environment** to improve future runs.
+## Establish the scope
 
-## Steps
+Use the session the user identified, otherwise the current one. Read the relevant
+request, corrections, diff, command results and CI for the tested revision. Keep
+private inputs local. If evidence is missing, state which conclusion remains open.
 
-1. Call the Skill tool with `writing-for-agents` for the writing style guide.
+For a retrospective alone, return the analysis and stop. If the user also requested
+changes, implement only those within the authorized scope after the analysis.
 
-2. Read the primary sources for the session the user specifies. This may mean searching through session logs on this machine. If the user doesn't specify a session, default to the current one.
+## Assess the evidence
 
-3. Look for candidates for improvement in these categories.
+1. Compare the requested outcome with the delivered behavior. Separate observed
+   failures, plausible explanations and missing evidence. Include examples where
+   the existing checks prevented a mistake.
+2. For each material problem, identify a reproducible case and its expected result.
+   Check whether the existing tests cover it and whether the failing path ran them.
+   A passing aggregate can hide swapped targets or an omitted input.
+3. Choose the smallest effective correction. Fix incorrect behavior in its owner.
+   Use an automated check for a mechanical invariant, a documented decision rule
+   for a judgment call, or a navigation hint for a hard-to-find dependency.
+   Check existing hooks, CI and directory contracts before proposing another layer.
+4. Rank recommendations by impact. For each one give the evidence, proposed change,
+   a counterexample and an observable acceptance condition. Say which items have
+   been verified and which are proposals.
 
-- **Navigation**: how easy was it for the agent to find the right files? Are there hidden dependencies between files? Would a **navigation pointer** make it easier? _Use when_ the session took a long time to find a piece of information.
-- **Automated checks**: are there automated checks that could catch errors the agent made? Linting, typing, tests, filesystem linters? Read the repo's own check command first (its `package.json`/build-tool `lint`/`check` scripts, its CI workflow), so a check that already exists but sits unwired or silently broken is the finding, not a reinvention. A repo with no **guardrail** (no pre-commit hook and no CI job running its lint/typecheck/test command) is itself a finding: an un-linted repo is a standing missed opportunity, not a neutral default. _Use when_ the agent made a mistake an automated check could have caught, or the repo has no guardrail at all.
-- **Coding standards**: should the **reviewer agent** be given a new rule to enforce? Should an existing rule be removed or clarified? Classify the violation first: a **mechanical** one (a fixed syntactic pattern, a banned API, an import shape, a file-location rule) gets a deterministic check, full stop: a custom rule in the repo's own linter, a new pre-commit hook, or a new CI job, whichever the repo's language and existing guardrail make cheapest. Default to building the check over writing the rule. Reserve the review rules (`docs/agents/growth.md`, "What every stage keeps") for genuine **judgement calls** (cross-file consistency, "matches the surrounding style," anything no guardrail could ever substitute for). _Use when_ the reviewer agent failed to catch a mistake.
-- **Global AGENTS.md**: are there any steering instructions that should be moved to coding standards (or automated checks) instead? _Use when_ the AGENTS.md file is particularly large - in the repo OR the user's global scope.
-- **Tool economy**: did the agent make expensive tool calls that could be streamlined? Is there any custom tooling (CLI's, MCP's) that is particularly token-inefficient? _Use when_ the agent made an expensive tool call.
-- **No-ops**: look for instructions in steering files that don't modify the agent's behavior. _Use when_ the steering files are large and unwieldy.
-- **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
+## When implementation is requested
 
-4. Present these candidates to the user, in order of severity.
-
-## Reference
-
-### Implementation vs Review
-
-Remember that all work goes through two stages: implementation and review. The implementation agent has the most **context pressure**. They are responsible for exploration, writing code, and debugging failures.
-
-The review agent has the least context pressure - it receives a diff, so no exploration needed. It often does not need to write code or debug.
-
-This means that the review agent should be responsible for imposing coding standards, not the implementation agent.
-
-### Files
-
-You have access to several files in the repo:
-
-- `CLAUDE.md`/`AGENTS.md`: these files are pushed to the context window of any agent working in this repo. They should be used incredibly sparingly, usually only for **navigation pointers** to other files.
-- `docs/agents/growth.md` (its last part, "What every stage keeps"): the review rules, read during review, not implementation.
-- Docs: use docs as references files, pointed to by other files. Look for existing docs before writing new ones.
-- Skills: use skills for docs (since their description goes into the agent's context window), or for user-invoked commands. Follow the advice in the `writing-for-agents` skill.
+Follow the repository's AGENTS.md, including the local and CI gates. For changes to
+agent behavior use [the evaluation cases](../../../docs/agents/behavior-cases.md).
+Verify that a client discovers the intended instructions separately from testing
+the decisions it makes. Report untested cases and avoid claims of improvement based
+only on document length, a successful parse or a green unrelated job.
