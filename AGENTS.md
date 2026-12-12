@@ -9,6 +9,25 @@ No LLM or network in indexing; local-first, with a model only in the opt-in `mea
 command; writes only inside its own index; a compact MCP server with no write tools; one index
 per repository; determinism.
 
+## Scope and evidence
+
+- For a question, critique, retrospective or proposed rewrite, inspect the relevant state
+  and return findings or draft text. Leave files and external systems unchanged unless
+  the request includes implementation. A status question during ongoing work leaves the
+  original task in force.
+- For implementation, check the branch, status, worktrees and intended base before editing.
+  Preserve unrelated changes. State the expected behavior and a counterexample. For a
+  defect, reproduce it and verify the correction against the same case.
+- Separate what the index observed from what the program does. A missing edge cannot
+  prove absence. Check the target and confidence of each association as well as totals.
+  When comparing coverage, include missing expected results and unexpected results.
+- Keep private repositories, paths, credentials and local measurements out of public
+  artifacts. Use synthetic or public reproducers. Respect the requested publication
+  scope. Opening a PR leaves the merge to the maintainer unless explicitly authorized.
+- At handoff, identify the tested revision, evidence, remaining uncertainty and any
+  unrun checks. Distinguish a tested branch, a merged change and a released binary.
+  For changes to agent instructions use [behavior cases](docs/agents/behavior-cases.md).
+
 ## Language
 
 - Code, identifiers, comments, commit messages, specs, maintainer-written issues and the titles
