@@ -1071,6 +1071,7 @@ invocação aceita `--help` e `--version`.
 | `meada index` | Monta os índices do workspace do repositório no diretório atual |
 | `meada status` | Mostra o workspace: cada repositório, o estado do índice e os pares não encontrados |
 | `meada export` | Imprime o índice como JSON ordenado, com os links que o tocam |
+| `meada export --package-evidence` | Inclui em `package_evidence` (esquema 1) os nomes, campos e caminhos dos manifestos locais indexados, mesmo sem um provedor no workspace. O campo `qualified` sinaliza indireções detectadas, como aliases. O bloco também registra o estado de leitura dos arquivos de lock indexados e o BLAKE3 de cada entrada lida por inteiro. Um nome declarado não comprova instalação nem uso. Uma lista vazia pode indicar falha de leitura. |
 | `meada mcp` | Serve o repositório do diretório atual a agentes por MCP (stdio) |
 | `meada decide` | Resolve os itens abertos deste repositório e registra as escolhas em `meada.decisions.toml` |
 
@@ -1467,9 +1468,7 @@ Regras que valem para todos:
 Um **pacote** liga quem o declara em um manifesto (o provedor) a quem o lista como dependência
 (o consumidor), e vai além: um `import` de uma função do pacote chega ao código do provedor,
 então o `context` de uma função exportada lista os chamadores de todo o workspace e o `trace`
-cruza o salto. Só entram pacotes que algum repositório do workspace fornece; dependências de fora
-do workspace não aparecem em lugar nenhum, o Meada não consulta registro algum e não lê
-lockfiles (`go.sum`, `Cargo.lock` e semelhantes).
+cruza o salto. O vínculo exige um provedor no workspace. A opção `meada export --package-evidence` também lista declarações externas. O Meada não consulta registros. O Meada registra os hashes de `go.sum` e `Cargo.lock` sem resolver versões a partir deles.
 
 O motivo de um elo de pacote traz a faixa como escrita e, quando é o caso, termina com
 `range unchecked` (a faixa não foi conferida) ou, no npm, `range mismatch` (a faixa rejeita a
@@ -1964,7 +1963,7 @@ A base de um cliente resty é o argumento de `SetBaseURL`.
 o campo é lido (`cfg.API.URL`), com structs aninhados, quando o struct é declarado no mesmo
 arquivo.
 
-**Manifestos.** `go.mod` (`module`, `require`, `replace`). `go.sum` não é lido. Veja o Go na
+**Manifestos.** `go.mod` (`module`, `require`, `replace`). O índice guarda o hash de `go.sum` sem deduzir a versão selecionada. Veja o Go na
 seção 8.5.
 
 **Canais.**

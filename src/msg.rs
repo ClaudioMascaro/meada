@@ -151,6 +151,7 @@ pub enum Msg<'a> {
     ListenHelp,
     /// A tool call on a served workspace that reached the server without passing admission.
     NotAdmitted,
+    PackageEvidenceHelp,
     RepoHelp,
     IgnoredBlock {
         block: &'a str,
@@ -1801,6 +1802,11 @@ impl Msg<'_> {
                 "the request was not admitted".into(),
                 "a requisição não foi admitida".into(),
                 "la solicitud no fue admitida".into(),
+            ),
+            Msg::PackageEvidenceHelp => pick(
+                "Include indexed package declarations and lockfile read outcomes".into(),
+                "Inclui declarações de pacotes e resultados da leitura de lockfiles no índice".into(),
+                "Incluye declaraciones de paquetes y resultados de lectura de lockfiles del índice".into(),
             ),
             Msg::RepoHelp => pick(
                 "Server mode: the identity of the repository to export".into(),

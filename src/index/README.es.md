@@ -4,6 +4,8 @@ Caché de valores que evita repetir el análisis de archivos sin cambios durante
 
 ## Interfaz
 
+La exportación opcional de declaraciones locales conserva el campo del manifiesto y separa la declaración de la resolución. [`evidence.rs:read`](evidence.rs) El estado `fingerprinted` identifica el contenido por su hash sin resolver versiones. Incluye archivos de npm, pnpm, Cargo y Go.
+
 El índice abre su caché bajo demanda, consulta los hechos por ruta y clave, encola hechos nuevos y conserva las entradas necesarias después de la extracción. `[values.rs:beside]` `[values.rs:get]` `[values.rs:put]` `[values.rs:keep]`
 
 ## Invariantes

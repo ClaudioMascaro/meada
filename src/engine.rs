@@ -193,11 +193,20 @@ impl Engine {
     /// The canonical export of the repository where Meada runs: its whole index, plus the
     /// links from its consumers and to its providers, as sorted, pretty-printed JSON.
     pub fn export(&self) -> Result<String> {
+        self.export_with_package_evidence(false)
+    }
+
+    /// Include the indexed manifest declarations and lockfile outcomes on request.
+    pub fn export_with_package_evidence(&self, include: bool) -> Result<String> {
         let before = match self.commit_source {
             CommitSource::Checkout => repo::head(&self.root).ok(),
             _ => None,
         };
         self.refresh()?;
+        // Hold the same local snapshot for both the graph and its package inputs.
+        let _snapshot = (include && self.dbs[0].is_autocommit())
+            .then(|| self.dbs[0].unchecked_transaction())
+            .transpose()?;
         let commit = match &self.commit_source {
             CommitSource::Checkout => self.checkout_commit(before),
             CommitSource::Recorded => {
@@ -280,6 +289,9 @@ impl Engine {
         export.links = links.collect();
         export.stale_decisions = evaluations.swap_remove(0).stale;
         let mut written = export.written();
+        if include {
+            written.package_evidence = Some(index::evidence::read(&self.dbs[0])?);
+        }
         written.executions.extend(chart_image_rows);
         written.open_items = open_items;
         if let Some((commit, dirty)) = commit {

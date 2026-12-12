@@ -27,6 +27,8 @@ enum Command {
         generations: bool,
     },
     Export {
+        #[arg(long)]
+        package_evidence: bool,
         #[arg(long, requires = "repo")]
         workspace: Option<PathBuf>,
         #[arg(long, requires = "workspace")]
@@ -679,6 +681,9 @@ fn main() -> ExitCode {
         })
         .mut_subcommand("export", |c| {
             (c.about(Msg::Export.text()))
+                .mut_arg("package_evidence", |a| {
+                    a.help(Msg::PackageEvidenceHelp.text())
+                })
                 .mut_arg("workspace", |a| a.help(Msg::WorkspaceHelp.text()))
                 .mut_arg("repo", |a| a.help(Msg::RepoHelp.text()))
         })
@@ -954,11 +959,12 @@ fn main() -> ExitCode {
         }),
         #[cfg(feature = "snapshot")]
         Command::Export {
+            package_evidence,
             workspace: Some(manifest),
             repo: Some(repo),
             generations: true,
         } => Engine::open_node(&manifest, &repo)
-            .and_then(|engine| engine.export())
+            .and_then(|engine| engine.export_with_package_evidence(package_evidence))
             .map(out),
         Command::Mcp {
             listen, workspace, ..
@@ -1158,11 +1164,12 @@ fn main() -> ExitCode {
             })
         }
         Command::Export {
+            package_evidence,
             workspace: Some(manifest),
             repo: Some(repo),
             ..
         } => Engine::open_manifest(&manifest, &repo)
-            .and_then(|engine| engine.export())
+            .and_then(|engine| engine.export_with_package_evidence(package_evidence))
             .map(out),
         Command::Decide {
             changes,
@@ -1235,7 +1242,11 @@ fn main() -> ExitCode {
             }
         })(),
         command => Engine::open(here).and_then(|engine| match command {
-            Command::Export { .. } => engine.export().map(out),
+            Command::Export {
+                package_evidence, ..
+            } => engine
+                .export_with_package_evidence(package_evidence)
+                .map(out),
             _ => engine.refresh(),
         }),
     };

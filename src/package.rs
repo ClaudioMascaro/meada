@@ -368,6 +368,10 @@ pub fn is_manifest(path: &str) -> bool {
     is_tsconfig(path) || of(path).is_some()
 }
 
+pub(crate) fn manifest_ecosystem(path: &str) -> Option<&'static str> {
+    of(path).map(Ecosystem::name)
+}
+
 pub fn read_manifest(path: &str, src: &[u8]) -> Summary {
     of(path).map_or_else(Summary::default, |e| e.read(path, src))
 }

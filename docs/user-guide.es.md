@@ -1083,6 +1083,7 @@ invocación acepta `--help` y `--version`.
 | `meada index` | Monta los índices del workspace del repositorio en el directorio actual |
 | `meada status` | Muestra el workspace: cada repositorio, el estado del índice y los pares no encontrados |
 | `meada export` | Imprime el índice como JSON ordenado, con los links que lo tocan |
+| `meada export --package-evidence` | Incluye en `package_evidence` (esquema 1) los nombres, campos y rutas de los manifiestos locales indexados, incluso sin un proveedor en el workspace. El campo `qualified` señala indirecciones detectadas, como alias. El bloque también registra el estado de lectura de los archivos de bloqueo indexados y el BLAKE3 de cada entrada leída por completo. Un nombre declarado no demuestra instalación ni uso. Una lista vacía puede indicar un fallo de lectura. |
 | `meada mcp` | Sirve el repositorio del directorio actual a agentes por MCP (stdio) |
 | `meada decide` | Resuelve los ítems abiertos de este repositorio y registra las elecciones en `meada.decisions.toml` |
 
@@ -1487,9 +1488,7 @@ Reglas que valen para todos:
 Un **paquete** une a quien lo declara en un manifiesto (el proveedor) con quien lo lista como
 dependencia (el consumidor), y va más allá: un `import` de una función del paquete llega al
 código del proveedor, de modo que el `context` de una función exportada lista los llamadores de
-todo el workspace y `trace` cruza el salto. Solo entran los paquetes que algún repositorio del
-workspace provee; las dependencias de fuera del workspace no aparecen en ningún lugar, Meada no
-consulta ningún registro y no lee lockfiles (`go.sum`, `Cargo.lock` y similares).
+todo el workspace y `trace` cruza el salto. El enlace requiere un proveedor en el workspace. La opción `meada export --package-evidence` también enumera declaraciones externas. Meada no consulta registros. Meada registra los hashes de `go.sum` y `Cargo.lock` sin resolver versiones a partir de ellos.
 
 El motivo de un enlace de paquete trae el rango tal como está escrito y, cuando corresponde,
 termina con `range unchecked` (el rango no se comprobó) o, en npm, `range mismatch` (el rango
@@ -1994,7 +1993,7 @@ de un cliente resty es el argumento de `SetBaseURL`.
 donde se lee el campo (`cfg.API.URL`), con structs anidados, cuando el struct se declara en el
 mismo archivo.
 
-**Manifiestos.** `go.mod` (`module`, `require`, `replace`). `go.sum` no se lee. Vea Go en la
+**Manifiestos.** `go.mod` (`module`, `require`, `replace`). El índice guarda el hash de `go.sum` sin deducir la versión seleccionada. Vea Go en la
 sección 8.5.
 
 **Canales.**
