@@ -6,23 +6,7 @@ All notable changes to Meada are recorded here. The format follows
 
 ## [Unreleased]
 
-### Added
-
-- `meada export --package-evidence` includes local manifest declarations even without a workspace provider, indexed lockfile outcomes and BLAKE3 fingerprints for fully read inputs. The `direct` list on each npm v2/v3 or pnpm v9 lockfile reports direct registry versions compatible with each importer. Go and Cargo inputs are fingerprinted without inferring resolutions. The default export stays unchanged (part of #537).
-
-- The optional `package_evidence.imports` list pairs JS and TS files with names declared by their nearest indexed npm manifest. Literal imports and loads are partial observations (part of #537).
-- The export says why a provider or a consumer has no name, in `unread`, marks a consumer in a test file with `test`, and lists in `excluded` each HTTP route taken out for being in a test file. `meada status` counts those routes, and an open item whose path fits only one of them says so. No level or link changes, and the export stays format 1 (#989).
-- Every link of the export records how it was read, in `marks`: the form it matched by and, where there is one, its target, hop or choice, or the decision that chose it. Its `level` is the one those marks and the levels of its two ends give, so a linker no longer names a level. No link changes level, the export stays format 1, and the index drops a column, so the first index after the upgrade rebuilds (#988).
-- Every provider and consumer of the export records how it was read, in `marks`: an origin, a variant, a detail and the place to check it. A provider or consumer with a name also writes `level`, the level its marks give. The export stays format 1, no link changes, and the first index after the upgrade rebuilds. The stability page lists every pair and how a reader treats a pair it does not know (#985).
-- HTTP decisions can select a documented OpenAPI operation by its file, method and path. Replay retains this distinction when a source handler appears (#978).
-- HTTP decisions distinguish handlers on the same route, retain caller and routing evidence, and support consumer-scoped handler moves. Existing choices inside returned Express handlers keep their handler and original author after upgrading. Inspect affected choices before committing with `meada decide --list --changes uncommitted` (#975).
-- Upgrade all workspace readers before committing extended decisions. An older reader can reject a required member or omit a discovered consumer. Exports add `candidate_sites` to an open item when multiple sites share a target (#975).
-
-### Fixed
-
-- Builds with the `oidc` or `github-app` feature take `jsonwebtoken` 12.0.0 and, through it, `rsa` 0.10.0. That closes the timing side channel of CVE-2023-49092 (GHSA-c38w-74pg-36hr) in RSA private-key operations, which `github-app` runs when it signs as the GitHub App. The default build holds neither crate (#987).
-
-## [1.6.0] - 2026-11-27
+## [1.6.0] - 2026-12-12
 
 A minor release on the [1.x stability promise](https://github.com/ClaudioMascaro/meada/blob/main/docs/site/en/stability.md)
 that makes the affected set of a change usable by a merge queue: `meada trace` on the command line,
@@ -42,6 +26,17 @@ branch from the merge of this release. Release notes in
 
 ### Added
 
+- `meada export --package-evidence` includes local manifest declarations even without a workspace provider, indexed lockfile outcomes and BLAKE3 fingerprints for fully read inputs. The `direct` list on each npm v2/v3 or pnpm v9 lockfile reports direct registry versions compatible with each importer. Go and Cargo inputs are fingerprinted without inferring resolutions. The default export stays unchanged (#992, #993).
+- For Yarn Berry, `--package-evidence` adds direct registry pins when the indexed lockfile
+  matches the local bytes and a unique workspace and explicit npm descriptor agree on
+  the version. A read-only index omits these pins (#996).
+- The optional `package_evidence.imports` list pairs JS and TS files with names declared by their nearest indexed npm manifest. Literal imports and loads are partial observations (#994).
+- The export says why a provider or a consumer has no name, in `unread`, marks a consumer in a test file with `test`, and lists in `excluded` each HTTP route taken out for being in a test file. `meada status` counts those routes, and an open item whose path fits only one of them says so. No level or link changes, and the export stays format 1 (#989).
+- Every link of the export records how it was read, in `marks`: the form it matched by and, where there is one, its target, hop or choice, or the decision that chose it. Its `level` is the one those marks and the levels of its two ends give, so a linker no longer names a level. No link changes level, the export stays format 1, and the index drops a column, so the first index after the upgrade rebuilds (#988).
+- Every provider and consumer of the export records how it was read, in `marks`: an origin, a variant, a detail and the place to check it. A provider or consumer with a name also writes `level`, the level its marks give. The export stays format 1, no link changes, and the first index after the upgrade rebuilds. The stability page lists every pair and how a reader treats a pair it does not know (#985).
+- HTTP decisions can select a documented OpenAPI operation by its file, method and path. Replay retains this distinction when a source handler appears (#978).
+- HTTP decisions distinguish handlers on the same route, retain caller and routing evidence, and support consumer-scoped handler moves. Existing choices inside returned Express handlers keep their handler and original author after upgrading. Inspect affected choices before committing with `meada decide --list --changes uncommitted` (#975).
+- Upgrade all workspace readers before committing extended decisions. An older reader can reject a required member or omit a discovered consumer. Exports add `candidate_sites` to an open item when multiple sites share a target (#975).
 - `meada trace` on the command line (text, as the MCP tool answers), from a range or a file list
   as well as uncommitted changes. `--affected` prints, as JSON, everything a change may affect,
   file by file with the evidence of its strongest chain, the packages per tier and by manifest,
@@ -111,6 +106,7 @@ branch from the merge of this release. Release notes in
 
 ### Fixed
 
+- Builds with the `oidc` or `github-app` feature take `jsonwebtoken` 12.0.0 and, through it, `rsa` 0.10.0. That closes the timing side channel of CVE-2023-49092 (GHSA-c38w-74pg-36hr) in RSA private-key operations, which `github-app` runs when it signs as the GitHub App. The default build holds neither crate (#987).
 - A Go function whose `defer` may write its named result (directly or through a field, element
   or pointee, by a function literal, its address, or a deferred method call on it) no longer folds
   to the value its `return` gives: the HTTP consumer stays open instead of linking the wrong peer
