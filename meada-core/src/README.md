@@ -8,6 +8,8 @@ O campo `lockfiles[].direct` associa versões diretas do registro npm a cada `pa
 
 A exportação opcional de declarações locais preserva o campo do manifesto e separa a declaração da resolução. [`export.rs:PackageEvidence`](export.rs)
 
+Em JS e TS, `meada export --package-evidence` inclui em `package_evidence.imports` cada arquivo que importa ou carrega por nome literal uma dependência sem indireção do `package.json` indexado mais próximo. O campo só aparece quando há resultados. A lista pode incluir tipos e testes. Ela não comprova resolução, execução nem ausência. [`export.rs:PackageImport`](export.rs)
+
 Valida entradas TOML, calcula diferenças de versões, autoriza mudanças e interpreta exportações do índice. A feature `wasm-bindgen` expõe essas operações ao navegador. `[manifest.rs:validate]` `[workspace.rs:diff]` `[authorize.rs:authorize_entries]` `[export.rs:Export]` `[lib.rs:wasm]`
 
 O manifesto também descreve a base HTTP por variável de ambiente (`[[base_url]]`), o caminho do ambiente de um contêiner nos valores de Helm (`[[helm_env]]`) e o cliente de canal cuja chamada contém o tópico (`[[channel_client]]`). `[manifest.rs:BaseUrl]` `[manifest.rs:HelmEnv]` `[manifest.rs:ChannelClient]`

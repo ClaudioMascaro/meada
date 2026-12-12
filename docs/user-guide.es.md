@@ -1485,6 +1485,8 @@ Reglas que valen para todos:
 
 ### 8.5 Paquetes
 
+En JS y TS, `meada export --package-evidence` incluye en `package_evidence.imports` cada archivo que importa o carga por nombre literal una dependencia sin indirección del `package.json` indexado más cercano. El campo solo aparece cuando hay resultados. La lista puede incluir tipos y pruebas. No demuestra resolución, ejecución ni ausencia.
+
 Un **paquete** une a quien lo declara en un manifiesto (el proveedor) con quien lo lista como
 dependencia (el consumidor), y va más allá: un `import` de una función del paquete llega al
 código del proveedor, de modo que el `context` de una función exportada lista los llamadores de

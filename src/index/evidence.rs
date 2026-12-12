@@ -79,5 +79,82 @@ pub(crate) fn read(db: &Connection) -> Result<PackageEvidence> {
         }
         inputs.lockfiles.push(lock);
     }
+    inputs.imports = source_imports(db, &inputs.manifests)?;
     Ok(inputs)
+}
+
+/// Match literal specifiers within the nearest indexed npm boundary, even when
+/// that boundary has no usable declarations. Never resolve modules from disk.
+fn source_imports(
+    db: &Connection,
+    manifests: &[PackageManifest],
+) -> Result<Vec<meada_core::export::PackageImport>> {
+    use meada_core::export::PackageImport;
+    use std::collections::{BTreeMap, BTreeSet};
+    use std::path::Path;
+
+    let mut owners = BTreeMap::new();
+    for m in manifests.iter().filter(|m| m.ecosystem == "npm") {
+        let names: BTreeSet<_> = m
+            .declarations
+            .iter()
+            .filter(|d| !d.qualified)
+            .map(|d| d.name.as_str())
+            .collect();
+        if let Some(dir) = Path::new(&m.path).parent() {
+            owners.insert(dir, (&m.path, names));
+        }
+    }
+    if owners.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    #[derive(serde::Deserialize)]
+    struct Sources {
+        imports: Vec<Binding>,
+        #[serde(default)]
+        loads: Vec<String>,
+    }
+    #[derive(serde::Deserialize)]
+    struct Binding {
+        source: String,
+    }
+
+    let mut found = BTreeSet::new();
+    let mut query = db.prepare("SELECT path, facts FROM files")?;
+    let mut rows = query.query([])?;
+    while let Some(row) = rows.next()? {
+        let path = row.get_ref(0)?.as_str()?;
+        if !path
+            .rsplit_once('.')
+            .is_some_and(|(_, ext)| lang::ts::EXTENSIONS.contains(&ext))
+        {
+            continue;
+        }
+        let Some((manifest, names)) = Path::new(path)
+            .ancestors()
+            .skip(1)
+            .find_map(|dir| owners.get(dir))
+        else {
+            continue;
+        };
+        let sources: Sources = serde_json::from_str(row.get_ref(1)?.as_str()?)?;
+        for source in sources
+            .imports
+            .into_iter()
+            .map(|binding| binding.source)
+            .chain(sources.loads)
+        {
+            if let Some((name, _)) = package::npm::split(&source)
+                && names.contains(name)
+            {
+                let mut item = PackageImport::default();
+                item.manifest = (*manifest).clone();
+                item.name = name.to_owned();
+                item.path = path.to_owned();
+                found.insert(item);
+            }
+        }
+    }
+    Ok(found.into_iter().collect())
 }

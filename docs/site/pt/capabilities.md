@@ -213,6 +213,8 @@ O campo `lockfiles[].direct` associa versões diretas do registro npm a cada `pa
 
 Cada `package.json` com nome gera `package::npm::<nome>`. Dependências em `dependencies`, `devDependencies`, `peerDependencies` e `optionalDependencies` se ligam aos pacotes do workspace, inclusive no próprio repositório. A faixa é comparada à versão local: `range mismatch` quando não aceita a versão, `range unchecked` quando não pode ser conferida.
 
+Em JS e TS, `meada export --package-evidence` inclui em `package_evidence.imports` cada arquivo que importa ou carrega por nome literal uma dependência sem indireção do `package.json` indexado mais próximo. O campo só aparece quando há resultados. A lista pode incluir tipos e testes. Ela não comprova resolução, execução nem ausência.
+
 Chamadas a funções importadas atravessam para o código do provedor por `exports`, `types`, `module`, `main` e re-exports. Se a entrada aponta ao build, o `outDir` do `tsconfig.json` é mapeado de volta ao `rootDir`. `search` com tipo `package` mostra nome, repositório, pasta, versão e consumidores. `context` de uma função exportada lista seus chamadores em todo o workspace.
 
 ## Pacotes Python
