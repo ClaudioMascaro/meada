@@ -4,7 +4,7 @@ Value cache that avoids reanalyzing unchanged files during index refresh.
 
 ## Interface
 
-The optional export of local declarations preserves the manifest field and separates declaration from resolution. [`evidence.rs:read`](evidence.rs) The `fingerprinted` state means only the digest is available, as for `Cargo.lock` and `go.sum`. The `lockfiles[].direct` field associates direct npm registry versions with each compatible `package.json`.
+The optional export of local declarations preserves the manifest field and separates declaration from resolution. [`evidence.rs:read`](evidence.rs) The `fingerprinted` state means only the digest is available, as for `Cargo.lock` and `go.sum`. The `lockfiles[].direct` field associates direct npm registry versions with each compatible `package.json`. On a local checkout, Yarn Berry pins require an explicit workspace npm descriptor and a matching lockfile digest. Read-only indexes omit these pins. [`evidence.rs:berry_pins`](evidence.rs)
 
 The index opens its cache on demand, looks up facts by path and key, queues new facts, and retains the needed entries after extraction. `[values.rs:beside]` `[values.rs:get]` `[values.rs:put]` `[values.rs:keep]`
 

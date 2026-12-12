@@ -1027,3 +1027,83 @@ fn package_evidence_scopes_source_imports_to_the_nearest_npm_manifest() {
     fs::write(root.join("app.ts"), "export const a = 1;").unwrap();
     assert!(read().is_null());
 }
+
+#[test]
+fn package_evidence_checks_berry_descriptors_before_exporting_direct_versions() {
+    let root = fixture_repo(
+        "berry-direct",
+        "ts-basic",
+        Some("https://example.com/team/app.git"),
+    );
+    for (dir, major) in [("web", 1), ("api", 2)] {
+        fs::create_dir_all(root.join(dir)).unwrap();
+        let manifest = serde_json::json!({"dependencies":{
+            "sample": format!("^{major}"), "fallback":"*", "alias":"*", "stale":"^3", "bad":"*"
+        }});
+        fs::write(root.join(dir).join("package.json"), manifest.to_string()).unwrap();
+    }
+    let yarn = r#"__metadata:
+  version: 8
+"web@workspace:web":
+  resolution: "web@workspace:web"
+  dependencies:
+    sample: "npm:^1"
+    fallback: "npm:^1"
+    alias: "npm:^1"
+    stale: "npm:^1"
+    bad: "npm:^2"
+"api@workspace:api":
+  resolution: "api@workspace:api"
+  dependencies:
+    sample: "npm:^2"
+"sample@npm:^1, sample@npm:1":
+  resolution: "sample@npm:1.2.0"
+  version: 1.2.0
+"sample@npm:^2":
+  resolution: "sample@npm:2.0.0"
+  version: 2.0.0
+"fallback@npm:*":
+  resolution: "fallback@npm:1.0.0"
+  version: 1.0.0
+"alias@npm:^1":
+  resolution: "another@npm:1.0.0"
+  version: 1.0.0
+"stale@npm:^1":
+  resolution: "stale@npm:1.0.0"
+  version: 1.0.0
+"bad@npm:^2":
+  resolution: "bad@npm:1.0.0"
+  version: 1.0.0
+"#;
+    let read = |text: &str| {
+        fs::write(root.join("yarn.lock"), text).unwrap();
+        let export = |args: &[&str]| {
+            let (out, err, ok) = common::meada(&root, args, "", |_| {});
+            assert!(ok, "{err}");
+            serde_json::from_str::<serde_json::Value>(&out).unwrap()
+        };
+        let plain = export(&["export"]);
+        let mut enriched = export(&["export", "--package-evidence"]);
+        let extra = enriched
+            .as_object_mut()
+            .unwrap()
+            .remove("package_evidence")
+            .unwrap();
+        assert_eq!(plain, enriched);
+        extra["lockfiles"][0]["direct"].clone()
+    };
+    assert_eq!(
+        read(yarn),
+        serde_json::json!([
+            {"manifest":"api/package.json","name":"sample","version":"2.0.0"},
+            {"manifest":"web/package.json","name":"sample","version":"1.2.0"}
+        ])
+    );
+    for suffix in [
+        "---\nother: {}\n",
+        "\"other@workspace:web\":\n  resolution: \"other@workspace:web\"\n",
+        "\"sample@npm:^1\":\n  resolution: \"sample@npm:1.1.0\"\n  version: 1.1.0\n",
+    ] {
+        assert!(read(&format!("{yarn}{suffix}")).is_null());
+    }
+}

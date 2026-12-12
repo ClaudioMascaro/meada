@@ -168,6 +168,59 @@ pub(crate) fn read(path: &str, src: &[u8]) -> Result<Vec<Resolved>, Unread> {
     Ok(out.into_iter().collect())
 }
 
+/// The ordinary Berry graph also includes name-only fallbacks, redirects and
+/// patches. Require an explicit workspace edge and its exact registry locator.
+pub(crate) fn berry(src: &[u8]) -> Option<BTreeSet<Resolved>> {
+    let doc = events::unique(Syntax::Yaml, src).ok()?;
+    let top = doc.as_object()?;
+    top.get("__metadata")?.as_object()?.get("version")?;
+    let mut descriptors = BTreeMap::new();
+    let mut workspaces = BTreeMap::new();
+    for (group, entry) in top {
+        if group == "__metadata" {
+            continue;
+        }
+        let locator = entry.get("resolution")?.as_str()?;
+        for key in group.split(", ") {
+            if descriptors.insert(key, entry).is_some() {
+                return None;
+            }
+        }
+        if let Some((name, dir)) = locator.split_once("@workspace:")
+            && plain_name(name)
+            && (dir == "." || member(dir))
+            && (!group.split(", ").any(|key| key == locator)
+                || workspaces.insert(dir, entry).is_some())
+        {
+            return None;
+        }
+    }
+    let mut pins = BTreeSet::new();
+    for (dir, workspace) in workspaces {
+        for (name, range) in workspace["dependencies"].as_object().into_iter().flatten() {
+            let Some(range) = range.as_str().and_then(|s| s.strip_prefix("npm:")) else {
+                continue;
+            };
+            let key = format!("{name}@npm:{range}");
+            if plain_name(name)
+                && let Some(entry) = descriptors.get(key.as_str())
+                && let Some(version) = entry["version"].as_str()
+                && entry["resolution"] == format!("{name}@npm:{version}")
+                && nodejs_semver::Version::parse(version).is_ok_and(|v| v.to_string() == version)
+                && accepts(range, version)
+            {
+                pins.insert(Resolved {
+                    dir: dir.into(),
+                    name: name.clone(),
+                    origin: "npm".into(),
+                    version: version.into(),
+                });
+            }
+        }
+    }
+    Some(pins)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

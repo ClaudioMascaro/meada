@@ -5,7 +5,7 @@ use meada_core::export::{PackageDeclaration, PackageEvidence, PackageLock, Packa
 use rusqlite::Connection;
 use std::collections::BTreeMap;
 
-pub(crate) fn read(db: &Connection) -> Result<PackageEvidence> {
+pub(crate) fn read(db: &Connection, checkout: Option<&std::path::Path>) -> Result<PackageEvidence> {
     let mut inputs = PackageEvidence::default();
     inputs.schema = 1;
     let mut ranges = BTreeMap::new();
@@ -51,7 +51,7 @@ pub(crate) fn read(db: &Connection) -> Result<PackageEvidence> {
         }
         inputs.manifests.push(manifest);
     }
-    let mut pins = db.prepare("SELECT manifest,name,version FROM resolved WHERE lockfile=?1 ORDER BY manifest,name,version")?;
+    let mut pins = db.prepare("SELECT manifest,name,version FROM resolved WHERE lockfile=?1 AND origin='npm' ORDER BY manifest,name,version")?;
     let mut query = db.prepare("SELECT path,hash,size,state FROM lockfiles ORDER BY path")?;
     let mut rows = query.query([])?;
     while let Some(row) = rows.next()? {
@@ -61,13 +61,23 @@ pub(crate) fn read(db: &Connection) -> Result<PackageEvidence> {
             lock.blake3 = Some(row.get(1)?);
         }
         lock.state = row.get(3)?;
-        if lock.state == "read" && lock.blake3.is_some() && package::importers::supports(&lock.path)
-        {
+        if lock.state == "read" && lock.blake3.is_some() {
+            let checked = match lock.path.rsplit('/').next() {
+                Some("yarn.lock") => checkout.and_then(|root| berry_pins(root, &lock)),
+                _ => None,
+            };
+            if checked.is_none() && !package::importers::supports(&lock.path) {
+                inputs.lockfiles.push(lock);
+                continue;
+            }
             let mut rows = pins.query([&lock.path])?;
             while let Some(row) = rows.next()? {
                 let key: (String, String) = (row.get(0)?, row.get(1)?);
                 let version: String = row.get(2)?;
-                if let Some(Some(range)) = ranges.get(&key)
+                if checked
+                    .as_ref()
+                    .is_none_or(|pins| pins.get(&key) == Some(&version))
+                    && let Some(Some(range)) = ranges.get(&key)
                     && package::importers::accepts(range, &version)
                 {
                     let mut pin = DirectPin::default();
@@ -81,6 +91,36 @@ pub(crate) fn read(db: &Connection) -> Result<PackageEvidence> {
     }
     inputs.imports = source_imports(db, &inputs.manifests)?;
     Ok(inputs)
+}
+
+/// Stored Berry rows lose descriptor provenance. Recheck only identical bytes
+/// on a local checkout. A read-only index must never consult a working tree.
+fn berry_pins(
+    root: &std::path::Path,
+    lock: &PackageLock,
+) -> Option<BTreeMap<(String, String), String>> {
+    let path = std::path::Path::new(&lock.path);
+    let mut file = root.to_path_buf();
+    for part in path.components() {
+        let std::path::Component::Normal(name) = part else {
+            return None;
+        };
+        file.push(name);
+        if file.symlink_metadata().ok()?.is_symlink() {
+            return None;
+        }
+    }
+    let src = crate::repo::regular(&file, package::lock::MAX_LOCK_BYTES)?;
+    if blake3::hash(&src).to_hex().as_str() != lock.blake3.as_deref()? {
+        return None;
+    }
+    let folder = path.parent()?.to_str()?;
+    let mut checked = BTreeMap::new();
+    for pin in package::importers::berry(&src)? {
+        let manifest = crate::repo::relative(folder, &format!("{}/package.json", pin.dir))?;
+        checked.insert((manifest, pin.name), pin.version);
+    }
+    Some(checked)
 }
 
 /// Match literal specifiers within the nearest indexed npm boundary, even when
