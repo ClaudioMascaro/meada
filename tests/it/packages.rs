@@ -949,4 +949,30 @@ fn package_evidence_preserves_external_names_and_invalidates_on_manifest_only_ed
         .unwrap();
     assert_eq!(npm["declarations"], after["declarations"]);
     assert_ne!(npm["blake3"], after["blake3"]);
+
+    let lock = root.join("package-lock.json");
+    fs::write(&lock, r#"{"lockfileVersion":3}"#).unwrap();
+    let added = read(&args);
+    let locks = &added["package_evidence"]["lockfiles"];
+    assert_eq!(locks[0]["path"], "package-lock.json");
+    assert_eq!(locks[0]["state"], "fingerprinted");
+    assert_eq!(locks[1]["path"], "yarn.lock");
+    assert!(
+        locks[0]["blake3"]
+            .as_str()
+            .is_some_and(|hash| hash.len() == 64)
+    );
+    assert_eq!(added["resolved"], changed["resolved"]);
+    fs::write(&lock, r#"{"lockfileVersion":2}"#).unwrap();
+    let edited = read(&args);
+    assert_ne!(
+        locks[0]["blake3"],
+        edited["package_evidence"]["lockfiles"][0]["blake3"]
+    );
+    assert_eq!(
+        added["package_evidence"]["manifests"],
+        edited["package_evidence"]["manifests"]
+    );
+    fs::remove_file(&lock).unwrap();
+    assert_eq!(read(&args)["package_evidence"], changed["package_evidence"]);
 }

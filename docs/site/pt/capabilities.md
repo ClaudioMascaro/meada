@@ -205,7 +205,7 @@ Em C#, fora das formas AWS, o cliente vale pelo tipo que o código escreve para 
 
 ## Declarações de dependências
 
-`meada export --package-evidence` inclui em `package_evidence` (esquema 1) os nomes, campos e caminhos dos manifestos locais indexados, mesmo sem um provedor no workspace. O campo `qualified` sinaliza indireções detectadas, como aliases. O bloco também registra o estado de leitura dos arquivos de lock indexados e o BLAKE3 de cada entrada lida por inteiro. Um nome declarado não comprova instalação nem uso. Uma lista vazia pode indicar falha de leitura.
+`meada export --package-evidence` inclui em `package_evidence` (esquema 1) os nomes, campos e caminhos dos manifestos locais indexados, mesmo sem um provedor no workspace. O campo `qualified` sinaliza indireções detectadas, como aliases. O bloco também registra o estado de leitura dos arquivos de lock indexados e o BLAKE3 de cada entrada lida por inteiro. Um nome declarado não comprova instalação nem uso. Uma lista vazia pode indicar falha de leitura. O estado `fingerprinted` indica que o Meada registrou o conteúdo pelo hash, sem resolver versões. Isso inclui arquivos do npm, pnpm, Cargo e Go.
 
 ## Pacotes npm
 

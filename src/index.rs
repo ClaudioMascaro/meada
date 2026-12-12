@@ -2135,8 +2135,26 @@ fn manifests_found(walked: &[(String, PathBuf)]) -> Vec<(String, PathBuf)> {
 
 fn lockfiles_found(walked: &[(String, PathBuf)]) -> Vec<(String, PathBuf)> {
     let is_lockfile = |path: &str| {
-        path.rsplit('/').next() == Some("yarn.lock")
-            && !path.split('/').any(|s| s == "node_modules")
+        matches!(
+            path.rsplit('/').next(),
+            Some(
+                "yarn.lock"
+                    | "package-lock.json"
+                    | "npm-shrinkwrap.json"
+                    | "pnpm-lock.yaml"
+                    | "bun.lock"
+                    | "go.sum"
+                    | "Cargo.lock"
+                    | "uv.lock"
+                    | "poetry.lock"
+                    | "Pipfile.lock"
+                    | "packages.lock.json"
+                    | "gradle.lockfile"
+                    | "Package.resolved"
+                    | "composer.lock"
+                    | "Gemfile.lock"
+            )
+        ) && !path.split('/').any(|s| s == "node_modules")
     };
     (walked.iter())
         .filter(|(path, _)| is_lockfile(path))
@@ -2146,6 +2164,15 @@ fn lockfiles_found(walked: &[(String, PathBuf)]) -> Vec<(String, PathBuf)> {
 
 fn resolve_lockfile(tx: &Transaction, root: &Path, path: &str, src: &[u8]) -> Result<String> {
     tx.execute("DELETE FROM resolved WHERE lockfile = ?1", params![path])?;
+    // A change to an opaque lock is observable without implying any resolved versions.
+    if path.rsplit('/').next() != Some("yarn.lock") {
+        return Ok(if src.len() > lock::MAX_LOCK_BYTES {
+            "too-large"
+        } else {
+            "fingerprinted"
+        }
+        .to_string());
+    }
     let folder = path.rsplit_once('/').map_or("", |(dir, _)| dir);
     let manifest = repo::relative(folder, "package.json").unwrap_or_default();
     let overrides = (repo::regular(&root.join(&manifest), lang::MAX_BYTES))

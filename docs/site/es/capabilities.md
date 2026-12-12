@@ -206,7 +206,7 @@ En C#, fuera de las formas AWS, un cliente cuenta por el tipo que el código esc
 
 ## Declaraciones de dependencias
 
-`meada export --package-evidence` incluye en `package_evidence` (esquema 1) los nombres, campos y rutas de los manifiestos locales indexados, incluso sin un proveedor en el workspace. El campo `qualified` señala indirecciones detectadas, como alias. El bloque también registra el estado de lectura de los archivos de bloqueo indexados y el BLAKE3 de cada entrada leída por completo. Un nombre declarado no demuestra instalación ni uso. Una lista vacía puede indicar un fallo de lectura.
+`meada export --package-evidence` incluye en `package_evidence` (esquema 1) los nombres, campos y rutas de los manifiestos locales indexados, incluso sin un proveedor en el workspace. El campo `qualified` señala indirecciones detectadas, como alias. El bloque también registra el estado de lectura de los archivos de bloqueo indexados y el BLAKE3 de cada entrada leída por completo. Un nombre declarado no demuestra instalación ni uso. Una lista vacía puede indicar un fallo de lectura. El estado `fingerprinted` identifica el contenido por su hash sin resolver versiones. Incluye archivos de npm, pnpm, Cargo y Go.
 
 ## Paquetes npm
 
