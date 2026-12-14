@@ -11,6 +11,8 @@ espacio de trabajo.
 
 El campo `lockfiles[].direct` asocia versiones directas del registro npm a cada `package.json` compatible. [`importers.rs:read`](importers.rs)
 
+En una copia local, Meada comprueba el hash de `bun.lock` v1 antes de leer versiones de los workspaces con nombre. El nombre y el rango deben coincidir con el manifiesto. Una entrada anidada para el mismo paquete impide la asociación. La exportación predeterminada y el índice almacenado no cambian. [`importers.rs:bun`](importers.rs)
+
 La exportación opcional de declaraciones locales conserva el campo del manifiesto y separa la declaración de la resolución. [`../package.rs:manifest_ecosystem`](../package.rs)
 
 Los adaptadores de `Ecosystem` cubren npm, PyPI, Cargo, Go, Maven/Gradle, NuGet y SwiftPM.

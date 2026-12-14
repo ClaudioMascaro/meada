@@ -565,6 +565,14 @@ resource "aws_apigatewayv2_route" "wide" {{
             let text = format!("{{\"dependencies\":{{{deps}\"z\":\"1\"}}}}");
             manifest("package.json", text)
         }),
+        ("bun: many workspace entries and nested locators", || {
+            let entries = fill(4, |i| format!(r#""p{i}":"^1","#));
+            let packages = fill(2, |i| format!(r#""app/p{i}":["p{i}@2"],"#));
+            let text = format!(
+                r#"{{"lockfileVersion":1,"workspaces":{{"":{{}},"pkg":{{"name":"app","dependencies":{{{entries}}}}}}},"packages":{{{packages}"app":["app@workspace:pkg"]}}}}"#
+            );
+            super::importers::bun(&file(text)).unwrap().len()
+        }),
         ("npm: many exports", || {
             let exports = fill(1, |i| {
                 format!("\"./e{i}\":{{\"import\":{{\"types\":\"./t\",\"default\":\"./d\"}}}},")

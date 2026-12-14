@@ -10,6 +10,8 @@ Lê manifestos para ligar dependências aos pacotes que outros repositórios do 
 
 O campo `lockfiles[].direct` associa versões diretas do registro npm a cada `package.json` compatível. [`importers.rs:read`](importers.rs)
 
+Em um checkout local, o Meada confere o hash de `bun.lock` v1 antes de ler as versões dos workspaces nomeados. O nome e a faixa precisam coincidir com o manifesto. Entradas aninhadas para o mesmo pacote impedem a associação. A exportação padrão e o índice armazenado permanecem iguais. [`importers.rs:bun`](importers.rs)
+
 A exportação opcional de declarações locais preserva o campo do manifesto e separa a declaração da resolução. [`../package.rs:manifest_ecosystem`](../package.rs)
 
 Os adaptadores de `Ecosystem` cobrem npm, PyPI, Cargo, Go, Maven/Gradle, NuGet e SwiftPM.

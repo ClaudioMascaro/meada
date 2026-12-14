@@ -6,6 +6,8 @@ Caché de valores que evita repetir el análisis de archivos sin cambios durante
 
 La exportación opcional de declaraciones locales conserva el campo del manifiesto y separa la declaración de la resolución. [`evidence.rs:read`](evidence.rs) El estado `fingerprinted` indica que solo se dispone del hash, como en `Cargo.lock` y `go.sum`. El campo `lockfiles[].direct` asocia versiones directas del registro npm a cada `package.json` compatible. En el checkout local, las versiones de Yarn Berry requieren un descriptor npm explícito del workspace y la verificación del hash del lockfile. Los índices de solo lectura omiten estas versiones. [`evidence.rs:berry_pins`](evidence.rs)
 
+En una copia local, Meada comprueba el hash de `bun.lock` v1 antes de leer versiones de los workspaces con nombre. El nombre y el rango deben coincidir con el manifiesto. Una entrada anidada para el mismo paquete impide la asociación. La exportación predeterminada y el índice almacenado no cambian. [`evidence.rs:checked_bytes`](evidence.rs)
+
 El índice abre su caché bajo demanda, consulta los hechos por ruta y clave, encola hechos nuevos y conserva las entradas necesarias después de la extracción. `[values.rs:beside]` `[values.rs:get]` `[values.rs:put]` `[values.rs:keep]`
 
 ## Invariantes

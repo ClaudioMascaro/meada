@@ -10,6 +10,8 @@ Reads manifests to connect dependencies to packages provided by other workspace 
 
 The `lockfiles[].direct` field associates direct npm registry versions with each compatible `package.json`. [`importers.rs:read`](importers.rs)
 
+On a local checkout, Meada checks the digest of a v1 `bun.lock` before reading pins for named workspaces. The name and range must match the manifest. A nested entry for the same package blocks the association. The default export and the stored index stay unchanged. [`importers.rs:bun`](importers.rs)
+
 The optional export of local declarations preserves the manifest field and separates declaration from resolution. [`../package.rs:manifest_ecosystem`](../package.rs)
 
 `Ecosystem` adapters cover npm, PyPI, Cargo, Go, Maven/Gradle, NuGet and SwiftPM. `read_manifest`
