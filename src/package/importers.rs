@@ -298,7 +298,7 @@ pub(crate) fn bun(src: &[u8]) -> Option<Vec<BunPin>> {
         })
         || doc
             .get("configVersion")
-            .is_some_and(|v| v.as_u64() != Some(1))
+            .is_some_and(|v| !matches!(v.as_u64(), Some(0 | 1)))
     {
         return None;
     }
@@ -415,6 +415,13 @@ mod tests {
             ),
             ("apps/web", "web", "@org/sample", "^1", "1.2.3")
         );
+        for (config, supported) in [("0", true), ("1", true), ("2", false), ("null", false)] {
+            let input = source.replacen('{', &format!(r#"{{"configVersion":{config},"#), 1);
+            assert_eq!(
+                bun(input.as_bytes()).is_some_and(|p| p.len() == 1),
+                supported
+            );
+        }
         for changed in [
             source.replace("apps/web", "../web"),
             source.replace("web@workspace:apps/web", "web@workspace:apps/other"),

@@ -318,7 +318,7 @@ fn bun_workspace_pins_require_an_unambiguous_registry_locator_and_the_indexed_ow
     fs::write(&manifest, package).unwrap();
     let lock = root.join("bun.lock");
     let data = r#"{
-      "lockfileVersion":1,
+      "lockfileVersion":1, "configVersion":0,
       "workspaces":{"":{"name":"app"},"apps/left":{"name":"left","dependencies":{"sample":"^1","shadow":"^2"}},},
       "packages":{
         "left":["left@workspace:apps/left"],
