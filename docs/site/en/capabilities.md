@@ -209,6 +209,8 @@ In C#, outside the AWS forms, a client counts by the type the code writes for it
 
 The `lockfiles[].direct` field associates direct npm registry versions with each compatible `package.json`. Meada reads `package-lock.json` and `npm-shrinkwrap.json` v2 or v3 and `pnpm-lock.yaml` v9. Each version must satisfy both the lockfile and manifest ranges. Each lockfile keeps its own answer. Links, aliases and unsupported sources are skipped. A lock entry does not prove installation. The default `resolved` list remains specific to Yarn Berry.
 
+On a local checkout, Meada checks the digest of a v1 `bun.lock` before reading pins for named workspaces. The name and range must match the manifest. A nested entry for the same package blocks the association. The default export and the stored index stay unchanged.
+
 ## npm packages
 
 Each named `package.json` produces `package::npm::<name>`. Entries in `dependencies`, `devDependencies`, `peerDependencies` and `optionalDependencies` link to workspace packages, including those in the same repository. The range is compared with the local version: `range mismatch` when it rejects that version, `range unchecked` when it cannot be checked.

@@ -6,6 +6,8 @@ Value cache that avoids reanalyzing unchanged files during index refresh.
 
 The optional export of local declarations preserves the manifest field and separates declaration from resolution. [`evidence.rs:read`](evidence.rs) The `fingerprinted` state means only the digest is available, as for `Cargo.lock` and `go.sum`. The `lockfiles[].direct` field associates direct npm registry versions with each compatible `package.json`. On a local checkout, Yarn Berry pins require an explicit workspace npm descriptor and a matching lockfile digest. Read-only indexes omit these pins. [`evidence.rs:berry_pins`](evidence.rs)
 
+On a local checkout, Meada checks the digest of a v1 `bun.lock` before reading pins for named workspaces. The name and range must match the manifest. A nested entry for the same package blocks the association. The default export and the stored index stay unchanged. [`evidence.rs:checked_bytes`](evidence.rs)
+
 The index opens its cache on demand, looks up facts by path and key, queues new facts, and retains the needed entries after extraction. `[values.rs:beside]` `[values.rs:get]` `[values.rs:put]` `[values.rs:keep]`
 
 ## Invariants

@@ -209,6 +209,8 @@ Em C#, fora das formas AWS, o cliente vale pelo tipo que o código escreve para 
 
 O campo `lockfiles[].direct` associa versões diretas do registro npm a cada `package.json` compatível. O Meada lê `package-lock.json` e `npm-shrinkwrap.json` v2 ou v3 e `pnpm-lock.yaml` v9. Uma versão precisa satisfazer as faixas do lockfile e do manifesto. Cada lockfile mantém sua própria resposta. Links, aliases e fontes sem suporte ficam de fora. Um registro no lockfile não prova instalação. A lista `resolved` da exportação padrão continua restrita ao Yarn Berry.
 
+Em um checkout local, o Meada confere o hash de `bun.lock` v1 antes de ler as versões dos workspaces nomeados. O nome e a faixa precisam coincidir com o manifesto. Entradas aninhadas para o mesmo pacote impedem a associação. A exportação padrão e o índice armazenado permanecem iguais.
+
 ## Pacotes npm
 
 Cada `package.json` com nome gera `package::npm::<nome>`. Dependências em `dependencies`, `devDependencies`, `peerDependencies` e `optionalDependencies` se ligam aos pacotes do workspace, inclusive no próprio repositório. A faixa é comparada à versão local: `range mismatch` quando não aceita a versão, `range unchecked` quando não pode ser conferida.

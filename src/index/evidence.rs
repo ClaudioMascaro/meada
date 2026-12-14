@@ -9,6 +9,7 @@ pub(crate) fn read(db: &Connection, checkout: Option<&std::path::Path>) -> Resul
     let mut inputs = PackageEvidence::default();
     inputs.schema = 1;
     let mut ranges = BTreeMap::new();
+    let mut owners = BTreeMap::new();
     let mut query = db.prepare("SELECT path,hash,size,summary FROM manifests ORDER BY path")?;
     let mut rows = query.query([])?;
     while let Some(row) = rows.next()? {
@@ -23,6 +24,11 @@ pub(crate) fn read(db: &Connection, checkout: Option<&std::path::Path>) -> Resul
         if row.get::<_, i64>(2)? <= lang::MAX_BYTES as i64 {
             manifest.blake3 = Some(row.get(1)?);
             let summary: package::Summary = serde_json::from_str(row.get_ref(3)?.as_str()?)?;
+            if ecosystem == "npm"
+                && let Some(name) = summary.name
+            {
+                owners.insert(manifest.path.clone(), name);
+            }
             for entry in summary.dependencies {
                 let mut declaration = PackageDeclaration::default();
                 declaration.field = entry.field;
@@ -61,7 +67,33 @@ pub(crate) fn read(db: &Connection, checkout: Option<&std::path::Path>) -> Resul
             lock.blake3 = Some(row.get(1)?);
         }
         lock.state = row.get(3)?;
-        if lock.state == "read" && lock.blake3.is_some() {
+        if lock.state == "fingerprinted"
+            && lock.path.rsplit('/').next() == Some("bun.lock")
+            && let Some(src) = checkout.and_then(|root| checked_bytes(root, &lock))
+            && let Some(candidates) = package::importers::bun(&src)
+        {
+            lock.state = "read".into();
+            let folder = lock.path.rsplit_once('/').map_or("", |(f, _)| f);
+            for candidate in candidates {
+                let Some(path) =
+                    crate::repo::relative(folder, &format!("{}/package.json", candidate.dir))
+                else {
+                    continue;
+                };
+                if owners.get(&path) != Some(&candidate.owner) {
+                    continue;
+                }
+                let key = (path, candidate.name);
+                if ranges.get(&key).and_then(Option::as_ref) == Some(&candidate.range) {
+                    let mut pin = DirectPin::default();
+                    (pin.manifest, pin.name) = key;
+                    pin.version = candidate.version;
+                    lock.direct.push(pin);
+                }
+            }
+            lock.direct
+                .sort_by(|a, b| (&a.manifest, &a.name).cmp(&(&b.manifest, &b.name)));
+        } else if lock.state == "read" && lock.blake3.is_some() {
             let checked = match lock.path.rsplit('/').next() {
                 Some("yarn.lock") => checkout.and_then(|root| berry_pins(root, &lock)),
                 _ => None,
@@ -93,12 +125,9 @@ pub(crate) fn read(db: &Connection, checkout: Option<&std::path::Path>) -> Resul
     Ok(inputs)
 }
 
-/// Stored Berry rows lose descriptor provenance. Recheck only identical bytes
-/// on a local checkout. A read-only index must never consult a working tree.
-fn berry_pins(
-    root: &std::path::Path,
-    lock: &PackageLock,
-) -> Option<BTreeMap<(String, String), String>> {
+/// Recheck only identical bytes on a local checkout. A read-only index
+/// must never consult a working tree.
+fn checked_bytes(root: &std::path::Path, lock: &PackageLock) -> Option<Vec<u8>> {
     let path = std::path::Path::new(&lock.path);
     let mut file = root.to_path_buf();
     for part in path.components() {
@@ -114,6 +143,16 @@ fn berry_pins(
     if blake3::hash(&src).to_hex().as_str() != lock.blake3.as_deref()? {
         return None;
     }
+    Some(src)
+}
+
+/// Stored Berry rows lose descriptor provenance.
+fn berry_pins(
+    root: &std::path::Path,
+    lock: &PackageLock,
+) -> Option<BTreeMap<(String, String), String>> {
+    let path = std::path::Path::new(&lock.path);
+    let src = checked_bytes(root, lock)?;
     let folder = path.parent()?.to_str()?;
     let mut checked = BTreeMap::new();
     for pin in package::importers::berry(&src)? {

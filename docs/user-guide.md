@@ -1472,6 +1472,8 @@ Regras que valem para todos:
 
 Em JS e TS, `meada export --package-evidence` inclui em `package_evidence.imports` cada arquivo que importa ou carrega por nome literal uma dependência sem indireção do `package.json` indexado mais próximo. O campo só aparece quando há resultados. A lista pode incluir tipos e testes. Ela não comprova resolução, execução nem ausência.
 
+Em um checkout local, o Meada confere o hash de `bun.lock` v1 antes de ler as versões dos workspaces nomeados. O nome e a faixa precisam coincidir com o manifesto. Entradas aninhadas para o mesmo pacote impedem a associação. A exportação padrão e o índice armazenado permanecem iguais.
+
 Um **pacote** liga quem o declara em um manifesto (o provedor) a quem o lista como dependência
 (o consumidor), e vai além: um `import` de uma função do pacote chega ao código do provedor,
 então o `context` de uma função exportada lista os chamadores de todo o workspace e o `trace`

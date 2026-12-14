@@ -1463,6 +1463,8 @@ Rules that apply to all of them:
 
 For JS and TS, `meada export --package-evidence` lists each file that imports or loads a literal dependency name from the nearest indexed `package.json` in `package_evidence.imports`. It skips qualified declarations and omits the field when empty. The list can include types and tests. It proves neither resolution, execution nor absence.
 
+On a local checkout, Meada checks the digest of a v1 `bun.lock` before reading pins for named workspaces. The name and range must match the manifest. A nested entry for the same package blocks the association. The default export and the stored index stay unchanged.
+
 A **package** links whoever declares it in a manifest (the provider) to whoever lists it as a
 dependency (the consumer), and goes further: an `import` of a function of the package reaches the
 provider's code, so the `context` of an exported function lists the callers from the whole

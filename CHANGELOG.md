@@ -6,6 +6,12 @@ All notable changes to Meada are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- On local checkouts, `meada export --package-evidence` checks the indexed hash of a v1
+  `bun.lock` and reports direct npm pins for named workspaces with a single registry locator.
+  Nested alternatives and mismatched manifests remain unresolved (#998).
+
 ## [1.6.0] - 2026-12-12
 
 A minor release on the [1.x stability promise](https://github.com/ClaudioMascaro/meada/blob/main/docs/site/en/stability.md)
