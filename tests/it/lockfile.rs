@@ -304,3 +304,65 @@ snapshots:
     fs::remove_file(npm).unwrap();
     assert_eq!(read(), serde_json::json!([stale[1]]));
 }
+
+#[test]
+fn bun_workspace_pins_require_an_unambiguous_registry_locator_and_the_indexed_owner() {
+    let root = fixture_repo(
+        "bun-pins",
+        "ts-basic",
+        Some("https://example.com/team/app.git"),
+    );
+    let manifest = root.join("apps/left/package.json");
+    fs::create_dir_all(manifest.parent().unwrap()).unwrap();
+    let package = r#"{"name":"left","dependencies":{"sample":"^1","shadow":"^2"}}"#;
+    fs::write(&manifest, package).unwrap();
+    let lock = root.join("bun.lock");
+    let data = r#"{
+      "lockfileVersion":1,
+      "workspaces":{"":{"name":"app"},"apps/left":{"name":"left","dependencies":{"sample":"^1","shadow":"^2"}},},
+      "packages":{
+        "left":["left@workspace:apps/left"],
+        "sample":["sample@1.2.3","",{},"sha512-Gi/53OQysI30RQ+9AO6lCjhFhV9QdnnxPZlkjbS3noGNET6K7tZO8nNgnSEu8cULFhmysgjTb3JgDPac2nLfMA=="],
+        "shadow":["shadow@2.0.1","",{},"sha512-Gi/53OQysI30RQ+9AO6lCjhFhV9QdnnxPZlkjbS3noGNET6K7tZO8nNgnSEu8cULFhmysgjTb3JgDPac2nLfMA=="],
+        "left/shadow":["shadow@2.1.0","",{},"sha512-Gi/53OQysI30RQ+9AO6lCjhFhV9QdnnxPZlkjbS3noGNET6K7tZO8nNgnSEu8cULFhmysgjTb3JgDPac2nLfMA=="],
+      },
+    }"#;
+    fs::write(&lock, data).unwrap();
+    let read = || {
+        let engine = Engine::open(&root).unwrap();
+        let ordinary: Value =
+            serde_json::from_str(&engine.export_with_package_evidence(false).unwrap()).unwrap();
+        let mut doc: Value =
+            serde_json::from_str(&engine.export_with_package_evidence(true).unwrap()).unwrap();
+        let evidence = doc
+            .as_object_mut()
+            .unwrap()
+            .remove("package_evidence")
+            .unwrap();
+        assert_eq!(doc, ordinary);
+        assert!(doc.get("resolved").is_none());
+        let locks = evidence["lockfiles"].as_array().unwrap();
+        assert_eq!(locks.len(), 1);
+        assert_eq!(locks[0]["path"], "bun.lock");
+        locks[0].clone()
+    };
+    let initial = read();
+    assert_eq!(
+        initial["direct"],
+        serde_json::json!([{"manifest":"apps/left/package.json","name":"sample","version":"1.2.3"}])
+    );
+    assert_eq!(initial["state"], "read");
+    assert_eq!(initial, read());
+    for change in [
+        package.replace("left", "other"),
+        package.replace("^1", "^3"),
+    ] {
+        fs::write(&manifest, change).unwrap();
+        assert!(read().get("direct").is_none());
+    }
+    fs::write(&manifest, package).unwrap();
+    fs::write(&lock, data.replace("sample@1.2.3", "sample@1.2.4")).unwrap();
+    let changed = read();
+    assert_ne!(changed["blake3"], initial["blake3"]);
+    assert_eq!(changed["direct"][0]["version"], "1.2.4");
+}
