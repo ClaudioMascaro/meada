@@ -6,6 +6,13 @@ All notable changes to Meada are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-14
+
+This minor release adds direct version evidence for named Bun workspaces to the optional
+package export. The default export stays at format 1. The CLI still pins the published
+`meada-core` 2.0.0. The Docker image, Compose defaults and Helm chart follow the CLI at
+1.7.0.
+
 ### Added
 
 - On local checkouts, `meada export --package-evidence` checks the indexed hash of a v1
@@ -2551,7 +2558,8 @@ and `trace` from the two longest processes. The spec adds about 0.3 MB and 0.03 
 The rise of the single-file reindex since 2026-10-14 predates it (specs #22 and #23), and at
 692 files it is close to its target.
 
-[Unreleased]: https://github.com/ClaudioMascaro/meada/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/ClaudioMascaro/meada/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/ClaudioMascaro/meada/releases/tag/v1.7.0
 [1.6.0]: https://github.com/ClaudioMascaro/meada/releases/tag/v1.6.0
 [1.5.0]: https://github.com/ClaudioMascaro/meada/releases/tag/v1.5.0
 [1.4.0]: https://github.com/ClaudioMascaro/meada/releases/tag/v1.4.0

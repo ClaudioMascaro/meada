@@ -1,5 +1,5 @@
 x-proposals: &proposals
-  image: ghcr.io/claudiomascaro/meada:${MEADA_VERSION:-1.6.0}-cloud
+  image: ghcr.io/claudiomascaro/meada:${MEADA_VERSION:-1.7.0}-cloud
   profiles: [console]
   hostname: proposals
   environment:
@@ -14,7 +14,7 @@ x-proposals: &proposals
 
 services:
   init-proposals:
-    image: ghcr.io/claudiomascaro/meada:${MEADA_VERSION:-1.6.0}
+    image: ghcr.io/claudiomascaro/meada:${MEADA_VERSION:-1.7.0}
     profiles: [console]
     user: "0:0"
     entrypoint: [sh, -ec]
