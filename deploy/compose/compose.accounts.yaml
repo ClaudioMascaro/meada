@@ -33,7 +33,7 @@ services:
       - ./Caddyfile.accounts:/etc/caddy/Caddyfile:ro
 
   seed:
-    image: ghcr.io/claudiomascaro/meada:${MEADA_VERSION:-1.6.0}-cloud
+    image: ghcr.io/claudiomascaro/meada:${MEADA_VERSION:-1.7.0}-cloud
     profiles: [console]
     entrypoint: [sh, /etc/meada/seed.sh]
     environment:

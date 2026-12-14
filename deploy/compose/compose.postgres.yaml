@@ -27,7 +27,7 @@ services:
     mem_limit: 512m
 
   postgres-migrate:
-    image: ghcr.io/claudiomascaro/meada:${MEADA_VERSION:-1.6.0}-cloud
+    image: ghcr.io/claudiomascaro/meada:${MEADA_VERSION:-1.7.0}-cloud
     profiles: [generations]
     command: [postgres, migrate, --workspace, /etc/meada/meada.workspace.toml]
     environment:
