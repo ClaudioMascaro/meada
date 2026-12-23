@@ -201,23 +201,11 @@ impl<'a> Graph<'a> {
         direction: Direction,
         budget: Option<usize>,
     ) -> String {
-        let mut walk = Walk {
-            graph: self,
-            direction,
-            files: self
-                .workspace
-                .repos
-                .iter()
-                .map(|m| Files::new(&m.root))
-                .collect(),
-            rows: Vec::new(),
-            ancestors: Vec::new(),
-            expanded: HashSet::new(),
-            executed: HashSet::new(),
-            held: HashSet::new(),
-            limit: WALK_DEPTH,
-        };
-        match start {
+        let files = (self.workspace.repos.iter())
+            .map(|m| Files::new(&m.root))
+            .collect();
+        let mut walk = self.walk(direction, files, WALK_DEPTH);
+        let roots = match start {
             Start::Uncommitted | Start::Changes => {
                 let roots = self.changed(changes.unwrap_or_default(), &mut walk.files[0]);
                 if roots.is_empty() && matches!(start, Start::Uncommitted) {
@@ -226,15 +214,16 @@ impl<'a> Graph<'a> {
                 if roots.is_empty() {
                     return "no symbol overlaps the changes\n".into();
                 }
-                for id in roots {
-                    walk.root(id);
-                }
+                Roots::Nodes(roots)
             }
             Start::From(from) => match self.find(from, &mut walk) {
-                Lookup::Nodes(ids) => ids.into_iter().for_each(|id| walk.root(id)),
-                Lookup::Call(call) => walk.root_call(call),
+                Lookup::Nodes(ids) => Roots::Nodes(ids),
+                Lookup::Call(call) => Roots::Call(call),
                 Lookup::Process(n, entry) => match direction {
-                    Direction::Down => walk.process(n, entry),
+                    Direction::Down => {
+                        walk.process(n, entry);
+                        return walk.chain().answer(budget);
+                    }
                     Direction::Up => {
                         let lines = [
                             "a process is what its entry point sets in motion: trace it down"
@@ -245,8 +234,73 @@ impl<'a> Graph<'a> {
                 },
                 Lookup::Answer(lines) => return render::budgeted(&lines, budget),
             },
+        };
+        walk.begin(&roots);
+        let code = match &roots {
+            Roots::Nodes(ids) => ids.iter().all(|id| self.symbols.contains_key(id)),
+            Roots::Call(_) => true,
+        };
+        match code || !matches!(start, Start::From(_)) {
+            true => self.nearest(walk, &roots, budget),
+            false => walk.chain().answer(budget),
         }
-        walk.finish(budget)
+    }
+
+    /// The answer of `whole`, the walk from `roots`: all of it when it fits, else its levels
+    /// nearest to the roots, as many as fit whole. When not even the first does, that level is
+    /// cut, each root's rows from the strongest level to the weakest.
+    fn nearest(&self, mut whole: Walk<'_, 'a>, roots: &Roots<'a>, budget: Option<usize>) -> String {
+        let direction = whole.direction;
+        let mut files = std::mem::take(&mut whole.files);
+        let whole = whole.chain();
+        let total = whole.rows.len();
+        if whole.fits(total, budget) {
+            return whole.answer(budget);
+        }
+        let room = render::bytes(budget.unwrap_or(render::DEFAULT_BUDGET));
+        let mut fitting: Option<Chain> = None;
+        let mut least = HashMap::new();
+        for limit in 1..WALK_DEPTH {
+            let mut walk = self.walk(direction, files, limit);
+            // The first level is walked whole: when it does not fit, its rows are sorted first.
+            let left = if limit == 1 { usize::MAX } else { room };
+            walk.nearest = Some(Nearest { left, least });
+            walk.begin(roots);
+            files = std::mem::take(&mut walk.files);
+            let nearest = walk.nearest.take().unwrap_or_default();
+            let over = nearest.left == 0;
+            least = nearest.least;
+            if limit == 1 {
+                walk.strongest_first();
+            }
+            let chain = walk.chain();
+            if over || !chain.fits(total, budget) {
+                return fitting.unwrap_or(chain).answer_of(total, budget);
+            }
+            fitting = Some(chain);
+        }
+        fitting.unwrap_or(whole).answer_of(total, budget)
+    }
+
+    fn walk<'g>(
+        &'g self,
+        direction: Direction,
+        files: Vec<Files<'a>>,
+        limit: usize,
+    ) -> Walk<'g, 'a> {
+        Walk {
+            graph: self,
+            direction,
+            files,
+            rows: Vec::new(),
+            depths: Vec::new(),
+            ancestors: Vec::new(),
+            expanded: HashSet::new(),
+            executed: HashSet::new(),
+            held: HashSet::new(),
+            limit,
+            nearest: None,
+        }
     }
 
     pub(crate) fn attached_rows(
@@ -260,22 +314,10 @@ impl<'a> Graph<'a> {
             "{}::{}::{}",
             self.exports[repository].repository, node.path, node.address
         );
-        let mut walk = Walk {
-            graph: self,
-            direction,
-            files: self
-                .workspace
-                .repos
-                .iter()
-                .map(|r| Files::new(&r.root))
-                .collect(),
-            rows: Vec::new(),
-            ancestors: Vec::new(),
-            expanded: HashSet::new(),
-            executed: HashSet::new(),
-            held: HashSet::new(),
-            limit: depth + WALK_DEPTH - 1,
-        };
+        let files = (self.workspace.repos.iter())
+            .map(|r| Files::new(&r.root))
+            .collect();
+        let mut walk = self.walk(direction, files, depth + WALK_DEPTH - 1);
         if let Some((&site, _)) = self
             .into
             .get_key_value(identity.as_str())
@@ -287,6 +329,7 @@ impl<'a> Graph<'a> {
                 Row::call(String::new(), repository, None),
             );
             walk.rows.remove(0);
+            walk.depths.remove(0);
         }
         if direction == Direction::Up {
             return walk.rows;
@@ -851,19 +894,78 @@ enum Lookup<'a> {
     Answer(Vec<String>),
 }
 
+/// Where a walk starts.
+enum Roots<'a> {
+    Nodes(Vec<&'a str>),
+    Call(Call<'a>),
+}
+
 struct Walk<'g, 'a> {
     graph: &'g Graph<'a>,
     direction: Direction,
     files: Vec<Files<'a>>,
     rows: Vec<Row>,
+    /// The depth of each row.
+    depths: Vec<usize>,
     ancestors: Vec<&'a str>,
     expanded: HashSet<&'a str>,
     executed: HashSet<(String, String)>,
     held: HashSet<String>,
     limit: usize,
+    nearest: Option<Nearest>,
+}
+
+/// A walk of the levels nearest to the roots. Its limit leaves no mark.
+#[derive(Default)]
+struct Nearest {
+    /// The bytes the rows may still take: 0 once they passed them, which ends the walk.
+    left: usize,
+    /// The least depth each node was met at, by this walk and the shorter ones before it. A walk
+    /// shows every node down to its limit, so the next one knows where to follow each: at its
+    /// least depth alone, or the levels under a node met far first would be short.
+    least: HashMap<String, usize>,
 }
 
 impl<'a> Walk<'_, 'a> {
+    fn begin(&mut self, roots: &Roots<'a>) {
+        match roots {
+            Roots::Nodes(ids) => ids.iter().for_each(|id| self.root(id)),
+            Roots::Call(call) => self.root_call(*call),
+        }
+    }
+
+    /// Sorts the rows under each root from the strongest level to the weakest.
+    fn strongest_first(&mut self) {
+        let mut rows: Vec<(usize, Row)> =
+            (self.depths.drain(..).zip(self.rows.drain(..))).collect();
+        let mut at = 0;
+        while at < rows.len() {
+            let under = rows[at + 1..].iter().take_while(|(d, _)| *d > 0).count();
+            rows[at + 1..=at + under].sort_by_key(|(_, r)| r.level);
+            at += under + 1;
+        }
+        (self.depths, self.rows) = rows.into_iter().unzip();
+    }
+
+    /// What ends the branch of `id` at `depth`: a mark, or nothing for one whose rows a walk of the
+    /// nearest levels leaves out or shows further down, nearer to a root.
+    fn seen(&mut self, id: &str, depth: usize, cycle: bool, walked: bool) -> Option<&'static str> {
+        let nearer = match &mut self.nearest {
+            Some(nearest) => {
+                let least = nearest.least.entry(id.to_string()).or_insert(depth);
+                *least = depth.min(*least);
+                Some(*least < depth)
+            }
+            None => None,
+        };
+        match nearer {
+            _ if cycle => Some(" (cycle)"),
+            _ if walked => Some(" (see above)"),
+            Some(nearer) => (nearer || depth >= self.limit).then_some(""),
+            None => (depth >= self.limit).then_some(" (depth limit)"),
+        }
+    }
+
     fn root(&mut self, id: &'a str) {
         let (n, text) = self.node(id);
         self.enter(id, 0, Row::call(text, n, None));
@@ -888,15 +990,14 @@ impl<'a> Walk<'_, 'a> {
     }
 
     fn enter(&mut self, id: &'a str, depth: usize, mut row: Row) {
-        let seen = match () {
-            _ if self.ancestors.contains(&id) => " (cycle)",
-            _ if self.expanded.contains(id) => " (see above)",
-            _ if depth >= self.limit => " (depth limit)",
-            _ => "",
-        };
-        row.text += seen;
+        if self.nearest.as_ref().is_some_and(|n| n.left == 0) {
+            return;
+        }
+        let (cycle, walked) = (self.ancestors.contains(&id), self.expanded.contains(id));
+        let seen = self.seen(id, depth, cycle, walked);
+        row.text += seen.unwrap_or_default();
         self.push(depth, row);
-        if !seen.is_empty() {
+        if seen.is_some() {
             return;
         }
         self.expanded.insert(id);
@@ -1025,15 +1126,11 @@ impl<'a> Walk<'_, 'a> {
         let graph = self.graph;
         let export = &graph.exports[n];
         let identity = node.identity(&export.repository);
-        let seen = match () {
-            _ if path.contains(&identity) => " (cycle)",
-            _ if self.held.contains(&identity) => " (see above)",
-            _ if depth >= self.limit => " (depth limit)",
-            _ => "",
-        };
-        row.text += seen;
+        let (cycle, walked) = (path.contains(&identity), self.held.contains(&identity));
+        let seen = self.seen(&identity, depth, cycle, walked);
+        row.text += seen.unwrap_or_default();
         self.push(depth, row);
-        if !seen.is_empty() {
+        if seen.is_some() {
             return;
         }
         self.held.insert(identity.clone());
@@ -1212,6 +1309,10 @@ impl<'a> Walk<'_, 'a> {
     fn push(&mut self, depth: usize, mut row: Row) {
         row.text.insert_str(0, &"  ".repeat(depth));
         row.text += &std::mem::take(&mut row.end);
+        if let Some(Nearest { left, .. }) = &mut self.nearest {
+            *left = left.saturating_sub(render::line_bytes(&row.text));
+        }
+        self.depths.push(depth);
         self.rows.push(row);
     }
 
@@ -1277,15 +1378,14 @@ impl<'a> Walk<'_, 'a> {
         }
     }
 
-    fn finish(self, budget: Option<usize>) -> String {
+    fn chain(self) -> Chain {
         let missing = (self.graph.workspace.missing.iter())
             .map(Missing::text)
             .collect();
-        let chain = Chain {
+        Chain {
             rows: self.rows,
             missing,
-        };
-        chain.answer(budget)
+        }
     }
 }
 

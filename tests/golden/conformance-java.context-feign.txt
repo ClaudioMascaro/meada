@@ -3,6 +3,7 @@ community: maven/api/src/main/java/example/declarative
 processes: 1 (1 export; 1 repository): example.declarative.Statements.report(String) (example.com/acme/conformance)
 @GetMapping("/invoices/{id}")
     String invoice(String id);
+callers by level: 1 exact
 callers:
 example.com/acme/conformance maven/api/src/main/java/example/declarative/Statements.java:16 example.declarative.Statements.report(String)
 callees: none

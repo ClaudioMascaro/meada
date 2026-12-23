@@ -57,8 +57,10 @@ There are three tools, always in English, and none of them writes:
   CI steps by address, type, id, `name` or `uses`;
   with the kind `ambiguous` or `unresolved`, it lists the open items (see
   Decisions);
-- `context` describes one symbol: its code read from disk, its callers, its callees and the
-  contracts it touches; an `inferred` or `decided` link on a call shows its level, reason and
+- `context` describes one symbol, found also by a method's name alone (`save`) or with its type
+  (`Cart.save`, `Cart::save`), and several of one name are listed: its code read from disk, its callers, its callees and the
+  contracts it touches; the callers go from the strongest level to the weakest, and the line
+  `callers by level:` counts how many each has, also when the budget cuts the list; an `inferred` or `decided` link on a call shows its level, reason and
   provider, including the base URL variable and selected peer;
   the annotations, attributes and decorators written on a definition (`@Override`,
   `[Fact]`, `@app.get("/x")`) are calls of the enclosing scope, so `context` lists them apart,
@@ -73,7 +75,8 @@ There are three tools, always in English, and none of them writes:
   the call stays `ambiguous` and the export lists every candidate as before;
   For a route such as `http::GET::/orders`, it shows providers and consumers that read
   response fields. A count of other linked consumers points to `trace` with `direction: "up"`.
-- `trace` follows a chain of calls across repositories, downstream (`down`) or upstream (`up`);
+- `trace` follows a chain of calls across repositories, downstream (`down`) or upstream (`up`); when
+  the budget cuts the answer, it keeps whole levels, from the nearest to the start outwards;
   with `changes: uncommitted`, it starts from the working-tree diff, which covers the impact
   analysis of what was just edited.
 

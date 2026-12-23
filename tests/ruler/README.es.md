@@ -11,9 +11,10 @@ La regla ([`scripts/ruler`](../../scripts/README.es.md)) compara los exports de 
 | `p1/<caso>/key.json` | la clave de respuestas del caso |
 | `p2/<sistema>/key.json` | la clave de un sistema público, con su pin |
 | `calls/<sistema>/key.json.gz` | adónde llega cada llamada de un sistema público, según un compilador |
+| `answers/<sistema>/answers.json` | consultas fijas de `context` y `trace` y lo que respondió una versión publicada |
 | `baseline.json` | cuando existe, el informe con el que se compara cada commit |
 
-El informe tiene cuatro piezas: `p1` son los casos, `p2` son los sistemas públicos y `p4` son los repositorios públicos que la prueba ya fija en `corpus.tsv`, más `boutique` de `infra.tsv`. La regla indexa los de `p4` y no los ejecuta, así que no tienen clave ni archivo aquí. La cuarta, `calls`, responde a otra pregunta: ¿el grafo enlaza cada llamada con la declaración correcta?
+El informe tiene cinco piezas: `p1` son los casos, `p2` son los sistemas públicos y `p4` son los repositorios públicos que la prueba ya fija en `corpus.tsv`, más `boutique` de `infra.tsv`. La regla indexa los de `p4` y no los ejecuta, así que no tienen clave ni archivo aquí. La cuarta, `calls`, responde a otra pregunta: ¿el grafo enlaza cada llamada con la declaración correcta? La quinta, `answers`, comprueba lo que ve el agente: el export queda igual cuando la respuesta deja de imprimir una línea.
 
 ## Caso, clave y pin
 
@@ -47,9 +48,25 @@ Una llamada se identifica por su archivo y por el byte donde termina, después d
 
 Para grabarla de nuevo, cambie el pin en `scripts/ruler-calls/record.py` y ejecute `scripts/ruler record calls <sistema> --bin <meada>`, con el binario publicado que servirá de referencia. La de `spannercg` sigue la excepción de [dogfood.md](../../docs/agents/dogfood.md). Ningún job la graba.
 
+## Las consultas de `answers`
+
+Cada sistema de `calls` tiene también una lista de consultas, hechas por MCP al checkout en el mismo pin:
+
+| Lista | Qué es | Qué se comprueba |
+| --- | --- | --- |
+| `cut` | símbolos muy llamados cuya respuesta de `context` se corta | cuántos llamadores `exact` aparecen |
+| `trace` | inicios cuya respuesta de `trace` se corta, hacia arriba y hacia abajo | si aparecen todas las líneas directas cuando caben |
+| `unresolved` | símbolos sin llamador, con llamadas no resueltas del mismo nombre | si la respuesta lo avisa en una línea `leads:` |
+| `names` | nombres de métodos sin su tipo | si `context` encuentra algo |
+| `whole` | respuestas que caben enteras | si se perdió alguna línea |
+
+Lo que cada consulta debe mostrar se leyó de la respuesta entera de la 1.7.0. Las líneas de `whole` se guardan solo como resumen SHA-256, porque pueden ser código de terceros. Los fixtures de Meada quedan fuera (`leave_out`). Los límites funcionan como los de `calls`: quien mejora un recuento sube el límite en el mismo pull request.
+
+Para grabarlas de nuevo, ejecute `scripts/ruler record answers <sistema> --bin <meada>`. Tarda unos minutos y usa unos 2 GB de memoria.
+
 ## El informe
 
-El job `ruler` del CI se ejecuta en cada commit que cambia el producto. Escribe el texto en el resumen del job y guarda `report.json` en el artefacto `ruler-report`. El job falla cuando se rechaza una clave, cuando M11 es mayor que cero, cuando no se cumple un límite de `calls` o cuando falla el propio script. Una pieza cuyos pins no se pudieron descargar aparece como `not run: could not fetch`.
+El job `ruler` del CI se ejecuta en cada commit que cambia el producto. Escribe el texto en el resumen del job y guarda `report.json` en el artefacto `ruler-report`. El job falla cuando se rechaza una clave, cuando M11 es mayor que cero, cuando no se cumple un límite de `calls` o `answers` o cuando falla el propio script. Una pieza cuyos pins no se pudieron descargar aparece como `not run: could not fetch`.
 
 Cada fila es un recuento (`measure`, `piece`, `entry`, `kind`, `language`, `count`) con sus dos números, `n` de `of`. Un recuento sin un total tiene `of` nulo. Los segundos y la memoria van aparte, en `cost`, y son lo que cambia entre dos ejecuciones del mismo commit. Lo que el informe nombra uno por uno está en `listed` y en `identities`.
 
@@ -70,6 +87,7 @@ Cada fila es un recuento (`measure`, `piece`, `entry`, `kind`, `language`, `coun
 | M16 | ¿Cuántas rutas están en un servicio cuyo framework ninguna tabla nombra? | en `p2`, `routes in a service no table reads` y `routes in a service with no file read`; en `p4`, `repositories no table reads` y `repositories with no file read` | p2, p4 |
 | M18 | ¿Cuánto cuesta? | `export bytes of <repositorio>`, `index bytes`, `affected tokens of <ruta o lockfile>` (los bytes de la respuesta divididos por cuatro); en `cost`, los segundos y la memoria | p1, p2, p4 |
 | M19 | De los enlaces de llamada del grafo, ¿cuántos llegan a la declaración correcta? De las llamadas a un símbolo, ¿cuántas están enlazadas? | `<nivel> right`, `<nivel> unexpected`, `<nivel> not judged`; `<nivel> unexpected, reaches what is no symbol` (el compilador nombra una declaración que el grafo no tiene, como el miembro de una interfaz); `calls to a symbol linked`, `among the candidates` y `missing` | calls |
+| M20 | ¿Lo que pregunta el agente muestra lo que debe? | `exact callers shown in cut answers`, `direct rows shown by trace <dirección>`, `trace <dirección> shows every direct row that fits`, `no caller, unresolved calls of the name and no leads line`, `member names that find nothing`, `rows of a whole answer lost`; en `cost`, los segundos medianos por herramienta | answers |
 
 Los recuentos de rutas, llamadas y enlaces de M1, M2, M3, M7 y M12 son de HTTP.
 

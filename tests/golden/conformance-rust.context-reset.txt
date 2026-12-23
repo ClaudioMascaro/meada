@@ -2,7 +2,8 @@ example.com/acme/conformance api/src/methods.rs:45-45 Counter.reset
 community: api/src#14
 processes: none
 pub fn reset(&mut self) {}
+callers by level: 1 exact, 1 inferred
 callers:
-example.com/acme/conformance api/src/methods.rs:159 named [inferred: one method named reset]
 example.com/acme/conformance api/src/methods.rs:252 cleared
+example.com/acme/conformance api/src/methods.rs:159 named [inferred: one method named reset]
 callees: none

@@ -10,6 +10,7 @@ class Money(val cents: Int) {
         fun of(cents: Int): Money = Money(cents)
     }
 }
+callers by level: 6 exact
 callers:
 example.com/kotlin/lib core/loose/dev/kt/core/Loose.kt:3 dev.kt.core.loose()
 example.com/kotlin/lib core/src/check/kotlin/dev/kt/core/Checks.kt:3 dev.kt.core.checked()

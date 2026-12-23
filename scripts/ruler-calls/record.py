@@ -22,6 +22,8 @@ PINS = {
     "meada": ("https://github.com/ClaudioMascaro/meada", "2c490f74ef2f853417fee40e7036abddd51279f4"),
     "spannercg": ("https://github.com/cloudspannerecosystem/spannercg", "b4f30132ff1c80596efc96154861bfd3c344b17d"),
 }
+# Directories the queries of `answers` are asked without: Meada's fixtures are code of no program.
+LEAVE_OUT = {"meada": ["tests/fixtures"]}
 # Methods many calls link to by name alone: the file, the type and the method.
 METHODS = (
     ("src/alert/pcl.rs", "Parser", "or"), ("src/alert/regexp.rs", "Folds", "fold"),

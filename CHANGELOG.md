@@ -6,6 +6,23 @@ All notable changes to Meada are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `context` and `trace` find a method by its own name (`save`) or by its type and name
+  (`Cart::save`, and `Disk.keep` for a method of a trait) when the name finds nothing as written.
+  Several methods of one name are listed, each with what to pass (#1004).
+
+### Changed
+
+- A `trace` cut by the budget keeps whole levels, nearest to the start first, so the direct callers
+  or callees are all shown whenever they fit. Before, it followed one branch to its end and left
+  the others out. An answer that fits is the same. `meada-core` 2.1.0 adds `Chain::fits` and
+  `Chain::answer_of` (#1005).
+- `context` lists the callers of a symbol from the strongest level to the weakest, then by path,
+  and counts them in a new line, `callers by level: 6 exact, 991 ambiguous`. An answer cut by the
+  budget keeps the `exact` callers. Before, the rows were in path order alone. `meada-core` 2.1.0
+  adds `context::Symbol::answer_with` (#1003).
+
 ## [1.7.0] - 2026-12-14
 
 This minor release adds direct version evidence for named Bun workspaces to the optional

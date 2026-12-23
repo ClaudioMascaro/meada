@@ -193,11 +193,11 @@ example.com/acme/infra modules/queue/main.tf:9 module.orders.aws_sqs_queue.this 
 
 | Parameter | Type | Default | Role |
 | --- | --- | --- | --- |
-| `symbol` | text, required | | A name, `<path>::<name>` or the full identity; a resource (`resource::postgres::orders`), a channel (`channel::kafka::orders.created`) or an IaC node's address (`aws_sqs_queue.orders`, `<path>::<address>`) |
+| `symbol` | text, required | | A name (a method's works alone, `save`, or with its type, `Cart.save` or `Cart::save`), `<path>::<name>` or the full identity; a resource (`resource::postgres::orders`), a channel (`channel::kafka::orders.created`) or an IaC node's address (`aws_sqs_queue.orders`, `<path>::<address>`) |
 | `budget` | integer | 2000 | Token budget of the answer |
 
 It returns the symbol's community and processes, the code excerpt read from disk, who calls it
-(`callers:`), who it calls (`callees:`) and the contracts it touches (`contracts:`). For a
+(`callers:`, from the strongest level to the weakest, counted in `callers by level:`), who it calls (`callees:`) and the contracts it touches (`contracts:`). For a
 resource, it lists who writes and who reads; for a channel, the producers and consumers. For an
 IaC node, its type, its physical name (followed by `(pattern)` when a part is unresolved), its
 root module, the root variables its name went through (`overridable:`, each with `(default)` or
@@ -214,6 +214,7 @@ processes: 1 (1 export; 1 repository): dashboard (example.com/acme/web)
 function health() {
   return fetch("/api/health");
 }
+callers by level: 1 exact
 callers:
 example.com/acme/web src/dashboard.ts:5 dashboard
 callees:
@@ -229,7 +230,7 @@ example.com/acme/web src/status.ts:3 consumes http::GET::/api/health →[exact: 
 | `from` | text | | The start: a symbol, a route (`GET /users/{}` or the contract), a call site, an IaC node's address or a process (`process::<identity>`, downstream only) |
 | `changes` | text | | `uncommitted`: starts from the symbols the working-tree diff touches |
 | `direction` | `down` or `up` | `down` | `down` is what the start reaches, `up` is what reaches it |
-| `budget` | integer | 2000 | Token budget of the answer |
+| `budget` | integer | 2000 | Token budget of the answer. When it does not all fit, the levels nearest to the start stay, whole |
 
 Pass `from` or `changes: uncommitted`, never both. The second serves to measure the impact of
 what was just edited, and works only in local Meada (server mode has no working tree). From an

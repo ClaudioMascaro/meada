@@ -195,11 +195,11 @@ example.com/acme/infra modules/queue/main.tf:9 module.orders.aws_sqs_queue.this 
 
 | Parámetro | Tipo | Predeterminado | Papel |
 | --- | --- | --- | --- |
-| `symbol` | texto, obligatorio | | Un nombre, `<ruta>::<nombre>` o la identidad completa; un recurso (`resource::postgres::orders`), un canal (`channel::kafka::orders.created`) o la dirección de un nodo IaC (`aws_sqs_queue.orders`, `<ruta>::<dirección>`) |
+| `symbol` | texto, obligatorio | | Un nombre (el de un método sirve solo, `save`, o con su tipo, `Cart.save` o `Cart::save`), `<ruta>::<nombre>` o la identidad completa; un recurso (`resource::postgres::orders`), un canal (`channel::kafka::orders.created`) o la dirección de un nodo IaC (`aws_sqs_queue.orders`, `<ruta>::<dirección>`) |
 | `budget` | entero | 2000 | Presupuesto de tokens de la respuesta |
 
 Devuelve la comunidad y los procesos del símbolo, el fragmento de código leído del disco, quién lo
-llama (`callers:`), a quién llama (`callees:`) y los contratos que toca (`contracts:`). En un
+llama (`callers:`, del nivel más fuerte al más débil, contados en `callers by level:`), a quién llama (`callees:`) y los contratos que toca (`contracts:`). En un
 recurso, lista quién escribe y quién lee; en un canal, los productores y los consumidores. En un
 nodo IaC, su tipo, su nombre físico (seguido de `(pattern)` cuando una parte no se resuelve), su
 módulo raíz, las variables de la raíz por las que pasó el nombre (`overridable:`, cada una con
@@ -217,6 +217,7 @@ processes: 1 (1 export; 1 repository): dashboard (example.com/acme/web)
 function health() {
   return fetch("/api/health");
 }
+callers by level: 1 exact
 callers:
 example.com/acme/web src/dashboard.ts:5 dashboard
 callees:
@@ -232,7 +233,7 @@ example.com/acme/web src/status.ts:3 consumes http::GET::/api/health →[exact: 
 | `from` | texto | | El inicio: un símbolo, una ruta (`GET /users/{}` o el contrato), un call site, la dirección de un nodo IaC o un proceso (`process::<identidad>`, solo río abajo) |
 | `changes` | texto | | `uncommitted`: parte de los símbolos que toca el diff del árbol de trabajo |
 | `direction` | `down` o `up` | `down` | `down` es lo que el inicio alcanza, `up` es lo que lo alcanza |
-| `budget` | entero | 2000 | Presupuesto de tokens de la respuesta |
+| `budget` | entero | 2000 | Presupuesto de tokens de la respuesta. Cuando no cabe todo, quedan los niveles más cercanos al inicio, enteros |
 
 Pase `from` o `changes: uncommitted`, nunca los dos. El segundo sirve para medir el impacto de lo
 que acaba de editarse, y solo funciona en el Meada local (el modo servidor no tiene árbol de

@@ -4,6 +4,7 @@ processes: 1 (1 export; 1 repository): dashboard (example.com/chain/web)
 function track(event: { url: string }) {
   return fetch(event.url, { method: "POST" });
 }
+callers by level: 1 exact
 callers:
 example.com/chain/web src/dashboard.ts:6 dashboard
 callees:

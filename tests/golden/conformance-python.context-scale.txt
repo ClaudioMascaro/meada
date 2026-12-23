@@ -3,6 +3,7 @@ community: stars
 processes: 2 (2 export; 1 repository): lazy (example.com/acme/conformance), main (example.com/acme/conformance)
 def scale(value):
     return to_cm(value)
+callers by level: 4 exact
 callers:
 example.com/acme/conformance bindings.py:111 lazy
 example.com/acme/conformance geometry/extra/measure.py:8 perimeter

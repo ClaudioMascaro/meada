@@ -1,6 +1,7 @@
 //! The query engine: opens a workspace from a directory and answers over its indexes.
 
 mod decision_review;
+mod lookup;
 mod relations;
 
 use std::collections::{HashMap, HashSet};
@@ -870,7 +871,8 @@ impl Engine {
             && none
             && graph.answer(start, None, direction, Some(usize::MAX / 8))
                 == format!("{}\n", trace::no_start(from))
-            && let Some(iac) = iac::trace(
+        {
+            if let Some(iac) = iac::trace(
                 &self.indexes(),
                 &exports,
                 from,
@@ -878,9 +880,16 @@ impl Engine {
                 budget,
                 |r, n, depth| graph.attached_rows(r, n, depth, direction),
                 |r, n| graph.node_calls(r, n, direction),
-            )?
-        {
-            return Ok(iac);
+            )? {
+                return Ok(iac);
+            }
+            match &lookup::widened(&self.dbs, from)?[..] {
+                [] => {}
+                [(_, one)] => {
+                    return self.traced(Start::From(&one.id), None, direction, budget);
+                }
+                several => return Ok(render::budgeted(&self.fits(from, several, true), budget)),
+            }
         }
         Ok(graph.answer(start, changes.as_deref(), direction, budget))
     }
@@ -1425,6 +1434,26 @@ impl Engine {
         self.context_fresh(symbol, budget, !self.read_only)
     }
 
+    /// The lines of a name that several symbols have: each with what to pass for it, its name
+    /// and whole identity in `trace` (`whole`) and the shortest name that tells it apart in `context`.
+    fn fits(&self, asked: &str, found: &[(usize, Symbol)], whole: bool) -> Vec<String> {
+        let short = |s: &Symbol| format!("{}::{}", s.span.path, label(&s.id));
+        let mut lines = vec![format!(
+            "`{asked}` fits {} symbols; pass one of:",
+            found.len()
+        )];
+        lines.extend(found.iter().map(|(n, s)| {
+            let name = match found.iter().filter(|(_, o)| short(o) == short(s)).count() {
+                _ if whole => format!("{} {}", label(&s.id), s.id),
+                1 => short(s),
+                _ => s.id.clone(),
+            };
+            let repo = &self.workspace.repos[*n];
+            line(&repo.identity, &mut Files::new(&repo.root), s, &name)
+        }));
+        lines
+    }
+
     fn context_fresh(&self, symbol: &str, budget: Option<usize>, retry: bool) -> Result<String> {
         let mut partial = self.partial()?;
         let repos = &self.workspace.repos;
@@ -1615,22 +1644,14 @@ impl Engine {
                     }
                     return Ok(render::budgeted(&lines, budget));
                 }
-                return Ok(format!("no symbol matches `{symbol}`\n"));
-            }
-            let short = |s: &Symbol| format!("{}::{}", s.span.path, label(&s.id));
-            let mut lines = vec![format!(
-                "`{symbol}` fits {} symbols; pass one of:",
-                found.len()
-            )];
-            lines.extend(found.iter().map(|&(n, s)| {
-                let name = match found.iter().filter(|(_, o)| short(o) == short(s)).count() {
-                    1 => short(s),
-                    _ => s.id.clone(),
+                return match &lookup::widened(&self.dbs, symbol)?[..] {
+                    [] => Ok(format!("no symbol matches `{symbol}`\n")),
+                    [(_, one)] => self.context_fresh(&one.id, budget, retry),
+                    several => Ok(render::budgeted(&self.fits(symbol, several, false), budget)),
                 };
-                let mut files = Files::new(&repos[n].root);
-                line(&repos[n].identity, &mut files, s, &name)
-            }));
-            return Ok(render::budgeted(&lines, budget));
+            }
+            let found: Vec<_> = found.into_iter().map(|(n, s)| (n, s.clone())).collect();
+            return Ok(render::budgeted(&self.fits(symbol, &found, false), budget));
         };
         let symbol_found = &symbol_found.clone();
         let repo = &repos[n];
@@ -1681,7 +1702,8 @@ impl Engine {
         });
         let span = text.map(|(_, span)| span).unwrap_or_default();
         let mut tail = Vec::from_iter(unavailable);
-        tail.extend(relations(identity, export, &mut files, &symbol_found.id));
+        let related = relations(identity, export, &mut files, &symbol_found.id);
+        tail.extend(related.sections);
         let sections = (KINDS.iter())
             .flat_map(|k| k.context_sections(&exports, repos, &links, &symbol_found.id));
         tail.extend(sections);
@@ -1705,7 +1727,8 @@ impl Engine {
             span,
             tail,
         };
-        Ok(symbol.answer(budget))
+        let counts = Vec::from_iter(related.by_level);
+        Ok(symbol.answer_with(&counts, &[], budget))
     }
 }
 
