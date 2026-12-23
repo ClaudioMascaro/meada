@@ -358,7 +358,7 @@ def static(args, paths, tree):
         bounded(sys.executable, "scripts/check", "--selftest")
     if PROVE_CI_INPUTS.intersection(paths) and Path("scripts/prove-ci").exists():
         bounded(sys.executable, "scripts/prove-ci", "--selftest")
-    ruled = RULER_INPUTS.intersection(paths) or any(p.startswith("tests/ruler/") for p in paths)
+    ruled = RULER_INPUTS.intersection(paths) or any(p.startswith(("tests/ruler/", "scripts/ruler-calls/")) for p in paths)
     if ruled and Path("scripts/ruler").exists():
         run(sys.executable, "scripts/ruler", "--selftest")
     print(f"Static checks passed for {len(paths)} changed paths.", flush=True)
@@ -471,6 +471,7 @@ def selftest():
     assert fixture("tests/ruler/p1/a/repos/client/main.go")
     assert not fixture("tests/ruler/p1/a/case.toml") and not fixture("tests/ruler/p1/a/key.json")
     assert scopes(["scripts/ruler"])["product"] and scopes(["tests/ruler/p1/a/case.toml"])["product"]
+    assert scopes(["scripts/ruler-calls/calls.py"])["product"]
     assert "accounts" in cloud_features(["src/ui/accounts/administration.rs"])
     assert "generation-pointer" in cloud_features(["src/snapshot/generations.rs"])
     item = "- one change\n" + "  more\n" * CHANGELOG_ITEM_LINES
@@ -529,7 +530,7 @@ def selftest():
                 Path("ran").unlink()
             Path("scripts/prove-ci").unlink()
             write("scripts/ruler", 'from pathlib import Path\nPath("ran").touch()\n')
-            for changed in ("scripts/ruler", "tests/ruler/p1/a/case.toml",
+            for changed in ("scripts/ruler", "scripts/ruler-calls/calls.py", "tests/ruler/p1/a/case.toml",
                             f"{PROVE_SKILL}/scripts/prove.py", f"{PROVE_SKILL}/scripts/release-diff.py"):
                 static([], [changed], None)
                 assert Path("ran").is_file(), changed
