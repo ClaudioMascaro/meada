@@ -193,7 +193,7 @@ example.com/acme/infra modules/queue/main.tf:9 module.orders.aws_sqs_queue.this 
 
 | Parameter | Type | Default | Role |
 | --- | --- | --- | --- |
-| `symbol` | text, required | | A name, `<path>::<name>` or the full identity; a resource (`resource::postgres::orders`), a channel (`channel::kafka::orders.created`) or an IaC node's address (`aws_sqs_queue.orders`, `<path>::<address>`) |
+| `symbol` | text, required | | A name (a method's works alone, `save`, or with its type, `Cart.save` or `Cart::save`, after its path or not), `<path>::<name>` or the full identity; a resource (`resource::postgres::orders`), a channel (`channel::kafka::orders.created`) or an IaC node's address (`aws_sqs_queue.orders`, `<path>::<address>`) |
 | `budget` | integer | 2000 | Token budget of the answer |
 
 It returns the symbol's community and processes, the code excerpt read from disk, who calls it

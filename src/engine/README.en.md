@@ -12,6 +12,8 @@
 
 `relations` writes the lines `context` prints for the calls and uses of a symbol inside its repository. The callers come strongest level first, so a cut answer keeps the surest ones. `[relations.rs:relations]`
 
+`widened` reads as a member a name that found nothing as written, for `context`, `trace` and `search`. `[lookup.rs:widened]`
+
 ## Invariants
 
 `move_text` refuses the move when the saved choice or the candidate changed since confirmation. `[decision_review.rs:move_text]`
