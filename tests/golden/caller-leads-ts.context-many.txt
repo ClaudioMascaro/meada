@@ -1,0 +1,12 @@
+example.com/acme/caller-leads-ts src/runner.ts:6-6 runner.open
+community: src
+processes: 1 (1 export; 1 repository): direct (example.com/acme/caller-leads-ts)
+open() {}
+callers by level: 1 exact
+leads: 51 possible; unread code not searched
+callers:
+example.com/acme/caller-leads-ts src/calls.ts:12 direct
+callees: none
+possible callers:
+example.com/acme/caller-leads-ts src/calls.ts: 2 sites (it.open 2)
+example.com/acme/caller-leads-ts src/many.ts: 49 sites (it.open 48, other.open 1)

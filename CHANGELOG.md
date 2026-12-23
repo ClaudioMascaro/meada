@@ -8,6 +8,9 @@ All notable changes to Meada are recorded here. The format follows
 
 ### Added
 
+- `context` lists under `possible callers:` the calls written with a symbol's name that are not linked
+  to it, and a `leads:` line counts them. A symbol with no caller always has that line, which says
+  that unread code was not searched (#1006).
 - `context` and `trace` find a method by its own name (`save`) or by its type and name
   (`Cart::save`, and `Disk.keep` for a method of a trait) when the name finds nothing as written.
   Several methods of one name are listed, each with what to pass (#1004).

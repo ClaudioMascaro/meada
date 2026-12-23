@@ -10,6 +10,8 @@ En una copia local, Meada comprueba el hash de `bun.lock` v1 antes de leer versi
 
 El índice abre su caché bajo demanda, consulta los hechos por ruta y clave, encola hechos nuevos y conserva las entradas necesarias después de la extracción. `[values.rs:beside]` `[values.rs:get]` `[values.rs:put]` `[values.rs:keep]`
 
+`possible_calls` lee las llamadas escritas con el nombre de un símbolo y que no están enlazadas con él. `[leads.rs:possible_calls]`
+
 ## Invariantes
 
 En JS y TS, `meada export --package-evidence` incluye en `package_evidence.imports` cada archivo que importa o carga por nombre literal una dependencia sin indirección del `package.json` indexado más cercano. El campo solo aparece cuando hay resultados. La lista puede incluir tipos y pruebas. No demuestra resolución, ejecución ni ausencia. [`evidence.rs:source_imports`](evidence.rs)

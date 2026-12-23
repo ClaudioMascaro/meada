@@ -1,6 +1,7 @@
 //! The query engine: opens a workspace from a directory and answers over its indexes.
 
 mod decision_review;
+mod leads;
 mod lookup;
 mod relations;
 
@@ -1703,6 +1704,9 @@ impl Engine {
         let span = text.map(|(_, span)| span).unwrap_or_default();
         let mut tail = Vec::from_iter(unavailable);
         let related = relations(identity, export, &mut files, &symbol_found.id);
+        let imported = crate::package::imported(&exports, &links, &symbol_found.id);
+        let db = &self.dbs[n];
+        let leads = leads::leads(db, identity, &mut files, symbol_found, &related, &imported)?;
         tail.extend(related.sections);
         let sections = (KINDS.iter())
             .flat_map(|k| k.context_sections(&exports, repos, &links, &symbol_found.id));
@@ -1727,8 +1731,8 @@ impl Engine {
             span,
             tail,
         };
-        let counts = Vec::from_iter(related.by_level);
-        Ok(symbol.answer_with(&counts, &[], budget))
+        let counts = Vec::from_iter(related.by_level.into_iter().chain(leads.line));
+        Ok(symbol.answer_with(&counts, &leads.section, budget))
     }
 }
 

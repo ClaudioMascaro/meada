@@ -3,6 +3,7 @@ community: src/shared_lib
 processes: 3 (3 export; 2 repositories): greet (example.com/pkg/pylib), welcome (example.com/pkg/pyweb), test_greet (example.com/pkg/pyweb)
 def greet(name):
     return shout("hello " + name)
+leads: 2 package consumers; unread code not searched
 callers: none
 callees:
 example.com/pkg/pylib src/shared_lib/text.py:1 shout

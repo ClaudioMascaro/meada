@@ -1680,6 +1680,23 @@ fn into<'l>(links: &'l [Link], symbol: &str) -> impl Iterator<Item = &'l Link> {
     (links.iter()).filter(move |l| l.contract.starts_with(PREFIX) && into(l))
 }
 
+/// The calls package imports link: how many reach `symbol`, which `consumers:` lists, and all of
+/// them, to whichever symbol.
+pub(crate) struct Imported<'l> {
+    pub reaching: usize,
+    pub linked: HashSet<&'l str>,
+}
+
+pub(crate) fn imported<'l>(exports: &[Export], links: &'l [Link], symbol: &str) -> Imported<'l> {
+    Imported {
+        reaching: reached(exports, links, symbol).len(),
+        linked: (links.iter())
+            .filter(|l| l.contract.starts_with(PREFIX))
+            .map(|l| l.consumer.as_str())
+            .collect(),
+    }
+}
+
 fn reached<'e>(exports: &'e [Export], links: &[Link], symbol: &str) -> Vec<Reach<'e>> {
     let mut found: Vec<Reach> = Vec::new();
     for link in into(links, symbol) {

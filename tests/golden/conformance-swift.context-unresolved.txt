@@ -15,6 +15,7 @@ func unresolved(path: String, flag: Bool) async throws {
     twice.httpMethod = "DELETE"
     _ = try await URLSession.shared.data(for: twice)
 }
+leads: none in the graph; unread code not searched
 callers: none
 callees:
 example.com/acme/conformance Sources/Checkout/Clients.swift:181 lookup()

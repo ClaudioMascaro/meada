@@ -11,6 +11,7 @@ func New() *Store {
 	return &Store{name: fmt.Sprintf("store-%d", 1)}
 }
 callers by level: 4 exact
+leads: 30 possible; unread code not searched
 callers:
 example.com/acme/conformance main.go:27 run
 example.com/acme/conformance scopes/scopes.go:16 Plain
@@ -24,3 +25,34 @@ example.com/acme/conformance store/sys_unix.go:5 sysOpen
 example.com/acme/conformance store/store.go:16 (unresolved) fmt.Sprintf
 uses:
 example.com/acme/conformance store/store.go:5 Store (type)
+possible callers:
+example.com/acme/conformance client/env.go:20 FromLookup (possible: resty.New)
+example.com/acme/conformance client/fields.go:11 NewBilling (possible: resty.New)
+example.com/acme/conformance client/fields.go:27 NewLedger (possible: resty.New)
+example.com/acme/conformance client/fields.go:40 primary (possible: resty.New)
+example.com/acme/conformance client/fields.go:44 secondary (possible: resty.New)
+example.com/acme/conformance client/fields.go:61 plainProxy (possible: resty.New)
+example.com/acme/conformance client/fields.go:74 NewRelay (possible: resty.New)
+example.com/acme/conformance client/fields.go:91 NewQueue (possible: resty.New)
+example.com/acme/conformance client/fields.go:109 NewPair (possible: resty.New)
+example.com/acme/conformance client/fields.go:113 positional (possible: resty.New)
+example.com/acme/conformance client/fields.go:113 positional (possible: resty.New)
+example.com/acme/conformance client/fields.go:126 NewPool (possible: resty.New)
+example.com/acme/conformance client/fields.go:130 pools (possible: resty.New)
+example.com/acme/conformance client/rest.go:11 Rest (possible: resty.New)
+example.com/acme/conformance client/rest.go:29 Separate (possible: resty.New)
+example.com/acme/conformance client/rest.go:32 Separate (possible: resty.New)
+example.com/acme/conformance client/rest.go:54 newClient (possible: resty.New)
+example.com/acme/conformance client/rest.go:63 Reused (possible: resty.New)
+example.com/acme/conformance client/rest.go:79 Wrapper (possible: resty.New)
+example.com/acme/conformance client/rest.go:85 plainClient (possible: resty.New)
+example.com/acme/conformance client/rest.go:102 Mixed (possible: resty.New)
+example.com/acme/conformance client/rest.go:108 Reassigned (possible: resty.New)
+example.com/acme/conformance client/rest.go:109 Reassigned (possible: resty.New)
+example.com/acme/conformance scopes/scopes.go:98 Import (possible: store.New)
+example.com/acme/conformance web/echo.go:21 EchoRoutes (possible: echo.New)
+example.com/acme/conformance web/echo.go:44 EchoDynamic (possible: echo.New)
+example.com/acme/conformance web/echo.go:52 EchoWrapped (possible: echo.New)
+example.com/acme/conformance web/gin.go:76 GinReassigned (possible: g.New)
+example.com/acme/conformance web/gin.go:80 GinReassigned (possible: g.New)
+example.com/acme/conformance web/gin.go:92 GinCaptured (possible: g.New)

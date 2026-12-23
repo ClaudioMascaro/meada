@@ -2,6 +2,7 @@ example.com/dotnet/lib src/Kit/Pricing/Order.cs:14-14 Example.Kit.Pricing.Order.
 community: src/Kit/Pricing#2
 processes: 2 (2 export; 2 repositories): Example.App.Web.Checkout.Pay(int) (example.com/dotnet/app), Example.Kit.Pricing.Order.Total() (example.com/dotnet/lib)
 public int Total() => Tax(Subtotal());
+leads: 1 package consumer; unread code not searched
 callers: none
 callees:
 example.com/dotnet/lib src/Kit/Pricing/Order.cs:16 Example.Kit.Pricing.Order.Subtotal()

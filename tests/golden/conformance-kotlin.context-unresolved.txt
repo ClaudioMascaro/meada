@@ -4,6 +4,7 @@ processes: 1 (1 export; 1 repository): example.clients.lookup() (example.com/acm
 suspend fun lookup() {
     orders.get(System.getProperty("orders.url"))
 }
+leads: none in the graph; unread code not searched
 callers: none
 callees:
 example.com/acme/conformance src/main/kotlin/example/clients/Client.kt:59 (unresolved) System.getProperty

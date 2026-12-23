@@ -1,7 +1,7 @@
 [
   {
     "name": "context",
-    "description": "Show one symbol: its community, the processes it belongs to, its source, callers and callees.",
+    "description": "Show one symbol: its community, the processes it belongs to, its source, callers, possible callers and callees.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "properties": {

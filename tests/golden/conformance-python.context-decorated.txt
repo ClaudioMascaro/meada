@@ -4,6 +4,7 @@ processes: 1 (1 route; 1 repository): GET /health (example.com/acme/conformance)
 @app.get("/health")
 def health():
     return {"ok": True}
+leads: none in the graph; unread code not searched
 callers: none
 callees: none
 contracts:

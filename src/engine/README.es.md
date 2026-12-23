@@ -14,6 +14,8 @@ Métodos de `Engine` que leen las elecciones guardadas en `meada.decisions.toml`
 
 `widened` lee como miembro un nombre que no encontró nada tal como está escrito, para `context` y `trace`. `[lookup.rs:widened]`
 
+`leads` lista las llamadas que pueden llegar a un símbolo sin estar enlazadas con él y escribe la línea que las cuenta. `[leads.rs:leads]`
+
 ## Invariantes
 
 `move_text` rechaza el cambio cuando la elección guardada o el candidato cambiaron desde la confirmación. `[decision_review.rs:move_text]`

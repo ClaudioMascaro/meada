@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use crate::common::fixture_repo;
+use crate::common::{assert_golden, fixture_repo};
 use meada::engine::Engine;
 
 /// `src/a.ts` holds `weak` calls of `get` on a receiver with no type, `src/z.ts` holds `exact`
@@ -265,4 +265,132 @@ fn an_infrastructure_address_wins_over_a_member_of_its_name() {
     assert!(answer.contains(" infra/main.tf:1"), "{answer}");
     let answer = engine.context("logs", None).unwrap();
     assert!(answer.contains(" src/bucket.ts:2"), "{answer}");
+}
+
+fn fixture(case: &str, name: &str) -> Engine {
+    let origin = format!("https://example.com/acme/{name}.git");
+    Engine::open(&fixture_repo(case, name, Some(&origin))).unwrap()
+}
+
+fn possible(answer: &str) -> Vec<&str> {
+    let rows = answer
+        .lines()
+        .skip_while(|l| *l != "possible callers:")
+        .skip(1);
+    rows.map(|l| l.split_once(' ').unwrap().1).collect()
+}
+
+fn line<'a>(answer: &'a str, start: &str) -> Option<&'a str> {
+    answer.lines().find(|l| l.starts_with(start))
+}
+
+#[test]
+fn an_unresolved_call_of_the_name_is_a_possible_caller_and_each_site_counts() {
+    let engine = fixture("leads_unresolved", "caller-leads-ts");
+    let answer = engine.context("runner.open", None).unwrap();
+    assert_golden("caller-leads-ts.context-open.txt", &answer);
+    // Two calls on one line are two sites. `reopen` is another name, and the linked call of
+    // `direct` is a caller already.
+    let row = "src/calls.ts:4 through (possible: it.open)";
+    assert_eq!(possible(&answer), [row, row]);
+}
+
+#[test]
+fn a_call_a_name_match_links_elsewhere_says_where() {
+    let engine = fixture("leads_elsewhere", "caller-leads-ts");
+    let answer = engine.context("runner.start", None).unwrap();
+    assert_golden("caller-leads-ts.context-start.txt", &answer);
+    let row = "src/calls.ts:16 weak (possible: it.start, links to Timer.start)";
+    assert_eq!(possible(&answer), [row]);
+    let answer = engine.context("Timer.start", None).unwrap();
+    assert_eq!(
+        line(&answer, "leads:"),
+        None,
+        "it is a caller here: {answer}"
+    );
+}
+
+#[test]
+fn no_caller_never_stands_alone() {
+    let engine = fixture("leads_alone", "caller-leads-ts");
+    for (symbol, leads) in [
+        ("unused", "none in the graph"),
+        ("tick", "1 use as a value"),
+        // An ambiguous call lists its candidates, and this function is none of them.
+        ("runner.close", "none in the graph"),
+    ] {
+        let answer = engine.context(symbol, None).unwrap();
+        let expected = format!("leads: {leads}; unread code not searched");
+        assert_eq!(line(&answer, "leads:"), Some(&*expected), "{answer}");
+        assert!(answer.contains("\ncallers: none\n"), "{answer}");
+        assert!(possible(&answer).is_empty(), "{answer}");
+    }
+}
+
+#[test]
+fn a_rust_call_inside_a_macro_is_not_searched_and_the_line_says_so() {
+    let engine = fixture("leads_rust", "caller-leads-rust");
+    let answer = engine.context("flush", None).unwrap();
+    let none = "leads: none in the graph; unread code not searched";
+    assert_eq!(line(&answer, "leads:"), Some(none), "{answer}");
+    let answer = engine.context("Pipe.drain", None).unwrap();
+    assert_golden("caller-leads-rust.context-drain.txt", &answer);
+}
+
+/// `caller-leads-ts` with `n` more calls of `it.open` in `src/many.ts`.
+fn many(case: &str, n: usize) -> Engine {
+    let origin = Some("https://example.com/acme/caller-leads-ts.git");
+    let repo = fixture_repo(case, "caller-leads-ts", origin);
+    let calls: String = (0..n).map(|_| "  it.open();\n").collect();
+    let text = format!(
+        "import {{ Runner }} from \"./runner\";\nexport function many(it: Runner, other: Runner) {{\n  \
+         other.open();\n{calls}}}\n"
+    );
+    fs::write(repo.join("src/many.ts"), text).unwrap();
+    Engine::open(&repo).unwrap()
+}
+
+#[test]
+fn fifty_sites_have_a_line_each_and_fifty_one_a_line_per_file() {
+    let budget = Some(100_000);
+    let fifty = many("leads_fifty", 47).context("runner.open", budget);
+    assert_eq!(possible(&fifty.unwrap()).len(), 50);
+    let answer = many("leads_fifty_one", 48)
+        .context("runner.open", budget)
+        .unwrap();
+    assert_golden("caller-leads-ts.context-many.txt", &answer);
+    assert_eq!(
+        possible(&answer),
+        [
+            "src/calls.ts: 2 sites (it.open 2)",
+            "src/many.ts: 49 sites (it.open 48, other.open 1)"
+        ]
+    );
+    let count = "leads: 51 possible; unread code not searched";
+    assert_eq!(line(&answer, "leads:"), Some(count), "{answer}");
+}
+
+#[test]
+fn possible_callers_go_first_when_the_budget_cuts_and_their_count_stays() {
+    let engine = many("leads_budget", 40);
+    let whole = engine.context("runner.open", None).unwrap();
+    let before = whole.split("possible callers:").next().unwrap();
+    for budget in [before.len() / 4 + 25, before.len() / 4 + 60, 300] {
+        let answer = engine.context("runner.open", Some(budget)).unwrap();
+        assert!(answer.starts_with(before), "budget {budget}: {answer}");
+        assert!(answer.contains("leads: 43 possible;"), "{answer}");
+        assert!(answer.contains("… cut after") && answer.len() <= budget * 4);
+        assert!(possible(&answer).len() < 43, "{answer}");
+    }
+}
+
+#[test]
+fn a_call_linked_through_a_package_is_no_possible_caller() {
+    let answer = fixture("leads_package", "pkg-mono")
+        .context("packages/a/src/index.js::add", None)
+        .unwrap();
+    assert!(answer.contains("\nconsumers:\n"), "{answer}");
+    assert!(possible(&answer).is_empty(), "{answer}");
+    let consumers = "leads: 2 package consumers; unread code not searched";
+    assert_eq!(line(&answer, "leads:"), Some(consumers), "{answer}");
 }

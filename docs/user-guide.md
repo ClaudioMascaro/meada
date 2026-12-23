@@ -196,7 +196,8 @@ example.com/acme/infra modules/queue/main.tf:9 module.orders.aws_sqs_queue.this 
 | `budget` | inteiro | 2000 | Orçamento de tokens da resposta |
 
 Devolve a comunidade e os processos do símbolo, o trecho de código lido do disco, quem o chama
-(`callers:`, do nível mais forte para o mais fraco, contados em `callers by level:`), quem ele chama (`callees:`) e os contratos que ele toca (`contracts:`). Num recurso,
+(`callers:`, do nível mais forte para o mais fraco, contados em `callers by level:`), o que mais pode chamá-lo
+(`leads:` e `possible callers:`, lugares a conferir), quem ele chama (`callees:`) e os contratos que ele toca (`contracts:`). Num recurso,
 lista quem escreve e quem lê; num canal, os produtores e os consumidores. Num nó IaC, o tipo, o
 nome físico (seguido de `(pattern)` quando uma parte não se resolve), o módulo raiz, as
 variáveis da raiz por onde o nome passou (`overridable:`, cada uma com `(default)` ou

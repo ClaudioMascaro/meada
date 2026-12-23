@@ -674,7 +674,7 @@
    "max": 0
   },
   "no caller, unresolved calls of the name and no leads line": {
-   "max": 60
+   "max": 0
   },
   "rows of a whole answer lost": {
    "max": 0

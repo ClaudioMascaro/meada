@@ -16,6 +16,13 @@ fn name(id: &str) -> Option<&str> {
     (!name.contains([' ', '/', '@'])).then_some(name)
 }
 
+/// The last part of a symbol's name, when it is an identifier: what a call of it is written with.
+pub(super) fn member(id: &str) -> Option<&str> {
+    let last = name(id)?.rsplit('.').next()?;
+    let whole = |c: char| c.is_alphanumeric() || matches!(c, '_' | '$');
+    (!last.is_empty() && last.chars().all(whole)).then_some(last)
+}
+
 /// The symbols `asked` may mean, each with the position of its repository, from the first of
 /// these readings that any repository has: `Type::member` or `Type.member` as `Type.member`, the
 /// same through a trait (`Type.Trait.member`), and a bare `member` of any type. A type that is

@@ -60,7 +60,10 @@ There are three tools, always in English, and none of them writes:
 - `context` describes one symbol, found also by a method's name alone (`save`) or with its type
   (`Cart.save`, `Cart::save`), and several of one name are listed: its code read from disk, its callers, its callees and the
   contracts it touches; the callers go from the strongest level to the weakest, and the line
-  `callers by level:` counts how many each has, also when the budget cuts the list; an `inferred` or `decided` link on a call shows its level, reason and
+  `callers by level:` counts how many each has, also when the budget cuts the list.
+  The `leads:` line counts the calls written with the symbol's name that were not linked to it, and
+  the section `possible callers:` says where they are: places to check, not callers. A symbol with no
+  caller always has that line, with the notice that unread code was not searched; an `inferred` or `decided` link on a call shows its level, reason and
   provider, including the base URL variable and selected peer;
   the annotations, attributes and decorators written on a definition (`@Override`,
   `[Fact]`, `@app.get("/x")`) are calls of the enclosing scope, so `context` lists them apart,

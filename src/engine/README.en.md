@@ -14,6 +14,8 @@
 
 `widened` reads as a member a name that found nothing as written, for `context` and `trace`. `[lookup.rs:widened]`
 
+`leads` lists the calls that may reach a symbol without being linked to it and writes the line that counts them. `[leads.rs:leads]`
+
 ## Invariants
 
 `move_text` refuses the move when the saved choice or the candidate changed since confirmation. `[decision_review.rs:move_text]`

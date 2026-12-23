@@ -60,7 +60,10 @@ São três ferramentas, sempre em inglês, e nenhuma escreve:
 - `context` descreve um símbolo, achado também pelo nome do método sozinho (`save`) ou com o tipo
   (`Cart.save`, `Cart::save`), e vários com o mesmo nome aparecem em lista: o trecho de código lido do disco, quem o chama, quem ele
   chama e os contratos que ele toca; os chamadores vêm do nível mais forte para o mais fraco, e a
-  linha `callers by level:` conta quantos há em cada um, mesmo quando o orçamento corta a lista;
+  linha `callers by level:` conta quantos há em cada um, mesmo quando o orçamento corta a lista.
+  A linha `leads:` conta as chamadas escritas com o nome do símbolo que não foram ligadas a ele, e a
+  seção `possible callers:` diz onde estão: são lugares a conferir, não chamadores. Um símbolo sem
+  chamador sempre traz essa linha, com o aviso de que código não lido não foi pesquisado;
   um vínculo `inferred` ou `decided` de uma chamada mostra
   o nível, o motivo e o provedor, incluindo a variável da URL base e o par escolhido;
   as anotações, atributos e decoradores escritos sobre uma

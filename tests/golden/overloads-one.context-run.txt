@@ -4,6 +4,7 @@ processes: none
 void run(Object o) {
         m(o);
     }
+leads: none in the graph; unread code not searched
 callers: none
 callees:
 local/overloads-one src/main/java/ex/Box.java:5 ex.Box.m (one of 3 overloads) [ambiguous: 3 functions or classes named m]
