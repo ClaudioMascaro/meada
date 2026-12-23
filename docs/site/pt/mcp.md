@@ -78,7 +78,8 @@ São três ferramentas, sempre em inglês, e nenhuma escreve:
   campos da resposta. A contagem dos demais consumidores vinculados aponta para `trace` com
   `direction: "up"`.
 - `trace` segue uma cadeia de chamadas por vários repositórios, rio abaixo (`down`) ou rio
-  acima (`up`); com `changes: uncommitted`, parte do diff da árvore de trabalho e serve para
+  acima (`up`); quando o orçamento corta a resposta, ela
+  guarda níveis inteiros, do mais próximo do início ao mais distante; com `changes: uncommitted`, parte do diff da árvore de trabalho e serve para
   analisar o impacto do que acabou de ser editado.
 
 As respostas são linhas compactas dentro de um orçamento de tokens (2.000 por padrão, ajustável

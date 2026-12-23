@@ -544,7 +544,13 @@ below its start, which is at no indentation; a route several providers serve, or
 `changes: uncommitted`, may give several starts. A line reached through a link begins with the
 link notation. A node already shown above is written again, with `(see above)`, and not
 followed; a node that is one of its own ancestors ends with `(cycle)`. When the budget cuts the
-chain, the cut note follows the lines that fit. The **footer** closes the chain:
+chain, the cut note follows the lines that fit. The **footer** closes the chain.
+
+From a symbol, a route, a call site or `changes: uncommitted`, a cut chain keeps whole levels, nearest to
+the start first: as many as fit. So a node with no mark may have more behind it than the lines show,
+and one met again nearer to the start is followed there alone. When not even the first level fits,
+the lines under each start come from the strongest level to the weakest and are cut. From a
+process or an IaC node, a cut chain keeps its first lines. The footer reads:
 
 `chain: <chain-level> · <n> hops · <n> repos · <n> tokens`
 

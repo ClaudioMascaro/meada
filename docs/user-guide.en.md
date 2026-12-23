@@ -230,7 +230,7 @@ example.com/acme/web src/status.ts:3 consumes http::GET::/api/health →[exact: 
 | `from` | text | | The start: a symbol, a route (`GET /users/{}` or the contract), a call site, an IaC node's address or a process (`process::<identity>`, downstream only) |
 | `changes` | text | | `uncommitted`: starts from the symbols the working-tree diff touches |
 | `direction` | `down` or `up` | `down` | `down` is what the start reaches, `up` is what reaches it |
-| `budget` | integer | 2000 | Token budget of the answer |
+| `budget` | integer | 2000 | Token budget of the answer. When it does not all fit, the levels nearest to the start stay, whole |
 
 Pass `from` or `changes: uncommitted`, never both. The second serves to measure the impact of
 what was just edited, and works only in local Meada (server mode has no working tree). From an

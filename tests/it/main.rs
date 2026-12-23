@@ -75,6 +75,7 @@ mod lockfile;
 mod manifest;
 mod marks;
 mod mcp;
+mod nearest;
 mod nugetpkg;
 mod oidc;
 mod overloads;
