@@ -4,6 +4,7 @@ processes: 6 (2 route, 4 export; 2 repositories): GET /api/users/{} (example.com
 function query(table: string, id?: string) {
   return { table, id };
 }
+callers by level: 2 exact
 callers:
 example.com/acme/api app/api/users/[id]/route.ts:4 GET
 example.com/acme/api app/api/users/route.ts:4 GET

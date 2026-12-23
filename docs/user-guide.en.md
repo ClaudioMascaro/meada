@@ -197,7 +197,7 @@ example.com/acme/infra modules/queue/main.tf:9 module.orders.aws_sqs_queue.this 
 | `budget` | integer | 2000 | Token budget of the answer |
 
 It returns the symbol's community and processes, the code excerpt read from disk, who calls it
-(`callers:`), who it calls (`callees:`) and the contracts it touches (`contracts:`). For a
+(`callers:`, from the strongest level to the weakest, counted in `callers by level:`), who it calls (`callees:`) and the contracts it touches (`contracts:`). For a
 resource, it lists who writes and who reads; for a channel, the producers and consumers. For an
 IaC node, its type, its physical name (followed by `(pattern)` when a part is unresolved), its
 root module, the root variables its name went through (`overridable:`, each with `(default)` or
@@ -214,6 +214,7 @@ processes: 1 (1 export; 1 repository): dashboard (example.com/acme/web)
 function health() {
   return fetch("/api/health");
 }
+callers by level: 1 exact
 callers:
 example.com/acme/web src/dashboard.ts:5 dashboard
 callees:

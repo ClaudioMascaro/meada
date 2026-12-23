@@ -4,6 +4,7 @@ processes: 1 (1 export; 1 repository): sum (example.com/acme/web)
 function add(a: number, b: number): number {
   return a + b;
 }
+callers by level: 3 exact
 callers:
 example.com/acme/web src/math.ts:8 sum
 example.com/acme/web src/math.ts:10 sum

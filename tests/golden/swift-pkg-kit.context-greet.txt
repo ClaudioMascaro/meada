@@ -4,6 +4,7 @@ processes: none
 public func greet(name: String) -> String {
     Greeter(name: name).hello(to: name)
 }
+callers by level: 1 exact
 callers:
 example.com/swift/kit Sources/Kit/Greeter.swift:26 greet(_:)
 callees:

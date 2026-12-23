@@ -4,6 +4,7 @@ processes: 1 (1 export; 1 repository): Badge (example.com/acme/web)
 function label(n: number): string {
   return `#${n}`.trim();
 }
+callers by level: 1 exact
 callers:
 example.com/acme/web src/view.tsx:6 Badge
 callees:

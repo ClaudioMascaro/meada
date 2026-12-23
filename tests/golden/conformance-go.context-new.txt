@@ -10,6 +10,7 @@ func New() *Store {
 	encode()
 	return &Store{name: fmt.Sprintf("store-%d", 1)}
 }
+callers by level: 4 exact
 callers:
 example.com/acme/conformance main.go:27 run
 example.com/acme/conformance scopes/scopes.go:16 Plain
