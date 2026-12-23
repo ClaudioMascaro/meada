@@ -233,7 +233,7 @@ example.com/acme/web src/status.ts:3 consumes http::GET::/api/health →[exact: 
 | `from` | texto | | El inicio: un símbolo, una ruta (`GET /users/{}` o el contrato), un call site, la dirección de un nodo IaC o un proceso (`process::<identidad>`, solo río abajo) |
 | `changes` | texto | | `uncommitted`: parte de los símbolos que toca el diff del árbol de trabajo |
 | `direction` | `down` o `up` | `down` | `down` es lo que el inicio alcanza, `up` es lo que lo alcanza |
-| `budget` | entero | 2000 | Presupuesto de tokens de la respuesta |
+| `budget` | entero | 2000 | Presupuesto de tokens de la respuesta. Cuando no cabe todo, quedan los niveles más cercanos al inicio, enteros |
 
 Pase `from` o `changes: uncommitted`, nunca los dos. El segundo sirve para medir el impacto de lo
 que acaba de editarse, y solo funciona en el Meada local (el modo servidor no tiene árbol de

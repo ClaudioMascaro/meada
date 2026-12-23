@@ -59,38 +59,79 @@ impl Chain {
     /// (`chain: <weakest level> · <hops> hops · <repos> repos · <tokens> tokens`) and the missing
     /// peers.
     pub fn answer(&self, budget: Option<usize>) -> String {
+        self.answer_of(self.rows.len(), budget)
+    }
+
+    /// Whether every row fits `budget` beside the footer, and beside the cut note when the chain
+    /// has `total` rows and these are not all of them.
+    pub fn fits(&self, total: usize, budget: Option<usize>) -> bool {
         let budget = budget.unwrap_or(render::DEFAULT_BUDGET);
-        let footer = |weakest: Option<Level>, hops: usize, repos: usize, tokens: usize| {
-            let weakest = weakest.map_or("none", Level::name);
-            let mut text =
-                format!("chain: {weakest} · {hops} hops · {repos} repos · {tokens} tokens\n");
-            for line in &self.missing {
-                text += line;
-                text += "\n";
-            }
-            text
+        let rows: usize = self.rows.iter().map(|r| render::line_bytes(&r.text)).sum();
+        let note = match total > self.rows.len() {
+            true => render::note(total, total, budget).len(),
+            false => 0,
         };
-        let stats = |rows: &[Row]| {
-            let weakest = rows.iter().filter_map(|r| r.level).max();
-            let hops = rows.iter().filter(|r| r.link).count();
-            let repos = rows.iter().map(|r| r.repo).collect::<HashSet<_>>().len();
-            (weakest, hops, repos)
-        };
+        rows + note <= self.room(budget)
+    }
+
+    /// The bytes `budget` leaves for the rows and the cut note.
+    fn room(&self, budget: usize) -> usize {
         let (_, hops, repos) = stats(&self.rows);
-        let widest = footer(Some(Level::Ambiguous), hops, repos, budget);
-        let lines: Vec<String> = self.rows.iter().map(|r| r.text.clone()).collect();
-        let room = budget.saturating_sub(render::tokens(&widest));
-        let (shown, body) = render::cut(&lines, render::bytes(room), budget);
+        let widest = self.footer(Some(Level::Ambiguous), hops, repos, budget);
+        render::bytes(budget.saturating_sub(render::tokens(&widest)))
+    }
+
+    fn footer(&self, weakest: Option<Level>, hops: usize, repos: usize, tokens: usize) -> String {
+        let weakest = weakest.map_or("none", Level::name);
+        let mut text =
+            format!("chain: {weakest} · {hops} hops · {repos} repos · {tokens} tokens\n");
+        for line in &self.missing {
+            text += line;
+            text += "\n";
+        }
+        text
+    }
+
+    /// `answer` for the leading part of a chain of `total` rows: the cut note counts them all.
+    pub fn answer_of(&self, total: usize, budget: Option<usize>) -> String {
+        let fits = self.fits(total, budget);
+        let budget = budget.unwrap_or(render::DEFAULT_BUDGET);
+        let mut shown = self.rows.len();
+        if !fits {
+            let note = render::note(total, total, budget).len();
+            let room = self.room(budget).saturating_sub(note);
+            let mut used = 0;
+            shown = (self.rows.iter())
+                .take_while(|r| {
+                    used += render::line_bytes(&r.text);
+                    used <= room
+                })
+                .count();
+        }
+        let mut body: String = (self.rows[..shown].iter())
+            .flat_map(|r| [r.text.as_str(), "\n"])
+            .collect();
+        if shown < total {
+            body += &render::note(shown, total, budget);
+        }
         let (weakest, hops, repos) = stats(&self.rows[..shown]);
         let mut tokens = 0;
         loop {
-            let answer = body.clone() + &footer(weakest, hops, repos, tokens);
+            let answer = body.clone() + &self.footer(weakest, hops, repos, tokens);
             match render::tokens(&answer) {
                 t if t == tokens => return answer,
                 t => tokens = t,
             }
         }
     }
+}
+
+/// The weakest level, the hops and the repositories of `rows`.
+fn stats(rows: &[Row]) -> (Option<Level>, usize, usize) {
+    let weakest = rows.iter().filter_map(|r| r.level).max();
+    let hops = rows.iter().filter(|r| r.link).count();
+    let repos = rows.iter().map(|r| r.repo).collect::<HashSet<_>>().len();
+    (weakest, hops, repos)
 }
 
 /// ` [<level>]` after a process step reached by a call that is not exact. Unlike
@@ -105,4 +146,86 @@ pub fn level_mark(level: Option<Level>) -> String {
 /// `→[<level>: <reason>]`.
 pub fn arrow(link: &Link) -> String {
     format!("→[{}: {}]", link.level.name(), link.reason)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn chain(rows: usize) -> Chain {
+        let levels = [Level::Exact, Level::Inferred, Level::Ambiguous];
+        Chain {
+            rows: (0..rows)
+                .map(|i| Row {
+                    link: i % 3 == 0,
+                    ..Row::call(
+                        format!("  r ação.rs:{i} caller"),
+                        i % 2,
+                        Some(levels[i % 3]),
+                    )
+                })
+                .collect(),
+            missing: vec!["missing peer".into()],
+        }
+    }
+
+    /// `answer` as `meada-core` 2.0.0 published it.
+    fn published(chain: &Chain, budget: Option<usize>) -> String {
+        let budget = budget.unwrap_or(render::DEFAULT_BUDGET);
+        let footer = |weakest: Option<Level>, hops: usize, repos: usize, tokens: usize| {
+            let weakest = weakest.map_or("none", Level::name);
+            let mut text =
+                format!("chain: {weakest} · {hops} hops · {repos} repos · {tokens} tokens\n");
+            for line in &chain.missing {
+                text += line;
+                text += "\n";
+            }
+            text
+        };
+        let stats = |rows: &[Row]| {
+            let weakest = rows.iter().filter_map(|r| r.level).max();
+            let hops = rows.iter().filter(|r| r.link).count();
+            let repos = rows.iter().map(|r| r.repo).collect::<HashSet<_>>().len();
+            (weakest, hops, repos)
+        };
+        let (_, hops, repos) = stats(&chain.rows);
+        let widest = footer(Some(Level::Ambiguous), hops, repos, budget);
+        let lines: Vec<String> = chain.rows.iter().map(|r| r.text.clone()).collect();
+        let room = budget.saturating_sub(render::tokens(&widest));
+        let (shown, body) = render::cut(&lines, render::bytes(room), budget);
+        let (weakest, hops, repos) = stats(&chain.rows[..shown]);
+        let mut tokens = 0;
+        loop {
+            let answer = body.clone() + &footer(weakest, hops, repos, tokens);
+            match render::tokens(&answer) {
+                t if t == tokens => return answer,
+                t => tokens = t,
+            }
+        }
+    }
+
+    #[test]
+    fn a_whole_chain_answers_as_the_published_one_at_every_budget() {
+        for rows in [0, 1, 7, 30] {
+            let chain = chain(rows);
+            for budget in 1..=300 {
+                let (now, then) = (chain.answer(Some(budget)), published(&chain, Some(budget)));
+                assert_eq!(now, then, "{rows} rows, budget {budget}");
+                let whole = !now.contains("cut after");
+                assert_eq!(chain.fits(rows, Some(budget)), whole, "{now}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_leading_part_of_a_chain_counts_all_of_it_and_holds_the_budget() {
+        let chain = chain(9);
+        for budget in 45..=300 {
+            let answer = chain.answer_of(500, Some(budget));
+            assert!(answer.len() <= budget * 4, "budget {budget}: {answer}");
+            let shown = answer.lines().filter(|l| l.contains("caller")).count();
+            assert!(answer.contains(&format!("cut after {shown} of 500 lines")));
+            assert_eq!(chain.fits(500, Some(budget)), shown == 9, "{answer}");
+        }
+    }
 }

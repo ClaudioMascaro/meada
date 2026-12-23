@@ -649,10 +649,10 @@
    "max": 0
   },
   "trace down shows every direct row that fits": {
-   "min": 8
+   "min": 60
   },
   "trace up shows every direct row that fits": {
-   "min": 3
+   "min": 60
   }
  },
  "names": [
