@@ -155,7 +155,8 @@ jobs:
           path: ~/.cache/prove-meada/corpus
           key: >-
             ruler-pins-${{ hashFiles('.claude/skills/prove-meada/scripts/corpus.tsv',
-            '.claude/skills/prove-meada/scripts/infra.tsv', 'tests/ruler/p2/*/key.json') }}
+            '.claude/skills/prove-meada/scripts/infra.tsv', 'tests/ruler/p2/*/key.json',
+            'tests/ruler/calls/*/key.json.gz') }}
       - name: Report
         run: |
           "$RUNNER_TEMP/venv/bin/python" scripts/ruler report --bin target/dist/meada --out "$RUNNER_TEMP/ruler"

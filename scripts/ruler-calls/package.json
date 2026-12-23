@@ -1,0 +1,9 @@
+{
+  "name": "ruler-calls",
+  "private": true,
+  "description": "The pinned TypeScript checker of scripts/ruler record calls",
+  "dependencies": {
+    "@types/node": "20.19.33",
+    "typescript": "5.9.3"
+  }
+}

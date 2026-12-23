@@ -10,9 +10,10 @@ The ruler ([`scripts/ruler`](../../scripts/README.en.md)) compares the exports o
 | `p1/<case>/case.toml` | how the case is run |
 | `p1/<case>/key.json` | the case's answer key |
 | `p2/<system>/key.json` | the key of a public system, with its pin |
+| `calls/<system>/key.json.gz` | what each call of a public system reaches, by a compiler |
 | `baseline.json` | when it exists, the report each commit is compared with |
 
-The report has three pieces: `p1` is the cases, `p2` is the public systems and `p4` is the public repositories the proof already pins in `corpus.tsv`, plus `boutique` of `infra.tsv`. The ruler indexes those of `p4` and does not run them, so they have no key and no file here.
+The report has four pieces: `p1` is the cases, `p2` is the public systems and `p4` is the public repositories the proof already pins in `corpus.tsv`, plus `boutique` of `infra.tsv`. The ruler indexes those of `p4` and does not run them, so they have no key and no file here. The fourth, `calls`, answers another question: does the graph link each call to the right declaration?
 
 ## Case, key and pin
 
@@ -29,9 +30,26 @@ A case whose manifest names a dependency needs the lockfile beside it, or it is 
 
 The ruler refuses a key that is missing, is not JSON, lacks a field or holds something else where a list goes, a case's key when the files under `repos/` changed (the `hash` does not match) and a system's key when `commit` and `recorded` differ. The report names the refused one, counts the others and exits 1.
 
+## The key of `calls`
+
+This key does not come from a run. It comes from a compiler that reads the system's code at the pin:
+
+| System | Judge | What it judges |
+| --- | --- | --- |
+| `spannercg` | the TypeScript checker | every call it resolves |
+| `meada` | `rustc` | the calls of 14 methods with common names, such as `lines` and `count` |
+
+For Meada, each of the 14 methods gets `#[deprecated]` in a copy, and the compiler's warning points at each use, also inside the arguments of a macro.
+
+A call is named by its file and the byte where it ends, after its closing parenthesis. A declaration is named by its file, the byte where its name starts and the name. The key holds no source text. A call with no declaration in its list leaves the repository, so any link of it is wrong. One the compiler did not resolve is left out and counts as `not judged`.
+
+`limits` says what 1.7.0 got right and wrong: no true link may be lost and no wrong one added. A limit that is not met is printed as `missed` and the report exits 1. So does a key that is missing, and a system that could not be fetched.
+
+To record it again, change the pin in `scripts/ruler-calls/record.py` and run `scripts/ruler record calls <system> --bin <meada>`, with the released binary to compare with. The one of `spannercg` follows the exception of [dogfood.md](../../docs/agents/dogfood.md). No job records it.
+
 ## The report
 
-The job `ruler` of CI runs on every commit that changes the product. It writes the text to the job summary and keeps `report.json` in the artifact `ruler-report`. The job fails when a key is refused, when M11 is above zero or when the script itself fails. A piece whose pins could not be fetched is printed as `not run: could not fetch`.
+The job `ruler` of CI runs on every commit that changes the product. It writes the text to the job summary and keeps `report.json` in the artifact `ruler-report`. The job fails when a key is refused, when M11 is above zero, when a limit of `calls` is missed or when the script itself fails. A piece whose pins could not be fetched is printed as `not run: could not fetch`.
 
 Each row is one count (`measure`, `piece`, `entry`, `kind`, `language`, `count`) with its two numbers, `n` of `of`. A count with no whole behind it has a null `of`. Seconds and memory sit apart, under `cost`, and are what changes between two runs of one commit. What the report names one by one is under `listed` and `identities`.
 
@@ -51,6 +69,7 @@ Each row is one count (`measure`, `piece`, `entry`, `kind`, `language`, `count`)
 | M15 | How many gRPC calls and routes are unread? | `gRPC calls read` and `gRPC routes read`: Meada has no gRPC kind, so today none is read | p2 |
 | M16 | How many routes sit in a service whose framework no table names? | on `p2`, `routes in a service no table reads` and `routes in a service with no file read`; on `p4`, `repositories no table reads` and `repositories with no file read` | p2, p4 |
 | M18 | What does it cost? | `export bytes of <repository>`, `index bytes`, `affected tokens of <route or lockfile>` (the bytes of the answer divided by four); under `cost`, the seconds and the memory | p1, p2, p4 |
+| M19 | Of the graph's call links, how many reach the right declaration? Of the calls to a symbol, how many are linked? | `<level> right`, `<level> unexpected`, `<level> not judged`; `<level> unexpected, reaches what is no symbol` (the compiler names a declaration the graph lacks, such as the member of an interface); `calls to a symbol linked`, `among the candidates` and `missing` | calls |
 
 The counts of routes, calls and links of M1, M2, M3, M7 and M12 are of HTTP.
 

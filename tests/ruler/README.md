@@ -10,9 +10,10 @@ A régua ([`scripts/ruler`](../../scripts/README.md)) compara os exports de um b
 | `p1/<caso>/case.toml` | como rodar o caso |
 | `p1/<caso>/key.json` | o gabarito do caso |
 | `p2/<sistema>/key.json` | o gabarito de um sistema público, com o pin dele |
+| `calls/<sistema>/key.json.gz` | aonde cada chamada de um sistema público chega, segundo um compilador |
 | `baseline.json` | quando existe, o relatório com que cada commit é comparado |
 
-O relatório tem três peças: `p1` são os casos, `p2` são os sistemas públicos e `p4` são os repositórios públicos que a prova já fixa em `corpus.tsv`, mais o `boutique` de `infra.tsv`. A régua indexa os de `p4` e não os executa, então eles não têm gabarito nem arquivo aqui.
+O relatório tem quatro peças: `p1` são os casos, `p2` são os sistemas públicos e `p4` são os repositórios públicos que a prova já fixa em `corpus.tsv`, mais o `boutique` de `infra.tsv`. A régua indexa os de `p4` e não os executa, então eles não têm gabarito nem arquivo aqui. A quarta, `calls`, responde a outra pergunta: o grafo liga cada chamada à declaração certa?
 
 ## Caso, gabarito e pin
 
@@ -29,9 +30,26 @@ Um caso cujo manifesto nomeia uma dependência precisa do lockfile ao lado, ou n
 
 A régua recusa um gabarito que falta, que não é JSON, que não tem um campo ou que traz outra coisa onde vai uma lista, o de um caso cujos arquivos em `repos/` mudaram (o `hash` não confere) e o de um sistema em que `commit` e `recorded` diferem. O relatório nomeia o recusado, conta os outros e sai com 1.
 
+## O gabarito de `calls`
+
+Este gabarito não vem de uma execução, e sim de um compilador que lê o código do sistema no pin:
+
+| Sistema | Quem julga | O que ele julga |
+| --- | --- | --- |
+| `spannercg` | o verificador do TypeScript | toda chamada que ele resolve |
+| `meada` | o `rustc` | as chamadas de 14 métodos com nomes comuns, como `lines` e `count` |
+
+Para o Meada, cada um dos 14 métodos recebe `#[deprecated]` em uma cópia, e o aviso do compilador aponta cada uso, também dentro dos argumentos de uma macro.
+
+Uma chamada é identificada pelo arquivo e pelo byte onde termina, depois do parêntese que a fecha. Uma declaração, pelo arquivo, pelo byte onde o nome começa e pelo nome. O gabarito não guarda texto do código. Uma chamada sem declaração na lista sai do repositório, então qualquer link dela está errado. Uma que o compilador não resolveu fica fora e conta como `not judged`.
+
+`limits` diz o que a 1.7.0 acertava e errava: nenhum link certo pode se perder e nenhum errado pode aparecer. Um limite não cumprido aparece como `missed` e o relatório sai com 1. Um gabarito que falta também reprova, e um sistema que não pôde ser buscado também.
+
+Para gravar de novo, mude o pin em `scripts/ruler-calls/record.py` e rode `scripts/ruler record calls <sistema> --bin <meada>`, com o binário lançado que servirá de referência. O de `spannercg` segue a exceção de [dogfood.md](../../docs/agents/dogfood.md). Nenhum job o grava.
+
 ## O relatório
 
-O job `ruler` do CI roda em todo commit que muda o produto. Ele escreve o texto no resumo do job e guarda o `report.json` no artefato `ruler-report`. O job falha quando um gabarito é recusado, quando M11 passa de zero ou quando o próprio script falha. Uma peça cujos pins não puderam ser buscados aparece como `not run: could not fetch`.
+O job `ruler` do CI roda em todo commit que muda o produto. Ele escreve o texto no resumo do job e guarda o `report.json` no artefato `ruler-report`. O job falha quando um gabarito é recusado, quando M11 passa de zero, quando um limite de `calls` não é cumprido ou quando o próprio script falha. Uma peça cujos pins não puderam ser buscados aparece como `not run: could not fetch`.
 
 Cada linha é uma contagem (`measure`, `piece`, `entry`, `kind`, `language`, `count`) com os dois números, `n` de `of`. Uma contagem sem um todo tem `of` nulo. Os segundos e a memória ficam à parte, em `cost`, e são o que muda entre duas execuções do mesmo commit. O que o relatório nomeia um a um fica em `listed` e em `identities`.
 
@@ -51,6 +69,7 @@ Cada linha é uma contagem (`measure`, `piece`, `entry`, `kind`, `language`, `co
 | M15 | Quantas chamadas e rotas gRPC ficam sem leitura? | `gRPC calls read` e `gRPC routes read`: o Meada não tem um tipo gRPC, então hoje nada disso é lido | p2 |
 | M16 | Quantas rotas estão em um serviço cujo framework nenhuma tabela nomeia? | em `p2`, `routes in a service no table reads` e `routes in a service with no file read`; em `p4`, `repositories no table reads` e `repositories with no file read` | p2, p4 |
 | M18 | Quanto custa? | `export bytes of <repositório>`, `index bytes`, `affected tokens of <rota ou lockfile>` (bytes da resposta divididos por quatro); em `cost`, os segundos e a memória | p1, p2, p4 |
+| M19 | Dos links de chamada do grafo, quantos chegam à declaração certa? Das chamadas a um símbolo, quantas estão ligadas? | `<nível> right`, `<nível> unexpected`, `<nível> not judged`; `<nível> unexpected, reaches what is no symbol` (o compilador nomeia uma declaração que o grafo não tem, como o membro de uma interface); `calls to a symbol linked`, `among the candidates` e `missing` | calls |
 
 As contagens de rotas, chamadas e links de M1, M2, M3, M7 e M12 são de HTTP.
 

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""The ruler: compare a meada binary's exports with answer keys recorded from running systems.
+"""The ruler: compare a meada binary's exports with answer keys recorded from running systems and compilers.
 
-  scripts/ruler report --bin <meada> [--out <dir>] [--only p1,p2,p4]   print the report
+  scripts/ruler report --bin <meada> [--out <dir>] [--only p1,p2,p4,calls]   print the report
   scripts/ruler record p1 [<case>...]                                   run the cases, write their keys
   scripts/ruler record p2 --system <name> --capture <dir>               turn a capture of a run into a key
+  scripts/ruler record calls <system> --bin <meada>                     ask a compiler what each call reaches
   scripts/ruler --selftest                                              the rules on small stored inputs
 """
 
@@ -38,6 +39,8 @@ import prove
 _spec = importlib.util.spec_from_file_location("release_diff", PROOF / "release-diff.py")
 release_diff = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(release_diff)
+sys.path.insert(0, str(Path(__file__).resolve().parent / "ruler-calls"))
+import calls as linked_calls
 
 CASES = []
 
@@ -120,6 +123,8 @@ def case_hash(repos):
 
 def key_problems(key, where):
     """Why a key is refused, an empty list when it is not. `where` is the directory that holds it."""
+    if where.parent.name == "calls":
+        return ["no key.json.gz"] if key is None else linked_calls.problems(key)
     if key is None:
         return ["no key.json"]
     piece = where.parent.name
@@ -137,19 +142,33 @@ def key_problems(key, where):
     return problems
 
 
-def key_directories(root):
-    return [(piece, where) for piece in ("p1", "p2") for where in sorted((root / piece).glob("*")) if where.is_dir()]
+def key_directories(root, pieces):
+    held = [(piece, where) for piece in ("p1", "p2") if piece in pieces
+            for where in sorted((root / piece).glob("*")) if where.is_dir()]
+    # Named by the script and not by the directory, so that a system whose key is gone is refused.
+    return held + [("calls", root / "calls" / system) for system in linked_calls.SYSTEMS if "calls" in pieces]
 
 
-def read_keys(root):
+def key_file(piece, where):
+    return where / (linked_calls.KEY if piece == "calls" else "key.json")
+
+
+def load_key(path):
+    """The key at `path` as parsed, or None when there is none. Raises ValueError for one that is not JSON."""
+    if not path.is_file():
+        return None
+    return linked_calls.read_key(path) if path.name == linked_calls.KEY else json.loads(path.read_bytes())
+
+
+def read_keys(root, pieces=("p1", "p2")):
     """`(piece, entry)` to the key as parsed, or to `{"refused": [reasons]}` for a key that is refused."""
     keys = {}
-    for piece, where in key_directories(root):
-        path = where / "key.json"
+    for piece, where in key_directories(root, pieces):
+        path = key_file(piece, where)
         try:
-            key = json.loads(path.read_bytes()) if path.is_file() else None
+            key = load_key(path)
         except ValueError:
-            problems = ["key.json is not JSON"]
+            problems = [f"{path.name} is not JSON"]
         else:
             problems = key_problems(key, where)
         keys[piece, where.name] = {"refused": problems} if problems else key
@@ -158,9 +177,10 @@ def read_keys(root):
 
 def repository_key_problems(root):
     """The form of every key under `root`. Whether one is stale is `report`'s question."""
-    return [f"{piece}/{where.name}: {why}" for piece, where in key_directories(root)
-            if (where / "key.json").is_file()
-            for why in form_problems(json.loads((where / "key.json").read_bytes()), piece)]
+    return [f"{piece}/{where.name}: {why}" for piece, where in key_directories(root, PIECES)
+            if key_file(piece, where).is_file()
+            for key in [load_key(key_file(piece, where))]
+            for why in (linked_calls.problems(key) if piece == "calls" else form_problems(key, piece))]
 
 
 ROW_KEY = ("measure", "piece", "entry", "kind", "language", "count")
@@ -982,6 +1002,18 @@ def beside_baseline(report, captured, refused, baseline):
                                               if item["measure"] == "M8" and ran(item) and place(item) not in reported]
 
 
+def count_linked_calls(report, captured, keys):
+    """M19: each call of the export beside the declaration a compiler gives it, and the limits missed."""
+    for entry in captured:
+        key = keys["calls", entry["entry"]]
+        (export,) = entry["exports"].values()
+        counts = linked_calls.judge(key, export)
+        report["rows"] += [row("M19", "calls", entry["entry"], None, None, name, n, of)
+                           for name, (n, of) in counts.items()]
+        report["missed"] += [{"piece": "calls", "entry": entry["entry"], "why": why}
+                             for why in linked_calls.missed(key["limits"], counts)]
+
+
 def compare(captured, keys, baseline):
     """The report, from exports and keys already read: no file and no process."""
     refused = {name: key["refused"] for name, key in keys.items() if "refused" in key}
@@ -995,10 +1027,14 @@ def compare(captured, keys, baseline):
         "identities": [],
         "listed": {name: [] for name in LISTED},
         "cost": {},
+        "missed": [],
     }
     # A refused entry is named above and no measure sees it.
     captured = [item for item in captured if (item["piece"], item["entry"]) not in refused]
     keys = {name: key for name, key in keys.items() if name not in refused}
+    # The systems of `calls` answer that question alone: they are no services with routes between them.
+    count_linked_calls(report, [item for item in captured if item["piece"] == "calls"], keys)
+    captured = [item for item in captured if item["piece"] != "calls"]
     for measure in MEASURES:
         measure(report, captured, keys, baseline)
     if baseline is not None:
@@ -1022,6 +1058,7 @@ def report_text(report):
     lines = [f"meada: {report['meada']}"]
     lines += [f"{piece}: {state}" for piece, state in sorted(report["pieces"].items())]
     lines += [f"refused {item['piece']} {item['entry']}: {item['why']}" for item in report["refused"]]
+    lines += [f"missed {item['piece']} {item['entry']}: {item['why']}" for item in report["missed"]]
     for item in report["rows"]:
         name = " ".join("-" if item[part] is None else item[part] for part in ROW_KEY)
         if item["n"] is None:
@@ -1050,12 +1087,13 @@ def write_report(report, out):
 
 
 def exit_code(report):
-    """1 when a route taken out is served or a key was refused."""
+    """1 when a route taken out is served, a key was refused, a limit is missed or `calls` did not run."""
     served = any(item["measure"] == "M11" and item["n"] for item in report["rows"])
-    return 1 if report["refused"] or served else 0
+    unrun = report["pieces"].get("calls", "run") != "run"
+    return 1 if report["refused"] or report["missed"] or served or unrun else 0
 
 
-PIECES = ("p1", "p2", "p4")
+PIECES = ("p1", "p2", "p4", "calls")
 
 
 def planned(piece, root, keys):
@@ -1130,7 +1168,7 @@ def capture_piece(piece, bin, root, keys, run, fetch):
 def run_report(bin, out, only, root=RULER, fetch=prove.fetch):
     """Captures each piece of `only`, compares it with the keys and the baseline under `root`, writes
     the report into `out`, prints its text and returns the exit code."""
-    keys = {name: key for name, key in read_keys(root).items() if name[0] in only}
+    keys = read_keys(root, only)
     bin = str(Path(bin).resolve())
     captured, not_run, version = [], {}, None
     with tempfile.TemporaryDirectory(prefix="ruler-run-") as run:
@@ -1584,6 +1622,28 @@ def record_p2(system, capture, root):
     path.write_text(json.dumps(key, indent=2, sort_keys=True) + "\n")
     print(f"recorded p2/{system}: {len(key['calls'])} calls, "
           f"{sum(len(item['routes']['items']) for item in key['services'])} routes, {len(key['topics'])} topics")
+    return 0
+
+
+def record_calls(system, bin, root, fetch=prove.fetch):
+    """Writes the key of a system from what a compiler says of its pin. Its limits are the counts of `bin`,
+    the released binary the next ones are held to."""
+    import record as recorder
+    with tempfile.TemporaryDirectory(prefix="ruler-record-") as work:
+        key = recorder.record(system, Path(work) / "record", fetch)
+        # Any limit passes the form of a key, and these are replaced once the counts are known.
+        keys = {("calls", system): {**key, "limits": {"exact right": {"min": 0}}}}
+        held = capture_piece("calls", str(Path(bin).resolve()), root, keys, Path(work) / "run", fetch)
+        if held is None:
+            return 1
+        (export,) = held[0][0]["exports"].values()
+    key["limits"] = linked_calls.limits_of(linked_calls.judge(key, export))
+    problems = linked_calls.problems(key)
+    if problems:
+        print(f"calls/{system}: not recorded: {', '.join(problems)}", file=sys.stderr)
+        return 1
+    linked_calls.write_key(root / "calls" / system / linked_calls.KEY, key)
+    print(f"recorded calls/{system}: {sum(map(len, key['files'].values()))} calls, limits from {held[1]}")
     return 0
 
 
@@ -3528,6 +3588,129 @@ def same_key_twice():
     assert keys[0] == keys[1], keys
 
 
+def calls_case():
+    """A key and the export it describes: `a` is called rightly, `b` is not linked, `c` is linked to the wrong
+    declaration, and the compiler said nothing of the last call."""
+    def symbol(name, start):
+        return {"id": f"r::src/lib.ts::{name}", "span": {"path": "src/lib.ts", "start": start, "end": start + 10}}
+
+    def call(end, target, level="exact", **more):
+        return {"id": f"r::src/main.ts::x#{end}", "target": target and f"r::src/lib.ts::{target}", "level": level,
+                "span": {"path": "src/main.ts", "start": 0, "end": end}, **more}
+
+    export = {"symbols": [symbol("a", 0), symbol("T.b(string)", 20), symbol("c", 40), symbol("d", 60)],
+              "calls": [call(5, "a"), call(15, None, None), call(25, "d"), call(35, "a", "inferred"),
+                        call(45, "a", kind="value")]}
+    key = {"system": "s", "url": "u", "commit": "1", "recorded": "1", "analyzer": {}, "judges": "files",
+           "limits": {"exact right": {"min": 1}, "exact unexpected": {"max": 1}},
+           "declarations": [["src/lib.ts", 2, "a"], ["src/lib.ts", 22, "b"], ["src/lib.ts", 42, "c"]],
+           "files": {"src/main.ts": [[5, [0]], [15, [1]], [25, [2]]], "src/lib.ts": []}}
+    return key, export
+
+
+@selftest("a call is right, missing, unexpected or not judged")
+def calls_verdicts():
+    key, export = calls_case()
+    assert linked_calls.problems(key) == []
+    counts = linked_calls.judge(key, export)
+    assert counts["exact right"] == (1, 2) and counts["exact unexpected"] == (1, 2), counts
+    assert counts["exact unexpected, reaches what is no symbol"] == (0, 2), counts
+    assert counts["exact not judged"] == (0, None) and counts["inferred not judged"] == (1, None), counts
+    assert counts["calls to a symbol linked"] == (1, 3), counts
+    assert counts["calls to a symbol missing"] == (2, 3), counts
+    assert linked_calls.missed(key["limits"], counts) == []
+    # A call out of the repository reaches no declaration of it, so any link of it is wrong.
+    key["files"]["src/main.ts"][0][1] = []
+    assert linked_calls.judge(key, export)["exact unexpected"] == (2, 2)
+
+
+@selftest("two targets swapped miss a limit")
+def calls_swapped():
+    key, export = calls_case()
+    first, wrong = export["calls"][0], export["calls"][2]
+    first["target"], wrong["target"] = wrong["target"], first["target"]
+    assert linked_calls.missed(key["limits"], linked_calls.judge(key, export)) == [
+        "exact right: 0, at least 1 asked", "exact unexpected: 2, at most 1 asked"]
+
+
+@selftest("a candidate counts as found and is no link")
+def calls_candidates():
+    key, export = calls_case()
+    export["calls"][1].update(level="ambiguous", candidates=["r::src/lib.ts::T.b(string)", "r::src/lib.ts::d"])
+    counts = linked_calls.judge(key, export)
+    assert counts["ambiguous right"] == (1, 1), counts
+    assert counts["calls to a symbol among the candidates"] == (1, 3), counts
+    assert counts["calls to a symbol missing"] == (1, 3), counts
+
+
+@selftest("a key of some declarations judges their calls alone")
+def calls_of_declarations():
+    key, export = calls_case()
+    key.update(judges="declarations", declarations=[["src/lib.ts", 2, "a"]], files={"src/main.ts": [[5, [0]]]})
+    counts = linked_calls.judge(key, export)
+    assert counts["exact right"] == (1, 1) and counts["exact not judged"] == (1, None), counts
+    assert counts["inferred unexpected"] == (1, 1), counts
+    key["files"] = {"src/other.ts": [[5, [0]]]}  # a file the compiler did not read is not judged
+    assert linked_calls.judge(key, export)["inferred not judged"] == (1, None)
+
+
+@selftest("a limit on what is not counted is missed")
+def calls_uncounted():
+    key, export = calls_case()
+    export["calls"] = []
+    assert "exact right: not counted" in linked_calls.missed(key["limits"], linked_calls.judge(key, export))
+
+
+@selftest("a key of calls that is absent, stale, empty or unreadable is refused")
+def calls_refused():
+    key, _ = calls_case()
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        where = root / "calls/meada/key.json.gz"
+
+        def refusal():
+            return read_keys(root, ["calls"])["calls", "meada"].get("refused")
+
+        assert refusal() == ["no key.json.gz"]
+        linked_calls.write_key(where, key)
+        assert refusal() is None
+        written = where.read_bytes()
+        linked_calls.write_key(where, key)
+        assert where.read_bytes() == written
+        where.write_bytes(written[:-12])
+        assert refusal() == ["key.json.gz is not JSON"], refusal()
+        for change, why in (({"recorded": "2"}, "commit and recorded differ"), ({"files": {}}, "holds no call"),
+                            ({"limits": {}}, "holds no limit"),
+                            ({"declarations": []}, "a call names a declaration that is not listed")):
+            linked_calls.write_key(where, {**key, **change})
+            assert refusal() == [why], refusal()
+
+
+@selftest("a limit missed or a system not fetched fails the report")
+def calls_exit():
+    key, export = calls_case()
+    entry = {"piece": "calls", "entry": "meada", "exports": {"meada": export}, "cost": None}
+    keys = {("calls", "meada"): key}
+    report = compare([entry], keys, None)
+    assert exit_code(report) == 0 and not report["missed"], report
+    assert {item["measure"] for item in report["rows"] if item["piece"]} == {"M19"}, report["rows"]
+    key["limits"] = {"exact right": {"min": 2}}
+    report = compare([entry], keys, None)
+    assert exit_code(report) == 1
+    assert "missed calls meada: exact right: 1, at least 2 asked" in report_text(report)
+    report = compare([], {}, None)
+    assert exit_code(report) == 0
+    report["pieces"]["calls"] = "not run: could not fetch"
+    assert exit_code(report) == 1
+
+
+@selftest("the end of a Rust call skips what only looks like a parenthesis")
+def calls_rust_end():
+    for text, end in ((b'f(a, "(", \')\', b(1)).g()', 20), (b"f::<Vec<u8>>(|a: &'a u8| -> u8 { 1 }) + 1", 37),
+                      (b'f(r#"")"#)', 10), (b"f /* ( */ ( // )\n 1)", 20), (b"f)", None), (b"f, 1)", None)):
+        assert linked_calls.call_end(text, 0) == end, (text, linked_calls.call_end(text, 0))
+
+
 @selftest("every key of the repository has its form")
 def repository_keys():
     assert repository_key_problems(RULER) == []
@@ -3550,6 +3733,9 @@ def main(argv=None, root=RULER):
     captured = record.add_parser("p2", help="turn a capture of a run into a key")
     captured.add_argument("--system", required=True, help="the system under tests/ruler/p2/")
     captured.add_argument("--capture", required=True, type=Path, help="the directory the recording job wrote")
+    linked = record.add_parser("calls", help="ask a compiler what each call of a system reaches")
+    linked.add_argument("system", choices=linked_calls.SYSTEMS)
+    linked.add_argument("--bin", required=True, help="the released meada binary whose counts become the limits")
     arguments = parser.parse_args(argv)
     if arguments.selftest:
         return run_selftest()
@@ -3558,6 +3744,8 @@ def main(argv=None, root=RULER):
     if arguments.command == "record":
         if arguments.piece == "p2":
             return record_p2(arguments.system, arguments.capture, root)
+        if arguments.piece == "calls":
+            return record_calls(arguments.system, arguments.bin, root)
         return record_p1(arguments.cases, root)
     asked = arguments.only.split(",")
     if set(asked) - set(PIECES):

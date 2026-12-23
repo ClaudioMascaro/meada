@@ -9,13 +9,14 @@ Verificação local da branch, perfis de implantação, ferramentas usadas pelos
 `scripts/ruler`, a régua, compara os exports de um binário `meada` com gabaritos gravados de sistemas em execução e imprime um relatório. Ela precisa do PyYAML. Os dados que ela lê e o que cada contagem responde estão em [tests/ruler](../tests/ruler/README.md). `[ruler:main]`
 
 ```text
-scripts/ruler report --bin <meada> [--out <dir>] [--only p1,p2,p4]   imprime o relatório
+scripts/ruler report --bin <meada> [--out <dir>] [--only p1,p2,p4,calls]   imprime o relatório
 scripts/ruler record p1 [<caso>...]                                   roda os casos e grava os gabaritos
 scripts/ruler record p2 --system <nome> --capture <dir>               faz o gabarito de um sistema a partir de uma captura
+scripts/ruler record calls <sistema> --bin <meada>                     pergunta a um compilador aonde cada chamada chega
 scripts/ruler --selftest                                              verifica as regras em entradas pequenas
 ```
 
-`report` sai com 1 quando recusa um gabarito ou quando o Meada tirou, como código de teste, uma rota que um sistema serve. `[ruler:exit_code]` Ele também para, com 1 e uma linha que nomeia o valor, diante da causa de um nome não lido, ou da classificação de um arquivo em `trace --affected`, que a régua não conhece. `[ruler:kind_of]` `[ruler:tiers_of]`
+`report` sai com 1 quando recusa um gabarito, quando o Meada tirou, como código de teste, uma rota que um sistema serve, quando um limite da peça `calls` não é cumprido e quando um sistema dela não pôde ser buscado. `[ruler:exit_code]` Ele também para, com 1 e uma linha que nomeia o valor, diante da causa de um nome não lido, ou da classificação de um arquivo em `trace --affected`, que a régua não conhece. `[ruler:kind_of]` `[ruler:tiers_of]`
 
 ## Invariantes
 
@@ -28,6 +29,7 @@ O verificador executa processos de build e teste. O oráculo escreve em stdout o
 - `ruler report` busca com git os repositórios públicos fixados e os guarda no cache da prova (`~/.cache/prove-meada`, ou `PROVE_MEADA_CACHE`). Ela roda o binário recebido (`index`, `export`, `status`, `trace --affected`) sobre cópias em um diretório temporário. Nos sistemas públicos, edita um arquivo da cópia, faz a pergunta e desfaz a edição. Ela grava `report.json` e `report.txt` em `--out`, ou em um diretório temporário novo. `[ruler:run_report]` `[ruler:ask]`
 - `ruler record p1` executa o código de cada caso, com os comandos do `case.toml`, abre servidores em `127.0.0.1` e grava o `key.json` do caso. `[ruler:record_case]`
 - `ruler record p2` lê a captura e o código Java do checkout que ela aponta, não executa nada e grava o `key.json` do sistema. `[ruler:record_p2]`
+- `ruler record calls` busca o sistema fixado e grava o `key.json.gz` dele. O do Meada roda `cargo check` em uma cópia. O do SpannerCG instala o verificador do TypeScript com `npm ci --ignore-scripts` fora do clone e o roda no Docker, sem rede e com o clone só para leitura. `[ruler:record_calls]` `[ruler-calls/record.py:typescript]` `[ruler-calls/record.py:rustc]`
 
 ## Componentes
 

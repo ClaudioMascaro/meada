@@ -10,9 +10,10 @@ La regla ([`scripts/ruler`](../../scripts/README.es.md)) compara los exports de 
 | `p1/<caso>/case.toml` | cómo se ejecuta el caso |
 | `p1/<caso>/key.json` | la clave de respuestas del caso |
 | `p2/<sistema>/key.json` | la clave de un sistema público, con su pin |
+| `calls/<sistema>/key.json.gz` | adónde llega cada llamada de un sistema público, según un compilador |
 | `baseline.json` | cuando existe, el informe con el que se compara cada commit |
 
-El informe tiene tres piezas: `p1` son los casos, `p2` son los sistemas públicos y `p4` son los repositorios públicos que la prueba ya fija en `corpus.tsv`, más `boutique` de `infra.tsv`. La regla indexa los de `p4` y no los ejecuta, así que no tienen clave ni archivo aquí.
+El informe tiene cuatro piezas: `p1` son los casos, `p2` son los sistemas públicos y `p4` son los repositorios públicos que la prueba ya fija en `corpus.tsv`, más `boutique` de `infra.tsv`. La regla indexa los de `p4` y no los ejecuta, así que no tienen clave ni archivo aquí. La cuarta, `calls`, responde a otra pregunta: ¿el grafo enlaza cada llamada con la declaración correcta?
 
 ## Caso, clave y pin
 
@@ -29,9 +30,26 @@ Un caso cuyo manifiesto nombra una dependencia necesita el lockfile al lado, o n
 
 La regla rechaza una clave que falta, que no es JSON, a la que le falta un campo o que trae otra cosa donde va una lista, la de un caso cuyos archivos en `repos/` cambiaron (el `hash` no coincide) y la de un sistema en el que `commit` y `recorded` difieren. El informe nombra la rechazada, cuenta las demás y termina con 1.
 
+## La clave de `calls`
+
+Esta clave no sale de una ejecución, sino de un compilador que lee el código del sistema en el pin:
+
+| Sistema | Quién juzga | Qué juzga |
+| --- | --- | --- |
+| `spannercg` | el verificador de TypeScript | toda llamada que resuelve |
+| `meada` | `rustc` | las llamadas de 14 métodos con nombres comunes, como `lines` y `count` |
+
+Para Meada, cada uno de los 14 métodos recibe `#[deprecated]` en una copia, y el aviso del compilador señala cada uso, también dentro de los argumentos de una macro.
+
+Una llamada se identifica por su archivo y por el byte donde termina, después del paréntesis que la cierra. Una declaración, por su archivo, por el byte donde empieza el nombre y por el nombre. La clave no guarda texto del código. Una llamada sin declaración en su lista sale del repositorio, así que cualquier enlace suyo es incorrecto. Una que el compilador no resolvió queda fuera y cuenta como `not judged`.
+
+`limits` dice lo que la 1.7.0 acertaba y fallaba: ningún enlace correcto puede perderse y ninguno incorrecto puede aparecer. Un límite que no se cumple aparece como `missed` y el informe termina con 1. También falla una clave que falta, y un sistema que no se pudo descargar.
+
+Para grabarla de nuevo, cambie el pin en `scripts/ruler-calls/record.py` y ejecute `scripts/ruler record calls <sistema> --bin <meada>`, con el binario publicado que servirá de referencia. La de `spannercg` sigue la excepción de [dogfood.md](../../docs/agents/dogfood.md). Ningún job la graba.
+
 ## El informe
 
-El job `ruler` del CI se ejecuta en cada commit que cambia el producto. Escribe el texto en el resumen del job y guarda `report.json` en el artefacto `ruler-report`. El job falla cuando se rechaza una clave, cuando M11 es mayor que cero o cuando falla el propio script. Una pieza cuyos pins no se pudieron descargar aparece como `not run: could not fetch`.
+El job `ruler` del CI se ejecuta en cada commit que cambia el producto. Escribe el texto en el resumen del job y guarda `report.json` en el artefacto `ruler-report`. El job falla cuando se rechaza una clave, cuando M11 es mayor que cero, cuando no se cumple un límite de `calls` o cuando falla el propio script. Una pieza cuyos pins no se pudieron descargar aparece como `not run: could not fetch`.
 
 Cada fila es un recuento (`measure`, `piece`, `entry`, `kind`, `language`, `count`) con sus dos números, `n` de `of`. Un recuento sin un total tiene `of` nulo. Los segundos y la memoria van aparte, en `cost`, y son lo que cambia entre dos ejecuciones del mismo commit. Lo que el informe nombra uno por uno está en `listed` y en `identities`.
 
@@ -51,6 +69,7 @@ Cada fila es un recuento (`measure`, `piece`, `entry`, `kind`, `language`, `coun
 | M15 | ¿Cuántas llamadas y rutas gRPC quedan sin leer? | `gRPC calls read` y `gRPC routes read`: Meada no tiene un tipo gRPC, así que hoy no se lee nada de esto | p2 |
 | M16 | ¿Cuántas rutas están en un servicio cuyo framework ninguna tabla nombra? | en `p2`, `routes in a service no table reads` y `routes in a service with no file read`; en `p4`, `repositories no table reads` y `repositories with no file read` | p2, p4 |
 | M18 | ¿Cuánto cuesta? | `export bytes of <repositorio>`, `index bytes`, `affected tokens of <ruta o lockfile>` (los bytes de la respuesta divididos por cuatro); en `cost`, los segundos y la memoria | p1, p2, p4 |
+| M19 | De los enlaces de llamada del grafo, ¿cuántos llegan a la declaración correcta? De las llamadas a un símbolo, ¿cuántas están enlazadas? | `<nivel> right`, `<nivel> unexpected`, `<nivel> not judged`; `<nivel> unexpected, reaches what is no symbol` (el compilador nombra una declaración que el grafo no tiene, como el miembro de una interfaz); `calls to a symbol linked`, `among the candidates` y `missing` | calls |
 
 Los recuentos de rutas, llamadas y enlaces de M1, M2, M3, M7 y M12 son de HTTP.
 
