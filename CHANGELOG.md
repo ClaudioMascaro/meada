@@ -6,6 +6,12 @@ All notable changes to Meada are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `context` and `trace` find a method by its own name (`save`) or by its type and name
+  (`Cart::save`, and `Disk.keep` for a method of a trait) when the name finds nothing as written.
+  Several methods of one name are listed, each with what to pass (#1004).
+
 ### Changed
 
 - `context` lists the callers of a symbol from the strongest level to the weakest, then by path,

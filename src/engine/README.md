@@ -12,6 +12,8 @@ Métodos do `Engine` que leem as escolhas salvas em `meada.decisions.toml` contr
 
 `relations` escreve as linhas que `context` mostra para as chamadas e os usos de um símbolo dentro do repositório dele. As chamadas vêm do nível mais forte para o mais fraco, para que uma resposta cortada guarde as mais certas. `[relations.rs:relations]`
 
+`widened` lê como membro um nome que não achou nada como está escrito, para `context` e `trace`. `[lookup.rs:widened]`
+
 ## Invariantes
 
 `move_text` recusa a mudança quando a escolha salva ou o candidato mudaram desde a confirmação. `[decision_review.rs:move_text]`

@@ -195,7 +195,7 @@ example.com/acme/infra modules/queue/main.tf:9 module.orders.aws_sqs_queue.this 
 
 | Parámetro | Tipo | Predeterminado | Papel |
 | --- | --- | --- | --- |
-| `symbol` | texto, obligatorio | | Un nombre, `<ruta>::<nombre>` o la identidad completa; un recurso (`resource::postgres::orders`), un canal (`channel::kafka::orders.created`) o la dirección de un nodo IaC (`aws_sqs_queue.orders`, `<ruta>::<dirección>`) |
+| `symbol` | texto, obligatorio | | Un nombre (el de un método sirve solo, `save`, o con su tipo, `Cart.save` o `Cart::save`), `<ruta>::<nombre>` o la identidad completa; un recurso (`resource::postgres::orders`), un canal (`channel::kafka::orders.created`) o la dirección de un nodo IaC (`aws_sqs_queue.orders`, `<ruta>::<dirección>`) |
 | `budget` | entero | 2000 | Presupuesto de tokens de la respuesta |
 
 Devuelve la comunidad y los procesos del símbolo, el fragmento de código leído del disco, quién lo

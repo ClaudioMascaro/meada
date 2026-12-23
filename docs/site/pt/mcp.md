@@ -57,7 +57,8 @@ São três ferramentas, sempre em inglês, e nenhuma escreve:
   de CI do GitHub Actions pelo endereço, pelo tipo, pelo id, pelo `name` ou pelo `uses`;
   com o tipo `ambiguous` ou `unresolved`, lista os itens abertos
   (veja Decisões);
-- `context` descreve um símbolo: o trecho de código lido do disco, quem o chama, quem ele
+- `context` descreve um símbolo, achado também pelo nome do método sozinho (`save`) ou com o tipo
+  (`Cart.save`, `Cart::save`), e vários com o mesmo nome aparecem em lista: o trecho de código lido do disco, quem o chama, quem ele
   chama e os contratos que ele toca; os chamadores vêm do nível mais forte para o mais fraco, e a
   linha `callers by level:` conta quantos há em cada um, mesmo quando o orçamento corta a lista;
   um vínculo `inferred` ou `decided` de uma chamada mostra
