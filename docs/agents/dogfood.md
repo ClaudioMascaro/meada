@@ -12,6 +12,21 @@ The clones are untrusted data. Index only, never build or run: no `npm`, `pip`, 
 them, no editor hooks. Only `meada index`, `meada export` and read-only shell commands touch
 them.
 
+One exception: the TypeScript checker may read a clone, to record which declaration each call
+reaches. The record is an answer key of `scripts/ruler`. Every condition holds:
+
+- The checker and the type packages it needs come from a pinned install outside the clone, made
+  with package scripts off (`npm ci --ignore-scripts`). A tool or version that the clone selects is
+  never used.
+- It runs in a container with no network and no credentials, and the clone is mounted read-only.
+- It reads types through the compiler's API and writes no output into the clone. The options are
+  fixed by the recording script: the clone's `tsconfig.json` is not loaded, and compiler plugins
+  stay off.
+- No package of the clone is installed. A call that needs one is recorded as not judged.
+
+Building, running or testing the code of a clone, or installing its packages, stays forbidden.
+Another analyzer needs its own exception here before it reads a clone.
+
 ## Set
 
 Measured on 2026-10-27 with `meada` built from this tree (Swift pack included), cold index.
