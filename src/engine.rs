@@ -1681,7 +1681,8 @@ impl Engine {
         });
         let span = text.map(|(_, span)| span).unwrap_or_default();
         let mut tail = Vec::from_iter(unavailable);
-        tail.extend(relations(identity, export, &mut files, &symbol_found.id));
+        let related = relations(identity, export, &mut files, &symbol_found.id);
+        tail.extend(related.sections);
         let sections = (KINDS.iter())
             .flat_map(|k| k.context_sections(&exports, repos, &links, &symbol_found.id));
         tail.extend(sections);
@@ -1705,7 +1706,8 @@ impl Engine {
             span,
             tail,
         };
-        Ok(symbol.answer(budget))
+        let counts = Vec::from_iter(related.by_level);
+        Ok(symbol.answer_with(&counts, &[], budget))
     }
 }
 

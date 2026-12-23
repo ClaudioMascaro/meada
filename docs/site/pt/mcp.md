@@ -58,7 +58,9 @@ São três ferramentas, sempre em inglês, e nenhuma escreve:
   com o tipo `ambiguous` ou `unresolved`, lista os itens abertos
   (veja Decisões);
 - `context` descreve um símbolo: o trecho de código lido do disco, quem o chama, quem ele
-  chama e os contratos que ele toca; um vínculo `inferred` ou `decided` de uma chamada mostra
+  chama e os contratos que ele toca; os chamadores vêm do nível mais forte para o mais fraco, e a
+  linha `callers by level:` conta quantos há em cada um, mesmo quando o orçamento corta a lista;
+  um vínculo `inferred` ou `decided` de uma chamada mostra
   o nível, o motivo e o provedor, incluindo a variável da URL base e o par escolhido;
   as anotações, atributos e decoradores escritos sobre uma
   definição (`@Override`, `[Fact]`, `@app.get("/x")`) são chamadas do escopo que a envolve, e por

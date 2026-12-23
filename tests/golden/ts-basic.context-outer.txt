@@ -7,6 +7,7 @@ function outer(): number {
   }
   return inner() + inner();
 }
+callers by level: 1 exact
 callers:
 example.com/acme/web src/math.ts:20 (top level)
 callees:

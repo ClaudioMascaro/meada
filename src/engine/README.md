@@ -10,7 +10,7 @@ Métodos do `Engine` que leem as escolhas salvas em `meada.decisions.toml` contr
 
 `saved` e `saved_for_inspection` acham a escolha salva de uma chamada, também por um identificador antigo. `review_changes` lista as escolhas que uma mudança alcança. `validate_picks` confere escolhas novas antes de salvar. `relocations`, `move_from` e `move_text` acham escolhas cujo local mudou e montam o texto da mudança de handler. `[decision_review.rs:saved_for_inspection]` `[decision_review.rs:review_changes]` `[decision_review.rs:validate_picks]` `[decision_review.rs:relocations]` `[decision_review.rs:move_text]`
 
-`relations` escreve as linhas que `context` mostra para as chamadas e os usos de um símbolo dentro do repositório dele. `[relations.rs:relations]`
+`relations` escreve as linhas que `context` mostra para as chamadas e os usos de um símbolo dentro do repositório dele. As chamadas vêm do nível mais forte para o mais fraco, para que uma resposta cortada guarde as mais certas. `[relations.rs:relations]`
 
 ## Invariantes
 

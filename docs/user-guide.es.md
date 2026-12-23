@@ -199,7 +199,7 @@ example.com/acme/infra modules/queue/main.tf:9 module.orders.aws_sqs_queue.this 
 | `budget` | entero | 2000 | Presupuesto de tokens de la respuesta |
 
 Devuelve la comunidad y los procesos del símbolo, el fragmento de código leído del disco, quién lo
-llama (`callers:`), a quién llama (`callees:`) y los contratos que toca (`contracts:`). En un
+llama (`callers:`, del nivel más fuerte al más débil, contados en `callers by level:`), a quién llama (`callees:`) y los contratos que toca (`contracts:`). En un
 recurso, lista quién escribe y quién lee; en un canal, los productores y los consumidores. En un
 nodo IaC, su tipo, su nombre físico (seguido de `(pattern)` cuando una parte no se resuelve), su
 módulo raíz, las variables de la raíz por las que pasó el nombre (`overridable:`, cada una con
@@ -217,6 +217,7 @@ processes: 1 (1 export; 1 repository): dashboard (example.com/acme/web)
 function health() {
   return fetch("/api/health");
 }
+callers by level: 1 exact
 callers:
 example.com/acme/web src/dashboard.ts:5 dashboard
 callees:

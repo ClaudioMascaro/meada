@@ -4,6 +4,7 @@ processes: none
 pub fn bump(&mut self) {
         self.hits += 1;
     }
+callers by level: 5 exact, 3 ambiguous
 callers:
 example.com/acme/conformance api/src/methods.rs:48 Counter.twice
 example.com/acme/conformance api/src/methods.rs:49 Counter.twice

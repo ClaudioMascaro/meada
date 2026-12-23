@@ -4,6 +4,7 @@ processes: 3 (1 export, 2 program; 2 repositories): main (example.com/gopkg/lib)
 func Greet(name string) string {
 	return Shout("hello " + name)
 }
+callers by level: 2 exact
 callers:
 example.com/gopkg/lib cmd/app/main.go:6 main
 example.com/gopkg/lib text/helper_test.go:5 Helper

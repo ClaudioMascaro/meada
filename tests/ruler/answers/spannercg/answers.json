@@ -668,7 +668,7 @@
  "leave_out": [],
  "limits": {
   "exact callers shown in cut answers": {
-   "min": 365
+   "min": 513
   },
   "member names that find nothing": {
    "max": 194
