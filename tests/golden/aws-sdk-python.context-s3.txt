@@ -5,6 +5,7 @@ def store():
     s3.put_object(Bucket='orders-bucket', Key='a', Body=b'b')
     s3.get_object(Bucket='orders-bucket', Key='a')
     s3.get_object(Bucket=os.environ['BUCKET'], Key='a')
+leads: none in the graph; unread code not searched
 callers: none
 callees:
 example.com/aws/python app.py:9 (unresolved) s3.get_object

@@ -4,6 +4,7 @@ processes: none
 pub async fn unresolved() {
     let _ = reqwest::get(pick()).await;
 }
+leads: none in the graph; unread code not searched
 callers: none
 callees:
 example.com/acme/conformance crates/worker/src/dynamic.rs:1 pick

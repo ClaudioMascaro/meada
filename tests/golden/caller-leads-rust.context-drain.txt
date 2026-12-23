@@ -1,0 +1,13 @@
+example.com/acme/caller-leads-rust src/cron.rs:4-6 Pipe.drain
+community: src
+processes: 1 (1 export; 1 repository): run (example.com/acme/caller-leads-rust)
+pub fn drain(&self) -> u8 {
+        3
+    }
+callers by level: 1 inferred
+leads: 1 possible; unread code not searched
+callers:
+example.com/acme/caller-leads-rust src/cron.rs:10 run [inferred: one method named drain]
+callees: none
+possible callers:
+example.com/acme/caller-leads-rust src/queue.rs:2 all (possible: drain, links to drain)

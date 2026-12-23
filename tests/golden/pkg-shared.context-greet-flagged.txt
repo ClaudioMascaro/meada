@@ -4,6 +4,7 @@ processes: 4 (4 export; 3 repositories): report (example.com/pkg/api), greet (ex
 function greet(name: string): string {
   return shout(`hello ${name}`);
 }
+leads: 3 package consumers; unread code not searched
 callers: none
 callees:
 example.com/pkg/shared kit/src/greet.ts:5 shout

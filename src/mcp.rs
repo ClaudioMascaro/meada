@@ -385,7 +385,7 @@ impl Meada {
     }
 
     #[tool(
-        description = "Show one symbol: its community, the processes it belongs to, its source, callers and callees."
+        description = "Show one symbol: its community, the processes it belongs to, its source, callers, possible callers and callees."
     )]
     async fn context(
         &self,

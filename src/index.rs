@@ -35,6 +35,7 @@ pub(crate) use meada_core::export as written;
 pub(crate) use meada_core::export::{Binding, CallSite, File, Process, Publish, Span, Symbol};
 
 pub(crate) mod evidence;
+pub(crate) mod leads;
 mod values;
 
 #[cfg(test)]
@@ -3686,6 +3687,17 @@ fn named(name: &str) -> (String, String) {
 pub(crate) fn symbols_named(db: &Connection, name: &str) -> Result<Vec<Symbol>> {
     let (filter, list) = named(name);
     symbols_where(db, &filter, &list)
+}
+
+/// The symbols whose identity ends with `.<member>`, with or without a parameter list. A scan: the
+/// caller keeps the ones whose name it reads there.
+pub(crate) fn symbols_ending(db: &Connection, member: &str) -> Result<Vec<Symbol>> {
+    let end = format!(".{member}");
+    let filter = format!(
+        "WHERE substr(id, -{}) = json_extract(?1, '$[0]') OR instr(id, json_extract(?1, '$[1]')) > 0",
+        end.chars().count()
+    );
+    symbols_where(db, &filter, &listed(&[end.as_str(), &format!("{end}(")]))
 }
 
 pub(crate) fn calls_named(db: &Connection, name: &str) -> Result<Vec<CallSite>> {

@@ -71,7 +71,13 @@ weakest:
   out same-named repository methods. An unknown receiver or a possible override can leave
   name matches. In `context`, name matches carry their level and reason. An exact call has
   no suffix. To inspect its stored level, read the call's row in `meada export`.
-- **Unproven absence.** A missing caller is unproven. For example, Rust calls inside
+- **`leads:` and `possible callers:`.** `callers:` holds the calls Meada linked, firmest first, and
+  `callers by level:` counts them. `leads: 3 possible; unread code not searched` counts the calls
+  written with the symbol's name that Meada did not link to it: `possible callers:` lists where they
+  are. Read each before you count it as a caller. `links to Timer.start` says that a name match links
+  the call to that symbol. A line per file replaces a line per site above 50. When the budget cuts them,
+  raise `budget`.
+- **Unproven absence.** A missing caller is unproven, also with `leads: none in the graph`. For example, Rust calls inside
   `assert!`, `format!` and `vec!` arguments escape indexing. Before deleting or renaming
   a symbol on that evidence, search the workspace text for other uses.
 - **Orphan lines.** An orphan line of `meada status`

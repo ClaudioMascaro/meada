@@ -4,6 +4,7 @@ processes: 1 (1 channel; 1 repository): channel::kafka (unresolved) (example.com
 async function seen({ message }: { message: { value: string } }) {
   return message.value;
 }
+leads: 1 use as a value; unread code not searched
 callers: none
 callees: none
 used by:

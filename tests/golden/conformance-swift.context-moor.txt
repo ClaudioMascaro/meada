@@ -2,6 +2,7 @@ example.com/acme/conformance Sources/Store/Dispatch.swift:24-24 Boat.moor()
 community: Sources/Store#5
 processes: none
 func moor() {}
+callers by level: 1 exact, 2 inferred
 callers:
 example.com/acme/conformance Sources/Store/Dispatch.swift:48 Depot.dispatch(parcel:via:other:wrapped:ships:)
 example.com/acme/conformance Sources/Store/Dispatch.swift:49 Depot.dispatch(parcel:via:other:wrapped:ships:) [inferred: one method named moor]

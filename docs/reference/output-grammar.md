@@ -284,11 +284,31 @@ sections:
    (`cut after <k> of <m> lines`, `<m>` the range's length); a span left out entirely is read
    from the file at that range. When the span text is unavailable the head shows `<place>` with
    no range, no span follows, and the line before `callers:` says why;
-5. `callers:`, `callees:`, then, only when not empty, `annotations:`, `used by:`, `uses:`,
+5. `callers by level:`, when the symbol has a caller, then `leads:`, when a call may reach the
+   symbol and is not linked to it or when it has no caller, both before that line when there is one;
+6. `callers:`, `callees:`, then, only when not empty, `annotations:`, `used by:`, `uses:`,
    `consumers:` and `contracts:`, each followed by its lines. `callers` and `callees` print `none` when empty.
 
-The budget cuts the span text first, then the sections from the end; the head, the community and
-the processes lines go last, only under a budget too small for them.
+The callers come by level, strongest first, then by path and position.
+
+After all of them, `possible callers:` lists the calls of the symbol's repository written with its
+whole last name that are not linked to it: a call with no target and no candidate, and a call that
+a name match alone links to another symbol. A call that a package import links is none. It is a place to check, not a caller. Up to 50 sites
+have a line each, by path and position. With more, each file has one line: the symbol's own file
+first, then the files that already link to a symbol of it, then the rest. `leads:` counts the sites,
+also when the lines are grouped or cut.
+
+The budget cuts `possible callers:` first, from the end, then the span text, then the other sections
+from the end, then `callers by level:` and `leads:`; the
+head, the community and the processes lines go last, only under a budget too small for them.
+
+**How a name is read.** A name is first read as written: an identity, the end of one after a `::`,
+an infrastructure address or a contract. Only when no repository of the workspace has it, a name
+with no path, parameter list, call site or contract prefix is read as a member, by the first of
+these readings that fits a symbol: `<type>::<member>` as `<type>.<member>`; the same through a trait,
+`<type>.<trait>.<member>`; and, with no type written, the last part of every name. The parameter lists of
+the symbols are left out of the comparison. A written type that does not fit finds nothing. `trace`
+reads its `from` the same way.
 
 **Several symbols.** When the name fits several symbols, a `fits` line and one symbol line per
 symbol, its name as `<path>::<name>` (or its identity when another repository has the same).
@@ -325,7 +345,7 @@ words:
 
 | Section | Line kinds |
 | --- | --- |
-| (before `callers:`) | unavailable, behind |
+| (before `callers:`) | callers by level, leads, unavailable, behind |
 | `callers:` | caller |
 | `callees:` | callee, overload set, unresolved call |
 | `annotations:` | callee, overload set, unresolved call |
@@ -333,6 +353,7 @@ words:
 | `uses:` | use |
 | `consumers:` | package consumer |
 | `provisioners:` | provisioner |
+| `possible callers:` | possible caller, possible callers of a file |
 | `contracts:` | provides, shape fields, shape open, produces, publishes, consumes, consumes linked, consumes unresolved, environment |
 
 | Kind | Line | Meaning |
@@ -342,6 +363,10 @@ words:
 | community | `community: <community>` | The symbol's community, `none` when it belongs to none. |
 | no processes | `processes: none` | The symbol belongs to no process. |
 | processes | `processes: <n> (<counts>; <n> <repositories>)<entries?>` | The processes the symbol belongs to, by entry kind and repository, then as many entries as fit. |
+| callers by level | `callers by level: <level-counts>` | How many lines of `callers:` each level has, also when the budget cuts them. |
+| leads | `leads: <leads>; unread code not searched` | What may call the symbol beside its callers. Code that Meada does not read, such as the arguments of a Rust macro, is not searched. |
+| possible caller | `<repository> <place> <caller> (possible: <callee><links-to?>)` | A call written with the symbol's name, at the call. |
+| possible callers of a file | `<repository> <path>: <n> <sites> (<text>)` | The sites of one file, then the most common ways its calls are written, three at most, each with its count. |
 | unavailable | `(span text unavailable: <path> changed since indexing)` | The file changed after indexing. |
 | behind | `index behind the mirror: run meada index --workspace` | Server mode: the mirror moved ahead of its index. |
 | section | `<section>:` | The lines that follow belong to the section. |
@@ -436,6 +461,19 @@ words:
 | `<iac-pass>` | `<address> (root <iac-root>)` | The node in its root module. |
 | `<iac-pass>` | `<repository>::<path>::<address> (root <iac-root>)` | The same, when another repository has it too. |
 | `<counts>` | `<text>` | `<n> <entry-kind>` for each entry kind with processes, joined by `, `. |
+| `<leads>` | `<n> possible` | The sites of `possible callers:`. |
+| `<leads>` | `<n> package consumer` | No caller and no possible one, and one call under `consumers:`. |
+| `<leads>` | `<n> package consumers` | The same, with several. |
+| `<leads>` | `<n> use as a value` | None of these either, and one use as a value under `used by:`. |
+| `<leads>` | `<n> uses as a value` | The same, with several. |
+| `<leads>` | `none in the graph` | No caller, no possible one, no package consumer and no use as a value. It does not prove that nothing calls the symbol. |
+| `<links-to>` | `, links to <name>` | The symbol the call is linked to by its name alone. |
+| `<sites>` | `site` | One site. |
+| `<sites>` | `sites` | Several sites. |
+| `<sites>` | `<text>, <n> links elsewhere` | One of them is linked to another symbol by its name alone. |
+| `<sites>` | `<text>, <n> link elsewhere` | Several of them are. |
+| `<section>` | `possible callers` | The calls written with the symbol's name that are not linked to it. |
+| `<level-counts>` | `<text>` | `<n> <level>` for each level with a caller, strongest first, joined by `, `. |
 | `<repositories>` | `repository` | One repository holds the entry points. |
 | `<repositories>` | `repositories` | Several repositories do. |
 | `<entries>` | `: <text>` | The processes, `<label> (<repository>)` each (its `process::<entry-identity>` when another process of that repository has the same label), joined by `, `, ending in `+<n> more` when not all fit. |
@@ -531,7 +569,13 @@ below its start, which is at no indentation; a route several providers serve, or
 `changes: uncommitted`, may give several starts. A line reached through a link begins with the
 link notation. A node already shown above is written again, with `(see above)`, and not
 followed; a node that is one of its own ancestors ends with `(cycle)`. When the budget cuts the
-chain, the cut note follows the lines that fit. The **footer** closes the chain:
+chain, the cut note follows the lines that fit. The **footer** closes the chain.
+
+From a symbol, a route, a call site or `changes: uncommitted`, a cut chain keeps whole levels, nearest to
+the start first: as many as fit. So a node with no mark may have more behind it than the lines show,
+and one met again nearer to the start is followed there alone. When not even the first level fits,
+the lines under each start come from the strongest level to the weakest and are cut. From a
+process or an IaC node, a cut chain keeps its first lines. The footer reads:
 
 `chain: <chain-level> · <n> hops · <n> repos · <n> tokens`
 

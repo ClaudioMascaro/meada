@@ -11,9 +11,10 @@ The ruler ([`scripts/ruler`](../../scripts/README.en.md)) compares the exports o
 | `p1/<case>/key.json` | the case's answer key |
 | `p2/<system>/key.json` | the key of a public system, with its pin |
 | `calls/<system>/key.json.gz` | what each call of a public system reaches, by a compiler |
+| `answers/<system>/answers.json` | pinned `context` and `trace` queries and what a released version answered |
 | `baseline.json` | when it exists, the report each commit is compared with |
 
-The report has four pieces: `p1` is the cases, `p2` is the public systems and `p4` is the public repositories the proof already pins in `corpus.tsv`, plus `boutique` of `infra.tsv`. The ruler indexes those of `p4` and does not run them, so they have no key and no file here. The fourth, `calls`, answers another question: does the graph link each call to the right declaration?
+The report has five pieces: `p1` is the cases, `p2` is the public systems and `p4` is the public repositories the proof already pins in `corpus.tsv`, plus `boutique` of `infra.tsv`. The ruler indexes those of `p4` and does not run them, so they have no key and no file here. The fourth, `calls`, answers another question: does the graph link each call to the right declaration? The fifth, `answers`, checks what the agent sees: the export stays the same when an answer stops printing a row.
 
 ## Case, key and pin
 
@@ -47,9 +48,25 @@ A call is named by its file and the byte where it ends, after its closing parent
 
 To record it again, change the pin in `scripts/ruler-calls/record.py` and run `scripts/ruler record calls <system> --bin <meada>`, with the released binary to compare with. The one of `spannercg` follows the exception of [dogfood.md](../../docs/agents/dogfood.md). No job records it.
 
+## The queries of `answers`
+
+Each system of `calls` also has a list of queries, asked over MCP of the checkout at the same pin:
+
+| List | What it is | What is checked |
+| --- | --- | --- |
+| `cut` | much called symbols whose `context` answer is cut | how many `exact` callers are shown |
+| `trace` | starts whose `trace` answer is cut, up and down | whether every direct row is shown when they fit |
+| `unresolved` | symbols with no caller, and unresolved calls of the same name | whether the answer says so in a `leads:` line |
+| `names` | method names without their type | whether `context` finds something |
+| `whole` | answers that fit whole | whether a row was lost |
+
+What each query must show was read from the whole answer of 1.7.0. The lines of `whole` are kept only as SHA-256 digests, because they can be code of others. Meada's fixtures are left out (`leave_out`). The limits work like those of `calls`: who improves a count raises its limit in the same pull request.
+
+To record them again, run `scripts/ruler record answers <system> --bin <meada>`. It takes a few minutes and about 2 GB of memory.
+
 ## The report
 
-The job `ruler` of CI runs on every commit that changes the product. It writes the text to the job summary and keeps `report.json` in the artifact `ruler-report`. The job fails when a key is refused, when M11 is above zero, when a limit of `calls` is missed or when the script itself fails. A piece whose pins could not be fetched is printed as `not run: could not fetch`.
+The job `ruler` of CI runs on every commit that changes the product. It writes the text to the job summary and keeps `report.json` in the artifact `ruler-report`. The job fails when a key is refused, when M11 is above zero, when a limit of `calls` or `answers` is missed or when the script itself fails. A piece whose pins could not be fetched is printed as `not run: could not fetch`.
 
 Each row is one count (`measure`, `piece`, `entry`, `kind`, `language`, `count`) with its two numbers, `n` of `of`. A count with no whole behind it has a null `of`. Seconds and memory sit apart, under `cost`, and are what changes between two runs of one commit. What the report names one by one is under `listed` and `identities`.
 
@@ -70,6 +87,7 @@ Each row is one count (`measure`, `piece`, `entry`, `kind`, `language`, `count`)
 | M16 | How many routes sit in a service whose framework no table names? | on `p2`, `routes in a service no table reads` and `routes in a service with no file read`; on `p4`, `repositories no table reads` and `repositories with no file read` | p2, p4 |
 | M18 | What does it cost? | `export bytes of <repository>`, `index bytes`, `affected tokens of <route or lockfile>` (the bytes of the answer divided by four); under `cost`, the seconds and the memory | p1, p2, p4 |
 | M19 | Of the graph's call links, how many reach the right declaration? Of the calls to a symbol, how many are linked? | `<level> right`, `<level> unexpected`, `<level> not judged`; `<level> unexpected, reaches what is no symbol` (the compiler names a declaration the graph lacks, such as the member of an interface); `calls to a symbol linked`, `among the candidates` and `missing` | calls |
+| M20 | Does what the agent asks show what it should? | `exact callers shown in cut answers`, `direct rows shown by trace <direction>`, `trace <direction> shows every direct row that fits`, `no caller, unresolved calls of the name and no leads line`, `member names that find nothing`, `rows of a whole answer lost`; under `cost`, the median seconds of each tool | answers |
 
 The counts of routes, calls and links of M1, M2, M3, M7 and M12 are of HTTP.
 

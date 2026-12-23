@@ -57,8 +57,14 @@ São três ferramentas, sempre em inglês, e nenhuma escreve:
   de CI do GitHub Actions pelo endereço, pelo tipo, pelo id, pelo `name` ou pelo `uses`;
   com o tipo `ambiguous` ou `unresolved`, lista os itens abertos
   (veja Decisões);
-- `context` descreve um símbolo: o trecho de código lido do disco, quem o chama, quem ele
-  chama e os contratos que ele toca; um vínculo `inferred` ou `decided` de uma chamada mostra
+- `context` descreve um símbolo, achado também pelo nome do método sozinho (`save`) ou com o tipo
+  (`Cart.save`, `Cart::save`), e vários com o mesmo nome aparecem em lista: o trecho de código lido do disco, quem o chama, quem ele
+  chama e os contratos que ele toca; os chamadores vêm do nível mais forte para o mais fraco, e a
+  linha `callers by level:` conta quantos há em cada um, mesmo quando o orçamento corta a lista.
+  A linha `leads:` conta as chamadas escritas com o nome do símbolo que não foram ligadas a ele, e a
+  seção `possible callers:` diz onde estão: são lugares a conferir, não chamadores. Um símbolo sem
+  chamador sempre traz essa linha, com o aviso de que código não lido não foi pesquisado;
+  um vínculo `inferred` ou `decided` de uma chamada mostra
   o nível, o motivo e o provedor, incluindo a variável da URL base e o par escolhido;
   as anotações, atributos e decoradores escritos sobre uma
   definição (`@Override`, `[Fact]`, `@app.get("/x")`) são chamadas do escopo que a envolve, e por
@@ -75,7 +81,8 @@ São três ferramentas, sempre em inglês, e nenhuma escreve:
   campos da resposta. A contagem dos demais consumidores vinculados aponta para `trace` com
   `direction: "up"`.
 - `trace` segue uma cadeia de chamadas por vários repositórios, rio abaixo (`down`) ou rio
-  acima (`up`); com `changes: uncommitted`, parte do diff da árvore de trabalho e serve para
+  acima (`up`); quando o orçamento corta a resposta, ela
+  guarda níveis inteiros, do mais próximo do início ao mais distante; com `changes: uncommitted`, parte do diff da árvore de trabalho e serve para
   analisar o impacto do que acabou de ser editado.
 
 As respostas são linhas compactas dentro de um orçamento de tokens (2.000 por padrão, ajustável

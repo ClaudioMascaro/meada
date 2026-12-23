@@ -5,6 +5,7 @@ func (c *Counter) Bump() int {
 	c.n++
 	return c.n
 }
+callers by level: 17 exact, 4 inferred
 callers:
 example.com/acme/conformance methods/calls.go:13 FromParam
 example.com/acme/conformance methods/calls.go:17 FromValueParam
@@ -19,14 +20,14 @@ example.com/acme/conformance methods/calls.go:59 FromMethodResult
 example.com/acme/conformance methods/calls.go:71 FromPackageVar
 example.com/acme/conformance methods/calls.go:72 FromPackageVar
 example.com/acme/conformance methods/calls.go:87 FromClosure
-example.com/acme/conformance methods/calls.go:98 NotWritten [inferred: one method named Bump]
-example.com/acme/conformance methods/calls.go:116 Rebound [inferred: one method named Bump]
-example.com/acme/conformance methods/calls.go:124 ReboundByParam [inferred: one method named Bump]
-example.com/acme/conformance methods/calls.go:131 LocalType [inferred: one method named Bump]
 example.com/acme/conformance methods/calls.go:145 Capture
 example.com/acme/conformance methods/types.go:18 Counter.Twice
 example.com/acme/conformance methods/types.go:19 Counter.Twice
 example.com/acme/conformance methods/types.go:53 Holder.Run
+example.com/acme/conformance methods/calls.go:98 NotWritten [inferred: one method named Bump]
+example.com/acme/conformance methods/calls.go:116 Rebound [inferred: one method named Bump]
+example.com/acme/conformance methods/calls.go:124 ReboundByParam [inferred: one method named Bump]
+example.com/acme/conformance methods/calls.go:131 LocalType [inferred: one method named Bump]
 callees: none
 uses:
 example.com/acme/conformance methods/types.go:7 Counter (type)

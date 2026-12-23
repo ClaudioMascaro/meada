@@ -7,6 +7,7 @@ public async Task Run()
             HttpClient named = factory.CreateClient("orders");
             await named.GetAsync("/named");
         }
+leads: 1 possible; unread code not searched
 callers: none
 callees:
 example.com/acme/conformance src/Acme.Api/Clients.cs:112 Acme.Api.Clients.Unread.Lookup()
@@ -15,3 +16,5 @@ example.com/acme/conformance src/Acme.Api/Clients.cs:116 (unresolved) http.GetAs
 example.com/acme/conformance src/Acme.Api/Clients.cs:118 (unresolved) named.GetAsync
 contracts:
 example.com/acme/conformance src/Acme.Api/Clients.cs:116 consumes http::GET::/x
+possible callers:
+example.com/acme/conformance src/Acme.Web/Program.cs:37 Main (possible: app.Run)

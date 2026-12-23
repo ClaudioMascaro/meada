@@ -4,6 +4,7 @@ processes: none
 public func hello(to other: String, loudly: Bool = false) -> String {
         loudly ? "HELLO \(other)" : "hello \(other)"
     }
+callers by level: 1 inferred
 callers:
 example.com/swift/kit Sources/Kit/Greeter.swift:18 greet(name:) [inferred: one method named hello]
 callees: none
