@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """The ruler: compare a meada binary's exports with answer keys recorded from running systems and compilers.
 
-  scripts/ruler report --bin <meada> [--out <dir>] [--only p1,p2,p4,calls]   print the report
+  scripts/ruler report --bin <meada> [--out <dir>] [--only p1,p2,p4,calls,answers]   print the report
   scripts/ruler record p1 [<case>...]                                   run the cases, write their keys
   scripts/ruler record p2 --system <name> --capture <dir>               turn a capture of a run into a key
   scripts/ruler record calls <system> --bin <meada>                     ask a compiler what each call reaches
+  scripts/ruler record answers <system> --bin <meada>                   pin queries and what a release answers
   scripts/ruler --selftest                                              the rules on small stored inputs
 """
 
@@ -40,6 +41,7 @@ _spec = importlib.util.spec_from_file_location("release_diff", PROOF / "release-
 release_diff = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(release_diff)
 sys.path.insert(0, str(Path(__file__).resolve().parent / "ruler-calls"))
+import answers as shown_answers
 import calls as linked_calls
 
 CASES = []
@@ -125,6 +127,8 @@ def key_problems(key, where):
     """Why a key is refused, an empty list when it is not. `where` is the directory that holds it."""
     if where.parent.name == "calls":
         return ["no key.json.gz"] if key is None else linked_calls.problems(key)
+    if where.parent.name == "answers":
+        return ["no answers.json"] if key is None else shown_answers.problems(key)
     if key is None:
         return ["no key.json"]
     piece = where.parent.name
@@ -146,11 +150,12 @@ def key_directories(root, pieces):
     held = [(piece, where) for piece in ("p1", "p2") if piece in pieces
             for where in sorted((root / piece).glob("*")) if where.is_dir()]
     # Named by the script and not by the directory, so that a system whose key is gone is refused.
-    return held + [("calls", root / "calls" / system) for system in linked_calls.SYSTEMS if "calls" in pieces]
+    return held + [(piece, root / piece / system) for piece in ("calls", "answers") if piece in pieces
+                   for system in linked_calls.SYSTEMS]
 
 
 def key_file(piece, where):
-    return where / (linked_calls.KEY if piece == "calls" else "key.json")
+    return where / {"calls": linked_calls.KEY, "answers": shown_answers.FILE}.get(piece, "key.json")
 
 
 def load_key(path):
@@ -180,7 +185,7 @@ def repository_key_problems(root):
     return [f"{piece}/{where.name}: {why}" for piece, where in key_directories(root, PIECES)
             if key_file(piece, where).is_file()
             for key in [load_key(key_file(piece, where))]
-            for why in (linked_calls.problems(key) if piece == "calls" else form_problems(key, piece))]
+            for why in (key_problems(key, where) if piece in ("calls", "answers") else form_problems(key, piece))]
 
 
 ROW_KEY = ("measure", "piece", "entry", "kind", "language", "count")
@@ -1014,6 +1019,18 @@ def count_linked_calls(report, captured, keys):
                              for why in linked_calls.missed(key["limits"], counts)]
 
 
+def count_shown_answers(report, captured, keys):
+    """M20: what the pinned queries show of what they must, the limits missed and the time of a query."""
+    for entry in captured:
+        key = keys["answers", entry["entry"]]
+        counts = shown_answers.judge(key, entry["texts"])
+        report["rows"] += [row("M20", "answers", entry["entry"], None, None, name, n, of)
+                           for name, (n, of) in counts.items()]
+        report["missed"] += [{"piece": "answers", "entry": entry["entry"], "why": why}
+                             for why in linked_calls.missed(key["limits"], counts)]
+        report["cost"].setdefault("answers", {})[entry["entry"]] = entry["seconds"]
+
+
 def compare(captured, keys, baseline):
     """The report, from exports and keys already read: no file and no process."""
     refused = {name: key["refused"] for name, key in keys.items() if "refused" in key}
@@ -1032,9 +1049,11 @@ def compare(captured, keys, baseline):
     # A refused entry is named above and no measure sees it.
     captured = [item for item in captured if (item["piece"], item["entry"]) not in refused]
     keys = {name: key for name, key in keys.items() if name not in refused}
-    # The systems of `calls` answer that question alone: they are no services with routes between them.
+    # The systems of `calls` and `answers` answer those questions alone: they are no services with routes
+    # between them.
     count_linked_calls(report, [item for item in captured if item["piece"] == "calls"], keys)
-    captured = [item for item in captured if item["piece"] != "calls"]
+    count_shown_answers(report, [item for item in captured if item["piece"] == "answers"], keys)
+    captured = [item for item in captured if item["piece"] not in ("calls", "answers")]
     for measure in MEASURES:
         measure(report, captured, keys, baseline)
     if baseline is not None:
@@ -1087,13 +1106,14 @@ def write_report(report, out):
 
 
 def exit_code(report):
-    """1 when a route taken out is served, a key was refused, a limit is missed or `calls` did not run."""
+    """1 when a route taken out is served, a key was refused, a limit is missed, or `calls` or `answers` did
+    not run."""
     served = any(item["measure"] == "M11" and item["n"] for item in report["rows"])
-    unrun = report["pieces"].get("calls", "run") != "run"
+    unrun = any(report["pieces"].get(piece, "run") != "run" for piece in ("calls", "answers"))
     return 1 if report["refused"] or report["missed"] or served or unrun else 0
 
 
-PIECES = ("p1", "p2", "p4", "calls")
+PIECES = ("p1", "p2", "p4", "calls", "answers")
 
 
 def planned(piece, root, keys):
@@ -1150,6 +1170,8 @@ def capture_piece(piece, bin, root, keys, run, fetch):
             raise RuntimeError(f"p2 {name}: the pinned tree holds a meada.toml")
     if not workspaces:
         return [], None
+    if piece == "answers":
+        return captured_answers(bin, sources, keys)
     release_diff.capture(piece, bin, workspaces, sources, run, entries)
     spent = json.loads((run / piece / "capture.json").read_text())
     captured = []
@@ -1163,6 +1185,17 @@ def capture_piece(piece, bin, root, keys, run, fetch):
                      "export_bytes": {name: spent["export_bytes"][workspace][fetched]
                                       for name, fetched in exports.items()}}})
     return captured, spent["version"]
+
+
+def captured_answers(bin, sources, keys):
+    """The entries of `answers`: each system's pinned queries, asked of the checkout itself."""
+    captured = []
+    for system, tree in sources.items():
+        texts, seconds = shown_answers.run(bin, tree, keys["answers", system])
+        captured.append({"piece": "answers", "entry": system, "exports": {}, "cost": None, "texts": texts,
+                         "seconds": seconds})
+    version = subprocess.run([bin, "--version"], check=True, capture_output=True, text=True).stdout.strip()
+    return captured, version
 
 
 def run_report(bin, out, only, root=RULER, fetch=prove.fetch):
@@ -1644,6 +1677,37 @@ def record_calls(system, bin, root, fetch=prove.fetch):
         return 1
     linked_calls.write_key(root / "calls" / system / linked_calls.KEY, key)
     print(f"recorded calls/{system}: {sum(map(len, key['files'].values()))} calls, limits from {held[1]}")
+    return 0
+
+
+def record_answers(system, bin, root, fetch=prove.fetch):
+    """Writes the pinned queries of a system and what `bin`, a released binary, answers to them."""
+    import record as recorder
+    url, commit = recorder.PINS[system]
+    leave_out = recorder.LEAVE_OUT.get(system, [])
+    bin = str(Path(bin).resolve())
+    with tempfile.TemporaryDirectory(prefix="ruler-record-") as work:
+        tree = Path(work) / system
+        fetch(system, tree, {system: ([], url, commit)})
+        for path in leave_out:
+            shutil.rmtree(tree / path)
+        for command, out in (("index", "index.txt"), ("export", "export.json")):
+            with open(Path(work) / out, "wb") as held:
+                subprocess.run([bin, command], cwd=tree, check=True, stdout=held)
+        export = json.loads((Path(work) / "export.json").read_bytes())
+        key = {"system": system, "url": url, "commit": commit, "recorded": commit, "leave_out": leave_out,
+               "limits": {}, **shown_answers.chosen(export, bin, tree)}
+        texts, _ = shown_answers.run(bin, tree, key)
+    counts = shown_answers.judge(key, texts)
+    key["limits"] = shown_answers.limits_of(counts)
+    problems = shown_answers.problems(key)
+    if problems:
+        print(f"answers/{system}: not recorded: {', '.join(problems)}", file=sys.stderr)
+        return 1
+    path = root / "answers" / system / shown_answers.FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(key, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+    print(f"recorded answers/{system}: {counts}")
     return 0
 
 
@@ -3711,6 +3775,88 @@ def calls_rust_end():
         assert linked_calls.call_end(text, 0) == end, (text, linked_calls.call_end(text, 0))
 
 
+def answers_case():
+    """A key of `answers` with one query of each list, and the texts that meet it."""
+    head = "r src/a.rs:1-2 save\ncommunity: none\nprocesses: none\nfn save() {}\n"
+    whole = head + "callers: none\ncallees: none\n"
+    key = {"system": "s", "url": "u", "commit": "1", "recorded": "1", "leave_out": [],
+           "limits": {"exact callers shown in cut answers": {"min": 1}, "rows of a whole answer lost": {"max": 0},
+                      "trace up shows every direct row that fits": {"min": 1}},
+           "cut": [{"symbol": "a.rs::save", "exact": ["r src/b.rs:3 main", "r src/c.rs:4 run"]}],
+           "trace": [{"symbol": "a.rs::save", "direction": "up", "fits": True,
+                      "direct": ["r src/b.rs:3 main", "r src/c.rs:4 run [inferred: one method named save]"]}],
+           "unresolved": ["a.rs::load"], "names": ["save"],
+           "whole": [{"symbol": "a.rs::save", "lines": [shown_answers.digest(line) for line in whole.splitlines()]}]}
+    texts = {"cut": [head + "callers:\nr src/b.rs:3 main\nr src/d.rs:9 other [ambiguous: 2 methods named save]\n"
+                            "… cut after 6 of 9 lines (budget 2000 tokens); raise budget for more\n"],
+             "trace": ["r src/a.rs:1 save\n  r src/b.rs:3 main (cycle)\n    r src/e.rs:5 deep\n"
+                       "  r src/c.rs:4 run [inferred: one method named save] (see above)\n"
+                       "chain: inferred · 0 hops · 1 repos · 60 tokens\n"],
+             "unresolved": [whole], "names": ["no symbol matches `save`\n"], "whole": [whole]}
+    return key, texts
+
+
+@selftest("a pinned query counts what the answer shows")
+def answers_counts():
+    key, texts = answers_case()
+    assert shown_answers.problems(key) == [], shown_answers.problems(key)
+    counts = shown_answers.judge(key, texts)
+    assert counts == {
+        "exact callers shown in cut answers": (1, 2), "direct rows shown by trace up": (2, 2),
+        "trace up shows every direct row that fits": (1, 1), "direct rows shown by trace down": (0, 0),
+        "trace down shows every direct row that fits": (0, 0),
+        "no caller, unresolved calls of the name and no leads line": (1, 1),
+        "member names that find nothing": (1, 1), "rows of a whole answer lost": (0, 6)}, counts
+    assert linked_calls.missed(key["limits"], counts) == []
+    # New lines beside the old ones lose nothing, and a `leads:` line is the notice that was lacking.
+    more = texts["unresolved"][0].replace("callers: none", "leads: none in the graph\ncallers: none")
+    counts = shown_answers.judge(key, {**texts, "unresolved": [more], "whole": [more]})
+    assert counts["no caller, unresolved calls of the name and no leads line"] == (0, 1), counts
+    assert counts["rows of a whole answer lost"] == (0, 6), counts
+
+
+@selftest("a row the renderer drops misses a limit of the answers and none of the calls")
+def answers_dropped_row():
+    key, texts = answers_case()
+    for name, row, why in (
+            ("cut", "r src/b.rs:3 main\n", "exact callers shown in cut answers: 0, at least 1 asked"),
+            ("trace", "  r src/c.rs:4 run", "trace up shows every direct row that fits: 0, at least 1 asked"),
+            ("whole", "callees: none\n", "rows of a whole answer lost: 1, at most 0 asked")):
+        dropped = {**texts, name: [texts[name][0].replace(row, "", 1)]}
+        assert linked_calls.missed(key["limits"], shown_answers.judge(key, dropped)) == [why], name
+    calls_key, export = calls_case()
+    assert linked_calls.missed(calls_key["limits"], linked_calls.judge(calls_key, export)) == []
+
+
+@selftest("an answer that was cut is no reference")
+def answers_cut_reference():
+    _, texts = answers_case()
+    assert shown_answers.whole_of(texts["whole"][0])
+    try:
+        shown_answers.whole_of(texts["cut"][0])
+    except RuntimeError:
+        return
+    raise AssertionError("a cut answer was taken as whole")
+
+
+@selftest("a key of answers that is absent or lacks a list is refused")
+def answers_refused():
+    key, _ = answers_case()
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+
+        def refusal():
+            return read_keys(root, ["answers"])["answers", "meada"].get("refused")
+
+        assert refusal() == ["no answers.json"]
+        put(root, "answers/meada/answers.json", key)
+        assert refusal() is None
+        put(root, "answers/meada/answers.json", {**key, "names": [], "recorded": "2"})
+        assert refusal() == ["commit and recorded differ", "holds no names"], refusal()
+        put(root, "answers/meada/answers.json", b"{")
+        assert refusal() == ["answers.json is not JSON"], refusal()
+
+
 @selftest("every key of the repository has its form")
 def repository_keys():
     assert repository_key_problems(RULER) == []
@@ -3736,6 +3882,9 @@ def main(argv=None, root=RULER):
     linked = record.add_parser("calls", help="ask a compiler what each call of a system reaches")
     linked.add_argument("system", choices=linked_calls.SYSTEMS)
     linked.add_argument("--bin", required=True, help="the released meada binary whose counts become the limits")
+    pinned = record.add_parser("answers", help="pin queries of a system and what a release answers")
+    pinned.add_argument("system", choices=linked_calls.SYSTEMS)
+    pinned.add_argument("--bin", required=True, help="the released meada binary whose answers are pinned")
     arguments = parser.parse_args(argv)
     if arguments.selftest:
         return run_selftest()
@@ -3746,6 +3895,8 @@ def main(argv=None, root=RULER):
             return record_p2(arguments.system, arguments.capture, root)
         if arguments.piece == "calls":
             return record_calls(arguments.system, arguments.bin, root)
+        if arguments.piece == "answers":
+            return record_answers(arguments.system, arguments.bin, root)
         return record_p1(arguments.cases, root)
     asked = arguments.only.split(",")
     if set(asked) - set(PIECES):
