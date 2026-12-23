@@ -10,6 +10,8 @@
 
 `saved` and `saved_for_inspection` find a call's saved choice, also by an older identity. `review_changes` lists the choices a change reaches. `validate_picks` checks new choices before they are saved. `relocations`, `move_from` and `move_text` find choices whose site moved and build the text of a handler move. `[decision_review.rs:saved_for_inspection]` `[decision_review.rs:review_changes]` `[decision_review.rs:validate_picks]` `[decision_review.rs:relocations]` `[decision_review.rs:move_text]`
 
+`relations` writes the lines `context` prints for the calls and uses of a symbol inside its repository. `[relations.rs:relations]`
+
 ## Invariants
 
 `move_text` refuses the move when the saved choice or the candidate changed since confirmation. `[decision_review.rs:move_text]`
