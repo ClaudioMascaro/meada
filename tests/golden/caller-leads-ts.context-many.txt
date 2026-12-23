@@ -1,0 +1,10 @@
+example.com/acme/caller-leads-ts src/runner.ts:6-6 runner.open
+community: none
+processes: none
+open() {}
+leads: 51 possible; unread code not searched
+callers: none
+callees: none
+possible callers:
+example.com/acme/caller-leads-ts src/calls.ts: 2 sites (it.open 2)
+example.com/acme/caller-leads-ts src/many.ts: 49 sites (it.open 48, other.open 1)

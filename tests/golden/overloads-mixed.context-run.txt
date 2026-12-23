@@ -4,6 +4,7 @@ processes: 1 (1 export; 1 repository): ex.run((Any)->Unit) (local/overloads-mixe
 fun run(f: (Any) -> Unit) {
     f { x -> x.m(1) }
 }
+leads: none in the graph; unread code not searched
 callers: none
 callees:
 local/overloads-mixed src/main/java/ex/Mixed.kt:10 (unresolved) f

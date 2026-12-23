@@ -6,6 +6,7 @@ void run(Object o) {
             x.m(o);
         };
     }
+leads: none in the graph; unread code not searched
 callers: none
 callees:
 local/overloads-two src/main/java/ex/Pair.java:5 ex.Left.m (one of 2 overloads) [ambiguous: 4 methods named m]

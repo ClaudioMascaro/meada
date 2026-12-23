@@ -1,6 +1,7 @@
 example.com/chain/web src/dashboard.ts:4 dashboard
 community: src#3
 processes: 1 (1 export; 1 repository): dashboard (example.com/chain/web)
+leads: none in the graph; unread code not searched
 index behind the mirror: run meada index --workspace
 callers: none
 callees:

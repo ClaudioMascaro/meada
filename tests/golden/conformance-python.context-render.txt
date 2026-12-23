@@ -4,6 +4,7 @@ processes: 3 (3 export; 1 repository): module_level (example.com/acme/conformanc
 def render(self):
         return 0
 callers by level: 5 exact, 2 inferred
+leads: 3 possible; unread code not searched
 callers:
 example.com/acme/conformance methods.py:43 Panel.draw
 example.com/acme/conformance methods.py:49 Panel.draw.later

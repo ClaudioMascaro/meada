@@ -1,6 +1,6 @@
 //! The lines `context` prints for a symbol's calls and uses inside its repository.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use crate::contract::Level;
 use crate::index::{CallSite, Export, Symbol};
@@ -12,6 +12,10 @@ pub(super) struct Relations {
     pub by_level: Option<String>,
     /// `callers:`, `callees:` and the sections after them.
     pub sections: Vec<String>,
+    /// Where each caller's call is: its path, start and end.
+    pub sites: HashSet<(String, i64, i64)>,
+    /// How many uses read the symbol as a value.
+    pub values: usize,
 }
 
 /// The callers come strongest level first, so a cut answer keeps the ones it is surest of.
@@ -24,6 +28,12 @@ pub(super) fn relations(identity: &str, export: &Export, files: &mut Files, id: 
         .filter(|c| c.target.as_deref() == Some(id) || c.candidates.iter().any(|t| t == id))
         .partition(|c| c.kind.is_none());
     callers.sort_by_key(|c| (c.level, &c.span.path, c.span.start));
+    let sites = (callers.iter())
+        .map(|c| (c.span.path.clone(), c.span.start, c.span.end))
+        .collect();
+    let values = (used_by.iter())
+        .filter(|c| c.kind.as_deref() == Some("value"))
+        .count();
     let mut levels: BTreeMap<Level, usize> = BTreeMap::new();
     for level in callers.iter().filter_map(|c| c.level) {
         *levels.entry(level).or_default() += 1;
@@ -130,6 +140,8 @@ pub(super) fn relations(identity: &str, export: &Export, files: &mut Files, id: 
     Relations {
         by_level,
         sections: lines,
+        sites,
+        values,
     }
 }
 

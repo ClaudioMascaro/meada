@@ -33,6 +33,7 @@ public class Order {
         return amount;
     }
 }
+leads: 8 package consumers; unread code not searched
 callers: none
 callees: none
 consumers:

@@ -6,6 +6,7 @@ def restock(sku):
     # `str.format` is not folded.
     requests.post("https://storefront.example.com/api/audit")
     return requests.get("https://storefront.example.com/api/prices/{}".format(sku))
+leads: none in the graph; unread code not searched
 callers: none
 callees:
 example.com/xlang/inventory inventory/jobs.py:20 (unresolved) (string).format
