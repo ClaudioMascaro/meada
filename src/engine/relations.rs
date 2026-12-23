@@ -1,16 +1,21 @@
 //! The lines `context` prints for a symbol's calls and uses inside its repository.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
+use crate::contract::Level;
 use crate::index::{CallSite, Export, Symbol};
 use crate::render::{self, Files, callee, label, mark, section};
 
-pub(super) fn relations(
-    identity: &str,
-    export: &Export,
-    files: &mut Files,
-    id: &str,
-) -> Vec<String> {
+/// What `context` prints for the calls and uses of a symbol.
+pub(super) struct Relations {
+    /// `callers by level:` with how many callers each level has, when there is a caller.
+    pub by_level: Option<String>,
+    /// `callers:`, `callees:` and the sections after them.
+    pub sections: Vec<String>,
+}
+
+/// The callers come strongest level first, so a cut answer keeps the ones it is surest of.
+pub(super) fn relations(identity: &str, export: &Export, files: &mut Files, id: &str) -> Relations {
     let symbols: HashMap<&str, &Symbol> =
         export.symbols.iter().map(|s| (s.id.as_str(), s)).collect();
     let (mut callers, mut used_by): (Vec<_>, Vec<_>) = export
@@ -18,7 +23,16 @@ pub(super) fn relations(
         .iter()
         .filter(|c| c.target.as_deref() == Some(id) || c.candidates.iter().any(|t| t == id))
         .partition(|c| c.kind.is_none());
-    callers.sort_by_key(|c| (&c.span.path, c.span.start));
+    callers.sort_by_key(|c| (c.level, &c.span.path, c.span.start));
+    let mut levels: BTreeMap<Level, usize> = BTreeMap::new();
+    for level in callers.iter().filter_map(|c| c.level) {
+        *levels.entry(level).or_default() += 1;
+    }
+    let counted: Vec<String> = (levels.iter())
+        .map(|(level, n)| format!("{n} {}", level.name()))
+        .collect();
+    let by_level =
+        (!counted.is_empty()).then(|| format!("callers by level: {}", counted.join(", ")));
     let callers: Vec<String> = callers
         .iter()
         .map(|c| {
@@ -113,7 +127,10 @@ pub(super) fn relations(
     if !uses.is_empty() {
         lines.extend(section("uses", uses));
     }
-    lines
+    Relations {
+        by_level,
+        sections: lines,
+    }
 }
 
 pub(super) fn line(identity: &str, files: &mut Files, symbol: &Symbol, name: &str) -> String {

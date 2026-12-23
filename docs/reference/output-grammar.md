@@ -284,11 +284,14 @@ sections:
    (`cut after <k> of <m> lines`, `<m>` the range's length); a span left out entirely is read
    from the file at that range. When the span text is unavailable the head shows `<place>` with
    no range, no span follows, and the line before `callers:` says why;
-5. `callers:`, `callees:`, then, only when not empty, `annotations:`, `used by:`, `uses:`,
+5. `callers by level:`, when the symbol has a caller, before that line when there is one;
+6. `callers:`, `callees:`, then, only when not empty, `annotations:`, `used by:`, `uses:`,
    `consumers:` and `contracts:`, each followed by its lines. `callers` and `callees` print `none` when empty.
 
-The budget cuts the span text first, then the sections from the end; the head, the community and
-the processes lines go last, only under a budget too small for them.
+The callers come by level, strongest first, then by path and position.
+
+The budget cuts the span text first, then the sections from the end, then `callers by level:`; the
+head, the community and the processes lines go last, only under a budget too small for them.
 
 **Several symbols.** When the name fits several symbols, a `fits` line and one symbol line per
 symbol, its name as `<path>::<name>` (or its identity when another repository has the same).
@@ -325,7 +328,7 @@ words:
 
 | Section | Line kinds |
 | --- | --- |
-| (before `callers:`) | unavailable, behind |
+| (before `callers:`) | callers by level, unavailable, behind |
 | `callers:` | caller |
 | `callees:` | callee, overload set, unresolved call |
 | `annotations:` | callee, overload set, unresolved call |
@@ -342,6 +345,7 @@ words:
 | community | `community: <community>` | The symbol's community, `none` when it belongs to none. |
 | no processes | `processes: none` | The symbol belongs to no process. |
 | processes | `processes: <n> (<counts>; <n> <repositories>)<entries?>` | The processes the symbol belongs to, by entry kind and repository, then as many entries as fit. |
+| callers by level | `callers by level: <level-counts>` | How many lines of `callers:` each level has, also when the budget cuts them. |
 | unavailable | `(span text unavailable: <path> changed since indexing)` | The file changed after indexing. |
 | behind | `index behind the mirror: run meada index --workspace` | Server mode: the mirror moved ahead of its index. |
 | section | `<section>:` | The lines that follow belong to the section. |
@@ -436,6 +440,7 @@ words:
 | `<iac-pass>` | `<address> (root <iac-root>)` | The node in its root module. |
 | `<iac-pass>` | `<repository>::<path>::<address> (root <iac-root>)` | The same, when another repository has it too. |
 | `<counts>` | `<text>` | `<n> <entry-kind>` for each entry kind with processes, joined by `, `. |
+| `<level-counts>` | `<text>` | `<n> <level>` for each level with a caller, strongest first, joined by `, `. |
 | `<repositories>` | `repository` | One repository holds the entry points. |
 | `<repositories>` | `repositories` | Several repositories do. |
 | `<entries>` | `: <text>` | The processes, `<label> (<repository>)` each (its `process::<entry-identity>` when another process of that repository has the same label), joined by `, `, ending in `+<n> more` when not all fit. |

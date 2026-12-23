@@ -6,6 +6,7 @@ function long(id: string) {
   const step2 = find(id + 2);
   const step3 = find(id + 3);
 … cut after 4 of 12 lines (budget 150 tokens); raise budget for more
+callers by level: 2 exact
 callers:
 example.com/chain/catalog lib/long.ts:17 first
 example.com/chain/catalog lib/long.ts:21 second

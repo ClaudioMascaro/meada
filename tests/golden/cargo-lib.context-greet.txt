@@ -4,6 +4,7 @@ processes: 3 (1 export, 2 program; 2 repositories): main (example.com/cargo/lib)
 pub fn greet(name: &str) -> String {
     shout(&format!("hello {name}"))
 }
+callers by level: 1 exact
 callers:
 example.com/cargo/lib app/src/main.rs:4 main
 callees:
