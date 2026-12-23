@@ -12,6 +12,8 @@ Métodos de `Engine` que leen las elecciones guardadas en `meada.decisions.toml`
 
 `relations` escribe las líneas que `context` muestra para las llamadas y los usos de un símbolo dentro de su repositorio. Los llamadores van del nivel más fuerte al más débil, para que una respuesta cortada conserve los más seguros. `[relations.rs:relations]`
 
+`widened` lee como miembro un nombre que no encontró nada tal como está escrito, para `context`, `trace` y `search`. `[lookup.rs:widened]`
+
 ## Invariantes
 
 `move_text` rechaza el cambio cuando la elección guardada o el candidato cambiaron desde la confirmación. `[decision_review.rs:move_text]`

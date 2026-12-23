@@ -293,6 +293,15 @@ The callers come by level, strongest first, then by path and position.
 The budget cuts the span text first, then the sections from the end, then `callers by level:`; the
 head, the community and the processes lines go last, only under a budget too small for them.
 
+**How a name is read.** A name is first read as written: an identity, the end of one after a `::`,
+an infrastructure address or a contract. Only when no repository of the workspace has it, a name
+with no parameter list, call site or contract prefix is read as a member. It may come after
+`<path>::` or `<repository>::<path>::`, which must be the symbol's own. The first of these readings
+that fits a symbol wins: `<type>::<member>` as `<type>.<member>`; the same through a trait,
+`<type>.<trait>.<member>`; and, with no type written, the last part of every name. The parameter lists of
+the symbols are left out of the comparison. A written path or type that does not fit finds nothing. `trace`
+reads its `from` the same way, and `search` its query, when nothing else matches it.
+
 **Several symbols.** When the name fits several symbols, a `fits` line and one symbol line per
 symbol, its name as `<path>::<name>` (or its identity when another repository has the same).
 
