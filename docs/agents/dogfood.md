@@ -35,9 +35,10 @@ For `rust-analyzer`:
 - Build scripts, procedural macros and the check on save are off, so no code of the clone or of a
   package runs. The image has no C compiler, which `rustc` needs to link, so none could be built
   either.
-- A clone with a `.cargo` directory, a `rust-toolchain` or `rust-toolchain.toml` file, or a
-  `rust-analyzer.toml` or `.rust-analyzer.toml` file is refused, at any depth: each one can select a
-  tool or a setting.
+- The tools of that toolchain are called directly. The container has no `rustup`, the only reader of a
+  `rust-toolchain` or `rust-toolchain.toml` file, so one in the clone selects nothing.
+- A clone with a `.cargo` directory, or a `rust-analyzer.toml` or `.rust-analyzer.toml` file, is
+  refused, at any depth: each one can select a tool or a setting.
 - The packages of the clone's own `Cargo.lock` are downloaded first, as source, into a directory made
   for the recording. The command is `cargo fetch --locked`, which builds nothing. It is the only step
   with network, and it runs in the same container, with no credentials and the clone read-only.
