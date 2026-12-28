@@ -26,6 +26,10 @@ environment variables (`EnvField`) and observed assignments to private fields (`
 Cross-file resolution and contract extraction use these facts.
 [mod.rs:Facts](./mod.rs) [mod.rs:TsLocal](./mod.rs) [mod.rs:TsClass](./mod.rs) [mod.rs:EnvField](./mod.rs) [mod.rs:FieldWrites](./mod.rs)
 
+A pack whose `records_skipped` answers yes promises that `Facts::skipped` has every name in call position that it saw and did not read: in a macro, in code a `cfg` leaves out, in an attribute or in a call whose name is lost. Today the Rust pack and the TypeScript and JavaScript pack answer yes. The files of the others are searched by their text. `may_call` says whether a written form can call a symbol.
+
+[mod.rs:Skipped](./mod.rs) [rust/skipped.rs:tokens](./rust/skipped.rs) [ts/skipped.rs:callee](./ts/skipped.rs)
+
 - [Go file selection and values](./go/README.en.md)
 - [Python project metadata](./python/README.en.md)
 - [Rust modules, macros and values](./rust/README.en.md)

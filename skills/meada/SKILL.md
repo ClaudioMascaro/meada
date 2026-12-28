@@ -72,15 +72,20 @@ weakest:
   name matches. In `context`, name matches carry their level and reason. An exact call has
   no suffix. To inspect its stored level, read the call's row in `meada export`.
 - **`leads:` and `possible callers:`.** `callers:` holds the calls Meada linked, firmest first, and
-  `callers by level:` counts them. `leads: 3 possible; unread code not searched` counts the calls
+  `callers by level:` counts them. `leads: 3 possible; 2 in unread code` counts the calls
   written with the symbol's name that Meada did not link to it. When `callers:` is `none`,
   `possible callers:` lists where they are: read each before you count it as a caller. `links to
   Timer.start` says that a name match links the call to that symbol. A line per file replaces a line
   per site above 50. When the budget cuts them, raise `budget`. When the symbol has a linked caller,
   only the count comes, since nearly all of those calls are of other functions with that name.
-- **Unproven absence.** A missing caller is unproven, also with `leads: none in the graph`. For example, Rust calls inside
-  `assert!`, `format!` and `vec!` arguments escape indexing. Before deleting or renaming
-  a symbol on that evidence, search the workspace text for other uses.
+- **`unread code:`.** The places where the name is called in code no graph holds, by file and line:
+  `macro` (the arguments of `assert!` or `vec!`), `cfg`, `attribute`, `callee`, `outside the graph`
+  (an integration test) and `text` (which can be a comment). Read each as you read a possible caller.
+  `N files not searched` names no file: they changed since indexing.
+- **Unproven absence.** `leads: none in the graph; none in unread code` covers the indexed files. A
+  function also runs without its name in a call: given as a value, by a key made at run time, by a framework, by a macro that calls
+  the name it receives (`run!(target)`), or through a type alias. Before you delete or rename a symbol on that
+  evidence, search the workspace text for the bare name.
 - **Orphan lines.** An orphan line of `meada status`
   (`orphan <contract>: no use in the workspace; <place>`) states an absence in the scope it names:
   the workspace, or the repository of a workspace of one. A use in a repository the workspace does

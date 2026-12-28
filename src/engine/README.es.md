@@ -16,6 +16,8 @@ Métodos de `Engine` que leen las elecciones guardadas en `meada.decisions.toml`
 
 `leads` escribe la línea que cuenta las llamadas que pueden llegar a un símbolo sin estar enlazadas con él, y las lista cuando no tiene llamador enlazado. `[leads.rs:leads]`
 
+`unread` encuentra dónde se llama el nombre de un símbolo en código que ningún grafo guarda. Un archivo que cambió desde la indexación cuenta como no buscado. `[unread.rs:unread]`
+
 ## Invariantes
 
 `move_text` rechaza el cambio cuando la elección guardada o el candidato cambiaron desde la confirmación. `[decision_review.rs:move_text]`

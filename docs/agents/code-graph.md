@@ -23,8 +23,8 @@ answers about, and how to serve the tree under change so a change is checked aga
   `benches/`, go straight to grep: an empty answer there is expected, not a stale index.
 - Results under `tests/fixtures/` are test data.
 - Read the server's answers as Meada's own levels say: `exact` is certain, `inferred` and `ambiguous` are
-  name matches, and a missing caller is unproven, since calls inside macros (`assert!`,
-  `format!`, `vec!`) are not indexed.
+  name matches. Calls inside macros (`assert!`, `format!`, `vec!`), behind a feature and under
+  `tests/` are in no graph: `context` lists them under `unread code:`, and `trace` does not cross them.
 
 ## Serving the tree under change
 

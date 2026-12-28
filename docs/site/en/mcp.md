@@ -63,7 +63,8 @@ There are three tools, always in English, and none of them writes:
   `callers by level:` counts how many each has, also when the budget cuts the list.
   The `leads:` line counts the calls written with the symbol's name that were not linked to it, and
   when it has no linked caller the section `possible callers:` says where they are: places to check, not callers.
-  A symbol with no caller always has that line, with the notice that unread code was not searched; an `inferred` or `decided` link on a call shows its level, reason and
+  The section `unread code:` gives the places where the name is called in code that no graph holds, such as the arguments of a Rust macro, code behind a feature or an integration test.
+  A symbol with no caller always has that line; an `inferred` or `decided` link on a call shows its level, reason and
   provider, including the base URL variable and selected peer;
   the annotations, attributes and decorators written on a definition (`@Override`,
   `[Fact]`, `@app.get("/x")`) are calls of the enclosing scope, so `context` lists them apart,

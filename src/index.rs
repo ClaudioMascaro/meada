@@ -36,10 +36,11 @@ pub(crate) use meada_core::export::{Binding, CallSite, File, Process, Publish, S
 
 pub(crate) mod evidence;
 pub(crate) mod leads;
+pub(crate) mod unread;
 mod values;
 
 #[cfg(test)]
-const EXTRACTION_REVISION: u32 = 18;
+const EXTRACTION_REVISION: u32 = 19;
 
 pub(crate) fn schema_version() -> i32 {
     let hash = blake3::hash(include_bytes!("../tests/golden/schema.txt"));
@@ -51,7 +52,7 @@ pub(crate) const SCHEMA: &str = "
 CREATE TABLE meta (identity TEXT NOT NULL, configs TEXT NOT NULL);
 CREATE TABLE files (
     path TEXT PRIMARY KEY, hash TEXT NOT NULL, mtime INTEGER, size INTEGER NOT NULL,
-    facts TEXT NOT NULL, resolved TEXT NOT NULL, setting TEXT NOT NULL
+    skipped TEXT, facts TEXT NOT NULL, resolved TEXT NOT NULL, setting TEXT NOT NULL
 );
 CREATE TABLE symbols (id TEXT NOT NULL, path TEXT NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL, hash TEXT NOT NULL);
 CREATE INDEX symbols_path ON symbols (path);
@@ -2537,13 +2538,16 @@ fn settle(
 }
 
 fn write_file(tx: &Transaction, p: &Parsed) -> Result<()> {
+    let skipped = (!p.facts.skipped.is_empty()).then(|| serde_json::to_string(&p.facts.skipped));
+    let skipped = skipped.transpose()?;
     tx.execute(
-        "INSERT OR REPLACE INTO files VALUES (?1, ?2, ?3, ?4, ?5, '', ?6)",
+        "INSERT OR REPLACE INTO files VALUES (?1, ?2, ?3, ?4, ?5, ?6, '', ?7)",
         params![
             p.path,
             p.hash,
             p.mtime,
             p.size,
+            skipped,
             serde_json::to_string(&p.facts)?,
             p.facts.setting
         ],
@@ -4791,8 +4795,13 @@ mod tests {
             });
             let mut facts = pack.parse(&name, &src).unwrap();
             lang::hash_spans(&mut facts, &src);
+            let skipped = serde_json::to_string_pretty(&facts.skipped).unwrap();
+            let empty = facts.skipped.is_empty();
             let facts = serde_json::to_string_pretty(&facts).unwrap();
             actual += &format!("\n{name}\n{facts}\n");
+            if !empty {
+                actual += &format!("\n{name}, skipped\n{skipped}\n");
+            }
         }
         let src = fs::read(tests.join("fixtures/schema/sample.tsx")).unwrap();
         let mut facts =

@@ -2,7 +2,7 @@ example.com/acme/caller-leads-ts src/runner.ts:6-6 runner.open
 community: none
 processes: none
 open() {}
-leads: 2 possible; unread code not searched
+leads: 2 possible; none in unread code
 callers: none
 callees: none
 possible callers:

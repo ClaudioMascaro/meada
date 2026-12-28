@@ -33,7 +33,7 @@ The default line sign for any file is 2,000 code lines. A family below may set i
 
 ## Language packs (`src/lang/`)
 
-1. **One file per language** implementing `LanguagePack` (33 methods, 29 with a default, in
+1. **One file per language** implementing `LanguagePack` (35 methods, 31 with a default, in
    `src/lang/mod.rs`) and listed in `PACKS`. Today: `kotlin.rs` (2,338 code lines), `csharp.rs`
    (2,102), `java.rs` (1,682).
 2. **Sign**: past 2,000 code lines, or a second concern with its own state (module discovery,

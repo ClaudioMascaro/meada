@@ -12,6 +12,8 @@ O índice abre o cache sob demanda, consulta os fatos por caminho e chave, enfil
 
 `possible_calls` lê as chamadas escritas com o nome de um símbolo e que não estão ligadas a ele. `[leads.rs:possible_calls]`
 
+`unread` lê os lugares que os pacotes de linguagem viram e não leram, na coluna `skipped` de `files`, e as chamadas dos arquivos fora do grafo. `[unread.rs:unread]`
+
 ## Invariantes
 
 Em JS e TS, `meada export --package-evidence` inclui em `package_evidence.imports` cada arquivo que importa ou carrega por nome literal uma dependência sem indireção do `package.json` indexado mais próximo. O campo só aparece quando há resultados. A lista pode incluir tipos e testes. Ela não comprova resolução, execução nem ausência. [`evidence.rs:source_imports`](evidence.rs)

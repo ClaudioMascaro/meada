@@ -1,0 +1,12 @@
+example.com/acme/shop src/cart.rs:12-14 all
+community: none
+processes: 1 (1 export; 1 repository): all (example.com/acme/shop)
+pub fn all() -> u8 {
+    2
+}
+leads: none in the graph; 52 in unread code
+callers: none
+callees: none
+unread code:
+example.com/acme/shop src/calls.rs: 51 places (macro: all 51)
+example.com/acme/shop tests/it.rs: 1 place (outside the graph: all 1)

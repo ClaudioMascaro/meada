@@ -18,7 +18,7 @@ public class Order
 
     private int Tax(int amount) => amount + amount / 10;
 }
-leads: 3 package consumers; unread code not searched
+leads: 3 package consumers; none in unread code
 callers: none
 callees: none
 consumers:

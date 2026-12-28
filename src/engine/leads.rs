@@ -7,6 +7,7 @@ use rusqlite::Connection;
 
 use super::lookup;
 use super::relations::Relations;
+use super::unread::unread;
 use crate::Result;
 use crate::index::leads as index;
 use crate::index::{CallSite, Symbol};
@@ -14,14 +15,14 @@ use crate::package::Imported;
 use crate::render::{Files, callee, label};
 
 /// The most sites with a line each. With more, a line is a file.
-const SITES: usize = 50;
+pub(super) const SITES: usize = 50;
 /// The written forms a file's line names.
-const FORMS: usize = 3;
+pub(super) const FORMS: usize = 3;
 
 pub(super) struct Leads {
-    /// `leads:`, when there is a possible caller or no caller at all.
+    /// `leads:`, when there is a possible caller, a place in unread code or no caller at all.
     pub line: Option<String>,
-    /// `possible callers:` and its lines, for a symbol with no linked caller, or nothing.
+    /// `possible callers:`, for a symbol with no linked caller, then `unread code:`, or nothing.
     pub section: Vec<String>,
 }
 
@@ -72,8 +73,21 @@ pub(super) fn leads(
             true => by_file(db, identity, symbol, &sites)?,
         });
     }
+    let unread = unread(db, identity, files, symbol, !related.sites.is_empty())?;
+    section.extend(unread.section);
+    let mut parts = Vec::from_iter(found);
+    match unread.count {
+        0 if !unread.searched || parts.is_empty() && unread.unsearched == 0 => {}
+        0 => parts.push("none in unread code".to_string()),
+        n => parts.push(format!("{n} in unread code")),
+    }
+    match unread.unsearched {
+        0 => {}
+        1 => parts.push("1 file not searched".to_string()),
+        n => parts.push(format!("{n} files not searched")),
+    }
     Ok(Leads {
-        line: found.map(|f| format!("leads: {f}; unread code not searched")),
+        line: (!parts.is_empty()).then(|| format!("leads: {}", parts.join("; "))),
         section,
     })
 }
