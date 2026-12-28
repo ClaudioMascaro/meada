@@ -1,7 +1,8 @@
 // Which declaration each call of a TypeScript tree reaches, by the TypeScript checker. Reads files only: the
 // options are fixed here, the tree's tsconfig.json is not loaded, no plugin runs and nothing is written.
-//   node typescript.cjs <the pinned node_modules> <the tree>    writes the facts of the key to stdout
-const [, , modules, root] = process.argv;
+//   node typescript.cjs <the pinned node_modules> <the tree> <more options, as JSON>
+// writes the facts of the key to stdout.
+const [, , modules, root, more] = process.argv;
 const fs = require('fs');
 const path = require('path');
 const ts = require(path.join(modules, 'typescript'));
@@ -10,6 +11,7 @@ const OPTIONS = {
   target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, moduleResolution: ts.ModuleResolutionKind.Node10,
   lib: ['lib.es2022.full.d.ts'], strict: true, esModuleInterop: true, skipLibCheck: true, resolveJsonModule: true,
   noEmit: true, jsx: ts.JsxEmit.ReactJSX, types: ['node'], typeRoots: [path.join(modules, '@types')],
+  ...JSON.parse(more),
 };
 
 const sources = (directory) => fs.readdirSync(directory, { withFileTypes: true })

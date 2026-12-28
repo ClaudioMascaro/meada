@@ -18,6 +18,8 @@ from concurrent.futures import ThreadPoolExecutor
 import calls
 
 FILE = "answers.json"
+# The systems a run must find queries for, as SYSTEMS of calls.py.
+SYSTEMS = ("meada", "spannercg")
 FIELDS = ("system", "url", "commit", "recorded", "leave_out", "limits", "cut", "trace", "unresolved", "names", "whole")
 ROOM = 1_000_000_000  # a budget no answer reaches: a `trace` of 256 levels passes a megabyte in indents alone
 BUDGET = 2_000

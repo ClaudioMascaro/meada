@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 NODE = "node:22-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298"
 PINS = {
     "meada": ("https://github.com/ClaudioMascaro/meada", "2c490f74ef2f853417fee40e7036abddd51279f4"),
+    "nest": ("https://github.com/nestjs/nest", "6ce26bc66641c27d1a17d04d91b269e7feb2502a"),
     "spannercg": ("https://github.com/cloudspannerecosystem/spannercg", "b4f30132ff1c80596efc96154861bfd3c344b17d"),
 }
 # Directories the queries of `answers` are asked without: Meada's fixtures are code of no program.
@@ -34,10 +35,13 @@ METHODS = (
     ("src/package/pep440.rs", "Version", "starts_with"), ("src/resolve.rs", "Code", "files"),
     ("src/resolve.rs", "Code", "chain"), ("src/trace.rs", "Graph", "find"),
 )
+# Options one system adds to those of typescript.cjs. The tree's own tsconfig.json is not loaded, so where its
+# packages find each other is written here.
+TYPESCRIPT = {"nest": {"experimentalDecorators": True, "paths": {"@nestjs/*": ["/tree/packages/*"]}}}
 MARK = b'#[deprecated(note = "ruler")] '
 
 
-def typescript(tree, work):
+def typescript(tree, work, options):
     """The facts of every call the checker resolves in `tree`, which it only reads."""
     pin = work / "pin"
     pin.mkdir(parents=True)
@@ -52,6 +56,7 @@ def typescript(tree, work):
         "--user", f"{os.getuid()}:{os.getgid()}",
         "-v", f"{pin / 'node_modules'}:/pin/node_modules:ro", "-v", f"{HERE / 'typescript.cjs'}:/typescript.cjs:ro",
         "-v", f"{tree}:/tree:ro", NODE, "node", "/typescript.cjs", "/pin/node_modules", "/tree",
+        json.dumps(options),
     ], check=True, stdout=subprocess.PIPE)
     facts = json.loads(ran.stdout)
     pins = json.loads((pin / "package.json").read_text())["dependencies"]
@@ -137,5 +142,6 @@ def record(system, work, fetch):
     url, commit = PINS[system]
     tree = work / "tree"
     fetch(system, tree, {system: ([], url, commit)})
-    facts = (rustc if system == "meada" else typescript)(tree.resolve(), work)
+    tree = tree.resolve()
+    facts = rustc(tree, work) if system == "meada" else typescript(tree, work, TYPESCRIPT.get(system, {}))
     return {"system": system, "url": url, "commit": commit, "recorded": commit, "limits": {}, **facts}
