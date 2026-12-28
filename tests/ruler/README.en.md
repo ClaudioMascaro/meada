@@ -38,15 +38,16 @@ This key does not come from a run. It comes from a compiler that reads the syste
 | System | Judge | What it judges |
 | --- | --- | --- |
 | `spannercg`, `nest` | the TypeScript checker | every call it resolves |
+| `axum` | `rust-analyzer` | every call it resolves, also inside the arguments of a macro |
 | `meada` | `rustc` | the calls of 14 methods with common names, such as `lines` and `count` |
 
 For Meada, each of the 14 methods gets `#[deprecated]` in a copy, and the compiler's warning points at each use, also inside the arguments of a macro.
 
-A call is named by its file and the byte where it ends, after its closing parenthesis. A declaration is named by its file, the byte where its name starts and the name. The key holds no source text. A call with no declaration in its list leaves the repository, so any link of it is wrong. One the compiler did not resolve is left out and counts as `not judged`.
+A call is named by its file and the byte where it ends, after its closing parenthesis. A declaration is named by its file, the byte where its name starts and the name. The key holds no source text. A call with no declaration in its list leaves the repository, so any link of it is wrong. One the compiler did not resolve is left out and counts as `not judged`. In `axum` one is left out too when `rust-analyzer` follows it only to the method of an outside trait that the repository implements, such as `self.router.clone()` under `where Router<S>: Clone`.
 
 `limits` says what 1.7.0 got right and wrong: no true link may be lost and no wrong one added. A limit that is not met is printed as `missed` and the report exits 1. So does a key that is missing, and a system that could not be fetched.
 
-To record it again, change the pin in `scripts/ruler-calls/record.py` and run `scripts/ruler record calls <system> --bin <meada>`, with the released binary to compare with. Those of `spannercg` and `nest` follow the exception of [dogfood.md](../../docs/agents/dogfood.md). No job records it.
+To record it again, change the pin in `scripts/ruler-calls/record.py` and run `scripts/ruler record calls <system> --bin <meada>`, with the released binary to compare with. Those of `spannercg`, `nest` and `axum` follow the exceptions of [dogfood.md](../../docs/agents/dogfood.md). No job records it.
 
 ## The queries of `answers`
 

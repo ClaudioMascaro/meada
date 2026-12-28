@@ -38,15 +38,16 @@ Este gabarito não vem de uma execução, e sim de um compilador que lê o códi
 | Sistema | Quem julga | O que ele julga |
 | --- | --- | --- |
 | `spannercg`, `nest` | o verificador do TypeScript | toda chamada que ele resolve |
+| `axum` | o `rust-analyzer` | toda chamada que ele resolve, também dentro dos argumentos de uma macro |
 | `meada` | o `rustc` | as chamadas de 14 métodos com nomes comuns, como `lines` e `count` |
 
 Para o Meada, cada um dos 14 métodos recebe `#[deprecated]` em uma cópia, e o aviso do compilador aponta cada uso, também dentro dos argumentos de uma macro.
 
-Uma chamada é identificada pelo arquivo e pelo byte onde termina, depois do parêntese que a fecha. Uma declaração, pelo arquivo, pelo byte onde o nome começa e pelo nome. O gabarito não guarda texto do código. Uma chamada sem declaração na lista sai do repositório, então qualquer link dela está errado. Uma que o compilador não resolveu fica fora e conta como `not judged`.
+Uma chamada é identificada pelo arquivo e pelo byte onde termina, depois do parêntese que a fecha. Uma declaração, pelo arquivo, pelo byte onde o nome começa e pelo nome. O gabarito não guarda texto do código. Uma chamada sem declaração na lista sai do repositório, então qualquer link dela está errado. Uma que o compilador não resolveu fica fora e conta como `not judged`. No `axum` fica fora também a que o `rust-analyzer` só acompanha até o método de um trait externo que o repositório implementa, como `self.router.clone()` sob `where Router<S>: Clone`.
 
 `limits` diz o que a 1.7.0 acertava e errava: nenhum link certo pode se perder e nenhum errado pode aparecer. Um limite não cumprido aparece como `missed` e o relatório sai com 1. Um gabarito que falta também reprova, e um sistema que não pôde ser buscado também.
 
-Para gravar de novo, mude o pin em `scripts/ruler-calls/record.py` e rode `scripts/ruler record calls <sistema> --bin <meada>`, com o binário lançado que servirá de referência. Os de `spannercg` e `nest` seguem a exceção de [dogfood.md](../../docs/agents/dogfood.md). Nenhum job o grava.
+Para gravar de novo, mude o pin em `scripts/ruler-calls/record.py` e rode `scripts/ruler record calls <sistema> --bin <meada>`, com o binário lançado que servirá de referência. Os de `spannercg`, `nest` e `axum` seguem as exceções de [dogfood.md](../../docs/agents/dogfood.md). Nenhum job o grava.
 
 ## As consultas de `answers`
 

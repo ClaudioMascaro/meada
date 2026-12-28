@@ -10,7 +10,7 @@ import json
 from collections import Counter, defaultdict
 
 # The systems a run must find a key for. One with no key is refused, never skipped.
-SYSTEMS = ("meada", "nest", "spannercg")
+SYSTEMS = ("axum", "meada", "nest", "spannercg")
 KEY = "key.json.gz"
 FIELDS = ("system", "url", "commit", "recorded", "analyzer", "limits", "judges", "declarations", "files")
 LEVELS = ("exact", "declared", "inferred", "decided", "ambiguous")

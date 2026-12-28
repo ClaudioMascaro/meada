@@ -1,8 +1,8 @@
 """Records the facts of a `calls` key: which declaration a compiler gives each call of a pinned tree.
 
-The TypeScript checker reads a tree of others under the exception of docs/agents/dogfood.md: a pinned
-install outside the tree, in a container with no network and no credentials, the tree read-only. `rustc`
-judges Meada alone, which is this project's own code.
+The TypeScript checker and `rust-analyzer` read a tree of others under the exceptions of
+docs/agents/dogfood.md: a pinned install outside the tree, in a container with no network and no
+credentials, the tree read-only. `rustc` judges Meada alone, which is this project's own code.
 """
 
 import json
@@ -13,12 +13,14 @@ import subprocess
 from pathlib import Path
 
 import calls
+import rust_analyzer
 
 HERE = Path(__file__).resolve().parent
 # ponytail: the image is pinned by its digest and pulled before the tree is mounted. Change both pins, this
 # one and package-lock.json, by hand.
 NODE = "node:22-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298"
 PINS = {
+    "axum": ("https://github.com/tokio-rs/axum", "ff653461168d8fd292bce78d9488d1e30cf9cfa0"),
     "meada": ("https://github.com/ClaudioMascaro/meada", "2c490f74ef2f853417fee40e7036abddd51279f4"),
     "nest": ("https://github.com/nestjs/nest", "6ce26bc66641c27d1a17d04d91b269e7feb2502a"),
     "spannercg": ("https://github.com/cloudspannerecosystem/spannercg", "b4f30132ff1c80596efc96154861bfd3c344b17d"),
@@ -143,5 +145,10 @@ def record(system, work, fetch):
     tree = work / "tree"
     fetch(system, tree, {system: ([], url, commit)})
     tree = tree.resolve()
-    facts = rustc(tree, work) if system == "meada" else typescript(tree, work, TYPESCRIPT.get(system, {}))
+    if system == "axum":
+        facts = rust_analyzer.facts(tree, work)
+    elif system == "meada":
+        facts = rustc(tree, work)
+    else:
+        facts = typescript(tree, work, TYPESCRIPT.get(system, {}))
     return {"system": system, "url": url, "commit": commit, "recorded": commit, "limits": {}, **facts}

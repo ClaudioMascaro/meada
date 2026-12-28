@@ -3776,6 +3776,33 @@ def calls_rust_end():
         assert linked_calls.call_end(text, 0) == end, (text, linked_calls.call_end(text, 0))
 
 
+@selftest("rust-analyzer reads calls and not declarations, and a tree that chooses a tool is refused")
+def calls_rust_analyzer():
+    import rust_analyzer
+    legend = {"tokenTypes": ["variable", "function", "method"], "tokenModifiers": ["static", "declaration"]}
+    # A declared function, on the next line a variable and a call, and a method three lines below.
+    data = [0, 3, 4, 1, 2, 1, 4, 1, 0, 0, 0, 6, 4, 1, 1, 3, 2, 4, 2, 0]
+    assert list(rust_analyzer.used(data, legend)) == [{"line": 1, "character": 10}, {"line": 4, "character": 2}]
+    with tempfile.TemporaryDirectory() as tmp:
+        tree = Path(tmp).resolve() / "tree"
+        put(tree, "src/lib.rs", "pub fn f() {}\né f();".encode())
+        assert rust_analyzer.choices(tree) == []
+        texts = rust_analyzer.Texts(tree)
+        assert texts.at("src/lib.rs", {"line": 1, "character": 3}) == 17
+        put(tree, "deep/.cargo/config.toml", "")
+        put(tree, ".rust-analyzer.toml", "")
+        put(tree, "rust-toolchain.toml", "")
+        assert rust_analyzer.choices(tree) == [".rust-analyzer.toml", "deep/.cargo"]
+        put(tree.parent, "secret.rs", "")
+        (tree / "out.rs").symlink_to(tree.parent / "secret.rs")
+        try:
+            texts.of("out.rs")
+        except RuntimeError as error:
+            assert "leaves the tree" in str(error)
+        else:
+            raise AssertionError("a link out of the tree was read")
+
+
 def answers_case():
     """A key of `answers` with one query of each list, and the texts that meet it."""
     head = "r src/a.rs:1-2 save\ncommunity: none\nprocesses: none\nfn save() {}\n"
