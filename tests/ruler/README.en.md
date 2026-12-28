@@ -37,7 +37,7 @@ This key does not come from a run. It comes from a compiler that reads the syste
 
 | System | Judge | What it judges |
 | --- | --- | --- |
-| `spannercg` | the TypeScript checker | every call it resolves |
+| `spannercg`, `nest` | the TypeScript checker | every call it resolves |
 | `meada` | `rustc` | the calls of 14 methods with common names, such as `lines` and `count` |
 
 For Meada, each of the 14 methods gets `#[deprecated]` in a copy, and the compiler's warning points at each use, also inside the arguments of a macro.
@@ -46,11 +46,11 @@ A call is named by its file and the byte where it ends, after its closing parent
 
 `limits` says what 1.7.0 got right and wrong: no true link may be lost and no wrong one added. A limit that is not met is printed as `missed` and the report exits 1. So does a key that is missing, and a system that could not be fetched.
 
-To record it again, change the pin in `scripts/ruler-calls/record.py` and run `scripts/ruler record calls <system> --bin <meada>`, with the released binary to compare with. The one of `spannercg` follows the exception of [dogfood.md](../../docs/agents/dogfood.md). No job records it.
+To record it again, change the pin in `scripts/ruler-calls/record.py` and run `scripts/ruler record calls <system> --bin <meada>`, with the released binary to compare with. Those of `spannercg` and `nest` follow the exception of [dogfood.md](../../docs/agents/dogfood.md). No job records it.
 
 ## The queries of `answers`
 
-Each system of `calls` also has a list of queries, asked over MCP of the checkout at the same pin:
+`meada` and `spannercg` also have a list of queries, asked over MCP of the checkout at the same pin:
 
 | List | What it is | What is checked |
 | --- | --- | --- |

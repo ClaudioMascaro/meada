@@ -150,8 +150,9 @@ def key_directories(root, pieces):
     held = [(piece, where) for piece in ("p1", "p2") if piece in pieces
             for where in sorted((root / piece).glob("*")) if where.is_dir()]
     # Named by the script and not by the directory, so that a system whose key is gone is refused.
-    return held + [(piece, root / piece / system) for piece in ("calls", "answers") if piece in pieces
-                   for system in linked_calls.SYSTEMS]
+    return held + [(piece, root / piece / system)
+                   for piece, held_by in (("calls", linked_calls), ("answers", shown_answers)) if piece in pieces
+                   for system in held_by.SYSTEMS]
 
 
 def key_file(piece, where):
@@ -3883,7 +3884,7 @@ def main(argv=None, root=RULER):
     linked.add_argument("system", choices=linked_calls.SYSTEMS)
     linked.add_argument("--bin", required=True, help="the released meada binary whose counts become the limits")
     pinned = record.add_parser("answers", help="pin queries of a system and what a release answers")
-    pinned.add_argument("system", choices=linked_calls.SYSTEMS)
+    pinned.add_argument("system", choices=shown_answers.SYSTEMS)
     pinned.add_argument("--bin", required=True, help="the released meada binary whose answers are pinned")
     arguments = parser.parse_args(argv)
     if arguments.selftest:

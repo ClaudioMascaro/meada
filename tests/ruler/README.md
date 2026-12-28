@@ -37,7 +37,7 @@ Este gabarito não vem de uma execução, e sim de um compilador que lê o códi
 
 | Sistema | Quem julga | O que ele julga |
 | --- | --- | --- |
-| `spannercg` | o verificador do TypeScript | toda chamada que ele resolve |
+| `spannercg`, `nest` | o verificador do TypeScript | toda chamada que ele resolve |
 | `meada` | o `rustc` | as chamadas de 14 métodos com nomes comuns, como `lines` e `count` |
 
 Para o Meada, cada um dos 14 métodos recebe `#[deprecated]` em uma cópia, e o aviso do compilador aponta cada uso, também dentro dos argumentos de uma macro.
@@ -46,11 +46,11 @@ Uma chamada é identificada pelo arquivo e pelo byte onde termina, depois do par
 
 `limits` diz o que a 1.7.0 acertava e errava: nenhum link certo pode se perder e nenhum errado pode aparecer. Um limite não cumprido aparece como `missed` e o relatório sai com 1. Um gabarito que falta também reprova, e um sistema que não pôde ser buscado também.
 
-Para gravar de novo, mude o pin em `scripts/ruler-calls/record.py` e rode `scripts/ruler record calls <sistema> --bin <meada>`, com o binário lançado que servirá de referência. O de `spannercg` segue a exceção de [dogfood.md](../../docs/agents/dogfood.md). Nenhum job o grava.
+Para gravar de novo, mude o pin em `scripts/ruler-calls/record.py` e rode `scripts/ruler record calls <sistema> --bin <meada>`, com o binário lançado que servirá de referência. Os de `spannercg` e `nest` seguem a exceção de [dogfood.md](../../docs/agents/dogfood.md). Nenhum job o grava.
 
 ## As consultas de `answers`
 
-Cada sistema de `calls` tem também uma lista de consultas, feitas por MCP ao checkout no mesmo pin:
+O `meada` e o `spannercg` têm também uma lista de consultas, feitas por MCP ao checkout no mesmo pin:
 
 | Lista | O que é | O que se confere |
 | --- | --- | --- |
