@@ -114,6 +114,29 @@ fn ts() -> Vec<Case> {
             x(nest("f((cb) => { cb(); ", "1", " })", DEEP)),
         ),
         t(
+            "built-objects",
+            format!(
+                "interface S {{ m(): void }}\nfunction f(): S {{\n{}return {{ m() {{}} }};\n}}\n",
+                nest("const o: S = { m() { ", "", " } };\n", INDENTED)
+            ),
+        ),
+        t(
+            "built-members",
+            format!(
+                "interface S {{\n{}\n}}\nexport function f(s: S): S {{\n{}\n  return {{\n{}\n  }};\n}}\n",
+                lines(WIDE, |i| format!("  m{i}(): void;")),
+                lines(WIDE, |i| format!("  s.m{i}();")),
+                lines(WIDE, |i| format!("    m{i}() {{}},"))
+            ),
+        ),
+        t(
+            "interface-chain",
+            format!(
+                "interface S0 {{ m(): void }}\n{}\nfunction f(s: S{WIDE}) {{ s.m(); }}\n",
+                lines(WIDE, |i| format!("interface S{} extends S{i} {{}}", i + 1))
+            ),
+        ),
+        t(
             "parameter-calls",
             format!("function f(cb) {{\n{}\n}}\n", "cb();\n".repeat(WIDE)),
         ),

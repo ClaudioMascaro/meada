@@ -61,7 +61,7 @@ Para grabarla de nuevo, cambie el pin en `scripts/ruler-calls/record.py` y ejecu
 | `names` | nombres de métodos sin su tipo | si `context` encuentra algo |
 | `whole` | respuestas que caben enteras | si se perdió alguna línea |
 
-Lo que cada consulta debe mostrar se leyó de la respuesta entera de la 1.7.0. Las líneas de `whole` se guardan solo como resumen SHA-256, porque pueden ser código de terceros. Los fixtures de Meada quedan fuera (`leave_out`). Los límites funcionan como los de `calls`: quien mejora un recuento sube el límite en el mismo pull request. Una línea que una versión posterior solo alargó, con quién recibe una función (`(value) to start`) o con lo que una llamada puede ejecutar (`; candidates: alive`), no cuenta como perdida.
+Lo que cada consulta debe mostrar se leyó de la respuesta entera de la 1.7.0. Las líneas de `whole` se guardan solo como resumen SHA-256, porque pueden ser código de terceros. Los fixtures de Meada quedan fuera (`leave_out`). Los límites funcionan como los de `calls`: quien mejora un recuento sube el límite en el mismo pull request. Una línea que una versión posterior solo alargó, con quién recibe una función (`(value) to start`) o con lo que una llamada puede ejecutar (`; candidates: alive`), no cuenta como perdida. Cuando una versión enlaza una llamada con otro símbolo a propósito, las respuestas que cambia se leen de nuevo en esa versión, en el pull request que las cambia, y cada cambio tiene ahí su causa: los miembros de interfaces en TypeScript, que pasaron a ser símbolos en la 1.8.0, cambiaron 58 respuestas y 19 traces.
 
 Para grabarlas de nuevo, ejecute `scripts/ruler record answers <sistema> --bin <meada>`. Tarda unos minutos y usa unos 2 GB de memoria.
 

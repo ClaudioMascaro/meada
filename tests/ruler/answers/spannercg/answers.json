@@ -972,13 +972,7 @@
     "github.com/cloudspannerecosystem/spannercg __tests__/index-command.test.ts:197 (top level) [inferred: one method named pragma]",
     "github.com/cloudspannerecosystem/spannercg __tests__/pr19-improvements.test.ts:430 (top level) [inferred: one method named pragma]",
     "github.com/cloudspannerecosystem/spannercg __tests__/wal-heal.test.ts:116 (top level) [inferred: one method named pragma]",
-    "github.com/cloudspannerecosystem/spannercg src/db/index.ts:39 configureConnection [inferred: one method named pragma]",
-    "github.com/cloudspannerecosystem/spannercg src/db/index.ts:468 DatabaseConnection.getJournalMode [inferred: one method named pragma]",
-    "github.com/cloudspannerecosystem/spannercg src/db/index.ts:534 DatabaseConnection.getWalAutocheckpoint [inferred: one method named pragma]",
-    "github.com/cloudspannerecosystem/spannercg src/db/index.ts:548 DatabaseConnection.setWalAutocheckpoint [inferred: one method named pragma]",
-    "github.com/cloudspannerecosystem/spannercg src/extraction/store-worker.ts:133 (top level) [inferred: one method named pragma]",
-    "github.com/cloudspannerecosystem/spannercg src/index.ts:673 CodeGraph.indexAll [inferred: one method named pragma]",
-    "github.com/cloudspannerecosystem/spannercg src/resolution/resolver-worker.ts:65 (top level) [inferred: one method named pragma]"
+    "github.com/cloudspannerecosystem/spannercg src/index.ts:673 CodeGraph.indexAll [inferred: one method named pragma]"
    ],
    "direction": "up",
    "fits": true,
@@ -1065,8 +1059,7 @@
     "github.com/cloudspannerecosystem/spannercg src/index.ts:2471 CodeGraph.pushToSpanner [ambiguous: 10 methods named start]",
     "github.com/cloudspannerecosystem/spannercg src/installer/index.ts:123 runInstallerWithOptions [ambiguous: 10 methods named start]",
     "github.com/cloudspannerecosystem/spannercg src/mcp/daemon.ts:387 Daemon.handleConnection",
-    "github.com/cloudspannerecosystem/spannercg src/mcp/index.ts:387 MCPServer.startDirect [ambiguous: 10 methods named start]",
-    "github.com/cloudspannerecosystem/spannercg src/mcp/session.ts:154 MCPSession.start [ambiguous: 10 methods named start]"
+    "github.com/cloudspannerecosystem/spannercg src/mcp/index.ts:387 MCPServer.startDirect [ambiguous: 10 methods named start]"
    ],
    "direction": "up",
    "fits": true,
@@ -1111,8 +1104,7 @@
     "github.com/cloudspannerecosystem/spannercg src/graph/traversal.ts:683 GraphTraverser.getImpactRadius [ambiguous: 6 methods named getNodeById]",
     "github.com/cloudspannerecosystem/spannercg src/graph/traversal.ts:816 GraphTraverser.findPath [ambiguous: 6 methods named getNodeById]",
     "github.com/cloudspannerecosystem/spannercg src/graph/traversal.ts:906 GraphTraverser.getAncestors [ambiguous: 6 methods named getNodeById]",
-    "github.com/cloudspannerecosystem/spannercg src/index.ts:1661 CodeGraph.getNode [ambiguous: 6 methods named getNodeById]",
-    "github.com/cloudspannerecosystem/spannercg src/resolution/name-matcher.ts:309 matchFunctionRef [ambiguous: 6 methods named getNodeById]"
+    "github.com/cloudspannerecosystem/spannercg src/index.ts:1661 CodeGraph.getNode [ambiguous: 6 methods named getNodeById]"
    ],
    "direction": "up",
    "fits": true,
@@ -1724,11 +1716,8 @@
   },
   {
    "direct": [
-    "github.com/cloudspannerecosystem/spannercg src/db/batching-store.ts:673 BatchingStore.getAllFiles [ambiguous: 5 methods named getAllFiles]",
-    "github.com/cloudspannerecosystem/spannercg src/db/memory-mirror.ts:262 MemoryMirrorStore.getAllFiles [ambiguous: 5 methods named getAllFiles]",
-    "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:2269 QueryBuilder.getAllFiles [ambiguous: 5 methods named getAllFiles]",
-    "github.com/cloudspannerecosystem/spannercg src/db/spanner-store.ts:1719 SpannerStore.getAllFiles [ambiguous: 5 methods named getAllFiles]",
-    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-store.ts:85 SqliteStore.getAllFiles [ambiguous: 5 methods named getAllFiles]"
+    "github.com/cloudspannerecosystem/spannercg src/resolution/types.ts:97 ResolutionContext.readFile",
+    "github.com/cloudspannerecosystem/spannercg src/resolution/types.ts:121 ResolutionContext.getAllFiles"
    ],
    "direction": "down",
    "fits": true,
@@ -1853,7 +1842,7 @@
   {
    "direct": [
     "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:2269 QueryBuilder.getAllFiles",
-    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-adapter.ts:72 NodeSqliteAdapter.prepare [inferred: one method named prepare]",
+    "github.com/cloudspannerecosystem/spannercg src/db/spanner-push.ts:47 RawSqlite.prepare",
     "github.com/cloudspannerecosystem/spannercg src/db/spanner-push.ts:132 extractorVersion"
    ],
    "direction": "down",
@@ -1871,8 +1860,7 @@
   },
   {
    "direct": [
-    "github.com/cloudspannerecosystem/spannercg src/db/index.ts:496 DatabaseConnection.transaction [ambiguous: 2 methods named transaction]",
-    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-adapter.ts:118 NodeSqliteAdapter.transaction [ambiguous: 2 methods named transaction]",
+    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-adapter.ts:38 SqliteDatabase.transaction",
     "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:420 QueryBuilder.isSegmentableKind",
     "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:552 QueryBuilder.collectNameSegmentRows",
     "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:276 QueryBuilder.runBatched"
@@ -1908,7 +1896,7 @@
    "direct": [
     "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:2547 QueryBuilder.getAllNodeNames",
     "github.com/cloudspannerecosystem/spannercg src/search/query-parser.ts:165 boundedEditDistance",
-    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-adapter.ts:72 NodeSqliteAdapter.prepare [inferred: one method named prepare]",
+    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-adapter.ts:35 SqliteDatabase.prepare",
     "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:139 rowToNode"
    ],
    "direction": "down",
@@ -1943,10 +1931,11 @@
   },
   {
    "direct": [
+    "github.com/cloudspannerecosystem/spannercg src/upgrade/index.ts:303 UpgradeDeps.hasCommand",
+    "github.com/cloudspannerecosystem/spannercg src/upgrade/index.ts:304 UpgradeDeps.log",
     "github.com/cloudspannerecosystem/spannercg src/upgrade/index.ts:314 c.dim",
-    "github.com/cloudspannerecosystem/spannercg __tests__/batchwrite-idempotency.test.ts:206 FakePkSpannerDb.run [ambiguous: 3 methods named run]",
-    "github.com/cloudspannerecosystem/spannercg src/db/spanner-hydrate.ts:108 Semaphore.run [ambiguous: 3 methods named run]",
-    "github.com/cloudspannerecosystem/spannercg src/mcp/query-pool.ts:301 QueryPool.run [ambiguous: 3 methods named run]"
+    "github.com/cloudspannerecosystem/spannercg src/upgrade/index.ts:300 UpgradeDeps.run",
+    "github.com/cloudspannerecosystem/spannercg src/upgrade/index.ts:305 UpgradeDeps.warn"
    ],
    "direction": "down",
    "fits": true,
@@ -1964,7 +1953,7 @@
   },
   {
    "direct": [
-    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-adapter.ts:72 NodeSqliteAdapter.prepare [inferred: one method named prepare]",
+    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-adapter.ts:35 SqliteDatabase.prepare",
     "github.com/cloudspannerecosystem/spannercg __tests__/batchwrite-idempotency.test.ts:206 FakePkSpannerDb.run [ambiguous: 3 methods named run]",
     "github.com/cloudspannerecosystem/spannercg src/db/spanner-hydrate.ts:108 Semaphore.run [ambiguous: 3 methods named run]",
     "github.com/cloudspannerecosystem/spannercg src/mcp/query-pool.ts:301 QueryPool.run [ambiguous: 3 methods named run]"
@@ -1987,12 +1976,7 @@
   },
   {
    "direct": [
-    "github.com/cloudspannerecosystem/spannercg src/db/batching-store.ts:569 BatchingStore.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/db/memory-mirror.ts:168 MemoryMirrorStore.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:1257 QueryBuilder.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/db/spanner-store.ts:763 SpannerStore.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-store.ts:41 SqliteStore.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/index.ts:1683 CodeGraph.getNodesByName [ambiguous: 6 methods named getNodesByName]",
+    "github.com/cloudspannerecosystem/spannercg src/resolution/types.ts:80 ResolutionContext.getNodesByName",
     "github.com/cloudspannerecosystem/spannercg src/resolution/callback-synthesizer.ts:2816 celeryDispatchEdges.isCeleryTask"
    ],
    "direction": "down",
@@ -2042,10 +2026,6 @@
    "direct": [
     "github.com/cloudspannerecosystem/spannercg src/registry/registry-store.ts:215 RegistryStore.open",
     "github.com/cloudspannerecosystem/spannercg src/db/connection-profile.ts:471 isOmniConfig",
-    "github.com/cloudspannerecosystem/spannercg src/registry/registry-store.ts:334 RegistryStore.listRepos",
-    "github.com/cloudspannerecosystem/spannercg src/registry/registry-store.ts:345 RegistryStore.listRecentJobs",
-    "github.com/cloudspannerecosystem/spannercg src/registry/registry-store.ts:358 RegistryStore.getJobEvents",
-    "github.com/cloudspannerecosystem/spannercg src/portal/collect.ts:336 sampleGraphDb",
     "github.com/cloudspannerecosystem/spannercg src/portal/collect.ts:266 buildPortalData",
     "github.com/cloudspannerecosystem/spannercg src/registry/registry-store.ts:265 RegistryStore.close"
    ],
@@ -2108,7 +2088,7 @@
   {
    "direct": [
     "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:992 QueryBuilder.ensureFileEdgeStats",
-    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-adapter.ts:72 NodeSqliteAdapter.prepare [inferred: one method named prepare]",
+    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-adapter.ts:35 SqliteDatabase.prepare",
     "github.com/cloudspannerecosystem/spannercg __tests__/batchwrite-idempotency.test.ts:206 FakePkSpannerDb.run [ambiguous: 3 methods named run]",
     "github.com/cloudspannerecosystem/spannercg src/db/spanner-hydrate.ts:108 Semaphore.run [ambiguous: 3 methods named run]",
     "github.com/cloudspannerecosystem/spannercg src/mcp/query-pool.ts:301 QueryPool.run [ambiguous: 3 methods named run]"
@@ -2212,7 +2192,7 @@
   },
   {
    "direct": [
-    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-adapter.ts:72 NodeSqliteAdapter.prepare [inferred: one method named prepare]",
+    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-adapter.ts:35 SqliteDatabase.prepare",
     "github.com/cloudspannerecosystem/spannercg __tests__/batchwrite-idempotency.test.ts:206 FakePkSpannerDb.run [ambiguous: 3 methods named run]",
     "github.com/cloudspannerecosystem/spannercg src/db/spanner-hydrate.ts:108 Semaphore.run [ambiguous: 3 methods named run]",
     "github.com/cloudspannerecosystem/spannercg src/mcp/query-pool.ts:301 QueryPool.run [ambiguous: 3 methods named run]"
@@ -2315,12 +2295,7 @@
   },
   {
    "direct": [
-    "github.com/cloudspannerecosystem/spannercg src/db/batching-store.ts:569 BatchingStore.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/db/memory-mirror.ts:168 MemoryMirrorStore.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:1257 QueryBuilder.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/db/spanner-store.ts:763 SpannerStore.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-store.ts:41 SqliteStore.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/index.ts:1683 CodeGraph.getNodesByName [ambiguous: 6 methods named getNodesByName]"
+    "github.com/cloudspannerecosystem/spannercg src/resolution/types.ts:80 ResolutionContext.getNodesByName"
    ],
    "direction": "down",
    "fits": true,
@@ -2379,13 +2354,9 @@
   },
   {
    "direct": [
+    "github.com/cloudspannerecosystem/spannercg src/resolution/types.ts:82 ResolutionContext.getNodesByQualifiedName",
     "github.com/cloudspannerecosystem/spannercg src/resolution/callback-synthesizer.ts:3147 sidekiqDispatchEdges.performOf",
-    "github.com/cloudspannerecosystem/spannercg src/db/batching-store.ts:569 BatchingStore.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/db/memory-mirror.ts:168 MemoryMirrorStore.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:1257 QueryBuilder.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/db/spanner-store.ts:763 SpannerStore.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-store.ts:41 SqliteStore.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/index.ts:1683 CodeGraph.getNodesByName [ambiguous: 6 methods named getNodesByName]"
+    "github.com/cloudspannerecosystem/spannercg src/resolution/types.ts:80 ResolutionContext.getNodesByName"
    ],
    "direction": "down",
    "fits": true,
@@ -2406,19 +2377,9 @@
   },
   {
    "direct": [
-    "github.com/cloudspannerecosystem/spannercg src/db/batching-store.ts:581 BatchingStore.getNodesByNamePrefix [ambiguous: 6 methods named getNodesByNamePrefix]",
-    "github.com/cloudspannerecosystem/spannercg src/db/memory-mirror.ts:173 MemoryMirrorStore.getNodesByNamePrefix [ambiguous: 6 methods named getNodesByNamePrefix]",
-    "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:1280 QueryBuilder.getNodesByNamePrefix [ambiguous: 6 methods named getNodesByNamePrefix]",
-    "github.com/cloudspannerecosystem/spannercg src/db/spanner-store.ts:804 SpannerStore.getNodesByNamePrefix [ambiguous: 6 methods named getNodesByNamePrefix]",
-    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-store.ts:44 SqliteStore.getNodesByNamePrefix [ambiguous: 6 methods named getNodesByNamePrefix]",
-    "github.com/cloudspannerecosystem/spannercg src/index.ts:1688 CodeGraph.getNodesByNamePrefix [ambiguous: 6 methods named getNodesByNamePrefix]",
+    "github.com/cloudspannerecosystem/spannercg src/portal/code-search.ts:28 CodeSearchStore.getNodesByNamePrefix",
     "github.com/cloudspannerecosystem/spannercg src/portal/code-search.ts:155 suggestSymbols.fold",
-    "github.com/cloudspannerecosystem/spannercg src/db/batching-store.ts:602 BatchingStore.searchNodes [ambiguous: 6 methods named searchNodes]",
-    "github.com/cloudspannerecosystem/spannercg src/db/memory-mirror.ts:391 MemoryMirrorStore.searchNodes [ambiguous: 6 methods named searchNodes]",
-    "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:1324 QueryBuilder.searchNodes [ambiguous: 6 methods named searchNodes]",
-    "github.com/cloudspannerecosystem/spannercg src/db/spanner-store.ts:1000 SpannerStore.searchNodes [ambiguous: 6 methods named searchNodes]",
-    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-store.ts:71 SqliteStore.searchNodes [ambiguous: 6 methods named searchNodes]",
-    "github.com/cloudspannerecosystem/spannercg src/index.ts:1708 CodeGraph.searchNodes [ambiguous: 6 methods named searchNodes]"
+    "github.com/cloudspannerecosystem/spannercg src/portal/code-search.ts:29 CodeSearchStore.searchNodes"
    ],
    "direction": "down",
    "fits": true,
@@ -2427,7 +2388,7 @@
   {
    "direct": [
     "github.com/cloudspannerecosystem/spannercg __tests__/batchwrite-idempotency.test.ts:51 FakeMutationGroup.replace [inferred: one method named replace]",
-    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-adapter.ts:72 NodeSqliteAdapter.prepare [inferred: one method named prepare]"
+    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-adapter.ts:35 SqliteDatabase.prepare"
    ],
    "direction": "down",
    "fits": true,
@@ -2458,43 +2419,14 @@
    "symbol": "src/resolution/callback-synthesizer.ts::goCrossFileMethodContainsEdges"
   },
   {
-   "direct": [
-    "github.com/cloudspannerecosystem/spannercg src/extraction/scip-phonebook.ts:95 PhonebookReader.has [ambiguous: 2 methods named has]",
-    "github.com/cloudspannerecosystem/spannercg src/resolution/lru-cache.ts:50 LRUCache.has [ambiguous: 2 methods named has]",
-    "github.com/cloudspannerecosystem/spannercg src/resolution/lru-cache.ts:54 LRUCache.set [inferred: one method named set]",
-    "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:904 QueryBuilder.getNodesByFile",
-    "github.com/cloudspannerecosystem/spannercg src/resolution/lru-cache.ts:37 LRUCache.get [inferred: one method named get]",
-    "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:1257 QueryBuilder.getNodesByName",
-    "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:1293 QueryBuilder.getNodesByQualifiedNameExact",
-    "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:1191 QueryBuilder.getNodesByKind",
-    "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:1206 QueryBuilder.iterateNodesByKind",
-    "github.com/cloudspannerecosystem/spannercg __tests__/batchwrite-idempotency.test.ts:51 FakeMutationGroup.replace [inferred: one method named replace]",
-    "github.com/cloudspannerecosystem/spannercg src/errors.ts:232 logDebug",
-    "github.com/cloudspannerecosystem/spannercg src/resolution/index.ts:426 ReferenceResolver.readFileCached",
-    "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:2536 QueryBuilder.getAllFilePaths",
-    "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:1306 QueryBuilder.getNodesByLowerName",
-    "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:773 QueryBuilder.getNodeById",
-    "github.com/cloudspannerecosystem/spannercg src/db/batching-store.ts:569 BatchingStore.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/db/memory-mirror.ts:168 MemoryMirrorStore.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/db/spanner-store.ts:763 SpannerStore.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/db/sqlite-store.ts:41 SqliteStore.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/index.ts:1683 CodeGraph.getNodesByName [ambiguous: 6 methods named getNodesByName]",
-    "github.com/cloudspannerecosystem/spannercg src/db/queries.ts:1948 QueryBuilder.getOutgoingEdges",
-    "github.com/cloudspannerecosystem/spannercg src/resolution/import-resolver.ts:768 extractImportMappings",
-    "github.com/cloudspannerecosystem/spannercg src/resolution/path-aliases.ts:153 loadProjectAliases",
-    "github.com/cloudspannerecosystem/spannercg src/resolution/go-module.ts:38 loadGoModule",
-    "github.com/cloudspannerecosystem/spannercg src/resolution/workspace-packages.ts:63 loadWorkspacePackages",
-    "github.com/cloudspannerecosystem/spannercg src/resolution/import-resolver.ts:1182 extractReExports",
-    "github.com/cloudspannerecosystem/spannercg src/resolution/import-resolver.ts:533 loadCppIncludeDirs"
-   ],
+   "direct": [],
    "direction": "down",
    "fits": true,
    "symbol": "src/resolution/index.ts::ReferenceResolver.createContext"
   },
   {
    "direct": [
-    "github.com/cloudspannerecosystem/spannercg src/db/batching-store.ts:652 BatchingStore.getFileContents [ambiguous: 2 methods named getFileContents]",
-    "github.com/cloudspannerecosystem/spannercg src/db/spanner-store.ts:1620 SpannerStore.getFileContents [ambiguous: 2 methods named getFileContents]",
+    "github.com/cloudspannerecosystem/spannercg src/portal/code-search.ts:32 CodeSearchStore.getFileContents",
     "github.com/cloudspannerecosystem/spannercg src/resolution/lru-cache.ts:37 LRUCache.get [inferred: one method named get]",
     "github.com/cloudspannerecosystem/spannercg src/portal/code-search.ts:108 findMatchLines"
    ],
@@ -2602,7 +2534,7 @@
   {
    "lines": [
     "69baa330fa1d",
-    "31f5f8453caf",
+    "41c20a30beff",
     "d868d27911fa",
     "baf8f5da744b",
     "29fac33ae5bf",
@@ -2617,11 +2549,12 @@
     "28d86778615f",
     "54ac500c1eb6",
     "737db166c79a",
+    "08928156c243",
     "1fcb1d8ad80f",
     "f9e2343cc940",
     "204190de7a91",
+    "c3283ee16a58",
     "731be626be20",
-    "713a2ced53bf",
     "bdcb8aaf92af",
     "59d7a0990268"
    ],
@@ -2630,11 +2563,12 @@
   {
    "lines": [
     "05431e670353",
-    "67a2ca17c444",
+    "1574caa786a9",
     "da618c48e9d3",
     "e843dd2157f8",
     "fdf17026c9b4",
     "d10b36aa74a5",
+    "58bcf9228673",
     "1fcb1d8ad80f",
     "afcab06b3fc3",
     "e6716b9adeb1",
@@ -2645,9 +2579,10 @@
   {
    "lines": [
     "d7024bc9bfad",
-    "a0994e6314a8",
+    "0dec92568f76",
     "da618c48e9d3",
     "3ed327c5a01b",
+    "22f45778e1c2",
     "be5f3b7ac95e",
     "9a50654de52a",
     "d64f9886b55c",
@@ -2681,11 +2616,12 @@
   {
    "lines": [
     "7156e424d876",
-    "31f5f8453caf",
+    "41c20a30beff",
     "da618c48e9d3",
     "35d06e1f7f6b",
     "6759619b65c6",
     "737db166c79a",
+    "cdbb6c48648e",
     "1fcb1d8ad80f",
     "aaaf1f50e493",
     "9a50654de52a",
@@ -2779,7 +2715,7 @@
   {
    "lines": [
     "0c8de16bd04a",
-    "845ff76f6bb9",
+    "d8e8269f0f37",
     "da618c48e9d3",
     "34d25bc0f827",
     "a1a8571fba5b",
@@ -2833,13 +2769,14 @@
     "737db166c79a",
     "97967e465ebc",
     "d10b36aa74a5",
+    "a27d5acb18a0",
     "1fcb1d8ad80f",
     "08b192f34d96",
     "358df3c769fb",
     "c76a825521d1",
     "24f95496a14f",
     "204190de7a91",
-    "d98f0ceca3a7",
+    "7b92c587fe9f",
     "7992ca9a9349",
     "aa3dedbe5c91",
     "74ca48b82363",
@@ -3310,7 +3247,7 @@
   {
    "lines": [
     "1877f1469a5b",
-    "67a2ca17c444",
+    "1574caa786a9",
     "da618c48e9d3",
     "99291b575f95",
     "cacde65045dd",
@@ -3350,6 +3287,7 @@
     "86afdf70a954",
     "2a44168318e2",
     "28d86778615f",
+    "08928156c243",
     "1fcb1d8ad80f",
     "381dfadbafaf",
     "204190de7a91",
@@ -3468,7 +3406,7 @@
   {
    "lines": [
     "91e38428e0a1",
-    "d700b63cfcd8",
+    "31f5f8453caf",
     "da618c48e9d3",
     "a634cfc00087",
     "23f4c4a3b064",
@@ -3476,6 +3414,7 @@
     "799fb2051e98",
     "5c0254acd025",
     "d10b36aa74a5",
+    "22f45778e1c2",
     "be5f3b7ac95e",
     "9a50654de52a",
     "d64f9886b55c",
@@ -3543,6 +3482,7 @@
     "e3b0c44298fc",
     "c84bc4a11e44",
     "737db166c79a",
+    "70289b3ae015",
     "1fcb1d8ad80f",
     "7513b83d253c",
     "630b38b66c74",
@@ -3557,13 +3497,13 @@
     "9f7511e4e65b",
     "99e364106286",
     "81817a8d949c",
+    "8f0147a7b1c4",
+    "16b2ce6db438",
+    "6d0b51336c68",
+    "8566ba525868",
     "b18482ea00cd",
     "265a1cbee2e3",
     "b490712c2fba",
-    "3a405502dfb4",
-    "06fca5d26ab6",
-    "ac27bc458f62",
-    "aa294d195f1c",
     "6fa0639df98a",
     "7c1aec52e5b3",
     "bdcb8aaf92af",
@@ -3575,7 +3515,7 @@
   {
    "lines": [
     "699bd7554da1",
-    "845ff76f6bb9",
+    "d8e8269f0f37",
     "da618c48e9d3",
     "e4782024ff37",
     "d1ce0def67ba",
@@ -3586,13 +3526,9 @@
     "089a73dbcc2a",
     "28d86778615f",
     "737db166c79a",
+    "7c0e0cae1b6f",
     "1fcb1d8ad80f",
-    "d939349b0433",
-    "5750a206dd7e",
-    "92b35f0fe475",
-    "73f76c467f07",
     "11f1b98c0d18",
-    "5b6ff23d78c7",
     "329e42f27d7b",
     "c61ca5cf2ad1",
     "f71901bdc85d",
@@ -3601,12 +3537,17 @@
     "4c0e19d6c857",
     "c05b1d4e9917",
     "590c81bf3014",
+    "d939349b0433",
+    "5750a206dd7e",
+    "92b35f0fe475",
+    "73f76c467f07",
+    "5b6ff23d78c7",
     "204190de7a91",
     "2577de06583b",
+    "e1b30b625072",
     "2a71cd4d4d36",
     "a55735939047",
-    "6bb8597f9dfb",
-    "431c055d69d7"
+    "6bb8597f9dfb"
    ],
    "symbol": "src/db/spanner-store.ts::SpannerStore.setMetadata"
   },
@@ -3813,7 +3754,7 @@
   {
    "lines": [
     "0128c112e02c",
-    "67a2ca17c444",
+    "1574caa786a9",
     "da618c48e9d3",
     "87adf974407a",
     "306a1a076742",
@@ -3884,6 +3825,7 @@
     "86afdf70a954",
     "2a44168318e2",
     "28d86778615f",
+    "08928156c243",
     "1fcb1d8ad80f",
     "281e11a6f8d9",
     "204190de7a91",
@@ -4173,9 +4115,10 @@
   {
    "lines": [
     "8eb8e7a48d3d",
-    "41c20a30beff",
+    "32c34439df04",
     "da618c48e9d3",
     "cc865b535916",
+    "08928156c243",
     "1fcb1d8ad80f",
     "41b9337b001d",
     "204190de7a91",
@@ -4315,19 +4258,20 @@
     "f20ed075adc3",
     "f2ac6c71f2bc",
     "737db166c79a",
+    "e4f939c1f8b1",
     "1fcb1d8ad80f",
     "c3ec5dc1c4fd",
     "71629d886cd3",
     "46885258aeb9",
+    "9ff577290d4e",
+    "2c414035212c",
+    "637f4d2b2b3e",
     "0345f3b18e77",
     "42e5888173c5",
     "d1a7d2bcd027",
     "4a80ea302748",
-    "9ff577290d4e",
-    "2c414035212c",
-    "637f4d2b2b3e",
     "204190de7a91",
-    "b6a002b52be0",
+    "9b045943da67",
     "3ca2875adb92",
     "990a8454762d"
    ],
@@ -4336,11 +4280,13 @@
   {
    "lines": [
     "b606ebdc6268",
-    "845ff76f6bb9",
+    "d700b63cfcd8",
     "da618c48e9d3",
     "e10fa0095745",
     "14f3b6ac5e80",
     "737db166c79a",
+    "6be2820c894a",
+    "8b8713371882",
     "1fcb1d8ad80f",
     "608d8859f674",
     "0fea8d8be668",
@@ -4424,12 +4370,14 @@
     "169c8929998f",
     "0fc440f8098b",
     "737db166c79a",
+    "b0c09de15b82",
     "1fcb1d8ad80f",
     "393eb95489d3",
     "41daea27c1ab",
     "571d7f7dd780",
     "204190de7a91",
-    "d98f0ceca3a7",
+    "5367373ad15e",
+    "4da401320494",
     "59bd039a1f41",
     "857f10cb8c28",
     "c91d37998078",
@@ -4440,8 +4388,6 @@
     "dbc2fca08a4b",
     "5b4c9669522f",
     "bd4d8b269dce",
-    "e50914356f7d",
-    "4f98433a4de5",
     "3dae95e148b5",
     "bfcee64d3de0",
     "0d32cf97629f",
@@ -4705,10 +4651,13 @@
     "737db166c79a",
     "235bb3fa72c1",
     "d10b36aa74a5",
+    "08928156c243",
     "1fcb1d8ad80f",
     "26cf38f6e229",
     "204190de7a91",
-    "e404b0373061",
+    "93db2b7d8dfa",
+    "6d3ffdff3512",
+    "7d033cab4977",
     "ba8e0c9b7aa8",
     "baf9d38b3616",
     "da52f9427314",
@@ -4719,12 +4668,6 @@
     "05b0b4a0c1af",
     "4bad85f21747",
     "5aa3f02138df",
-    "dc0dc1c2cd42",
-    "0db13067acfc",
-    "36e9c69b6dca",
-    "414182dd276d",
-    "531b0bbd8a2f",
-    "b76fc3a7445f",
     "03219ed9d3b8",
     "0286a9a3daff",
     "96aef343e175",
@@ -4877,7 +4820,7 @@
   {
    "lines": [
     "b7322e3295ce",
-    "67a2ca17c444",
+    "1574caa786a9",
     "da618c48e9d3",
     "df4d91419f48",
     "f96bdccf87b9",
@@ -4896,6 +4839,7 @@
     "2a44168318e2",
     "e9af91df96f8",
     "28d86778615f",
+    "58bcf9228673",
     "1fcb1d8ad80f",
     "bc3eb313310a",
     "ec7f82903489",
@@ -4996,19 +4940,20 @@
     "8e4608aae7e3",
     "28d86778615f",
     "737db166c79a",
+    "08928156c243",
     "1fcb1d8ad80f",
     "e8c9500d6c4c",
     "204190de7a91",
     "3e4e586cf48f",
     "523fbb4309d9",
     "647160878420",
+    "7cbd72eccf05",
     "56c212139a5b",
     "1db68af7a841",
     "4c7c084595d3",
     "ccabeb5c2e10",
     "461f2b00f792",
-    "99b6fbdf4cf8",
-    "5b134116500c"
+    "99b6fbdf4cf8"
    ],
    "symbol": "src/portal/dashboard.ts::startDashboard.handleSearch"
   },
@@ -5028,12 +4973,13 @@
   {
    "lines": [
     "4da21fbb4c90",
-    "58a7b84565d3",
+    "67a2ca17c444",
     "da618c48e9d3",
     "b4684869e3b1",
     "4a2ab28d3df0",
     "742be48ae91e",
     "d10b36aa74a5",
+    "58bcf9228673",
     "1fcb1d8ad80f",
     "b3903b27d371",
     "72bb759dc63e",
@@ -5359,7 +5305,7 @@
   {
    "lines": [
     "28ff5fc625c1",
-    "d700b63cfcd8",
+    "ca075c45b8d1",
     "da618c48e9d3",
     "21acda700e12",
     "930917c33e48",
@@ -5380,6 +5326,7 @@
     "5d29c343228e",
     "58754fb9f5d4",
     "737db166c79a",
+    "08928156c243",
     "1fcb1d8ad80f",
     "37100b0a11e1",
     "204190de7a91",
@@ -5430,11 +5377,12 @@
   {
    "lines": [
     "96850cefe37f",
-    "e4250c93408f",
+    "2230815133ac",
     "da618c48e9d3",
     "7519be2af00c",
     "490c18bb253e",
     "d10b36aa74a5",
+    "58bcf9228673",
     "1fcb1d8ad80f",
     "abe6cd499ff6",
     "b8674b0cfc8a",
@@ -5754,12 +5702,13 @@
    "lines": [
     "3fc6b18fc984",
     "1e3741e4f532",
-    "a87fec79e116",
+    "8374851d831b",
     "a7d527a0107a",
     "e32158210fad",
     "bd7d83aa6d41",
     "737db166c79a",
     "d10b36aa74a5",
+    "61339668991b",
     "1fcb1d8ad80f",
     "690f7615654e",
     "a5e629053d80",
@@ -5778,11 +5727,12 @@
   {
    "lines": [
     "965c54ae4262",
-    "9e9b406e7700",
+    "37304e28d6af",
     "da618c48e9d3",
     "d7e8009a3b60",
     "4b82804e7cf3",
     "d10b36aa74a5",
+    "70289b3ae015",
     "1fcb1d8ad80f",
     "b090fe84ca03",
     "8d3ec122826d",
@@ -5932,10 +5882,12 @@
     "e3b0c44298fc",
     "54ac500c1eb6",
     "737db166c79a",
+    "08928156c243",
     "1fcb1d8ad80f",
     "4794336090de",
     "204190de7a91",
     "3e2a8b2e2292",
+    "8f0147a7b1c4",
     "d4b91c58d5ef",
     "d10f49e71d5c",
     "7e6e62283aa1",
@@ -5946,8 +5898,6 @@
     "19183539b64b",
     "265a1cbee2e3",
     "1291137ba294",
-    "c830d976b1d3",
-    "bf76c63f5f11",
     "ff7421212a30",
     "d10248e38fb2",
     "9ab16bbfa268",
@@ -5977,7 +5927,7 @@
   {
    "lines": [
     "c9ea58bb3273",
-    "2230815133ac",
+    "ded258cffd27",
     "da618c48e9d3",
     "45c502a42930",
     "52b07524da0c",
@@ -6014,6 +5964,7 @@
     "d7dc6e32a410",
     "737db166c79a",
     "d10b36aa74a5",
+    "274af363db43",
     "1fcb1d8ad80f",
     "6077f56ef693",
     "add8d7a60610",
@@ -6023,25 +5974,15 @@
     "ef518e755db7",
     "204190de7a91",
     "ad9e27ddff68",
-    "691180242e4b",
-    "60292d3fd00f",
+    "d3339b8a0cdc",
+    "e0a4d7299124",
+    "bfafa84158a8",
+    "8015e0005110",
+    "82f5109766a3",
+    "1feec22fb327",
+    "df9fac735e08",
+    "93a470bd7a8f",
     "eea2c6569824",
-    "ccd620bc2970",
-    "753251d32f81",
-    "cf8f1b5ce1e7",
-    "610698d7bd4a",
-    "98328ee5a15d",
-    "1005ac3eaafe",
-    "fec2ed4bd6d0",
-    "8a0132872e9a",
-    "6ca6bb41531b",
-    "18f3178a20fa",
-    "2884ef08e457",
-    "ee527d74d071",
-    "f5167250bf8b",
-    "91ddc24f20f9",
-    "097c36682d9b",
-    "ed5e6e2895d4",
     "908ee4023b7c",
     "d64f9886b55c",
     "815837579cd1",
@@ -6273,6 +6214,7 @@
     "552e8731ac6f",
     "fc223510c6cd",
     "d10b36aa74a5",
+    "22f45778e1c2",
     "be5f3b7ac95e",
     "9a50654de52a",
     "d64f9886b55c",
@@ -6284,14 +6226,14 @@
     "25b3af1e741d",
     "22e3a176d29d",
     "4461d76b61e5",
-    "8a3cfb60ea5f"
+    "5bc2c089184f"
    ],
    "symbol": "src/installer/targets/types.ts::InstallOptions"
   },
   {
    "lines": [
     "d6643608a314",
-    "41c20a30beff",
+    "31f5f8453caf",
     "da618c48e9d3",
     "9cb8d74e1597",
     "6fb7a46c1b6f",
@@ -6366,6 +6308,7 @@
     "e3b0c44298fc",
     "fb60856d677d",
     "737db166c79a",
+    "48919b09ad09",
     "be5f3b7ac95e",
     "204190de7a91",
     "81426ab1eb8f",
@@ -6394,14 +6337,17 @@
     "4f1808a89610",
     "bdcb8aaf92af",
     "59d7a0990268",
-    "d148aacb3067"
+    "d148aacb3067",
+    "7f8038576d52",
+    "ab80e1b9c537",
+    "10c66bfa11e4"
    ],
    "symbol": "src/resolution/frameworks/swift.ts::vaporResolver.extract"
   },
   {
    "lines": [
     "13b7753720aa",
-    "2230815133ac",
+    "0326648347b0",
     "d868d27911fa",
     "2aedacf73a8c",
     "f0c5830b2eae",
@@ -6415,8 +6361,8 @@
     "e45919bcb1e4",
     "86ad7831bfcb",
     "737db166c79a",
+    "ce9935c26eb0",
     "1fcb1d8ad80f",
-    "b0dd55d21fb9",
     "a7697239fa1e",
     "73f14d85f6c3",
     "5bab6214e934",
@@ -6425,6 +6371,7 @@
     "fedb61d43d11",
     "99e9b70a5a65",
     "642c23ac3c63",
+    "b0dd55d21fb9",
     "204190de7a91",
     "86dc8600a42e",
     "b057c263b9ae"
@@ -6434,7 +6381,7 @@
   {
    "lines": [
     "191664104412",
-    "eb6a7619bd53",
+    "01bffd2cc112",
     "da618c48e9d3",
     "b5cdbc78e689",
     "0913e749d74c",
@@ -6467,6 +6414,7 @@
     "a3cf0a8cfdf8",
     "ba7453448303",
     "d10b36aa74a5",
+    "70289b3ae015",
     "1fcb1d8ad80f",
     "7b9aea5c4d27",
     "c166d384335f",
@@ -6483,12 +6431,13 @@
   {
    "lines": [
     "8097849e4301",
-    "31f5f8453caf",
+    "41c20a30beff",
     "da618c48e9d3",
     "cc31b2031212",
     "b8394fbdf9a0",
     "4ac43833f9fe",
     "12dcb914d157",
+    "22f45778e1c2",
     "be5f3b7ac95e",
     "9a50654de52a",
     "d64f9886b55c",
@@ -6708,6 +6657,8 @@
     "d7f75bcb5e5c",
     "961953583944",
     "737db166c79a",
+    "6de7ebabdbf6",
+    "5908dfd98987",
     "1fcb1d8ad80f",
     "7a4dab7ced74",
     "ef484b6be223",
@@ -6747,7 +6698,8 @@
     "da9151d82a2e",
     "14cdbcc752f7",
     "f7795c3c771d",
-    "be1c2b6817ed",
+    "ff14616d05c3",
+    "a6a7175b1fb8",
     "204190de7a91",
     "2ba95815c61f",
     "ae75145bfd94",
@@ -6766,7 +6718,7 @@
   {
    "lines": [
     "67497b2dce12",
-    "41c20a30beff",
+    "32c34439df04",
     "da618c48e9d3",
     "590a9308afd6",
     "952ca76a11ce",
@@ -6788,6 +6740,7 @@
     "a62d43dccbd8",
     "5977bd766da7",
     "d10b36aa74a5",
+    "22f45778e1c2",
     "be5f3b7ac95e",
     "9a50654de52a",
     "d64f9886b55c",
@@ -6867,11 +6820,12 @@
   {
    "lines": [
     "75ae5fdbdf53",
-    "c5f411fd4c00",
+    "99eebb44b649",
     "da618c48e9d3",
     "01df51e4283c",
     "5a9b92b736f0",
     "d10b36aa74a5",
+    "22f45778e1c2",
     "be5f3b7ac95e",
     "9a50654de52a",
     "d64f9886b55c",
@@ -6912,7 +6866,7 @@
   {
    "lines": [
     "d5d9099b7c73",
-    "1e3741e4f532",
+    "845ff76f6bb9",
     "da618c48e9d3",
     "a4b2080eee8f",
     "2a03d98a37e8",
@@ -6920,6 +6874,7 @@
     "e579713c7f83",
     "7e49773aeeda",
     "28d86778615f",
+    "b69a78e23917",
     "1fcb1d8ad80f",
     "b587ffe15a35",
     "a7187e063f3d",
@@ -6935,7 +6890,7 @@
   {
    "lines": [
     "cdcc09781790",
-    "67a2ca17c444",
+    "1574caa786a9",
     "da618c48e9d3",
     "96f068d14587",
     "14ded1fe0441",
@@ -6948,6 +6903,7 @@
     "2a44168318e2",
     "2ff01e08a3b7",
     "28d86778615f",
+    "58bcf9228673",
     "1fcb1d8ad80f",
     "e6e1fa3841ca",
     "e3f0d66f68a9",
@@ -6964,11 +6920,12 @@
   {
    "lines": [
     "5a738def7d0a",
-    "42dc93f49a3c",
+    "1e3741e4f532",
     "d868d27911fa",
     "8aef4469a2b3",
     "78915b92b3c5",
     "d10b36aa74a5",
+    "08928156c243",
     "1fcb1d8ad80f",
     "c49a9168e72f",
     "204190de7a91",
@@ -7200,7 +7157,7 @@
   {
    "lines": [
     "522ff72169ca",
-    "42dc93f49a3c",
+    "1e3741e4f532",
     "d868d27911fa",
     "b51619f151c7",
     "3051455a1cb2",
@@ -7212,6 +7169,7 @@
     "9205ad6c4eed",
     "c92dc7392761",
     "737db166c79a",
+    "08928156c243",
     "1fcb1d8ad80f",
     "0577102593fa",
     "204190de7a91",
@@ -7225,7 +7183,7 @@
   {
    "lines": [
     "433ac9ae19ed",
-    "1e3741e4f532",
+    "d700b63cfcd8",
     "d868d27911fa",
     "6c5236370f2b",
     "3aefe09d1e51",
@@ -7268,13 +7226,14 @@
     "28d86778615f",
     "edb932c7427e",
     "737db166c79a",
+    "08928156c243",
     "1fcb1d8ad80f",
     "65976c800df1",
     "204190de7a91",
     "3e2a8b2e2292",
     "9ed47e0f4d02",
     "fcda4573a3e7",
-    "39347bebf45d",
+    "2734d508cb61",
     "31b4c66f7392",
     "0b5b7d96b904",
     "2fcda9ac1a2c",
@@ -7686,7 +7645,7 @@
   {
    "lines": [
     "640aac1ca691",
-    "568cc0f21440",
+    "75bb46a2a4c4",
     "da618c48e9d3",
     "ea6fc86a0bc4",
     "beb7a42df06f",
@@ -7697,6 +7656,7 @@
     "28d86778615f",
     "737db166c79a",
     "d10b36aa74a5",
+    "22f45778e1c2",
     "be5f3b7ac95e",
     "9a50654de52a",
     "d64f9886b55c",
@@ -7869,9 +7829,10 @@
   {
    "lines": [
     "516279a0b2c1",
-    "0a7e942d151d",
+    "31f5f8453caf",
     "da618c48e9d3",
     "6aba268900b6",
+    "53ab46100949",
     "be5f3b7ac95e",
     "9a50654de52a",
     "d64f9886b55c",
@@ -8221,7 +8182,7 @@
   {
    "lines": [
     "8c14a014b867",
-    "845ff76f6bb9",
+    "d8e8269f0f37",
     "da618c48e9d3",
     "320a86a4065c",
     "16766aa3913c",
@@ -8235,6 +8196,7 @@
     "d74cabe75e2f",
     "5c0254acd025",
     "d10b36aa74a5",
+    "08928156c243",
     "1fcb1d8ad80f",
     "1fbe4ea9f36e",
     "204190de7a91",
@@ -8386,7 +8348,7 @@
   {
    "lines": [
     "08aa0bb5bb80",
-    "2230815133ac",
+    "0326648347b0",
     "d868d27911fa",
     "c44d36007a62",
     "2da9a33d7bd0",
@@ -8399,6 +8361,7 @@
     "737db166c79a",
     "c52d0b5e9955",
     "d10b36aa74a5",
+    "08928156c243",
     "1fcb1d8ad80f",
     "9096f65a50cb",
     "204190de7a91",
@@ -8516,7 +8479,7 @@
   {
    "lines": [
     "9b407c985063",
-    "31f5f8453caf",
+    "41c20a30beff",
     "d868d27911fa",
     "146ad336e6a0",
     "35faf373e434",
@@ -8606,22 +8569,18 @@
     "e3b0c44298fc",
     "8de110f1847c",
     "d10b36aa74a5",
+    "58bcf9228673",
     "1fcb1d8ad80f",
     "cfbbaf366562",
     "144922e90463",
     "204190de7a91",
     "a278e45eb46c",
     "a15ca6c868fd",
+    "75c09bafba0a",
     "2ed6f213cfde",
     "bf52edf5b2d4",
     "d11c13e9d894",
     "bcbdc7d21494",
-    "2d7d579d6434",
-    "7793d1349844",
-    "fc61f66ca3ee",
-    "b9cf6c3eee9e",
-    "040692a1c65d",
-    "af43201a90ed",
     "c825cb3fa4e9",
     "628d3c1e8925",
     "37e5dac5b9dd",
@@ -8662,7 +8621,7 @@
   {
    "lines": [
     "a3b5595f0da7",
-    "2230815133ac",
+    "0326648347b0",
     "d868d27911fa",
     "ad7355ff22af",
     "ae638c072d19",
@@ -8683,6 +8642,7 @@
     "737db166c79a",
     "806a5d40b217",
     "d10b36aa74a5",
+    "08928156c243",
     "1fcb1d8ad80f",
     "bcb70fe59a50",
     "204190de7a91",
@@ -8763,7 +8723,7 @@
   {
    "lines": [
     "3652a2520371",
-    "41c20a30beff",
+    "806fdfac5c5d",
     "da618c48e9d3",
     "77b7f3719c2f",
     "798ebdf7a5f7",
@@ -8786,6 +8746,7 @@
     "9dd84df97cf0",
     "6787561b5c9f",
     "d10b36aa74a5",
+    "22f45778e1c2",
     "be5f3b7ac95e",
     "9a50654de52a",
     "d64f9886b55c",
@@ -8797,9 +8758,10 @@
   {
    "lines": [
     "98828a9f4a34",
-    "41c20a30beff",
+    "32c34439df04",
     "da618c48e9d3",
     "f103b6b42650",
+    "22f45778e1c2",
     "be5f3b7ac95e",
     "9a50654de52a",
     "d64f9886b55c",
@@ -8826,7 +8788,7 @@
   {
    "lines": [
     "a5b504d55b13",
-    "31f5f8453caf",
+    "41c20a30beff",
     "d868d27911fa",
     "325c8ba29f55",
     "35faf373e434",
@@ -8951,6 +8913,7 @@
     "e3b0c44298fc",
     "7caca11868cf",
     "d10b36aa74a5",
+    "08928156c243",
     "1fcb1d8ad80f",
     "9c05118e590c",
     "204190de7a91",
@@ -8980,6 +8943,7 @@
     "c69f04816165",
     "0e1783bf5fb5",
     "737db166c79a",
+    "70289b3ae015",
     "1fcb1d8ad80f",
     "14db23652072",
     "0e65f0775441",
@@ -8987,11 +8951,10 @@
     "713482003790",
     "d6094769b806",
     "204190de7a91",
+    "b348e8a87315",
+    "c8a07319055e",
     "38d1a2aa3366",
     "f0148afda01b",
-    "17b86d2a6703",
-    "5695a195ad1f",
-    "ce3193f153c8",
     "bdcb8aaf92af",
     "21ccbb633b15",
     "d5490be3fd71"
@@ -9132,11 +9095,12 @@
   {
    "lines": [
     "fd0f81e0eabc",
-    "845ff76f6bb9",
+    "d8e8269f0f37",
     "da618c48e9d3",
     "646caae4be4b",
     "a4fb6c4f7afb",
     "d10b36aa74a5",
+    "22f45778e1c2",
     "be5f3b7ac95e",
     "9a50654de52a",
     "d64f9886b55c",
@@ -9259,6 +9223,7 @@
     "5c0254acd025",
     "27113514d45e",
     "d10b36aa74a5",
+    "22f45778e1c2",
     "be5f3b7ac95e",
     "9a50654de52a",
     "d64f9886b55c",
@@ -9300,7 +9265,7 @@
     "aa10aba016e9",
     "548bd87b2ac6",
     "c31e72c64a74",
-    "5655b81b4535",
+    "32beeb02bb5d",
     "3fdef1086a63",
     "ac166daed0bc",
     "1ee7913799f9",
@@ -9360,7 +9325,7 @@
   {
    "lines": [
     "c76809afc2e3",
-    "e4250c93408f",
+    "2230815133ac",
     "d868d27911fa",
     "458556b207b3",
     "f1f1aa11619e",
@@ -9387,6 +9352,7 @@
     "240216b56c62",
     "ad4ca612e312",
     "d10b36aa74a5",
+    "6ed908efde0c",
     "1fcb1d8ad80f",
     "7faaf6b81b10",
     "e9c4c7384e68",
@@ -9648,13 +9614,14 @@
     "eb9347f25a6b",
     "b93961ad9429",
     "737db166c79a",
+    "5ca7bcc8629a",
     "1fcb1d8ad80f",
-    "4832d57bba67",
-    "bcb7a975031a",
     "832fe5ee4efd",
     "95d76e2c6ed1",
+    "4832d57bba67",
+    "bcb7a975031a",
     "204190de7a91",
-    "d98f0ceca3a7",
+    "5367373ad15e",
     "8199ed2f4160",
     "8f8fe79c3f00"
    ],
@@ -9741,11 +9708,12 @@
   {
    "lines": [
     "22cff395891f",
-    "e4250c93408f",
+    "2230815133ac",
     "d868d27911fa",
     "1c3e1dce102c",
     "29eca9031065",
     "d10b36aa74a5",
+    "e7a39e6d11db",
     "1fcb1d8ad80f",
     "cfb0fb168d0e",
     "1a460696cddb",
@@ -9837,13 +9805,14 @@
     "a6676c43f230",
     "a36598336a58",
     "737db166c79a",
+    "cfdcbc49ede6",
     "1fcb1d8ad80f",
+    "1cefd46cf7e5",
     "d5b1f1401c5a",
     "9fea940ec66c",
-    "1cefd46cf7e5",
     "35d55465aaac",
     "204190de7a91",
-    "d98f0ceca3a7",
+    "5367373ad15e",
     "08672dcdc82e",
     "87950ec8af3c"
    ],
@@ -9885,7 +9854,7 @@
   {
    "lines": [
     "d4b1f3206e8d",
-    "05346369f231",
+    "845ff76f6bb9",
     "d868d27911fa",
     "b943fceadd50",
     "018b6a14fe8a",
@@ -9896,6 +9865,7 @@
     "e9d8e6dbac14",
     "b25a36b90f3e",
     "737db166c79a",
+    "b0c09de15b82",
     "1fcb1d8ad80f",
     "15bcc76c5558",
     "04761589021a",
@@ -10098,27 +10068,26 @@
     "a3070bad698e",
     "67694c125cca",
     "737db166c79a",
+    "9eac7d8f7ec8",
     "1fcb1d8ad80f",
+    "de144201ccba",
+    "9c6f07434511",
     "106d0a565077",
     "54a773bc1d9a",
     "2a1d259b51bd",
-    "de144201ccba",
-    "9c6f07434511",
     "204190de7a91",
-    "17dec0033ce7",
-    "cdff931ab401",
-    "abc5557a183f",
-    "cdff931ab401",
-    "abc5557a183f"
+    "ab8386211467",
+    "17dec0033ce7"
    ],
    "symbol": "src/db/index.ts::DatabaseConnection.runMaintenance"
   },
   {
    "lines": [
     "bf9680dab1bc",
-    "89a64be2f2ab",
+    "450595a24163",
     "da618c48e9d3",
     "37481d673e96",
+    "22f45778e1c2",
     "be5f3b7ac95e",
     "9a50654de52a",
     "d64f9886b55c",

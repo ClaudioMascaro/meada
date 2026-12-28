@@ -4,6 +4,7 @@ use crate::lang::{Class, Facts, TsLocal};
 use std::collections::{BTreeMap, BTreeSet};
 
 mod fields;
+mod interfaces;
 pub(super) use fields::Writes;
 
 type Changes<T> = Vec<(usize, Option<T>)>;

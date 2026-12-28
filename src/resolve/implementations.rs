@@ -36,6 +36,7 @@ impl<'a> Resolver<'a> {
             Pairs::None => return Vec::new(),
             Pairs::Traits => self.of_traits(),
             Pairs::Signatures | Pairs::Overrides => self.of_ancestors(),
+            Pairs::Written => self.of_interfaces(),
         };
         let members: BTreeSet<Target> = pairs.iter().map(|(member, _)| *member).collect();
         let with_body = |t: &Target| self.method(t.path, t.name).is_some_and(|d| !d.bodiless);

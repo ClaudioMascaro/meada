@@ -17,7 +17,6 @@ All notable changes to Meada are recorded here. The format follows
   other languages it searches the text of the files when the symbol has no caller. `leads:` counts the
   places, and the files that could not be searched. The extraction revision moves, so the first index
   after the upgrade rebuilds (#1011).
-  after the upgrade rebuilds (#1010).
 - `context` and `trace` follow a function handed over by name in TypeScript, JavaScript and Rust.
   `used by:` says to whom, `boot (value) to start`, and the call that runs it lists what it may run,
   `(unresolved) check; candidates: alive, ready`. The export has both sides in the optional lists
@@ -28,6 +27,13 @@ All notable changes to Meada are recorded here. The format follows
   `[inferred: through Shape.area, the only indexed implementation]` or
   `[ambiguous: through Shape.area, 7 implementations]`. `leads:` counts them, and the export has the
   pairs in the optional list `implementations`, with their type in `meada-core` 2.1.0 (#1015).
+- In TypeScript, the members of an interface that are functions are symbols (`Shape.area`), and a call
+  links to one as `exact` by the type written on its receiver, `ctx.store.save()` included. A class that
+  writes `implements` and an object with a written type implement them, so `through an interface:` and the
+  export's `implementations` cover TypeScript too (#1016).
+- In TypeScript, the functions of an object that a function builds under a written type are symbols:
+  `createContext.load`. What they call is now theirs: `context` and `trace` on `createContext` no longer
+  list it (#1016).
 - In Rust, a function given as a value (`.map(parse)`, `get(show)`) is a use of it, as in TypeScript.
   `context` lists it under `used by:`, and `trace` going up and `--affected` follow it, so their
   answers grow. The communities, which group symbols by their calls, do not change (#1013).
@@ -38,6 +44,10 @@ All notable changes to Meada are recorded here. The format follows
 
 ### Changed
 
+- The identity of a call inside a function of a built object changes with the symbol that holds it. A
+  choice saved in `meada.decisions.toml` by 1.6.0 or later stays on its call. One saved without a witness,
+  as 1.5.0 wrote it, may ask again. A choice never moves to another call. An older Meada that reads a
+  choice saved now in such a function may ask again (#1016).
 - A `trace` cut by the budget keeps whole levels, nearest to the start first, so the direct callers
   or callees are all shown whenever they fit. Before, it followed one branch to its end and left
   the others out. An answer that fits is the same. `meada-core` 2.1.0 adds `Chain::fits` and

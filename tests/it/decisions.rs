@@ -958,3 +958,112 @@ fn a_witness_and_a_legacy_alias_converging_on_one_shifted_call_require_a_choice(
     assert!(ok, "{err}");
     assert_eq!(fs::read_to_string(file).unwrap(), both);
 }
+
+/// 1.7.0 counted the calls of an object's function with those of the function that builds it. A choice it
+/// saved stays on its call, asks again or is left out, and never settles another call.
+#[test]
+fn a_choice_saved_before_built_functions_were_symbols_never_settles_another_call() {
+    const ID: &str = "example.com/acme/jobs::";
+    // The witness and the evidence 1.7.0 wrote for each of two calls `fetch(opts.url)` of `make`.
+    const WITNESS: &str = "\n[decision.witness]\nkind = \"expression\"\nscope = \"example.com/acme/jobs::make.ts::make\"\ncallee = \"fetch\"\n\
+        expression = \"0a0da7329817754c499a587b7f4d2dd21832781438b4b980ad69ab041d463e11\"\n\
+        group = \"1a02772fa8562f4c53a84202a4fab7bf15dd1a81cf4c7f8c836d63ca1ab9615b\"\nmatches = 2\n\n\
+        [[decision.evidence]]\nsite = \"example.com/acme/jobs::routes.ts::GET /pings\"\nsource = \"de3bc4d7bd670897eaf2de28fb8f2a02ef1574a70fc347f4aebb7f706bf7e2c1\"\n\n\
+        [[decision.evidence]]\nsite = \"example.com/acme/jobs::routes.ts::GET /tasks\"\nsource = \"31798188f2d29fd1d2e43dc53d95c858a69ab3b0e2e0d08d2fd1c7ce89396214\"\n\n\
+        [[decision.evidence]]\nsite = \"example.com/acme/jobs::routes.ts::GET /users\"\nsource = \"6929c3cb9794ac5f223e3f198477cdf2feaa08aab59d9c5783ff2a1e060d6c06\"\n";
+    let routes = "import express from 'express';\nconst app = express();\napp.get('/tasks', (req, res) => res.json([]));\n\
+        app.get('/users', (req, res) => res.json([]));\napp.get('/pings', (req, res) => res.json([]));\n";
+    let inner = "  const api: Jobs = { async list() { return fetch(opts.url); } }; // inner\n";
+    let outer = "  fetch(opts.url); // outer\n";
+    let start = "export interface Jobs { list(): Promise<any>; }\nexport function make(opts) {\n";
+    // Which calls keep their choice while the source is the same: the first call of `make` today had
+    // another place in 1.7.0 when the inner one came before it, and no witness says which it was.
+    let cases = [
+        (
+            "inner first",
+            [inner, outer],
+            WITNESS,
+            vec!["inner /tasks", "outer /users"],
+        ),
+        (
+            "inner first, no witness",
+            [inner, outer],
+            "",
+            vec!["outer /users"],
+        ),
+        (
+            "outer first",
+            [outer, inner],
+            WITNESS,
+            vec!["inner /tasks", "outer /users"],
+        ),
+        (
+            "outer first, no witness",
+            [outer, inner],
+            "",
+            vec!["inner /tasks", "outer /users"],
+        ),
+    ];
+    for (n, (case, calls, witness, kept)) in cases.into_iter().enumerate() {
+        let repo =
+            std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("decisions_built_{n}"));
+        let _ = fs::remove_dir_all(&repo);
+        fs::create_dir_all(&repo).unwrap();
+        let source = format!("{start}{}  return api;\n}}\n", calls.concat());
+        let choices: String = (calls.iter().enumerate())
+            .map(|(at, call)| {
+                let route = if *call == inner { "/tasks" } else { "/users" };
+                // 1.5.0 wrote neither the site nor a witness.
+                let site = match witness {
+                    "" => String::new(),
+                    _ => format!("site = \"{ID}routes.ts::GET {route}\"\n{witness}"),
+                };
+                format!(
+                    "[[decision]]\nkind = \"dynamic-url\"\ncall = \"{ID}make.ts::make::fetch#{at}\"\n\
+                     target = \"{ID}http::GET::{route}\"\nby = \"human\"\n\
+                     {site}\n"
+                )
+            })
+            .collect();
+        let package = "{\"name\": \"jobs\", \"dependencies\": {\"express\": \"4\"}}\n";
+        for (path, text) in [
+            ("package.json", package),
+            ("routes.ts", routes),
+            ("make.ts", source.as_str()),
+            ("meada.decisions.toml", choices.as_str()),
+        ] {
+            fs::write(repo.join(path), text).unwrap();
+        }
+        common::git(&repo, &["-c", "init.defaultBranch=main", "init", "-q"]);
+        let origin = "https://example.com/acme/jobs.git";
+        common::git(&repo, &["remote", "add", "origin", origin]);
+        common::commit_all(&repo, "Record two choices");
+        let settled = || -> Vec<String> {
+            let export = Engine::open(&repo).unwrap().export().unwrap();
+            let export: serde_json::Value = serde_json::from_str(&export).unwrap();
+            let text = fs::read_to_string(repo.join("make.ts")).unwrap();
+            let links = export["links"].as_array().unwrap().iter();
+            let mut found: Vec<String> = links
+                .filter(|l| l["level"] == "decided")
+                .map(|l| {
+                    let calls = export["calls"].as_array().unwrap();
+                    let call = calls.iter().find(|c| c["id"] == l["consumer"]).unwrap();
+                    let at = call["span"]["start"].as_u64().unwrap() as usize;
+                    let line = text[at..].lines().next().unwrap();
+                    let route = l["contract"].as_str().unwrap().rsplit("::").next().unwrap();
+                    format!("{} {route}", line.rsplit("// ").next().unwrap())
+                })
+                .collect();
+            found.sort();
+            found
+        };
+        assert_eq!(settled(), kept, "{case}");
+        // The same words in a new call, where 1.7.0 counted the first one: nobody can tell them apart.
+        let copied = source.replace(
+            "make(opts) {\n",
+            "make(opts) {\n  fetch(opts.url); // new\n",
+        );
+        fs::write(repo.join("make.ts"), copied).unwrap();
+        assert!(settled().is_empty(), "{case}: {:?}", settled());
+    }
+}

@@ -65,6 +65,7 @@ mod images;
 mod implementations;
 mod index;
 mod indexed_commit;
+mod interfaces;
 mod items;
 mod jvmpkg;
 mod kafka_env;

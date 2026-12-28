@@ -2975,6 +2975,8 @@ mod tests {
             decisions: crate::decisions::Decisions::default(),
             legacy: Default::default(),
             legacy_calls: Default::default(),
+            built_calls: Default::default(),
+            reused: Default::default(),
             name_candidates: std::collections::BTreeMap::new(),
             iac: Vec::new(),
             iac_references: Vec::new(),

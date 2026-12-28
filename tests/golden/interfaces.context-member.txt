@@ -1,0 +1,9 @@
+example.com/acme/shop src/shape.ts:6-6 Shape.area
+community: src#2
+processes: 1 (1 export; 1 repository): total (example.com/acme/shop)
+area(by: number): number
+callers by level: 2 exact
+callers:
+example.com/acme/shop src/use.ts:6 total
+example.com/acme/shop src/use.ts:6 total
+callees: none

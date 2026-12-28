@@ -42,7 +42,7 @@ pub(crate) mod unread;
 mod values;
 
 #[cfg(test)]
-const EXTRACTION_REVISION: u32 = 22;
+const EXTRACTION_REVISION: u32 = 23;
 
 pub(crate) fn schema_version() -> i32 {
     let hash = blake3::hash(include_bytes!("../tests/golden/schema.txt"));
@@ -63,7 +63,7 @@ CREATE INDEX symbols_hash ON symbols (hash);
 CREATE TABLE calls (
     id TEXT NOT NULL, caller TEXT NOT NULL, target TEXT, level TEXT,
     path TEXT NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL, narrowed INTEGER NOT NULL,
-    decorates TEXT, kind TEXT, holder TEXT, legacy_id TEXT
+    decorates TEXT, kind TEXT, holder TEXT, legacy_id TEXT, built_id TEXT
 );
 CREATE TABLE handed (path TEXT NOT NULL, recipient TEXT NOT NULL, slot TEXT NOT NULL, function TEXT NOT NULL, start INTEGER NOT NULL);
 CREATE INDEX handed_recipient ON handed (recipient, slot);
@@ -76,6 +76,7 @@ CREATE INDEX calls_id ON calls (id);
 CREATE INDEX calls_caller ON calls (caller);
 CREATE INDEX calls_target ON calls (target);
 CREATE INDEX calls_legacy ON calls (legacy_id) WHERE legacy_id IS NOT NULL;
+CREATE INDEX calls_built ON calls (built_id) WHERE built_id IS NOT NULL;
 CREATE TABLE candidates (call TEXT NOT NULL, target TEXT NOT NULL);
 CREATE INDEX candidates_call ON candidates (call);
 CREATE INDEX candidates_target ON candidates (target);
@@ -98,6 +99,9 @@ CREATE TABLE families (path TEXT NOT NULL, class TEXT NOT NULL, ancestors TEXT);
 CREATE TABLE implementations (path TEXT NOT NULL, member TEXT NOT NULL, implementation TEXT NOT NULL);
 CREATE INDEX implementations_member ON implementations (member);
 CREATE INDEX implementations_implementation ON implementations (implementation);
+CREATE TABLE interface_members (path TEXT NOT NULL, id TEXT NOT NULL);
+CREATE INDEX interface_members_path ON interface_members (path);
+CREATE INDEX interface_members_id ON interface_members (id);
 CREATE TABLE flexible (path TEXT NOT NULL, name TEXT NOT NULL, least INTEGER NOT NULL, most INTEGER);
 CREATE TABLE entry_points (identity TEXT NOT NULL, kind TEXT NOT NULL, label TEXT NOT NULL, site TEXT NOT NULL);
 CREATE TABLE communities (name TEXT NOT NULL, member TEXT NOT NULL);
@@ -535,6 +539,7 @@ struct Resolved {
     holder: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     legacy_id: Option<String>,
+    built_id: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -694,7 +699,7 @@ fn refresh_attempt(
                 "DELETE FROM meta; DELETE FROM files; DELETE FROM symbols; \
                  DELETE FROM calls; DELETE FROM handed; DELETE FROM invoked; DELETE FROM candidates; DELETE FROM contracts; \
                  DELETE FROM documents; DELETE FROM manifests; DELETE FROM exports; \
-                 DELETE FROM families; DELETE FROM implementations; DELETE FROM flexible; DELETE FROM entry_points; DELETE FROM communities; \
+                 DELETE FROM families; DELETE FROM implementations; DELETE FROM interface_members; DELETE FROM flexible; DELETE FROM entry_points; DELETE FROM communities; \
                  DELETE FROM valued; DELETE FROM config_files; DELETE FROM taken; DELETE FROM dockerfiles; DELETE FROM contract_configs; DELETE FROM config_values; \
                  INSERT INTO config_search (config_search) VALUES ('delete-all'); \
                  DELETE FROM iac_nodes; DELETE FROM iac_references; DELETE FROM iac_images; \
@@ -1364,7 +1369,7 @@ fn refresh_attempt(
         }
         for row in &rows.calls {
             tx.execute(
-                "INSERT INTO calls VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+                "INSERT INTO calls VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
                 params![
                     row.id,
                     row.caller,
@@ -1377,7 +1382,8 @@ fn refresh_attempt(
                     row.decorates,
                     row.kind,
                     row.holder,
-                    row.legacy_id
+                    row.legacy_id,
+                    row.built_id
                 ],
             )?;
             for candidate in &row.candidates {
@@ -1442,7 +1448,7 @@ fn refresh_attempt(
             Site::Call { path, index } => {
                 let ids = calls
                     .entry(path)
-                    .or_insert_with(|| call_ids(identity, path, all[path.as_str()], &names));
+                    .or_insert_with(|| call_ids(identity, path, all[path.as_str()], &names, true));
                 let Some((_, id)) = ids.get(*index) else {
                     continue;
                 };
@@ -1462,7 +1468,7 @@ fn refresh_attempt(
         let registered = f.registered.as_ref().and_then(|(path, index)| {
             let id = match all.get(path.as_str()) {
                 Some(file) => (calls.entry(path))
-                    .or_insert_with(|| call_ids(identity, path, file, &names))
+                    .or_insert_with(|| call_ids(identity, path, file, &names, true))
                     .get(*index)
                     .map(|(_, id)| id.clone()),
                 None => None,
@@ -1560,6 +1566,24 @@ fn refresh_attempt(
             "INSERT INTO families VALUES (?1, ?2, ?3)",
             params![a.path, a.class, ancestors],
         )?;
+    }
+    forget_rows_outside(&tx, "interface_members", &kept_files)?;
+    let declared = |path: &'_ str| {
+        let facts = all[path];
+        let members = facts
+            .ts_interfaces
+            .values()
+            .flat_map(|i| i.members.values());
+        members.map(move |at| facts.declarations[*at].name.as_str())
+    };
+    for &path in all.keys().filter(|path| !kept_files.contains(**path)) {
+        for name in declared(path) {
+            let id = format!("{identity}::{path}::{name}");
+            tx.execute(
+                "INSERT INTO interface_members VALUES (?1, ?2)",
+                params![path, id],
+            )?;
+        }
     }
     forget_rows_outside(&tx, "implementations", &kept_files)?;
     let full = |t: Target| {
@@ -2631,14 +2655,23 @@ pub(crate) fn historical_names(path: &str, facts: &Facts) -> Option<Names> {
     Some(Names::new(&found))
 }
 
-fn call_ids(identity: &str, path: &str, facts: &Facts, names: &Names) -> Vec<(String, String)> {
+fn call_ids(
+    identity: &str,
+    path: &str,
+    facts: &Facts,
+    names: &Names,
+    built: bool,
+) -> Vec<(String, String)> {
     let base = format!("{identity}::{path}");
     let mut ordinals: HashMap<(String, &str), usize> = HashMap::new();
     facts
         .calls
         .iter()
         .map(|call| {
-            let scope = names.scope(path, &call.scope);
+            let scope = match built {
+                true => names.scope(path, &call.scope),
+                false => names.scope(path, &facts.before_built(&call.scope)),
+            };
             let caller = if scope.is_empty() {
                 base.clone()
             } else {
@@ -2695,14 +2728,19 @@ fn resolve_file<'a>(
         .collect();
     let legacy = names
         .before_returned_handlers(path)
-        .map(|old| call_ids(identity, path, facts, old));
+        .map(|old| call_ids(identity, path, facts, old, false));
+    let unbuilt = (!facts.built.is_empty()).then(|| call_ids(identity, path, facts, names, false));
     let calls = facts
         .calls
         .iter()
-        .zip(call_ids(identity, path, facts, names))
+        .zip(call_ids(identity, path, facts, names, true))
         .enumerate()
         .map(|(index, (call, (caller, call_id)))| {
-            let resolution = resolver.resolved_at(path, index);
+            let resolution = match resolver.resolved_at(path, index) {
+                exact @ Resolution::Exact(_) => exact,
+                // The type written on the receiver names the member, and its name alone only guessed.
+                other => (resolver.interface_member(path, index)).map_or(other, Resolution::Exact),
+            };
             let narrowed = match resolution {
                 Resolution::Narrowed(_) => true,
                 Resolution::Exact(t) => resolver.one_of_many(t),
@@ -2720,6 +2758,11 @@ fn resolve_file<'a>(
             };
             Resolved {
                 legacy_id: legacy
+                    .as_ref()
+                    .map(|ids| &ids[index].1)
+                    .filter(|old| *old != &call_id)
+                    .cloned(),
+                built_id: unbuilt
                     .as_ref()
                     .map(|ids| &ids[index].1)
                     .filter(|old| *old != &call_id)
@@ -2759,7 +2802,7 @@ fn resolve_file<'a>(
         .collect();
     let ids = match facts.invoked.is_empty() {
         true => Vec::new(),
-        false => call_ids(identity, path, facts, names),
+        false => call_ids(identity, path, facts, names, true),
     };
     let invoked = (facts.invoked.iter())
         .filter_map(|lang::Invoked(holder, slot, call)| {
@@ -2810,6 +2853,7 @@ fn reference_rows(
             id,
             caller,
             legacy_id: None,
+            built_id: None,
             level,
             target,
             start: r.range.start as i64,
@@ -2901,6 +2945,10 @@ pub(crate) struct Export {
     pub(crate) decisions: crate::decisions::Decisions,
     pub(crate) legacy: HashMap<String, crate::decisions::LegacyCaller>,
     pub(crate) legacy_calls: HashMap<String, String>,
+    /// Each call that had another identity before the functions of built objects were definitions.
+    pub(crate) built_calls: HashMap<String, String>,
+    /// The identities that named another call in an earlier version.
+    pub(crate) reused: HashSet<String>,
     pub(crate) name_candidates: std::collections::BTreeMap<String, crate::items::NameCandidates>,
     pub(crate) files: Vec<File>,
     pub(crate) dropped: Vec<(String, Dropped)>,
@@ -3298,9 +3346,32 @@ fn stored_identity(json: Option<String>) -> Option<crate::contract::ReceiverIden
     serde_json::from_str(&json?).ok()
 }
 
+/// Current identity to the one before built functions were definitions.
+pub(crate) fn built_calls(db: &Connection) -> Result<HashMap<String, String>> {
+    Ok(db
+        .prepare_cached("SELECT id, built_id FROM calls WHERE built_id IS NOT NULL")?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?)
+}
+
+/// The identities before built functions that a call of today or a returned handler's also has.
+fn reused(db: &Connection) -> Result<HashSet<String>> {
+    Ok(db
+        .prepare_cached(
+            "SELECT a.built_id FROM calls a JOIN calls b ON b.id = a.built_id WHERE a.built_id IS NOT NULL
+             UNION SELECT a.built_id FROM calls a JOIN calls b ON b.legacy_id = a.built_id
+             WHERE a.built_id IS NOT NULL AND b.id <> a.id",
+        )?
+        .query_map([], |row| row.get(0))?
+        .collect::<rusqlite::Result<_>>()?)
+}
+
 pub(crate) fn legacy_calls(db: &Connection) -> Result<HashMap<String, String>> {
     Ok(db
-        .prepare_cached("SELECT legacy_id, id FROM calls WHERE legacy_id IS NOT NULL")?
+        .prepare_cached(
+            "SELECT built_id, id FROM calls WHERE built_id IS NOT NULL
+             UNION ALL SELECT legacy_id, id FROM calls WHERE legacy_id IS NOT NULL",
+        )?
         .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
         .collect::<rusqlite::Result<_>>()?)
 }
@@ -3583,6 +3654,8 @@ pub(crate) fn contracts(db: &Connection, identity: &str) -> Result<Export> {
         repository: identity.to_string(),
         legacy: Default::default(),
         legacy_calls: legacy_calls(db)?,
+        built_calls: built_calls(db)?,
+        reused: reused(db)?,
         root: PathBuf::new(),
         commit: None,
         files,

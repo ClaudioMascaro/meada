@@ -335,7 +335,7 @@ fn an_unresolved_call_of_the_name_is_a_possible_caller_and_each_site_counts() {
     let answer = engine.context("runner.open", None).unwrap();
     assert_golden("caller-leads-ts.context-open.txt", &answer);
     // Two calls on one line are two sites, and `reopen` is another name.
-    let row = "src/calls.ts:4 through (possible: it.open)";
+    let row = "src/calls.ts:4 through (possible: it.open, links to Runner.open)";
     assert_eq!(possible(&answer), [row, row]);
 }
 
@@ -422,8 +422,8 @@ fn fifty_sites_have_a_line_each_and_fifty_one_a_line_per_file() {
     assert_eq!(
         possible(&answer),
         [
-            "src/calls.ts: 2 sites (it.open 2)",
-            "src/many.ts: 49 sites (it.open 48, other.open 1)"
+            "src/calls.ts: 2 sites, 2 link elsewhere (it.open 2)",
+            "src/many.ts: 49 sites, 49 link elsewhere (it.open 48, other.open 1)"
         ]
     );
     let count = "leads: 51 possible; none in unread code";

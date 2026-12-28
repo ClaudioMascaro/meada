@@ -15,6 +15,7 @@ mod globals;
 mod handed;
 mod receivers;
 mod references;
+mod shapes;
 mod skipped;
 mod types;
 mod uses;
@@ -37,6 +38,10 @@ const RECEIVER_BUDGET: usize = 1 << 20;
 pub struct TsJs;
 
 impl LanguagePack for TsJs {
+    fn pairs(&self) -> super::Pairs {
+        super::Pairs::Written
+    }
+
     fn extensions(&self) -> &'static [&'static str] {
         &EXTENSIONS
     }
@@ -74,11 +79,12 @@ impl LanguagePack for TsJs {
             )
         };
         let root = repaired.as_ref().unwrap_or(&tree).root_node();
-        let parents = if repaired.is_some() {
+        let mut parents = if repaired.is_some() {
             Parents::new(root, src, module)
         } else {
             parents
         };
+        parents.built = shapes::built(root, src, &parents);
         let mut facts = Facts {
             member_writes: Some(Vec::new()),
             ..Facts::default()
@@ -127,10 +133,20 @@ impl LanguagePack for TsJs {
             {
                 facts.locals.push(qualify(&scope, &name));
             }
+            let member = up_pair(node, &parents).unwrap_or(node);
+            let mut made = (parents.built.get(&member.id())).filter(|_| defined.is_some());
+            // With no symbol around it, or under a callback with no name, the object's functions have no
+            // identity of their own.
+            if made.is_some() && (scope.is_empty() || scope.contains('@')) {
+                (defined, made) = (None, None);
+            }
             let is_def = defined.is_some();
             if let Some((name, kind, range)) = defined {
                 inner = qualify(&scope, &name);
                 functions.insert(node.id(), facts.defs.len());
+                if let Some(ty) = made {
+                    facts.built.insert(inner.clone(), ty.clone());
+                }
                 facts.defs.push(Def {
                     asynchronous: children(node).any(|n| n.kind() == "async"),
                     params: params(node, src, &inner, &parents),
@@ -196,6 +212,11 @@ impl LanguagePack for TsJs {
                             && !instance_context(function, &parents)
                         {
                             facts.ts_rebound_this.insert((start, node.end_byte()));
+                        }
+                        if callee.starts_with("(non_null_expression)")
+                            && let Some(receiver) = shapes::receiver(function, src)
+                        {
+                            facts.ts_receivers.insert(facts.calls.len(), receiver);
                         }
                         facts.calls.push(Call {
                             arity: None,
@@ -394,33 +415,36 @@ impl LanguagePack for TsJs {
             let kept = |name: &str| {
                 (params.iter()).any(|p| p.name == name || p.fields.iter().any(|f| f.name == name))
             };
-            for name in pattern.map(|p| bound(p, src)).unwrap_or_default() {
-                if !(BODIES.contains(&node.kind()) && kept(&name)) {
-                    let qualified = qualify(&inner, &name);
-                    if matches!(
-                        node.kind(),
-                        "variable_declarator" | "catch_clause" | "for_in_statement"
-                    ) {
-                        let start = pattern.map_or(node.start_byte(), |p| p.end_byte());
-                        let binding_block = if parents
-                            .of(node)
-                            .is_some_and(|p| p.kind() == "variable_declaration")
-                        {
-                            body
-                        } else {
-                            block
-                        };
-                        receivers::record(
-                            &mut facts.ts_locals,
-                            qualified.clone(),
-                            binding_block,
-                            start,
-                            None,
-                            None,
-                        );
-                    }
-                    facts.locals.push(qualified);
+            let names = pattern.map(|p| bound(p, src)).unwrap_or_default();
+            let names: Vec<String> = (names.into_iter())
+                .filter(|name| !(BODIES.contains(&node.kind()) && kept(name)))
+                .collect();
+            for name in names {
+                let qualified = qualify(&inner, &name);
+                if matches!(
+                    node.kind(),
+                    "variable_declarator" | "catch_clause" | "for_in_statement"
+                ) {
+                    let start = pattern.map_or(node.start_byte(), |p| p.end_byte());
+                    let binding_block = if parents
+                        .of(node)
+                        .is_some_and(|p| p.kind() == "variable_declaration")
+                    {
+                        body
+                    } else {
+                        block
+                    };
+                    let receiver = receivers::variable(node, &name, src, &inner, &mut facts);
+                    receivers::record(
+                        &mut facts.ts_locals,
+                        qualified.clone(),
+                        binding_block,
+                        start,
+                        receiver,
+                        None,
+                    );
                 }
+                facts.locals.push(qualified);
             }
             if node.kind() == "variable_declarator"
                 && let Some((value_node, name, _)) = &named
@@ -540,6 +564,7 @@ impl LanguagePack for TsJs {
         facts.declarations = declarations(root, src, &facts);
         facts.references = references.into_vec();
         handed::read(root, src, &mut facts);
+        shapes::read(root, src, &parents, &mut facts);
         facts.loads.sort();
         facts.loads.dedup();
         facts.loops = super::outermost(
@@ -809,6 +834,10 @@ fn join(dir: &str, path: &str) -> Option<String> {
     Some(parts.join("/"))
 }
 
+fn up_pair<'t>(node: Node<'t>, up: &Parents<'t>) -> Option<Node<'t>> {
+    up.of(node).filter(|p| p.kind() == "pair")
+}
+
 struct Visit<'t> {
     node: Node<'t>,
     block: Node<'t>,
@@ -837,12 +866,20 @@ fn definition(
         }
         "method_definition" => {
             let name = node.child_by_field_name("name")?;
-            let owner =
-                literal_owner(node, src, up).filter(|_| name.kind() == "property_identifier")?;
-            (
-                Kind::Function,
-                (format!("{owner}.{}", text(name, src)), node.byte_range()),
-            )
+            if name.kind() != "property_identifier" {
+                return None;
+            }
+            match literal_owner(node, src, up) {
+                Some(owner) => (
+                    Kind::Function,
+                    (format!("{owner}.{}", text(name, src)), node.byte_range()),
+                ),
+                None if up.built.contains_key(&node.id()) => (
+                    Kind::Function,
+                    (text(name, src).to_string(), node.byte_range()),
+                ),
+                None => return None,
+            }
         }
         kind if FUNCTIONS.contains(&kind) => match binding {
             Some(binding) => {
@@ -876,6 +913,8 @@ struct Parents<'t> {
     process_shadows: Vec<Range<usize>>,
     strict_scopes: HashSet<usize>,
     arrow_parameters: Vec<usize>,
+    /// The functions of objects built under a written type (`shapes::built`).
+    built: HashMap<usize, String>,
 }
 
 impl<'t> Parents<'t> {
@@ -978,6 +1017,7 @@ impl<'t> Parents<'t> {
             process_shadows: Vec::new(),
             strict_scopes,
             arrow_parameters,
+            built: HashMap::new(),
         };
         for (name, nodes) in bindings {
             let fresh = |node: Node<'t>| {
@@ -1712,9 +1752,13 @@ fn binds<'t>(node: Node<'t>, src: &[u8], up: &Parents) -> Option<(Node<'t>, Stri
         "pair" => {
             let key = node.child_by_field_name("key")?;
             let value = node.child_by_field_name("value")?;
-            let owner = literal_owner(node, src, up).filter(|_| {
-                key.kind() == "property_identifier" && FUNCTIONS.contains(&value.kind())
-            })?;
+            if key.kind() != "property_identifier" || !FUNCTIONS.contains(&value.kind()) {
+                return None;
+            }
+            let Some(owner) = literal_owner(node, src, up) else {
+                return (up.built.contains_key(&node.id()))
+                    .then(|| (value, text(key, src).to_string(), node.byte_range()));
+            };
             Some((
                 value,
                 format!("{owner}.{}", text(key, src)),

@@ -17,11 +17,52 @@ pub(crate) fn digest(fields: impl IntoIterator<Item = impl AsRef<[u8]>>) -> Stri
 pub(crate) struct Witnesses {
     by_id: std::collections::HashMap<String, Witness>,
     unique: std::collections::HashMap<(String, String, String), String>,
+    /// The scopes that lost calls to a function of an object they build, with the witnesses as
+    /// they were before: a choice saved then is looked for among all the calls the scope had.
+    before: Option<Box<Before>>,
 }
+
+struct Before {
+    scopes: std::collections::HashSet<String>,
+    /// The identity before, to the one of today.
+    ids: std::collections::HashMap<String, String>,
+    witnesses: Witnesses,
+}
+
+/// Starts the group of a witness taken in a scope whose built functions are symbols, so that one
+/// saved before they were is told apart. It is still a digest to an older reader, which finds no
+/// match and asks.
+const SPLIT: &str = "5e90a7ed";
 
 impl Witnesses {
     pub(crate) fn new(export: &Export, for_picker: bool, files: &mut Files) -> Self {
-        Self::in_scopes(export, for_picker, files, &Default::default())
+        let mut out = Self::in_scopes(export, for_picker, files, &Default::default());
+        if export.built_calls.is_empty() {
+            return out;
+        }
+        let scope = |id: &str| id.rsplit_once("::").map(|(s, _)| s.to_owned());
+        let projected: std::collections::HashMap<&str, &str> = (export.built_calls.iter())
+            .filter_map(|(id, old)| Some((id.as_str(), old.rsplit_once("::")?.0)))
+            .collect();
+        let scopes: std::collections::HashSet<String> = (export.built_calls.iter())
+            .filter(|(id, old)| scope(id) != scope(old))
+            .filter_map(|(_, old)| scope(old))
+            .collect();
+        for w in out.by_id.values_mut() {
+            if let Witness::Expression { scope, group, .. } = w
+                && scopes.contains(scope)
+            {
+                group.replace_range(..SPLIT.len(), SPLIT);
+            }
+        }
+        out.before = Some(Box::new(Before {
+            ids: (export.built_calls.iter())
+                .map(|(id, old)| (old.clone(), id.clone()))
+                .collect(),
+            witnesses: Self::in_scopes(export, for_picker, files, &projected),
+            scopes,
+        }));
+        out
     }
 
     /// A legacy ordinal counted calls in the factory and its returned handlers together.
@@ -50,6 +91,7 @@ impl Witnesses {
         let mut out = Self {
             by_id: HashMap::new(),
             unique: HashMap::new(),
+            before: None,
         };
         let scopes: HashSet<_> = export
             .decisions
@@ -165,6 +207,16 @@ impl Witnesses {
 
     pub(crate) fn current(&self, d: &Decision) -> Option<(String, Witness)> {
         let saved = d.witness.as_ref()?;
+        if let Some(before) = &self.before
+            && let Witness::Expression { scope, group, .. } = saved
+            && before.scopes.contains(scope)
+            && !group.starts_with(SPLIT)
+        {
+            let id = before.ids.get(&d.call).unwrap_or(&d.call);
+            let mut then = d.clone();
+            then.call.clone_from(id);
+            return before.witnesses.current(&then);
+        }
         if let Some(w) = self.by_id.get(&d.call)
             && saved.matches(w)
         {
@@ -218,7 +270,14 @@ impl Witness {
                 let mut calls: Vec<_> = facts
                     .calls
                     .iter()
-                    .filter(|c| &c.callee == callee && names.scope(path, &c.scope) == name)
+                    .filter(|c| {
+                        let old = facts.before_built(name) == name;
+                        &c.callee == callee
+                            && match old {
+                                true => names.scope(path, &facts.before_built(&c.scope)) == name,
+                                false => names.scope(path, &c.scope) == name,
+                            }
+                    })
                     .collect();
                 let selected = bytes.get(calls.get(ordinal)?.range.clone())?;
                 if digest([selected]) != *expression {

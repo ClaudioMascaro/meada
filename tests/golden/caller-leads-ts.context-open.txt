@@ -6,5 +6,5 @@ leads: 2 possible; none in unread code
 callers: none
 callees: none
 possible callers:
-example.com/acme/caller-leads-ts src/calls.ts:4 through (possible: it.open)
-example.com/acme/caller-leads-ts src/calls.ts:4 through (possible: it.open)
+example.com/acme/caller-leads-ts src/calls.ts:4 through (possible: it.open, links to Runner.open)
+example.com/acme/caller-leads-ts src/calls.ts:4 through (possible: it.open, links to Runner.open)
