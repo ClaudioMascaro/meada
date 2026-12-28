@@ -1,6 +1,7 @@
 //! The query engine: opens a workspace from a directory and answers over its indexes.
 
 mod decision_review;
+mod dynamic;
 mod leads;
 mod lookup;
 mod relations;
@@ -868,7 +869,11 @@ impl Engine {
             trace::read(&mut partial, &links, uses, direction, true)?;
         }
         let exports = partial.exports;
-        let graph = trace::Graph::new(&self.workspace, &exports, &links);
+        let runs = match direction {
+            Direction::Down => dynamic::runs(&self.dbs, &exports, budget)?,
+            Direction::Up => HashMap::new(),
+        };
+        let graph = trace::Graph::new(&self.workspace, &exports, &links).with_runs(runs);
         if let Start::From(from) = start
             && none
             && graph.answer(start, None, direction, Some(usize::MAX / 8))
@@ -1712,7 +1717,12 @@ impl Engine {
         });
         let span = text.map(|(_, span)| span).unwrap_or_default();
         let mut tail = Vec::from_iter(unavailable);
-        let related = relations(identity, export, &mut files, &symbol_found.id);
+        let made: Vec<&str> = (export.calls.iter())
+            .filter(|c| c.caller == symbol_found.id && c.kind.is_none())
+            .map(|c| c.id.as_str())
+            .collect();
+        let dynamic = dynamic::dynamic(&self.dbs, n, &symbol_found.id, &made, budget)?;
+        let related = relations(identity, export, &mut files, &symbol_found.id, &dynamic);
         let imported = crate::package::imported(&exports, &links, &symbol_found.id);
         let db = &self.dbs[n];
         let leads = leads::leads(db, identity, &mut files, symbol_found, &related, &imported)?;

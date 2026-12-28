@@ -13,6 +13,9 @@ Readers reconstruct modules and `cfg`, recognize item-preserving item macros, id
 and extract values including strings built by successive appends.
 [crates.rs:Tree](./crates.rs) [cfg.rs:holds](./cfg.rs) [macros.rs:bodies](./macros.rs) [mentions.rs:mentions](./mentions.rs) [values.rs:Reader](./values.rs) [builders.rs:builder](./builders.rs)
 
+`values` and `given` find the functions given as values, and `bindings` says in which stretch a local name hides them.
+[uses.rs:values](./uses.rs) [uses.rs:given](./uses.rs) [uses.rs:bindings](./uses.rs)
+
 ## Invariants
 
 Configuration uses x86_64 Linux and the crate’s default features. Malformed or excessively deep

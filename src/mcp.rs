@@ -414,6 +414,11 @@ impl Meada {
     }
 }
 
+/// How to follow a function that runs without its name. Every session pays for it: 60 words at most.
+const HANDED_OVER: &str = "In `context`, `(value) to start` under `used by:` means that `start` may call \
+    this function without naming it. Ask `context` for the name after `to`: a call there with no fixed target \
+    lists its candidates.";
+
 #[tool_handler(router = self.tool_router)]
 impl ServerHandler for Meada {
     fn get_info(&self) -> ServerConfig {
@@ -427,7 +432,7 @@ impl ServerHandler for Meada {
         };
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
             .with_server_info(Implementation::new("meada", env!("CARGO_PKG_VERSION")))
-            .with_instructions(instructions)
+            .with_instructions(format!("{instructions} {HANDED_OVER}"))
     }
 }
 

@@ -388,6 +388,30 @@
       }
     },
     {
+      "id": "example.com/xlang-rust/api::src/orders.rs::router::(value)reserve#0",
+      "caller": "example.com/xlang-rust/api::src/orders.rs::router",
+      "target": "example.com/xlang-rust/api::src/orders.rs::reserve",
+      "level": "exact",
+      "span": {
+        "path": "src/orders.rs",
+        "start": 225,
+        "end": 232
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/xlang-rust/api::src/orders.rs::router::(value)status#0",
+      "caller": "example.com/xlang-rust/api::src/orders.rs::router",
+      "target": "example.com/xlang-rust/api::src/orders.rs::status",
+      "level": "exact",
+      "span": {
+        "path": "src/orders.rs",
+        "start": 177,
+        "end": 183
+      },
+      "kind": "value"
+    },
+    {
       "id": "example.com/xlang-rust/api::src/orders.rs::router::Router.new#0",
       "caller": "example.com/xlang-rust/api::src/orders.rs::router",
       "target": null,

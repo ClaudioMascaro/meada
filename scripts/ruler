@@ -3843,6 +3843,19 @@ def answers_counts():
     assert counts["rows of a whole answer lost"] == (0, 6), counts
 
 
+@selftest("a row that only grew at its end is not lost, and one that changed is")
+def answers_grown_row():
+    key, texts = answers_case()
+    rows = ["r src/b.rs:3 main (value)", "r src/c.rs:4 (unresolved) check"]
+    key["whole"][0]["lines"] = [shown_answers.digest(row) for row in rows]
+    for text, lost in (("\n".join(rows), 0),
+                       (rows[0] + " to start\n" + rows[1] + "; candidates: alive, +3 more\n", 0),
+                       (rows[0] + " to start\n", 1),
+                       ("r src/b.rs:3 other (value) to start\n" + rows[1] + " [inferred]\n", 2)):
+        counts = shown_answers.judge(key, {**texts, "whole": [text]})
+        assert counts["rows of a whole answer lost"] == (lost, 2), (text, counts)
+
+
 @selftest("a row the renderer drops misses a limit of the answers and none of the calls")
 def answers_dropped_row():
     key, texts = answers_case()

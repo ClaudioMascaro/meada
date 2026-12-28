@@ -17,6 +17,15 @@ All notable changes to Meada are recorded here. The format follows
   other languages it searches the text of the files when the symbol has no caller. `leads:` counts the
   places, and the files that could not be searched. The extraction revision moves, so the first index
   after the upgrade rebuilds (#1011).
+  after the upgrade rebuilds (#1010).
+- `context` and `trace` follow a function handed over by name in TypeScript, JavaScript and Rust.
+  `used by:` says to whom, `boot (value) to start`, and the call that runs it lists what it may run,
+  `(unresolved) check; candidates: alive, ready`. The export has both sides in the optional lists
+  `handed` and `invoked`, and `meada-core` 2.1.0 their types. The server's instructions say how to
+  follow one (#1013).
+- In Rust, a function given as a value (`.map(parse)`, `get(show)`) is a use of it, as in TypeScript.
+  `context` lists it under `used by:`, and `trace` going up and `--affected` follow it, so their
+  answers grow. The communities, which group symbols by their calls, do not change (#1013).
 - `context` and `trace` find a method by its own name (`save`) or by its type and name
   (`Cart::save`, and `Disk.keep` for a method of a trait), also after its path
   (`src/cart.ts::Cart::save`), when the name finds nothing as written. `search` reads `Cart::save` too.

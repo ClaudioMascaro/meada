@@ -18,6 +18,8 @@ Métodos de `Engine` que leen las elecciones guardadas en `meada.decisions.toml`
 
 `unread` encuentra dónde se llama el nombre de un símbolo en código que ningún grafo guarda. Un archivo que cambió desde la indexación cuenta como no buscado. `[unread.rs:unread]`
 
+`dynamic` dice a quién se entrega una función por su nombre y qué puede ejecutar una llamada de un parámetro o de una clave. `[dynamic.rs:dynamic]`
+
 ## Invariantes
 
 `move_text` rechaza el cambio cuando la elección guardada o el candidato cambiaron desde la confirmación. `[decision_review.rs:move_text]`

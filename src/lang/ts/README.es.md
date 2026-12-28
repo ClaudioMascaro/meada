@@ -13,6 +13,9 @@ resultados que revelan la estructura de los datos.
 `z.infer<typeof S>`. `Uses::of` sigue lo que hace la función con el resultado de cada llamada.
 [references.rs:References](./references.rs) [types.rs:inferred](./types.rs) [uses.rs:of](./uses.rs)
 
+`read` registra las funciones entregadas por su nombre y las llamadas que ejecutan un parámetro o una clave escrita.
+[handed.rs:read](./handed.rs)
+
 El adaptador registra la clase del receptor de una llamada a partir de parámetros tipados,
 variables locales, campos de instancia y tipos de retorno declarados. `Promise<T>` aporta su tipo
 interno solo tras `await`, cuando `Promise` designa el tipo global.

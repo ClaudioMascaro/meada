@@ -12,6 +12,9 @@ The pack records receiver origins, non-call references and result uses that reve
 `z.infer<typeof S>`. `Uses::of` follows what a function does with each call result.
 [references.rs:References](./references.rs) [types.rs:inferred](./types.rs) [uses.rs:of](./uses.rs)
 
+`read` records the functions handed over by name and the calls that run a parameter or a written key.
+[handed.rs:read](./handed.rs)
+
 The pack records a call receiver’s class from typed parameters, local variables, instance fields
 and declared return types. A `Promise<T>` supplies its inner type only after `await`, when
 `Promise` denotes the global type.

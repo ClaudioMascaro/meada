@@ -2,6 +2,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use super::dynamic::Dynamic;
 use crate::contract::Level;
 use crate::index::{CallSite, Export, Symbol};
 use crate::render::{self, Files, callee, label, mark, section};
@@ -19,7 +20,13 @@ pub(super) struct Relations {
 }
 
 /// The callers come strongest level first, so a cut answer keeps the ones it is surest of.
-pub(super) fn relations(identity: &str, export: &Export, files: &mut Files, id: &str) -> Relations {
+pub(super) fn relations(
+    identity: &str,
+    export: &Export,
+    files: &mut Files,
+    id: &str,
+    dynamic: &Dynamic,
+) -> Relations {
     let symbols: HashMap<&str, &Symbol> =
         export.symbols.iter().map(|s| (s.id.as_str(), s)).collect();
     let (mut callers, mut used_by): (Vec<_>, Vec<_>) = export
@@ -31,9 +38,15 @@ pub(super) fn relations(identity: &str, export: &Export, files: &mut Files, id: 
     let sites = (callers.iter())
         .map(|c| (c.span.path.clone(), c.span.start, c.span.end))
         .collect();
-    let values = (used_by.iter())
-        .filter(|c| c.kind.as_deref() == Some("value"))
-        .count();
+    // A use kept as a value and handed to a symbol has the row that says to whom.
+    let handed = |c: &&CallSite| {
+        (dynamic.handed.iter()).any(|h| h.path == c.span.path && h.start == c.span.start)
+    };
+    used_by.retain(|c| c.kind.as_deref() != Some("value") || !handed(c));
+    let values = dynamic.handed.len()
+        + (used_by.iter())
+            .filter(|c| c.kind.as_deref() == Some("value"))
+            .count();
     let mut levels: BTreeMap<Level, usize> = BTreeMap::new();
     for level in callers.iter().filter_map(|c| c.level) {
         *levels.entry(level).or_default() += 1;
@@ -57,23 +70,29 @@ pub(super) fn relations(identity: &str, export: &Export, files: &mut Files, id: 
             )
         })
         .collect();
-    used_by.sort_by_key(|c| (&c.span.path, c.span.start));
-    let used_by: Vec<String> = (used_by.iter())
-        .map(|c| {
-            let name = match c.holder.as_deref() {
-                Some(holder) => Some(label(holder)),
-                None => symbols
-                    .contains_key(c.caller.as_str())
-                    .then(|| label(&c.caller)),
-            };
-            let location = files.at(&c.span.path, c.span.start);
-            let kind = c.kind.as_deref().unwrap_or_default();
-            format!(
-                "{identity} {location} {} ({kind})",
-                name.unwrap_or("(top level)")
-            )
+    let mut rows: Vec<(&str, i64, String)> = (dynamic.handed.iter())
+        .map(|h| {
+            let location = files.at(&h.path, h.start);
+            let name = h.around.as_deref().unwrap_or("(top level)");
+            let row = format!("{identity} {location} {name} (value) to {}", h.to);
+            (h.path.as_str(), h.start, row)
         })
         .collect();
+    rows.extend(used_by.iter().map(|c| {
+        let name = match c.holder.as_deref() {
+            Some(holder) => Some(label(holder)),
+            None => symbols
+                .contains_key(c.caller.as_str())
+                .then(|| label(&c.caller)),
+        };
+        let location = files.at(&c.span.path, c.span.start);
+        let kind = c.kind.as_deref().unwrap_or_default();
+        let name = name.unwrap_or("(top level)");
+        let row = format!("{identity} {location} {name} ({kind})");
+        (c.span.path.as_str(), c.span.start, row)
+    }));
+    rows.sort();
+    let used_by: Vec<String> = rows.into_iter().map(|(_, _, row)| row).collect();
     let (mut calls, uses): (Vec<_>, Vec<_>) = (export.calls.iter())
         .filter(|c| c.caller == id || c.kind.is_some() && c.holder.as_deref() == Some(id))
         .partition(|c| c.kind.is_none());
@@ -101,12 +120,14 @@ pub(super) fn relations(identity: &str, export: &Export, files: &mut Files, id: 
                     .decorates
                     .as_deref()
                     .map_or(String::new(), |d| format!(" on {}", label(d)));
+                let runs = dynamic.runs.get(&c.id).map_or("", String::as_str);
                 if targets.is_empty() {
                     let callee = callee(&c.id);
                     let location = files.at(&c.span.path, c.span.start);
-                    return vec![format!("{identity} {location} (unresolved) {callee}{on}")];
+                    let line = format!("{identity} {location} (unresolved) {callee}{on}{runs}");
+                    return vec![line];
                 }
-                render::overload_sets(targets, |t| &t.id)
+                let mut rows: Vec<String> = render::overload_sets(targets, |t| &t.id)
                     .into_iter()
                     .map(|set| match set.as_slice() {
                         [t] => line(identity, files, t, label(&t.id)) + &mark(c) + &on,
@@ -117,7 +138,11 @@ pub(super) fn relations(identity: &str, export: &Export, files: &mut Files, id: 
                         }
                         [] => unreachable!(),
                     })
-                    .collect()
+                    .collect();
+                if let Some(last) = rows.last_mut() {
+                    last.push_str(runs);
+                }
+                rows
             })
             .collect();
         lines.dedup();

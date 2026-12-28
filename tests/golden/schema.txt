@@ -1,4 +1,4 @@
-extraction revision 19
+extraction revision 20
 
 CREATE TABLE meta (identity TEXT NOT NULL, configs TEXT NOT NULL);
 CREATE TABLE files (
@@ -14,6 +14,12 @@ CREATE TABLE calls (
     path TEXT NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL, narrowed INTEGER NOT NULL,
     decorates TEXT, kind TEXT, holder TEXT, legacy_id TEXT
 );
+CREATE TABLE handed (path TEXT NOT NULL, recipient TEXT NOT NULL, slot TEXT NOT NULL, function TEXT NOT NULL, start INTEGER NOT NULL);
+CREATE INDEX handed_recipient ON handed (recipient, slot);
+CREATE INDEX handed_path ON handed (path);
+CREATE TABLE invoked (path TEXT NOT NULL, recipient TEXT NOT NULL, slot TEXT NOT NULL, call TEXT NOT NULL);
+CREATE INDEX invoked_call ON invoked (call);
+CREATE INDEX invoked_path ON invoked (path);
 CREATE INDEX calls_path ON calls (path);
 CREATE INDEX calls_id ON calls (id);
 CREATE INDEX calls_caller ON calls (caller);
@@ -164,6 +170,66 @@ marks
 
 sample.ts
 {
+  "handed": [
+    [
+      16,
+      "0",
+      19,
+      1508
+    ],
+    [
+      16,
+      "1.done",
+      19,
+      1528
+    ],
+    [
+      "handlers",
+      "save",
+      19,
+      1568
+    ]
+  ],
+  "invoked": [
+    [
+      12,
+      "get",
+      4
+    ],
+    [
+      "serve.@789",
+      "1.send",
+      5
+    ],
+    [
+      12,
+      "listen",
+      7
+    ],
+    [
+      17,
+      "send",
+      11
+    ],
+    [
+      "start",
+      "0",
+      14
+    ],
+    [
+      "start",
+      "1.done",
+      15
+    ],
+    [
+      21,
+      "save",
+      17
+    ]
+  ],
+  "written_tables": [
+    "handlers"
+  ],
   "defs": [
     {
       "name": "Store",
@@ -257,6 +323,25 @@ sample.ts
       },
       "params": [],
       "hash": "b43725bd799c67fe1d55d935d0074e46ffb5a576dfeeae9bcccebcb32cd50fbb"
+    },
+    {
+      "name": "start",
+      "kind": "Function",
+      "range": {
+        "start": 1425,
+        "end": 1501
+      },
+      "params": [
+        {
+          "name": "check",
+          "binds": "Any"
+        },
+        {
+          "name": "hooks",
+          "binds": "Any"
+        }
+      ],
+      "hash": "1fbce959ed2ffb4a6debd12e9b7d22bc0c39fcc2452a9b945966b0aabac9ec81"
     }
   ],
   "imports": [
@@ -450,6 +535,38 @@ sample.ts
         "start": 1297,
         "end": 1318
       }
+    },
+    {
+      "scope": "start",
+      "callee": "check",
+      "range": {
+        "start": 1475,
+        "end": 1482
+      }
+    },
+    {
+      "scope": "start",
+      "callee": "hooks.done",
+      "range": {
+        "start": 1486,
+        "end": 1498
+      }
+    },
+    {
+      "scope": "",
+      "callee": "start",
+      "range": {
+        "start": 1502,
+        "end": 1541
+      }
+    },
+    {
+      "scope": "",
+      "callee": "(subscript_expression)",
+      "range": {
+        "start": 1582,
+        "end": 1600
+      }
     }
   ],
   "consts": [
@@ -467,6 +584,9 @@ sample.ts
     },
     {
       "name": "sdk"
+    },
+    {
+      "name": "handlers"
     }
   ],
   "declarations": [
@@ -517,6 +637,14 @@ sample.ts
         "end": 1142
       },
       "hash": "aef0b61f476213db5784452ba322e4c9375d09eff711ceb67f22703c40727f76"
+    },
+    {
+      "name": "handlers",
+      "range": {
+        "start": 1549,
+        "end": 1580
+      },
+      "hash": "39fb8cdb7e803f14b04e6cef0383f667ef0045e66b5a6a0130ebb9534652f101"
     }
   ],
   "references": [
@@ -701,6 +829,24 @@ sample.ts
         "start": 1298,
         "end": 1308
       }
+    },
+    {
+      "scope": "start",
+      "name": "hooks",
+      "kind": "member",
+      "range": {
+        "start": 1486,
+        "end": 1496
+      }
+    },
+    {
+      "scope": "",
+      "name": "handlers",
+      "kind": "value",
+      "range": {
+        "start": 1582,
+        "end": 1590
+      }
     }
   ],
   "locals": [
@@ -732,7 +878,7 @@ sample.ts
       {
         "block": {
           "start": 0,
-          "end": 1320
+          "end": 1630
         },
         "declared": 370,
         "receiver": 0
@@ -742,14 +888,27 @@ sample.ts
       {
         "block": {
           "start": 0,
-          "end": 1320
+          "end": 1630
         },
         "declared": 1142,
         "receiver": 1
       }
     ]
   },
-  "member_writes": [],
+  "ts_literal_methods": {
+    "handlers": {}
+  },
+  "member_writes": [
+    {
+      "scope": "",
+      "object": "handlers",
+      "field": "load",
+      "range": {
+        "start": 1602,
+        "end": 1628
+      }
+    }
+  ],
   "loops": [
     {
       "start": 664,
@@ -761,6 +920,9 @@ sample.ts
 sample.ts, skipped
 {
   "callee": {
+    ".save": [
+      1592
+    ],
     "publishAws": [
       1298
     ]
@@ -1252,6 +1414,32 @@ sample.py
 
 sample.rs
 {
+  "handed": [
+    [
+      12,
+      "0",
+      0,
+      1839
+    ],
+    [
+      12,
+      "1.done",
+      0,
+      1859
+    ]
+  ],
+  "invoked": [
+    [
+      "start",
+      "0",
+      10
+    ],
+    [
+      "start",
+      "1.done",
+      11
+    ]
+  ],
   "defs": [
     {
       "name": "disk",
@@ -1412,6 +1600,54 @@ sample.rs
         }
       ],
       "hash": "f5621b7cec815df9567603353ce26639e0720c7876946968ff8619374375a32e"
+    },
+    {
+      "name": "Hooks",
+      "kind": "Class",
+      "range": {
+        "start": 1663,
+        "end": 1701
+      },
+      "params": [],
+      "hash": "f4bd01759d07625ffb0462dd43e48d3353c04e83efbc066bbcfe65652558b7f1"
+    },
+    {
+      "name": "start",
+      "kind": "Function",
+      "range": {
+        "start": 1703,
+        "end": 1803
+      },
+      "params": [
+        {
+          "name": "check",
+          "binds": "Any"
+        },
+        {
+          "name": "hooks",
+          "binds": "Any"
+        },
+        {
+          "name": "made",
+          "binds": "Any"
+        }
+      ],
+      "hash": "c0cc2129136bb9ea7b848858d9e12d39418cd122cf3ce675c84266d1cb8c05db"
+    },
+    {
+      "name": "boot",
+      "kind": "Function",
+      "range": {
+        "start": 1805,
+        "end": 1875
+      },
+      "params": [
+        {
+          "name": "made",
+          "binds": "Any"
+        }
+      ],
+      "hash": "1b45f2b8f2b48783e3bae0386fd50356324ca616eb6166bfd6ac5f4eb2c73296"
     }
   ],
   "imports": [
@@ -1541,6 +1777,24 @@ sample.rs
         "exported": "group",
         "local": "group"
       }
+    },
+    {
+      "Local": {
+        "exported": "Hooks",
+        "local": "Hooks"
+      }
+    },
+    {
+      "Local": {
+        "exported": "start",
+        "local": "start"
+      }
+    },
+    {
+      "Local": {
+        "exported": "boot",
+        "local": "boot"
+      }
     }
   ],
   "star": {
@@ -1638,6 +1892,30 @@ sample.rs
         "start": 1566,
         "end": 1577
       }
+    },
+    {
+      "scope": "start",
+      "callee": "check",
+      "range": {
+        "start": 1765,
+        "end": 1776
+      }
+    },
+    {
+      "scope": "start",
+      "callee": "(parenthesized_expression)",
+      "range": {
+        "start": 1782,
+        "end": 1800
+      }
+    },
+    {
+      "scope": "boot",
+      "callee": "start",
+      "range": {
+        "start": 1833,
+        "end": 1872
+      }
     }
   ],
   "consts": [
@@ -1646,6 +1924,18 @@ sample.rs
     },
     {
       "name": "save.made"
+    }
+  ],
+  "references": [
+    {
+      "scope": "boot",
+      "name": "save",
+      "kind": "value",
+      "range": {
+        "start": 1839,
+        "end": 1843
+      },
+      "by_path": true
     }
   ],
   "locals": [
@@ -1694,6 +1984,27 @@ sample.rs
       "class": {
         "Type": "Store"
       }
+    },
+    {
+      "scope": "start",
+      "name": "hooks",
+      "class": {
+        "Type": "Hooks"
+      }
+    },
+    {
+      "scope": "start",
+      "name": "made",
+      "class": {
+        "Type": "Store"
+      }
+    },
+    {
+      "scope": "boot",
+      "name": "made",
+      "class": {
+        "Type": "Store"
+      }
     }
   ],
   "impls": [
@@ -1721,7 +2032,10 @@ sample.rs
     "maps",
     "Map",
     "inner",
-    "group"
+    "group",
+    "Hooks",
+    "start",
+    "boot"
   ],
   "macro_rules": {
     "cfg_disk": [
@@ -1762,6 +2076,9 @@ sample.rs, skipped
     ]
   },
   "callee": {
+    ".done": [
+      1789
+    ],
     "load": [
       1567
     ]

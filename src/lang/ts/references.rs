@@ -42,6 +42,7 @@ impl<'t> References<'t> {
                 kind,
                 range,
                 from,
+                by_path: false,
             });
         }
     }

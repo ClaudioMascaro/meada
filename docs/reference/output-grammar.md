@@ -388,11 +388,11 @@ words:
 | section | `<section>:` | The lines that follow belong to the section. |
 | empty section | `<empty-section>: none` | The section has no line. |
 | caller | `<repository> <place> <caller><mark?>` | A call that reaches the symbol. |
-| callee | `<repository> <place> <name><mark?><on?>` | A symbol the symbol calls, at its definition; one line per candidate of an ambiguous call. |
-| overload set | `<repository> <place> <name> (one of <n> overloads)<mark?><on?>` | The overloads of one method a call may reach, at the first one's definition. |
-| unresolved call | `<repository> <place> (unresolved) <callee><on?>` | A call whose target Meada cannot read, at the call. |
-| used by | `<repository> <place> <caller> (<use-kind>)` | A use that is no call reaching the symbol (TS/JS), at the use, with the symbol holding it. |
-| use | `<repository> <place> <name> (<use-kind>)` | A symbol the symbol uses without calling it (TS/JS), at its definition. |
+| callee | `<repository> <place> <name><mark?><on?><runs?>` | A symbol the symbol calls, at its definition; one line per candidate of an ambiguous call. |
+| overload set | `<repository> <place> <name> (one of <n> overloads)<mark?><on?><runs?>` | The overloads of one method a call may reach, at the first one's definition. |
+| unresolved call | `<repository> <place> (unresolved) <callee><on?><runs?>` | A call whose target Meada cannot read, at the call. |
+| used by | `<repository> <place> <caller> (<use-kind>)<to?>` | A use that is no call reaching the symbol (TS/JS, and in Rust a function given as a value), at the use, with the symbol holding it. A function handed to two symbols has a row for each. |
+| use | `<repository> <place> <name> (<use-kind>)` | A symbol the symbol uses without calling it (TS/JS, and in Rust a function given as a value), at its definition. |
 | package consumer | `<repository> <place> <caller><tags?>` | A call in any repository that reaches the symbol through a package import. |
 | provides | `<repository> <place> provides <contract><orphan-note?>` | The symbol provides the contract. |
 | shape fields | `<indent><repository> <shape-source> <carried> fields:<fields?>` | The field paths the shape carries. |
@@ -511,6 +511,8 @@ words:
 | `<section>` | `callees` | What the symbol's calls reach. |
 | `<section>` | `annotations` | The symbol's calls that decorate a definition (attributes, decorators, annotations). |
 | `<section>` | `used by` | The uses that are no calls reaching the symbol. |
+| `<to>` | ` to <text>` | The symbol that receives it as an argument: its name, after its path when another symbol has the same. `context` on it finds the call that runs it. |
+| `<runs>` | `; candidates: <text>` | The functions handed over in the parameter or the key that the call runs, joined by `, `. It may run any of them. Under the default budget 20 at most, then `+<n> more`; a larger budget lists more. |
 | `<section>` | `uses` | What the symbol's uses that are no calls reach. |
 | `<section>` | `consumers` | The calls that reach the symbol through a package import. |
 | `<section>` | `provisioners` | The IaC nodes creating the symbol's resources. |
@@ -624,10 +626,10 @@ carries its level with no reason.
 | run by workload | `<indent>runs code [<level>: <reason>] <repository> <place> <address> (root <iac-root>)` | Code reaches a workload that runs it. |
 | provision | `<indent>provisions <contract> [<level>: <reason>] <text>` | A provisioning hop, with its root when it reaches IaC. |
 | process | `process <label>` | The process whose steps follow. |
-| node | `<indent><node><call-mark?><use-mark?><repeat?><drift?>` | A node the walk reaches through a call, or a start; going up, also through a use that is no call. |
+| node | `<indent><node><call-mark?><runs?><use-mark?><repeat?><drift?>` | A node the walk reaches through a call, or a start; going up, also through a use that is no call. |
 | link | `<indent><arrow> <node><repeat?><drift?>` | A node the walk reaches through a link. |
-| overloads | `<indent><repository> <place> <name> (<n> overloads)<call-mark?>` | The overloads of one method a call may reach; the walk does not follow them. |
-| unresolved | `<indent><repository> <place> (unresolved) <callee>` | A call whose target Meada cannot read. |
+| overloads | `<indent><repository> <place> <name> (<n> overloads)<call-mark?><runs?>` | The overloads of one method a call may reach; the walk does not follow them. |
+| unresolved | `<indent><repository> <place> (unresolved) <callee><runs?>` | A call whose target Meada cannot read. Going down from a symbol it is written only with what it may run: it ends its branch and is no hop. |
 | no provider | `<indent><repository> <place> consumes <contract>, no provider` | A call that consumes a contract no repository of the workspace provides. |
 | channel side | `<indent><repository> <place> <verb> <shown-contract>` | A call or handler that produces to or consumes a channel and links to no other side. |
 | candidates | `<indent><repository> <place> <callee><step-level?>: <candidates>` | A process step: an ambiguous call and its candidates. |
@@ -655,7 +657,7 @@ carries its level with no reason.
 | `<node>` | `<repository> (repository-level)` | A side declared with no `via`; the branch ends there. |
 | `<node>` | `<repository> <path> <name> (documented only)` | A side only a provider document lists, such as `GET /x` or `kafka send orders.created`; the branch ends there. |
 | `<call-mark>` | `<mark>` | The call that reaches the node is not exact. |
-| `<use-mark>` | ` (<use-kind>)` | Going up, the node reaches the one above through a use of this kind, not a call (TS/JS); a row its file makes goes to the symbol holding it. |
+| `<use-mark>` | ` (<use-kind>)` | Going up, the node reaches the one above through a use of this kind, not a call (TS/JS, and in Rust a function given as a value); a row its file makes goes to the symbol holding it. |
 | `<call-mark>` | `<step-level>` | In a process: the call's level, with no reason. |
 | `<step-level>` | ` [<level>]` | The level of a call that is not exact. |
 | `<repeat>` | ` (cycle)` | The node is one of its own ancestors. |

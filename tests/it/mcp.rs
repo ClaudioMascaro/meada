@@ -55,6 +55,44 @@ fn roots_config(version: ProtocolVersion) -> ClientConfig {
     config
 }
 
+/// The instruction on a function handed over is read by every session, and what it says is true: the
+/// name after `to` leads to the call that lists the function.
+#[tokio::test]
+async fn the_instructions_lead_from_a_function_handed_over_to_the_call_that_runs_it() {
+    let repo = fixture_repo(
+        "mcp_instructions",
+        "caller-leads-ts",
+        Some("https://example.com/acme/shop.git"),
+    );
+    let run = "export function begin(check: () => void) {\n  check();\n}\nexport function alive() {}\n\
+               export function boot() {\n  begin(alive);\n}\n";
+    std::fs::write(repo.join("src/begin.ts"), run).unwrap();
+    let transport = TokioChildProcess::new(
+        tokio::process::Command::new(env!("CARGO_BIN_EXE_meada")).configure(|c| {
+            c.arg("mcp").current_dir(&repo);
+        }),
+    )
+    .unwrap();
+    let client = ().serve(transport).await.unwrap();
+    let told = client.peer_info().unwrap().instructions.clone().unwrap();
+    let told = told.split_once(". ").unwrap().1.to_string();
+    assert!(told.split_whitespace().count() <= 60, "{told}");
+    assert!(
+        told.contains("`(value) to start`") && told.contains("lists its candidates"),
+        "{told}"
+    );
+    let engine = meada::engine::Engine::open(&repo).unwrap();
+    let answer = engine.context("alive", None).unwrap();
+    let row = answer.lines().find(|l| l.contains("(value) to ")).unwrap();
+    let to = row.rsplit_once(" to ").unwrap().1;
+    let answer = engine.context(to, None).unwrap();
+    assert!(
+        answer.contains("(unresolved) check; candidates: alive"),
+        "{answer}"
+    );
+    client.cancel().await.unwrap();
+}
+
 #[tokio::test]
 async fn serves_three_tools_over_stdio_within_the_description_budget() {
     let repo = fixture_repo(

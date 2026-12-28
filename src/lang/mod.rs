@@ -296,8 +296,32 @@ pub fn packs() -> impl Iterator<Item = &'static dyn LanguagePack> {
     PACKS.iter().copied()
 }
 
+/// Who receives a function, or whose slot a call runs.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum Holder {
+    /// The target of a call, by its index, or of a reference in `Invoked`.
+    Call(usize),
+    /// A definition of this file, by name.
+    Table(String),
+}
+
+/// A function handed over by name: to whom, its slot, its use in `references` and its position.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Handed(pub Holder, pub String, pub usize, pub usize);
+
+/// A call that runs what a holder received in a slot: one of its parameters, or a key of a table.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Invoked(pub Holder, pub String, pub usize);
+
 #[derive(Default, Serialize, Deserialize)]
 pub struct Facts {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub handed: Vec<Handed>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub invoked: Vec<Invoked>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub written_tables: Vec<String>,
     pub defs: Vec<Def>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub overloads: BTreeMap<String, Vec<String>>,
@@ -1038,6 +1062,9 @@ pub struct Reference {
     pub range: Range<usize>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub from: Option<String>,
+    /// The pack knows that the head of the name is no local: it is read as the path of a call is.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub by_path: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

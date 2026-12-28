@@ -110,6 +110,14 @@ fn ts() -> Vec<Case> {
         t("objects", x(nest("{a:", "1", "}", DEEP))),
         t("calls", x(nest("f(", "1", ")", DEEP))),
         t(
+            "parameters",
+            x(nest("f((cb) => { cb(); ", "1", " })", DEEP)),
+        ),
+        t(
+            "parameter-calls",
+            format!("function f(cb) {{\n{}\n}}\n", "cb();\n".repeat(WIDE)),
+        ),
+        t(
             "builder-nest",
             format!(
                 "const d = (p: string) => `${{p}}${{p}}`;\nfetch({});\n",
@@ -701,6 +709,14 @@ fn rust() -> Vec<Case> {
         r("arrays", x(nest("[", "1", "]", DEEP))),
         r("tuples", x(nest("(", "1,", ",)", DEEP))),
         r("calls", x(nest("f(", "1", ")", DEEP))),
+        r("parameters", x(nest("f(|cb| { cb(); ", "1", " })", DEEP))),
+        r(
+            "parameter-calls",
+            format!(
+                "pub fn f(cb: fn()) {{\n{}\n}}\n",
+                "let a = cb; cb();\n".repeat(WIDE)
+            ),
+        ),
         r("closures", x(nest("|| ", "1", "", DEEP))),
         r("refs", x(nest("&", "1", "", DEEP))),
         r("blocks", x(nest("{ ", "1", " }", DEEP))),

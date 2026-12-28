@@ -61,7 +61,7 @@ O `meada` e o `spannercg` têm também uma lista de consultas, feitas por MCP ao
 | `names` | nomes de métodos sem o tipo | se `context` acha algo |
 | `whole` | respostas que cabem inteiras | se alguma linha se perdeu |
 
-O que cada consulta deve mostrar foi lido da resposta inteira da 1.7.0. As linhas de `whole` ficam só como resumo SHA-256, porque podem ser código de terceiros. Os fixtures do Meada ficam de fora (`leave_out`). Os limites funcionam como os de `calls`: quem melhora uma contagem sobe o limite no mesmo pull request.
+O que cada consulta deve mostrar foi lido da resposta inteira da 1.7.0. As linhas de `whole` ficam só como resumo SHA-256, porque podem ser código de terceiros. Os fixtures do Meada ficam de fora (`leave_out`). Os limites funcionam como os de `calls`: quem melhora uma contagem sobe o limite no mesmo pull request. Uma linha que uma versão posterior só alongou, com quem recebe uma função (`(value) to start`) ou com o que uma chamada pode executar (`; candidates: alive`), não conta como perdida.
 
 Para gravar de novo, rode `scripts/ruler record answers <sistema> --bin <meada>`. Leva alguns minutos e cerca de 2 GB de memória.
 

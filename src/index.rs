@@ -29,18 +29,19 @@ use crate::lang::{self, Facts};
 use crate::msg::{Fix, Msg};
 use crate::package::{self, Config, Dependency, Hop, Import, ImportCall, Manifest, Package, lock};
 use crate::repo;
-use crate::resolve::{Ancestry, Code, Exported, Flexible, Resolution, Resolver, Target};
+use crate::resolve::{Ancestry, Code, Exported, Flexible, Resolution, Resolver, Slots, Target};
 use crate::shape::{Shape, Want};
 pub(crate) use meada_core::export as written;
 pub(crate) use meada_core::export::{Binding, CallSite, File, Process, Publish, Span, Symbol};
 
+pub(crate) mod dynamic;
 pub(crate) mod evidence;
 pub(crate) mod leads;
 pub(crate) mod unread;
 mod values;
 
 #[cfg(test)]
-const EXTRACTION_REVISION: u32 = 19;
+const EXTRACTION_REVISION: u32 = 20;
 
 pub(crate) fn schema_version() -> i32 {
     let hash = blake3::hash(include_bytes!("../tests/golden/schema.txt"));
@@ -63,6 +64,12 @@ CREATE TABLE calls (
     path TEXT NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL, narrowed INTEGER NOT NULL,
     decorates TEXT, kind TEXT, holder TEXT, legacy_id TEXT
 );
+CREATE TABLE handed (path TEXT NOT NULL, recipient TEXT NOT NULL, slot TEXT NOT NULL, function TEXT NOT NULL, start INTEGER NOT NULL);
+CREATE INDEX handed_recipient ON handed (recipient, slot);
+CREATE INDEX handed_path ON handed (path);
+CREATE TABLE invoked (path TEXT NOT NULL, recipient TEXT NOT NULL, slot TEXT NOT NULL, call TEXT NOT NULL);
+CREATE INDEX invoked_call ON invoked (call);
+CREATE INDEX invoked_path ON invoked (path);
 CREATE INDEX calls_path ON calls (path);
 CREATE INDEX calls_id ON calls (id);
 CREATE INDEX calls_caller ON calls (caller);
@@ -530,6 +537,10 @@ struct Resolved {
 struct Rows<'a> {
     symbols: Vec<(String, i64, i64, &'a str)>,
     calls: Vec<Resolved>,
+    /// Recipient, slot, function, position.
+    handed: Vec<(String, String, String, i64)>,
+    /// Recipient, slot, call.
+    invoked: Vec<(String, String, String)>,
 }
 
 #[derive(Default)]
@@ -677,7 +688,7 @@ fn refresh_attempt(
         _ => {
             tx.execute_batch(
                 "DELETE FROM meta; DELETE FROM files; DELETE FROM symbols; \
-                 DELETE FROM calls; DELETE FROM candidates; DELETE FROM contracts; \
+                 DELETE FROM calls; DELETE FROM handed; DELETE FROM invoked; DELETE FROM candidates; DELETE FROM contracts; \
                  DELETE FROM documents; DELETE FROM manifests; DELETE FROM exports; \
                  DELETE FROM families; DELETE FROM flexible; DELETE FROM entry_points; DELETE FROM communities; \
                  DELETE FROM valued; DELETE FROM config_files; DELETE FROM taken; DELETE FROM dockerfiles; DELETE FROM contract_configs; DELETE FROM config_values; \
@@ -1306,9 +1317,12 @@ fn refresh_attempt(
     if REVERSED_WALK.get() {
         order.reverse();
     }
+    let mut slots = HashMap::new();
     for (&path, &facts) in order {
-        let resolver = &resolvers[&lang::resolver_of(packs[path])];
-        let rows = resolve_file(identity, path, facts, resolver, &names);
+        let language = lang::resolver_of(packs[path]);
+        let resolver = &resolvers[&language];
+        let slots = slots.entry(language).or_insert_with(|| resolver.slots());
+        let rows = resolve_file(identity, path, facts, resolver, &names, slots);
         symbols.extend(rows.symbols.iter().map(|(id, ..)| id.clone()));
         for call in rows.calls.iter().filter(|c| c.kind.is_none()) {
             let reached = call.target.iter().chain(&call.candidates);
@@ -1330,6 +1344,18 @@ fn refresh_attempt(
             tx.execute(
                 "INSERT INTO symbols VALUES (?1, ?2, ?3, ?4, ?5)",
                 params![id, path, start, end, hash],
+            )?;
+        }
+        for (recipient, slot, function, start) in &rows.handed {
+            tx.execute(
+                "INSERT INTO handed VALUES (?1, ?2, ?3, ?4, ?5)",
+                params![path, recipient, slot, function, start],
+            )?;
+        }
+        for (recipient, slot, call) in &rows.invoked {
+            tx.execute(
+                "INSERT INTO invoked VALUES (?1, ?2, ?3, ?4)",
+                params![path, recipient, slot, call],
             )?;
         }
         for row in &rows.calls {
@@ -2038,9 +2064,12 @@ fn write_communities(tx: &Transaction) -> Result<()> {
         .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
         .collect::<rusqlite::Result<_>>()?;
     let calls: Vec<(String, String)> = tx
+        // A Rust function given as a value is no call, and counting it would rename half of the communities
+        // of a repository.
         .prepare(
             "SELECT COALESCE(holder, caller), target FROM calls \
-             WHERE level IN ('exact', 'inferred') AND target IS NOT NULL",
+             WHERE level IN ('exact', 'inferred') AND target IS NOT NULL \
+             AND NOT (kind IS 'value' AND path GLOB '*.rs')",
         )?
         .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
         .collect::<rusqlite::Result<_>>()?;
@@ -2561,6 +2590,8 @@ fn forget_calls(tx: &Transaction, path: &str) -> Result<()> {
         params![path],
     )?;
     tx.execute("DELETE FROM calls WHERE path = ?1", params![path])?;
+    tx.execute("DELETE FROM handed WHERE path = ?1", params![path])?;
+    tx.execute("DELETE FROM invoked WHERE path = ?1", params![path])?;
     Ok(())
 }
 
@@ -2613,6 +2644,7 @@ fn resolve_file<'a>(
     facts: &'a Facts,
     resolver: &Resolver<'a>,
     names: &Names,
+    slots: &Slots<'a>,
 ) -> Rows<'a> {
     let id = |t: &Target| {
         let name = names.def(t.path, t.name).unwrap_or_else(|| t.name.into());
@@ -2692,7 +2724,39 @@ fn resolve_file<'a>(
     let mut calls: Vec<Resolved> = calls;
     calls.extend(reference_rows(identity, path, facts, resolver, names));
     hold(&symbols, &mut calls, &format!("{identity}::{path}"));
-    Rows { symbols, calls }
+    let full = |at: &str, name: &str| {
+        let name = names.def(at, name).unwrap_or_else(|| name.into());
+        format!("{identity}::{at}::{name}")
+    };
+    let known = |r: usize| resolver.reference(path, r).flatten();
+    let handed = (facts.handed.iter())
+        .filter_map(|h| {
+            let to = resolver.receives(path, h, slots)?;
+            let (at, name) = known(h.2)?;
+            let recipient = full(to.path, to.name);
+            Some((recipient, to.slot.into_owned(), full(at, name), h.3 as i64))
+        })
+        .collect();
+    let ids = match facts.invoked.is_empty() {
+        true => Vec::new(),
+        false => call_ids(identity, path, facts, names),
+    };
+    let invoked = (facts.invoked.iter())
+        .filter_map(|lang::Invoked(holder, slot, call)| {
+            let (at, name) = match holder {
+                lang::Holder::Table(def) => (path, def.as_str()),
+                lang::Holder::Call(reference) => known(*reference)?,
+            };
+            (slots.filled(at, name, slot))
+                .then(|| (full(at, name), slot.clone(), ids[*call].1.clone()))
+        })
+        .collect();
+    Rows {
+        symbols,
+        calls,
+        handed,
+        invoked,
+    }
 }
 
 fn reference_rows(
@@ -2843,6 +2907,8 @@ pub(crate) struct Export {
     pub(crate) imports: Vec<Import>,
     /// The repository's communities (spec #31), by name, each with its sorted members.
     pub(crate) communities: Vec<Community>,
+    pub(crate) handed: Vec<written::Handed>,
+    pub(crate) invoked: Vec<written::Invoked>,
     pub(crate) links: Vec<Link>,
     pub(crate) provisioners: Vec<iac::provision::Side>,
     pub(crate) config_uses: Vec<iac::config_uses::Side>,
@@ -2949,6 +3015,8 @@ impl Export {
         out.resolved = self.resolved;
         out.imports = self.imports;
         out.communities = self.communities;
+        out.handed = self.handed;
+        out.invoked = self.invoked;
         out.links = self.links;
         for side in self.provisioners {
             let (node, provisioner) = side.written();
@@ -3226,6 +3294,7 @@ pub fn export(db: &Connection, identity: &str) -> Result<Export> {
         }
     }
     export.communities = communities;
+    (export.handed, export.invoked) = dynamic::whole(db)?;
     Ok(export)
 }
 
@@ -3506,6 +3575,8 @@ pub(crate) fn contracts(db: &Connection, identity: &str) -> Result<Export> {
         shapes,
         imports: Vec::new(),
         communities: Vec::new(),
+        handed: Vec::new(),
+        invoked: Vec::new(),
         links: Vec::new(),
         provisioners: iac::provision::read(db, identity)?,
         config_uses,

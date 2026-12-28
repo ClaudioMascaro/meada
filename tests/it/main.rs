@@ -42,6 +42,7 @@ mod docs;
 mod documents;
 mod drift;
 mod duplicates;
+mod dynamic;
 mod environment;
 mod field_flow;
 mod freshness;

@@ -1,0 +1,5 @@
+example.com/acme/shop src/boot.ts:4 boot
+  example.com/acme/shop src/run.ts:1 start
+    example.com/acme/shop src/run.ts:2 (unresolved) check; candidates: alive
+    example.com/acme/shop src/run.ts:3 (unresolved) opts.done; candidates: done
+chain: exact · 0 hops · 1 repos · 72 tokens

@@ -7,6 +7,8 @@ use crate::lang::{
     Taker, Through, Ty, Use, Value,
 };
 
+mod handed;
+pub use handed::Slots;
 mod mutations;
 mod ts;
 pub(crate) use mutations::MemberEffect;
@@ -1215,6 +1217,22 @@ impl<'a> Resolver<'a> {
             Use::Type => Reading::Type,
             _ => Reading::Read,
         };
+        if r.by_path {
+            // The definition of the file that is nearest around, then what the file imports.
+            let mut near = crate::lang::scopes(scope).filter(|_| !name.contains('.'));
+            if let Some((&name, _)) = near.find_map(|s| {
+                let defs = self.defs.get(path)?;
+                defs.get_key_value(&*crate::qualify(s, name))
+            }) {
+                return Some(Some((path, name)));
+            }
+            let read = Reading::Path;
+            let found = self.resolve_labelled(path, scope, name, &mut rows(), work, read, None);
+            let edge = self.edge(found, true);
+            if edge.is_some() || name.contains('.') {
+                return edge;
+            }
+        }
         let mut prefix = name;
         loop {
             let mut found =
