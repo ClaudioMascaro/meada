@@ -485,6 +485,16 @@
       ]
     }
   ],
+  "implementations": [
+    {
+      "member": "example.com/jvm/maven::models/src/main/java/example/models/Base.java::example.models.Base.name()",
+      "implementation": "example.com/jvm/maven::models/src/main/java/example/models/Base.java::example.models.Base.name()"
+    },
+    {
+      "member": "example.com/jvm/maven::models/src/main/java/example/models/Base.java::example.models.Base.name()",
+      "implementation": "example.com/jvm/maven::models/src/main/java/example/models/Repo.java::example.models.Repo.name()"
+    }
+  ],
   "links": [
     {
       "consumer": "example.com/jvm/client::pom.xml::dependencies::example:models",

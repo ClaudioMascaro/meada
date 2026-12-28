@@ -41,13 +41,14 @@ pub(super) fn leads(
         None => Vec::new(),
     };
     sites.retain(|c| !imported.linked.contains(c.id.as_str()));
-    let mut seen: HashSet<_> = related.sites.clone();
+    let mut seen: HashSet<_> = related.sites.union(&related.through).cloned().collect();
     sites.retain(|c| seen.insert((c.span.path.clone(), c.span.start, c.span.end)));
     let found = match (sites.len(), imported.reaching, related.values) {
         (1.., _, _) => Some(format!("{} possible", sites.len())),
         _ if !related.sites.is_empty() => None,
         (_, 1, _) => Some("1 package consumer".to_string()),
         (_, n @ 2.., _) => Some(format!("{n} package consumers")),
+        (_, _, 0) if !related.through.is_empty() => None,
         (_, _, 0) => Some("none in the graph".to_string()),
         (_, _, 1) => Some("1 use as a value".to_string()),
         (_, _, n) => Some(format!("{n} uses as a value")),
@@ -75,7 +76,11 @@ pub(super) fn leads(
     }
     let unread = unread(db, identity, files, symbol, !related.sites.is_empty())?;
     section.extend(unread.section);
-    let mut parts = Vec::from_iter(found);
+    let through = match related.through.len() {
+        0 => None,
+        n => Some(format!("{n} through an interface")),
+    };
+    let mut parts = Vec::from_iter(through.into_iter().chain(found));
     match unread.count {
         0 if !unread.searched || parts.is_empty() && unread.unsearched == 0 => {}
         0 => parts.push("none in unread code".to_string()),
@@ -93,7 +98,7 @@ pub(super) fn leads(
 }
 
 /// The name of the function around a call, as `callers:` prints it.
-fn caller(call: &CallSite) -> &str {
+pub(super) fn caller(call: &CallSite) -> &str {
     // A call at the top level has its file for a caller: `<repository>::<path>`.
     match call.caller.splitn(3, "::").nth(2) {
         Some(_) => label(&call.caller),

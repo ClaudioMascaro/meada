@@ -16,6 +16,9 @@ código y mutaciones adicionales reconocidas por el lector de la biblioteca.
 `receives` dice quién recibe una función entregada por su nombre y en qué posición, sin contar el receptor. Una clave escrita fuera del literal, en cualquier archivo, descarta toda tabla con ese nombre.
 [handed.rs:receives](./handed.rs) [handed.rs:slots](./handed.rs)
 
+`implementations` forma los pares: en Rust por el bloque `impl`, en Java y Kotlin por la firma, en C# también por `override`.
+[implementations.rs:implementations](./implementations.rs)
+
 Para TypeScript, el resolvedor selecciona la declaración visible en el punto de llamada,
 identifica la clase del receptor y comprueba las redefiniciones en las subclases. Una llamada a un
 método de un valor global conocido queda sin candidato del repositorio. Una anotación de

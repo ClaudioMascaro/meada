@@ -30,6 +30,10 @@ const PROJECT_USINGS: usize = 256;
 pub struct CSharp;
 
 impl LanguagePack for CSharp {
+    fn pairs(&self) -> super::Pairs {
+        super::Pairs::Overrides
+    }
+
     fn extensions(&self) -> &'static [&'static str] {
         &["cs"]
     }
@@ -410,6 +414,15 @@ fn parse(src: &[u8]) -> Result<Facts> {
         let modifiers = modifiers(node, src);
         let initializer = node.kind() == "constructor_declaration" && modifiers.contains(&"static");
         let explicit = named(node).any(|n| n.kind() == "explicit_interface_specifier");
+        if explicit
+            && node.kind() == "method_declaration"
+            && let Some(name) = node.child_by_field_name("name")
+        {
+            let types = parameters(node, src).into_iter().map(|(_, ty, _)| ty);
+            let types: Vec<String> = types.collect();
+            let signature = format!("{}({})", text(name, src), types.join(","));
+            facts.explicit.push(qualify(&scope, &signature));
+        }
         if let Some(kind) = kind.filter(|_| defining && !initializer && !explicit) {
             let Some(name) = node.child_by_field_name("name") else {
                 continue;
@@ -456,6 +469,10 @@ fn parse(src: &[u8]) -> Result<Facts> {
                 .collect();
             facts.defs.push(Def {
                 asynchronous: modifiers.contains(&"async"),
+                bodiless: kind == Kind::Method
+                    && !named(node)
+                        .any(|n| matches!(n.kind(), "block" | "arrow_expression_clause")),
+                overrides: kind == Kind::Method && modifiers.contains(&"override"),
                 params,
                 bases: match kind {
                     Kind::Class => bases(node, src, &generics),

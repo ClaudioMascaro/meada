@@ -15649,6 +15649,32 @@
       ]
     }
   ],
+  "implementations": [
+    {
+      "member": "example.com/acme/conformance::src/main/kotlin/example/Receivers.kt::example.Store.get(String)",
+      "implementation": "example.com/acme/conformance::src/main/kotlin/example/Receivers.kt::example.Cache.get(String)"
+    },
+    {
+      "member": "example.com/acme/conformance::src/main/kotlin/example/Receivers.kt::example.Store.get(String)",
+      "implementation": "example.com/acme/conformance::src/main/kotlin/example/Receivers.kt::example.Mixed.get(String)"
+    },
+    {
+      "member": "example.com/acme/conformance::src/main/kotlin/example/Receivers.kt::example.Store.put(String,String)",
+      "implementation": "example.com/acme/conformance::src/main/kotlin/example/Receivers.kt::example.Cache.put(String,String)"
+    },
+    {
+      "member": "example.com/acme/conformance::src/main/kotlin/example/Receivers.kt::example.Store.put(String,String)",
+      "implementation": "example.com/acme/conformance::src/main/kotlin/example/Receivers.kt::example.Mixed.put(String,String)"
+    },
+    {
+      "member": "example.com/acme/conformance::src/main/kotlin/example/Shapes.kt::example.Named.name()",
+      "implementation": "example.com/acme/conformance::src/main/kotlin/example/Shapes.kt::example.Box.name()"
+    },
+    {
+      "member": "example.com/acme/conformance::src/main/kotlin/example/Shapes.kt::example.Shape.area()",
+      "implementation": "example.com/acme/conformance::src/main/kotlin/example/Shapes.kt::example.Shape.Square.area()"
+    }
+  ],
   "links": [
     {
       "consumer": "example.com/acme/conformance::src/main/kotlin/example/channels/Billing.kt::example.channels.Billing.onInvoice(String)",

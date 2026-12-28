@@ -16,6 +16,19 @@ pub mod rust;
 pub mod swift;
 pub mod ts;
 
+/// What says that a method implements the method of a trait, an interface or a base class.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Pairs {
+    /// Nothing the pack records.
+    None,
+    /// The block it is written in: `impl Shape for Circle`.
+    Traits,
+    /// The same name and parameter types in a class or an interface above its own.
+    Signatures,
+    /// The same, and `override` for the method of a class.
+    Overrides,
+}
+
 pub trait LanguagePack {
     fn extensions(&self) -> &'static [&'static str];
 
@@ -106,6 +119,11 @@ pub trait LanguagePack {
 
     fn combines_globs(&self) -> bool {
         self.unordered_globs()
+    }
+
+    /// What says that a method implements another.
+    fn pairs(&self) -> Pairs {
+        Pairs::None
     }
 
     fn static_imports_inherit(&self) -> bool {
@@ -369,6 +387,10 @@ pub struct Facts {
     pub programs: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub impls: Vec<Impl>,
+    /// Rust: the blocks of a trait for a type with no name, such as a tuple or a reference. Their methods
+    /// implement the trait and are members of no symbol.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub nameless: Vec<Impl>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub extensions: Vec<Impl>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -443,6 +465,10 @@ pub struct Facts {
     pub confined: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sealed: Vec<String>,
+    /// C#: the methods a class gives to an interface by its name, `void IShape.Area()` in `Circle` as
+    /// `Circle.Area()`. They are no symbols, and a method of the same name implements nothing there.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub explicit: Vec<String>,
     #[serde(skip)]
     pub internals: Vec<String>,
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -926,6 +952,12 @@ pub struct Def {
     pub asynchronous: bool,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub private: bool,
+    /// Declared and not written: a method of an interface or of a trait, or an abstract one.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub bodiless: bool,
+    /// C#: `override`, so the method takes the place of the one of a base class.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub overrides: bool,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub hash: String,
 }
@@ -951,6 +983,8 @@ impl Def {
             suspends: false,
             asynchronous: false,
             private: false,
+            bodiless: false,
+            overrides: false,
             hash: Default::default(),
         }
     }

@@ -50,6 +50,15 @@ En TypeScript, JavaScript y Rust una función puede ejecutarse sin su nombre en 
 
 Son candidatos y no enlaces: no están en `callers:`, en `trace` hacia arriba ni en `--affected`. No aparecen: una función hallada por una clave armada en la ejecución, por un framework o por reflexión, una entregada a un constructor o como `this.metodo`, una tabla cambiada fuera de su literal (`Object.assign`, o una clave escrita en otro lugar) y un parámetro reasignado u oculto por otro nombre.
 
+### Llamadas por interfaz, trait o clase base
+
+Una llamada como `shape.area()`, con `shape` del tipo de una interfaz, llega al método de la interfaz y no al que se ejecuta. En el `context` de quien lo implementa, la sección `through an interface:` lista esas llamadas:
+
+- `[inferred: through Shape.area, the only indexed implementation]` cuando el índice tiene una sola;
+- `[ambiguous: through Shape.area, 7 implementations]` cuando tiene varias. Un método con cuerpo propio, como el predeterminado de un trait, cuenta como una de ellas.
+
+El par viene de `impl Trait for Tipo` en Rust, y del mismo nombre con los mismos tipos de parámetro en Java, Kotlin y C#. En C#, el método de una clase base necesita `override`. No forman par: un método privado o estático, un constructor, un método cuyo parámetro genérico pasó a ser un tipo (`save(T)` y `save(User)`) y el que implementa una interfaz de fuera del repositorio. `trace`, `--affected`, los procesos y las comunidades no cruzan estos pares.
+
 ### Go
 
 Los clientes del AWS SDK for Go v2 cuentan cuando proceden de `New` o `NewFromConfig`, incluidos alias y fábricas seguidas mediante llamadas exactas. SQS, SNS, EventBridge, Kinesis, S3, DynamoDB, SSM y Secrets Manager usan las formas de SDK AWS de abajo. Un tipo declarado por sí solo no demuestra el origen del cliente, salvo un cliente SQS declarado `*sqs.Client`, que conserva las formas de SQS que Meada ya leía.

@@ -288,7 +288,8 @@ sections:
 5. `callers by level:`, when the symbol has a caller, then `leads:`, when a call may reach the
    symbol and is not linked to it, when unread code has its name or when it has no caller, both before
    that line when there is one;
-6. `callers:`, `callees:`, then, only when not empty, `annotations:`, `used by:`, `uses:`,
+6. `callers:`, `through an interface:` when a call reaches a method that this one implements, `callees:`,
+   then, only when not empty, `annotations:`, `used by:`, `uses:`,
    `consumers:` and `contracts:`, each followed by its lines. `callers` and `callees` print `none` when empty.
 
 The callers come by level, strongest first, then by path and position.
@@ -361,6 +362,7 @@ words:
 | --- | --- |
 | (before `callers:`) | callers by level, leads, unavailable, behind |
 | `callers:` | caller |
+| `through an interface:` | call through an interface |
 | `callees:` | callee, overload set, unresolved call |
 | `annotations:` | callee, overload set, unresolved call |
 | `used by:` | used by |
@@ -380,6 +382,7 @@ words:
 | processes | `processes: <n> (<counts>; <n> <repositories>)<entries?>` | The processes the symbol belongs to, by entry kind and repository, then as many entries as fit. |
 | callers by level | `callers by level: <level-counts>` | How many lines of `callers:` each level has, also when the budget cuts them. |
 | leads | `leads: <leads>` | What may call the symbol beside its callers, in the files the index knows. |
+| call through an interface | `<repository> <place> <caller> [<level>: through <name>, <implementations>]` | A call linked to `<name>`, a method of a trait, an interface or a base class that the symbol implements. The call reaches `<name>` for certain and the symbol perhaps, so the level is `inferred` with one implementation and `ambiguous` with several, or the call's own when that is weaker. A call that is in `callers:` is not repeated. |
 | possible caller | `<repository> <place> <caller> (possible: <callee><links-to?>)` | A call written with the symbol's name, at the call. |
 | possible callers of a file | `<repository> <path>: <n> <sites> (<text>)` | The sites of one file, then the most common ways its calls are written, three at most, each with its count. |
 | unread place | `<repository> <place> <caller> (<unread>: <callee>)` | The symbol's name before an argument list, or given to a key of an attribute, in code that no graph holds. |
@@ -478,6 +481,9 @@ words:
 | `<iac-pass>` | `<address> (root <iac-root>)` | The node in its root module. |
 | `<iac-pass>` | `<repository>::<path>::<address> (root <iac-root>)` | The same, when another repository has it too. |
 | `<counts>` | `<text>` | `<n> <entry-kind>` for each entry kind with processes, joined by `, `. |
+| `<leads>` | `<n> through an interface` | The calls of `through an interface:`. The other forms follow it after `; `. |
+| `<implementations>` | `the only indexed implementation` | The index has no other, and `<name>` has no body of its own. |
+| `<implementations>` | `<n> implementations` | How many the index has, `<name>` itself included when it has a body. |
 | `<leads>` | `<n> possible` | The sites of `possible callers:`, or the ones it would list if the symbol had no caller. |
 | `<leads>` | `<n> package consumer` | No caller and no possible one, and one call under `consumers:`. |
 | `<leads>` | `<n> package consumers` | The same, with several. |
@@ -502,6 +508,7 @@ words:
 | `<sites>` | `sites` | Several sites. |
 | `<sites>` | `<text>, <n> links elsewhere` | One of them is linked to another symbol by its name alone. |
 | `<sites>` | `<text>, <n> link elsewhere` | Several of them are. |
+| `<section>` | `through an interface` | The calls of a method that the symbol implements. |
 | `<section>` | `possible callers` | The calls written with the symbol's name that are not linked to it, when it has no caller. |
 | `<section>` | `unread code` | The places in unread code that may call the symbol. |
 | `<level-counts>` | `<text>` | `<n> <level>` for each level with a caller, strongest first, joined by `, `. |

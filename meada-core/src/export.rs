@@ -146,6 +146,9 @@ pub struct Export {
     /// The calls that run what a symbol received, by all the fields.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub invoked: Vec<Invoked>,
+    /// The methods that implement a method of the repository, by both identities.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub implementations: Vec<Implementation>,
     /// The IaC nodes of the repository that hold a contract side (#656), by
     /// identity, then root.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -206,6 +209,7 @@ impl Default for Export {
             communities: Vec::new(),
             handed: Vec::new(),
             invoked: Vec::new(),
+            implementations: Vec::new(),
             iac_nodes: Vec::new(),
             executions: Vec::new(),
             provisioners: Vec::new(),
@@ -848,6 +852,15 @@ pub struct Invoked {
     pub slot: String,
     pub call: String,
     pub path: String,
+}
+
+/// A method of a trait, an interface or a base class, and one that implements it: a call of `member` may
+/// run `implementation`. A member with a body, which has another implementation, is also its own.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
+#[non_exhaustive]
+pub struct Implementation {
+    pub member: String,
+    pub implementation: String,
 }
 
 /// An IaC node that holds a contract side: its identity

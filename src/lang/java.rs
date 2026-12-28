@@ -24,6 +24,10 @@ const QUALIFICATION_BYTES: usize = 4 * 1024 * 1024;
 pub struct Java;
 
 impl LanguagePack for Java {
+    fn pairs(&self) -> super::Pairs {
+        super::Pairs::Signatures
+    }
+
     fn extensions(&self) -> &'static [&'static str] {
         &["java"]
     }
@@ -384,6 +388,7 @@ fn parse(src: &[u8]) -> Result<Facts> {
                     _ => None,
                 },
                 private: kind == Kind::Method && modifiers.contains(&"private"),
+                bodiless: kind == Kind::Method && node.child_by_field_name("body").is_none(),
                 ..Def::new(inner.as_ref().clone(), kind, node.byte_range())
             });
             if kind == Kind::Method

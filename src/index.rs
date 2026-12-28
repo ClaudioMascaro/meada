@@ -36,12 +36,13 @@ pub(crate) use meada_core::export::{Binding, CallSite, File, Process, Publish, S
 
 pub(crate) mod dynamic;
 pub(crate) mod evidence;
+pub(crate) mod implementations;
 pub(crate) mod leads;
 pub(crate) mod unread;
 mod values;
 
 #[cfg(test)]
-const EXTRACTION_REVISION: u32 = 21;
+const EXTRACTION_REVISION: u32 = 22;
 
 pub(crate) fn schema_version() -> i32 {
     let hash = blake3::hash(include_bytes!("../tests/golden/schema.txt"));
@@ -94,6 +95,9 @@ CREATE TABLE manifests (
 CREATE TABLE exports (path TEXT NOT NULL, name TEXT, file TEXT, target TEXT, source TEXT);
 CREATE INDEX exports_path ON exports (path);
 CREATE TABLE families (path TEXT NOT NULL, class TEXT NOT NULL, ancestors TEXT);
+CREATE TABLE implementations (path TEXT NOT NULL, member TEXT NOT NULL, implementation TEXT NOT NULL);
+CREATE INDEX implementations_member ON implementations (member);
+CREATE INDEX implementations_implementation ON implementations (implementation);
 CREATE TABLE flexible (path TEXT NOT NULL, name TEXT NOT NULL, least INTEGER NOT NULL, most INTEGER);
 CREATE TABLE entry_points (identity TEXT NOT NULL, kind TEXT NOT NULL, label TEXT NOT NULL, site TEXT NOT NULL);
 CREATE TABLE communities (name TEXT NOT NULL, member TEXT NOT NULL);
@@ -690,7 +694,7 @@ fn refresh_attempt(
                 "DELETE FROM meta; DELETE FROM files; DELETE FROM symbols; \
                  DELETE FROM calls; DELETE FROM handed; DELETE FROM invoked; DELETE FROM candidates; DELETE FROM contracts; \
                  DELETE FROM documents; DELETE FROM manifests; DELETE FROM exports; \
-                 DELETE FROM families; DELETE FROM flexible; DELETE FROM entry_points; DELETE FROM communities; \
+                 DELETE FROM families; DELETE FROM implementations; DELETE FROM flexible; DELETE FROM entry_points; DELETE FROM communities; \
                  DELETE FROM valued; DELETE FROM config_files; DELETE FROM taken; DELETE FROM dockerfiles; DELETE FROM contract_configs; DELETE FROM config_values; \
                  INSERT INTO config_search (config_search) VALUES ('delete-all'); \
                  DELETE FROM iac_nodes; DELETE FROM iac_references; DELETE FROM iac_images; \
@@ -1555,6 +1559,18 @@ fn refresh_attempt(
         tx.execute(
             "INSERT INTO families VALUES (?1, ?2, ?3)",
             params![a.path, a.class, ancestors],
+        )?;
+    }
+    forget_rows_outside(&tx, "implementations", &kept_files)?;
+    let full = |t: Target| {
+        let name = names.def(t.path, t.name);
+        let name = name.unwrap_or_else(|| t.name.into());
+        format!("{identity}::{}::{name}", t.path)
+    };
+    for (member, own) in resolvers.values().flat_map(Resolver::implementations) {
+        tx.execute(
+            "INSERT INTO implementations VALUES (?1, ?2, ?3)",
+            params![own.path, full(member), full(own)],
         )?;
     }
     let scripts = package::programs(&manifests, &files);
@@ -2923,6 +2939,7 @@ pub(crate) struct Export {
     pub(crate) communities: Vec<Community>,
     pub(crate) handed: Vec<written::Handed>,
     pub(crate) invoked: Vec<written::Invoked>,
+    pub(crate) implementations: Vec<written::Implementation>,
     pub(crate) links: Vec<Link>,
     pub(crate) provisioners: Vec<iac::provision::Side>,
     pub(crate) config_uses: Vec<iac::config_uses::Side>,
@@ -3031,6 +3048,7 @@ impl Export {
         out.communities = self.communities;
         out.handed = self.handed;
         out.invoked = self.invoked;
+        out.implementations = self.implementations;
         out.links = self.links;
         for side in self.provisioners {
             let (node, provisioner) = side.written();
@@ -3309,6 +3327,7 @@ pub fn export(db: &Connection, identity: &str) -> Result<Export> {
     }
     export.communities = communities;
     (export.handed, export.invoked) = dynamic::whole(db)?;
+    export.implementations = implementations::whole(db)?;
     Ok(export)
 }
 
@@ -3591,6 +3610,7 @@ pub(crate) fn contracts(db: &Connection, identity: &str) -> Result<Export> {
         communities: Vec::new(),
         handed: Vec::new(),
         invoked: Vec::new(),
+        implementations: Vec::new(),
         links: Vec::new(),
         provisioners: iac::provision::read(db, identity)?,
         config_uses,

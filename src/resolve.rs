@@ -3,11 +3,12 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use crate::lang::{
     Annotated, Binds, Bound, Call, Class, Closure, Const, Def, Export, Facts, FirstResult, Import,
-    Imported, Invocation, Kind, LanguagePack, Marked, Modules, Param, Part, Reaches, Star, Step,
-    Taker, Through, Ty, Use, Value,
+    Imported, Invocation, Kind, LanguagePack, Marked, Modules, Pairs, Param, Part, Reaches, Star,
+    Step, Taker, Through, Ty, Use, Value,
 };
 
 mod handed;
+mod implementations;
 pub use handed::Slots;
 mod mutations;
 mod ts;
@@ -337,6 +338,12 @@ pub struct Resolver<'a> {
     unread: HashSet<(&'a str, &'a str)>,
     /// The impls of a trait that takes a type, by path and scope.
     one_of_many: HashSet<(&'a str, &'a str)>,
+    pairs: Pairs,
+    /// The trait of each impl block, by path and scope, also when its type is outside the repository.
+    implemented: HashMap<(&'a str, &'a str), Target<'a>>,
+    /// Constructors and static methods, by path and name.
+    fixed: HashSet<(&'a str, &'a str)>,
+    explicit: HashSet<&'a str>,
     extensions: HashMap<&'a str, Vec<Extension<'a>>>,
     extending: HashSet<&'a str>,
     published: Option<BTreeSet<String>>,
@@ -937,6 +944,20 @@ impl<'a> Resolver<'a> {
             blocks: HashMap::new(),
             outside: HashSet::new(),
             unread: HashSet::new(),
+            pairs: language.pairs(),
+            implemented: HashMap::new(),
+            fixed: match language.pairs() {
+                Pairs::Signatures | Pairs::Overrides => (files.iter())
+                    .flat_map(|(path, facts)| {
+                        let built = facts.constructors.values().flatten();
+                        (facts.statics.iter().chain(built)).map(move |name| (*path, name.as_str()))
+                    })
+                    .collect(),
+                Pairs::None | Pairs::Traits => HashSet::new(),
+            },
+            explicit: (files.values())
+                .flat_map(|facts| facts.explicit.iter().map(String::as_str))
+                .collect(),
             one_of_many: (files.iter())
                 .flat_map(|(path, facts)| facts.impls.iter().map(move |block| (*path, block)))
                 .filter(|(_, block)| block.one_of_many)
@@ -992,13 +1013,27 @@ impl<'a> Resolver<'a> {
         let mut blocks = HashMap::new();
         let mut outside = HashSet::new();
         let mut unread = HashSet::new();
+        let mut implemented = HashMap::new();
         let mut extensions: HashMap<&str, Vec<Extension>> = HashMap::new();
         for (path, facts) in files {
+            for block in &facts.nameless {
+                let of =
+                    (block.of.as_deref()).map(|of| resolver.path_binding(path, &block.within, of));
+                if let Some(Binding::Def(of)) = of
+                    && resolver.is_class(of)
+                {
+                    implemented.insert((*path, block.scope.as_str()), of);
+                }
+            }
             for block in &facts.impls {
                 let class = |name: &'a str| match resolver.path_binding(path, &block.within, name) {
                     Binding::Def(t) if resolver.is_class(t) => Some(t),
                     _ => None,
                 };
+                let of = block.of.as_deref().and_then(class);
+                if let Some(of) = of {
+                    implemented.insert((*path, block.scope.as_str()), of);
+                }
                 let Some(ty) = class(&block.ty) else {
                     let ty = resolver.path_binding(path, &block.within, &block.ty);
                     if matches!(ty, Binding::External(..)) {
@@ -1013,7 +1048,6 @@ impl<'a> Resolver<'a> {
                 {
                     continue;
                 }
-                let of = block.of.as_deref().and_then(class);
                 let outside = (block.of.as_deref())
                     .filter(|_| of.is_none())
                     .map(|p| resolver.imported_name(path, &block.within, p));
@@ -1082,6 +1116,7 @@ impl<'a> Resolver<'a> {
             .for_each(|b| b.sort_by_key(|b| b.of_trait));
         (resolver.impls, resolver.blocks, resolver.outside) = (impls, blocks, outside);
         (resolver.unread, resolver.extensions) = (unread, extensions);
+        resolver.implemented = implemented;
         let mut reaches = reaches;
         if !resolver.extension_methods {
             resolver.reaches = reaches.take();

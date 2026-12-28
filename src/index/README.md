@@ -16,6 +16,8 @@ O índice abre o cache sob demanda, consulta os fatos por caminho e chave, enfil
 
 `received` lê, uma vez por destinatário e posição, as funções que uma chamada pode executar. As tabelas `handed` e `invoked` guardam os dois lados, e não os pares. `[dynamic.rs:received]`
 
+`members` diz o que um método implementa e quantas implementações existem no índice inteiro. A tabela `implementations` guarda os pares, e não as chamadas. `[implementations.rs:members]`
+
 ## Invariantes
 
 Em JS e TS, `meada export --package-evidence` inclui em `package_evidence.imports` cada arquivo que importa ou carrega por nome literal uma dependência sem indireção do `package.json` indexado mais próximo. O campo só aparece quando há resultados. A lista pode incluir tipos e testes. Ela não comprova resolução, execução nem ausência. [`evidence.rs:source_imports`](evidence.rs)

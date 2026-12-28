@@ -102,3 +102,8 @@ impl From<u8> for Store {
         Store::new("a")
     }
 }
+
+// The type of the block has no name.
+impl super::Persist for (Store, Store) {
+    fn persist(&self) {}
+}

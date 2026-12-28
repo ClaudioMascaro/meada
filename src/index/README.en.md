@@ -16,6 +16,8 @@ The index opens its cache on demand, looks up facts by path and key, queues new 
 
 `received` reads, once for each recipient and slot, the functions a call may run. The tables `handed` and `invoked` keep the two sides, and not the pairs. `[dynamic.rs:received]`
 
+`members` says what a method implements and how many implementations the whole index has. The table `implementations` keeps the pairs, and not the calls. `[implementations.rs:members]`
+
 ## Invariants
 
 For JS and TS, `meada export --package-evidence` lists each file that imports or loads a literal dependency name from the nearest indexed `package.json` in `package_evidence.imports`. It skips qualified declarations and omits the field when empty. The list can include types and tests. It proves neither resolution, execution nor absence. [`evidence.rs:source_imports`](evidence.rs)

@@ -55,6 +55,10 @@ const ROUTES_PER_FUNCTION: usize = 16;
 pub struct Rust;
 
 impl LanguagePack for Rust {
+    fn pairs(&self) -> super::Pairs {
+        super::Pairs::Traits
+    }
+
     fn extensions(&self) -> &'static [&'static str] {
         &["rs"]
     }
@@ -226,6 +230,7 @@ enum Slot {
     Call(usize),
     Type(usize),
     Trait(usize),
+    NamelessTrait(usize),
     Named(usize),
     Result(usize),
     Unwrapped(usize),
@@ -632,6 +637,7 @@ fn parse(src: &[u8], setting: &str) -> Result<Facts> {
                     }
                     facts.defs.push(Def {
                         params,
+                        bodiless: node.kind() == "function_signature_item",
                         ..def(&qualified, kind, node)
                     });
                     if kind == Kind::Function {
@@ -810,26 +816,30 @@ fn parse(src: &[u8], setting: &str) -> Result<Facts> {
                     *next += 1;
                     block = format!("{base}#{next}");
                 }
+                let path = |segments| Path {
+                    scope: scope.clone(),
+                    module: module.clone(),
+                    pure,
+                    segments,
+                    binds: None,
+                };
+                let written = Impl {
+                    scope: block.clone(),
+                    ty: String::new(),
+                    of: of.as_ref().map(|_| String::new()),
+                    within: scope.clone(),
+                    one_of_many: trait_node.is_some_and(|of| takes_a_type(of, node, src)),
+                };
                 if let Some(ty) = ty {
                     let at = facts.impls.len();
-                    let path = |segments| Path {
-                        scope: scope.clone(),
-                        module: module.clone(),
-                        pure,
-                        segments,
-                        binds: None,
-                    };
                     paths.push((Slot::Type(at), path(ty)));
                     if let Some(Some(of)) = of.clone() {
                         paths.push((Slot::Trait(at), path(of)));
                     }
-                    facts.impls.push(Impl {
-                        scope: block.clone(),
-                        ty: String::new(),
-                        of: of.as_ref().map(|_| String::new()),
-                        within: scope.clone(),
-                        one_of_many: trait_node.is_some_and(|of| takes_a_type(of, node, src)),
-                    });
+                    facts.impls.push(written);
+                } else if let Some(Some(of)) = of.clone() {
+                    paths.push((Slot::NamelessTrait(facts.nameless.len()), path(of)));
+                    facts.nameless.push(written);
                 }
                 inner.3 = Body::Impl(block);
             }
@@ -1151,6 +1161,9 @@ fn parse(src: &[u8], setting: &str) -> Result<Facts> {
             }
             Slot::Type(at) => facts.impls[*at].ty = callee.unwrap_or_default(),
             Slot::Trait(at) => facts.impls[*at].of = Some(callee.unwrap_or_default()),
+            Slot::NamelessTrait(at) => {
+                facts.nameless[*at].of = Some(callee.unwrap_or_default());
+            }
             Slot::Named(at) => {
                 facts.receivers[*at].class = callee.map_or(Class::Unknown, Class::Type);
             }
