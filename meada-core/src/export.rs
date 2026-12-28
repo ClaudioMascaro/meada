@@ -263,7 +263,8 @@ pub struct CallSite {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub candidates: Vec<String>,
     pub span: Span,
-    /// An `inferred` name match narrowed to one of several definitions of its name.
+    /// An `inferred` name match narrowed to one of several definitions of its name, or the method of one
+    /// impl of a trait that takes a type.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub narrowed: bool,
     /// The definition an annotation, attribute or decorator call decorates; absent for an

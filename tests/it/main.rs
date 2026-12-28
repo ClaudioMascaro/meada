@@ -91,6 +91,7 @@ mod query;
 mod records;
 mod refresh_lock;
 mod resources;
+mod rust_traits;
 mod self_index;
 mod server;
 mod serving;

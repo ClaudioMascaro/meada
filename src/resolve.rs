@@ -335,6 +335,8 @@ pub struct Resolver<'a> {
     blocks: HashMap<(&'a str, &'a str), Target<'a>>,
     outside: HashSet<(&'a str, &'a str)>,
     unread: HashSet<(&'a str, &'a str)>,
+    /// The impls of a trait that takes a type, by path and scope.
+    one_of_many: HashSet<(&'a str, &'a str)>,
     extensions: HashMap<&'a str, Vec<Extension<'a>>>,
     extending: HashSet<&'a str>,
     published: Option<BTreeSet<String>>,
@@ -935,6 +937,11 @@ impl<'a> Resolver<'a> {
             blocks: HashMap::new(),
             outside: HashSet::new(),
             unread: HashSet::new(),
+            one_of_many: (files.iter())
+                .flat_map(|(path, facts)| facts.impls.iter().map(move |block| (*path, block)))
+                .filter(|(_, block)| block.one_of_many)
+                .map(|(path, block)| (path, block.scope.as_str()))
+                .collect(),
             extensions: HashMap::new(),
             extending: (files.keys().copied())
                 .filter(|p| {
@@ -2790,6 +2797,13 @@ impl<'a> Resolver<'a> {
 
     fn is_expect(&self, t: Target<'a>) -> bool {
         (self.files.get(t.path)).is_some_and(|f| f.expect.iter().any(|n| n == t.name))
+    }
+
+    /// Whether another impl of the same trait for the same type may hold the method that runs: Meada
+    /// links the one it reads. The type the method returns is still known, so a call on its result
+    /// resolves as before.
+    pub fn one_of_many(&self, t: Target<'a>) -> bool {
+        self.one_of_many.contains(&(t.path, crate::parent(t.name)))
     }
 
     fn block_member(&self, class: Target<'a>, member: &str) -> Option<Binding<'a>> {

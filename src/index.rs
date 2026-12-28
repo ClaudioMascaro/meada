@@ -41,7 +41,7 @@ pub(crate) mod unread;
 mod values;
 
 #[cfg(test)]
-const EXTRACTION_REVISION: u32 = 20;
+const EXTRACTION_REVISION: u32 = 21;
 
 pub(crate) fn schema_version() -> i32 {
     let hash = blake3::hash(include_bytes!("../tests/golden/schema.txt"));
@@ -2687,9 +2687,13 @@ fn resolve_file<'a>(
         .enumerate()
         .map(|(index, (call, (caller, call_id)))| {
             let resolution = resolver.resolved_at(path, index);
-            let narrowed = matches!(resolution, Resolution::Narrowed(_));
+            let narrowed = match resolution {
+                Resolution::Narrowed(_) => true,
+                Resolution::Exact(t) => resolver.one_of_many(t),
+                _ => false,
+            };
             let (target, level, candidates) = match resolution {
-                Resolution::Exact(t) => (Some(id(&t)), Some(Level::Exact), Vec::new()),
+                Resolution::Exact(t) => (Some(id(&t)), Some(level_of(resolver, t)), Vec::new()),
                 Resolution::Inferred(t) | Resolution::Narrowed(t) => {
                     (Some(id(&t)), Some(Level::Inferred), Vec::new())
                 }
@@ -2759,6 +2763,15 @@ fn resolve_file<'a>(
     }
 }
 
+/// The level of a link the resolver is sure of: the method of `impl From<u8> for Body` is the one it
+/// read, and another `impl From` of the same type may be the one that runs.
+fn level_of(resolver: &Resolver, target: Target) -> Level {
+    match resolver.one_of_many(target) {
+        true => Level::Inferred,
+        false => Level::Exact,
+    }
+}
+
 fn reference_rows(
     identity: &str,
     path: &str,
@@ -2772,6 +2785,7 @@ fn reference_rows(
         let Some(target) = resolver.reference(path, index) else {
             continue;
         };
+        let level = target.map(|(path, name)| level_of(resolver, Target { path, name }));
         let target = target.map(|(at, name)| {
             let name = names.def(at, name).unwrap_or_else(|| name.into());
             format!("{identity}::{at}::{name}")
@@ -2780,7 +2794,7 @@ fn reference_rows(
             id,
             caller,
             legacy_id: None,
-            level: target.is_some().then_some(Level::Exact),
+            level,
             target,
             start: r.range.start as i64,
             end: r.range.end as i64,

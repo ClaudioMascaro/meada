@@ -133,7 +133,8 @@ holds, the reason ends with `, permissions mismatch: ` and each such permission 
 
 The reason of a call's mark is how many definitions have its name: `one method named render`,
 `2 functions or classes named render`, `one of several methods named run` (a match narrowed to
-one).
+one, or in Rust a method of `impl From<u8> for Body`, where the argument chooses among the impls of
+the trait).
 
 ## Contract identifiers
 

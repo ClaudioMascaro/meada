@@ -1340,6 +1340,7 @@ fn extension(
             ty,
             of: None,
             within: scope.to_string(),
+            one_of_many: false,
         });
     }
 }
@@ -1415,6 +1416,7 @@ fn scoped(facts: &mut Facts, later: Vec<Later>) {
                 },
                 of: None,
                 within,
+                one_of_many: false,
             }),
             (Some(name), Class::Unknown) => locals.push(qualify(&at, &name)),
             (Some(name), class) => receivers.push(Receiver {

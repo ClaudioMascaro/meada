@@ -460,6 +460,7 @@ fn walk(
                             ty: name.clone(),
                             of,
                             within: String::new(),
+                            one_of_many: false,
                         });
                     }
                 } else {

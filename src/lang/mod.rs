@@ -720,6 +720,10 @@ pub struct Impl {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub of: Option<String>,
     pub within: String,
+    /// The trait takes a type here (`From<u8>`), so the type may implement it again for another one,
+    /// in a macro or in code Meada does not read.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub one_of_many: bool,
 }
 
 #[derive(Serialize, Deserialize)]
