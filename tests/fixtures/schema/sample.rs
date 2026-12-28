@@ -62,3 +62,22 @@ cfg_disk! {
 pub fn load(path: &str) -> Option<Store> {
     None
 }
+
+// Names in code the pack does not read are stored apart: a macro's arguments and body, an item a
+// false `cfg` leaves out, an attribute and a callee whose name is lost.
+#[cfg(feature = "off")]
+fn off() {
+    load("x");
+}
+
+macro_rules! twice {
+    ($s:expr) => {
+        $s.flush()
+    };
+}
+
+#[serde(default = "inner::helper")]
+fn group(made: &Store) {
+    vec![load("y"), Store::new("z"), made.flush()];
+    (load)("z");
+}

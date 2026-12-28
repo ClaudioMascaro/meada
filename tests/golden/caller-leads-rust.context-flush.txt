@@ -1,0 +1,11 @@
+example.com/acme/caller-leads-rust src/job.rs:5-7 flush
+community: none
+processes: 1 (1 export; 1 repository): flush (example.com/acme/caller-leads-rust)
+pub fn flush() -> u8 {
+    2
+}
+leads: none in the graph; 1 in unread code
+callers: none
+callees: none
+unread code:
+example.com/acme/caller-leads-rust src/queue.rs:3 all (macro: job::flush)

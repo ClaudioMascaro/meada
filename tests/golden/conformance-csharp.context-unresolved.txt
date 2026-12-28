@@ -7,7 +7,7 @@ public async Task Run()
             HttpClient named = factory.CreateClient("orders");
             await named.GetAsync("/named");
         }
-leads: 1 possible; unread code not searched
+leads: 1 possible; none in unread code
 callers: none
 callees:
 example.com/acme/conformance src/Acme.Api/Clients.cs:112 Acme.Api.Clients.Unread.Lookup()

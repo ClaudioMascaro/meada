@@ -41,6 +41,18 @@ pub trait LanguagePack {
         BTreeMap::new()
     }
 
+    /// Whether `Facts::skipped` holds every name in call position that the pack does not read. When
+    /// not, a query searches the text of the file.
+    fn records_skipped(&self) -> bool {
+        false
+    }
+
+    /// Whether a name written as `form` (`Cart::save`, `.save`, `save`) may call a symbol whose
+    /// name comes after `owners`, the types or functions around it. The last name agrees already.
+    fn may_call(&self, _form: &str, _owners: &[&str]) -> bool {
+        true
+    }
+
     fn config_files(&self) -> &'static [&'static str];
 
     fn config_inputs<'b>(
@@ -415,6 +427,97 @@ pub struct Facts {
     pub macro_rules: BTreeMap<String, Option<Vec<String>>>,
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub invokes: BTreeSet<String>,
+    /// Kept in a column of its own, which a query scans without the rest.
+    #[serde(skip)]
+    pub skipped: Skipped,
+}
+
+/// `scope` and each scope around it, up to the file, which is the empty one.
+pub(crate) fn scopes(scope: &str) -> impl Iterator<Item = &str> {
+    std::iter::successors(Some(scope), |s| match s.rsplit_once('.') {
+        Some((up, _)) => Some(up),
+        None => (!s.is_empty()).then_some(""),
+    })
+}
+
+/// The kind of code in which a pack saw a name and did not read the call.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SkipKind {
+    /// The arguments of a macro, or the body of a macro definition.
+    Macro,
+    /// An item or a file left out by a condition of the build.
+    Cfg,
+    Attribute,
+    /// A call whose own name the pack loses.
+    Callee,
+}
+
+/// The names a pack saw in call position in code it does not read: each as it is written, with its
+/// type or its dot (`Cart::save`, `.save`, `save`), and where the name starts.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Skipped(pub BTreeMap<SkipKind, BTreeMap<String, Vec<usize>>>);
+
+impl Skipped {
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    pub fn add(&mut self, kind: SkipKind, form: String, at: usize) {
+        let names = self.0.entry(kind).or_default();
+        names.entry(form).or_default().push(at);
+    }
+
+    /// Leaves out each bare name that `defs` or `locals`, both `<function>.<name>`, declare in a
+    /// function around it: a call of that one.
+    pub fn drop_local(&mut self, defs: &[Def], locals: &HashSet<String>) {
+        let nested = defs.iter().map(|d| d.name.as_str());
+        let held: HashSet<&str> = (locals.iter().map(String::as_str).chain(nested))
+            .filter(|name| name.contains('.'))
+            .collect();
+        let mut around: Vec<(usize, usize, &str)> = (defs.iter())
+            .map(|d| (d.range.start, d.range.end, d.name.as_str()))
+            .collect();
+        around.sort_by_key(|&(start, end, _)| (start, std::cmp::Reverse(end)));
+        for names in self.0.values_mut() {
+            for (form, places) in names.iter_mut() {
+                if form.contains(['.', ':']) {
+                    continue;
+                }
+                let (mut next, mut open) = (0, Vec::new());
+                places.sort_unstable();
+                places.retain(|&at| {
+                    while let Some(&(start, end, name)) = around.get(next).filter(|d| d.0 <= at) {
+                        open.retain(|&(_, end, _)| end > start);
+                        open.push((start, end, name));
+                        next += 1;
+                    }
+                    open.retain(|&(_, end, _)| end > at);
+                    let local = |scope| held.contains(&*crate::qualify(scope, form));
+                    !(open.iter()).any(|&(_, _, name)| scopes(name).any(local))
+                });
+            }
+            names.retain(|_, places| !places.is_empty());
+        }
+        self.0.retain(|_, names| !names.is_empty());
+    }
+
+    /// Writes each name in `original`, a local name to the one it was imported from, by the latter.
+    pub fn rename(&mut self, original: &BTreeMap<String, String>) {
+        for names in self.0.values_mut() {
+            for (form, places) in std::mem::take(names) {
+                let (owner, name) = form.split_once("::").unwrap_or(("", &form));
+                let form = match (original.get(owner), original.get(&form)) {
+                    (Some(owner), _) if !owner.is_empty() => format!("{owner}::{name}"),
+                    (_, Some(name)) => name.clone(),
+                    _ => form,
+                };
+                let held = names.entry(form).or_default();
+                held.extend(places);
+                held.sort_unstable();
+            }
+        }
+    }
 }
 
 pub fn setting(base: &str, extra: &str) -> String {
@@ -1588,6 +1691,7 @@ mod tests {
         ("rust/builders.rs:READING_MACROS", "runtime"),
         ("rust/builders.rs:READS", "runtime"),
         ("rust/crates.rs:KINDS", "syntax"),
+        ("rust/skipped.rs:VARIANTS", "syntax"),
         ("rust/values.rs:ENV_METHODS", "runtime"),
         ("rust/values.rs:FORMATS", "runtime"),
         ("rust/values.rs:KEEPS", "runtime"),

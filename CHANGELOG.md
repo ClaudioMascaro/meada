@@ -10,7 +10,13 @@ All notable changes to Meada are recorded here. The format follows
 
 - `context` counts in a `leads:` line the calls written with a symbol's name that are not linked to it
   and, when the symbol has no linked caller, lists them under `possible callers:`. A symbol with no
-  caller always has that line, which says that unread code was not searched (#1006).
+  caller always has that line (#1006).
+- `context` finds the calls of a symbol in code that no graph holds and lists them under
+  `unread code:`, each with its line and kind: the arguments of a Rust macro, an item a false `cfg`
+  leaves out, a path in an attribute, a call whose name is lost and a file no crate reaches. For the
+  other languages it searches the text of the files when the symbol has no caller. `leads:` counts the
+  places, and the files that could not be searched. The extraction revision moves, so the first index
+  after the upgrade rebuilds (#1011).
 - `context` and `trace` find a method by its own name (`save`) or by its type and name
   (`Cart::save`, and `Disk.keep` for a method of a trait), also after its path
   (`src/cart.ts::Cart::save`), when the name finds nothing as written. `search` reads `Cart::save` too.

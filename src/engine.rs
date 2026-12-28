@@ -4,6 +4,7 @@ mod decision_review;
 mod leads;
 mod lookup;
 mod relations;
+mod unread;
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};

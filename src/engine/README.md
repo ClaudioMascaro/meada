@@ -16,6 +16,8 @@ Métodos do `Engine` que leem as escolhas salvas em `meada.decisions.toml` contr
 
 `leads` escreve a linha que conta as chamadas que podem chegar a um símbolo sem estar ligadas a ele, e as lista quando ele não tem chamador ligado. `[leads.rs:leads]`
 
+`unread` acha onde o nome de um símbolo é chamado em código que nenhum grafo guarda. Um arquivo que mudou desde a indexação conta como não pesquisado. `[unread.rs:unread]`
+
 ## Invariantes
 
 `move_text` recusa a mudança quando a escolha salva ou o candidato mudaram desde a confirmação. `[decision_review.rs:move_text]`

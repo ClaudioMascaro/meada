@@ -6,7 +6,7 @@ async function store() {
   await s3.send(new GetObjectCommand({ Bucket: 'orders-bucket', Key: 'a' }));
   await s3.send(new GetObjectCommand({ Bucket: process.env.BUCKET }));
 }
-leads: none in the graph; unread code not searched
+leads: none in the graph; none in unread code
 callers: none
 callees:
 example.com/aws/app app.ts:10 (unresolved) GetObjectCommand

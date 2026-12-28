@@ -42,3 +42,6 @@ const sdk = new SNSClient({});
 function publishAws() {
   sdk.send(new PublishCommand({TopicArn: process.env.TOPIC}));
 }
+
+// A call whose name is lost keeps the names it may stand for.
+(publishAws as any)();

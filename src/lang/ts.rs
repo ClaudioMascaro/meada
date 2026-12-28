@@ -14,6 +14,7 @@ use crate::{Result, package, qualify};
 mod globals;
 mod receivers;
 mod references;
+mod skipped;
 mod types;
 mod uses;
 
@@ -37,6 +38,10 @@ pub struct TsJs;
 impl LanguagePack for TsJs {
     fn extensions(&self) -> &'static [&'static str] {
         &EXTENSIONS
+    }
+
+    fn records_skipped(&self) -> bool {
+        true
     }
 
     fn parse(&self, path: &str, src: &[u8]) -> Result<Facts> {
@@ -178,6 +183,9 @@ impl LanguagePack for TsJs {
                             facts.ts_global_calls.insert((start, node.end_byte()));
                         }
                         let callee = callee(function, src);
+                        if callee.ends_with(')') {
+                            skipped::callee(function, src, &mut facts.skipped);
+                        }
                         let (root, awaits) = receivers::wrapped(function, src)
                             .map_or((None, false), |(name, awaited)| (Some(name), awaited));
                         let head = root

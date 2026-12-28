@@ -16,6 +16,8 @@
 
 `leads` writes the line that counts the calls that may reach a symbol without being linked to it, and lists them when it has no linked caller. `[leads.rs:leads]`
 
+`unread` finds where the name of a symbol is called in code that no graph holds. A file that changed since indexing counts as not searched. `[unread.rs:unread]`
+
 ## Invariants
 
 `move_text` refuses the move when the saved choice or the candidate changed since confirmation. `[decision_review.rs:move_text]`

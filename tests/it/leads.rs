@@ -320,7 +320,9 @@ fn possible(answer: &str) -> Vec<&str> {
         .lines()
         .skip_while(|l| *l != "possible callers:")
         .skip(1);
-    rows.map(|l| l.split_once(' ').unwrap().1).collect()
+    (rows.take_while(|l| l.starts_with("example.com/")))
+        .map(|l| l.split_once(' ').unwrap().1)
+        .collect()
 }
 
 fn line<'a>(answer: &'a str, start: &str) -> Option<&'a str> {
@@ -346,7 +348,7 @@ fn a_symbol_with_a_linked_caller_has_its_possible_ones_only_counted() {
         let engine = fixture(&format!("leads_counted_{name}"), name);
         let answer = engine.context(symbol, None).unwrap();
         assert!(answer.contains(caller), "{answer}");
-        let count = "leads: 1 possible; unread code not searched";
+        let count = "leads: 1 possible; none in unread code";
         assert_eq!(line(&answer, "leads:"), Some(count), "{answer}");
         assert_eq!(line(&answer, "possible callers:"), None, "{answer}");
     }
@@ -377,7 +379,7 @@ fn no_caller_never_stands_alone() {
         ("runner.close", "none in the graph"),
     ] {
         let answer = engine.context(symbol, None).unwrap();
-        let expected = format!("leads: {leads}; unread code not searched");
+        let expected = format!("leads: {leads}; none in unread code");
         assert_eq!(line(&answer, "leads:"), Some(&*expected), "{answer}");
         assert!(answer.contains("\ncallers: none\n"), "{answer}");
         assert!(possible(&answer).is_empty(), "{answer}");
@@ -385,11 +387,12 @@ fn no_caller_never_stands_alone() {
 }
 
 #[test]
-fn a_rust_call_inside_a_macro_is_not_searched_and_the_line_says_so() {
+fn a_rust_call_inside_a_macro_has_a_row_of_its_own() {
     let engine = fixture("leads_rust", "caller-leads-rust");
     let answer = engine.context("flush", None).unwrap();
-    let none = "leads: none in the graph; unread code not searched";
-    assert_eq!(line(&answer, "leads:"), Some(none), "{answer}");
+    let one = "leads: none in the graph; 1 in unread code";
+    assert_eq!(line(&answer, "leads:"), Some(one), "{answer}");
+    assert_golden("caller-leads-rust.context-flush.txt", &answer);
     let answer = engine.context("Pipe.drain", None).unwrap();
     assert_golden("caller-leads-rust.context-drain.txt", &answer);
 }
@@ -423,7 +426,7 @@ fn fifty_sites_have_a_line_each_and_fifty_one_a_line_per_file() {
             "src/many.ts: 49 sites (it.open 48, other.open 1)"
         ]
     );
-    let count = "leads: 51 possible; unread code not searched";
+    let count = "leads: 51 possible; none in unread code";
     assert_eq!(line(&answer, "leads:"), Some(count), "{answer}");
 }
 
@@ -448,6 +451,6 @@ fn a_call_linked_through_a_package_is_no_possible_caller() {
         .unwrap();
     assert!(answer.contains("\nconsumers:\n"), "{answer}");
     assert!(possible(&answer).is_empty(), "{answer}");
-    let consumers = "leads: 2 package consumers; unread code not searched";
+    let consumers = "leads: 2 package consumers; none in unread code";
     assert_eq!(line(&answer, "leads:"), Some(consumers), "{answer}");
 }

@@ -1,9 +1,9 @@
-extraction revision 18
+extraction revision 19
 
 CREATE TABLE meta (identity TEXT NOT NULL, configs TEXT NOT NULL);
 CREATE TABLE files (
     path TEXT PRIMARY KEY, hash TEXT NOT NULL, mtime INTEGER, size INTEGER NOT NULL,
-    facts TEXT NOT NULL, resolved TEXT NOT NULL, setting TEXT NOT NULL
+    skipped TEXT, facts TEXT NOT NULL, resolved TEXT NOT NULL, setting TEXT NOT NULL
 );
 CREATE TABLE symbols (id TEXT NOT NULL, path TEXT NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL, hash TEXT NOT NULL);
 CREATE INDEX symbols_path ON symbols (path);
@@ -442,6 +442,14 @@ sample.ts
         "start": 1179,
         "end": 1228
       }
+    },
+    {
+      "scope": "",
+      "callee": "(parenthesized_expression)",
+      "range": {
+        "start": 1297,
+        "end": 1318
+      }
     }
   ],
   "consts": [
@@ -684,6 +692,15 @@ sample.ts
         "start": 1209,
         "end": 1226
       }
+    },
+    {
+      "scope": "",
+      "name": "publishAws",
+      "kind": "value",
+      "range": {
+        "start": 1298,
+        "end": 1308
+      }
     }
   ],
   "locals": [
@@ -715,7 +732,7 @@ sample.ts
       {
         "block": {
           "start": 0,
-          "end": 1233
+          "end": 1320
         },
         "declared": 370,
         "receiver": 0
@@ -725,7 +742,7 @@ sample.ts
       {
         "block": {
           "start": 0,
-          "end": 1233
+          "end": 1320
         },
         "declared": 1142,
         "receiver": 1
@@ -739,6 +756,15 @@ sample.ts
       "end": 724
     }
   ]
+}
+
+sample.ts, skipped
+{
+  "callee": {
+    "publishAws": [
+      1298
+    ]
+  }
 }
 
 sample.py
@@ -1371,6 +1397,21 @@ sample.rs
         "Type": "Store"
       },
       "hash": "b484bf6de60f94e6d1f6cc1f92bf7f5c46c2f86a0b65c4321bbfd246f811b22b"
+    },
+    {
+      "name": "group",
+      "kind": "Function",
+      "range": {
+        "start": 1485,
+        "end": 1580
+      },
+      "params": [
+        {
+          "name": "made",
+          "binds": "Any"
+        }
+      ],
+      "hash": "f5621b7cec815df9567603353ce26639e0720c7876946968ff8619374375a32e"
     }
   ],
   "imports": [
@@ -1494,6 +1535,12 @@ sample.rs
         "exported": "load",
         "local": "load"
       }
+    },
+    {
+      "Local": {
+        "exported": "group",
+        "local": "group"
+      }
     }
   ],
   "star": {
@@ -1583,6 +1630,14 @@ sample.rs
         "start": 785,
         "end": 797
       }
+    },
+    {
+      "scope": "group",
+      "callee": "(parenthesized_expression)",
+      "range": {
+        "start": 1566,
+        "end": 1577
+      }
     }
   ],
   "consts": [
@@ -1632,6 +1687,13 @@ sample.rs
       "class": {
         "Type": "str"
       }
+    },
+    {
+      "scope": "group",
+      "name": "made",
+      "class": {
+        "Type": "Store"
+      }
     }
   ],
   "impls": [
@@ -1658,16 +1720,52 @@ sample.rs
     "open",
     "maps",
     "Map",
-    "inner"
+    "inner",
+    "group"
   ],
   "macro_rules": {
     "cfg_disk": [
       "cfg ( feature = \"disk\" )"
-    ]
+    ],
+    "twice": null
   },
   "invokes": [
     "cfg_disk"
   ]
+}
+
+sample.rs, skipped
+{
+  "macro": {
+    ".flush": [
+      1431,
+      1552
+    ],
+    "Store::new": [
+      1537
+    ],
+    "inner::helper": [
+      825
+    ],
+    "load": [
+      1519
+    ]
+  },
+  "cfg": {
+    "load": [
+      1366
+    ]
+  },
+  "attribute": {
+    "inner::helper": [
+      1475
+    ]
+  },
+  "callee": {
+    "load": [
+      1567
+    ]
+  }
 }
 
 sample.go

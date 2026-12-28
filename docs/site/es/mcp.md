@@ -62,8 +62,9 @@ Son tres herramientas, siempre en inglés, y ninguna escribe:
   contratos que toca; los llamadores van del nivel más fuerte al más débil, y la línea
   `callers by level:` cuenta cuántos hay en cada uno, también cuando el presupuesto corta la lista.
   La línea `leads:` cuenta las llamadas escritas con el nombre del símbolo que no se enlazaron con
-  él, y, cuando no tiene llamador enlazado, la sección `possible callers:` dice dónde están: son lugares por revisar, no llamadores. Un
-  símbolo sin llamador siempre trae esa línea, con el aviso de que el código no leído no se buscó;
+  él, y, cuando no tiene llamador enlazado, la sección `possible callers:` dice dónde están: son lugares por revisar, no llamadores. La sección
+  `unread code:` da los lugares donde se llama el nombre en código que ningún grafo guarda, como los argumentos de una macro de Rust, código detrás de una feature o un test de integración. Un
+  símbolo sin llamador siempre trae la línea `leads:`;
   un vínculo `inferred` o `decided` de una llamada muestra el nivel,
   el motivo y el proveedor, incluida la variable de la URL base y el par elegido;
   las anotaciones, atributos y decoradores escritos sobre una definición

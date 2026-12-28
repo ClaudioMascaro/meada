@@ -5,7 +5,7 @@ pub fn drain(&self) -> u8 {
         3
     }
 callers by level: 1 inferred
-leads: 1 possible; unread code not searched
+leads: 1 possible; none in unread code
 callers:
 example.com/acme/caller-leads-rust src/cron.rs:10 run [inferred: one method named drain]
 callees: none

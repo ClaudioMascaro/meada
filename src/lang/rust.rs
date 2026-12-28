@@ -7,7 +7,7 @@ use std::rc::Rc;
 
 use super::{
     Binds, Call, Class, Const, Def, Export, Facts, Impl, Import, Imported, Kind, LanguagePack,
-    Layout, Modules, Param, Receiver, Star, Through, children, named, text,
+    Layout, Modules, Param, Receiver, SkipKind, Star, Through, children, named, text,
 };
 use crate::{Result, qualify};
 
@@ -16,6 +16,7 @@ pub(crate) mod cfg;
 pub(crate) mod crates;
 mod macros;
 mod mentions;
+mod skipped;
 mod values;
 
 use crates::{MOD, PATH, Tree};
@@ -54,6 +55,14 @@ pub struct Rust;
 impl LanguagePack for Rust {
     fn extensions(&self) -> &'static [&'static str] {
         &["rs"]
+    }
+
+    fn records_skipped(&self) -> bool {
+        true
+    }
+
+    fn may_call(&self, form: &str, owners: &[&str]) -> bool {
+        skipped::may_call(form, owners)
     }
 
     fn parse(&self, path: &str, src: &[u8]) -> Result<Facts> {
@@ -340,9 +349,23 @@ fn parse(src: &[u8], setting: &str) -> Result<Facts> {
             "macro_definition" => {
                 scan.macros
                     .extend(field(node, "name").map(|n| text(n, src).to_string()));
+                for rule in named(node).filter(|n| n.kind() == "macro_rule") {
+                    if let Some(body) = field(rule, "right") {
+                        skipped::tokens(body, SkipKind::Macro, src, &mut facts.skipped);
+                    }
+                }
                 continue;
             }
-            "macro_invocation" | "attribute_item" | "inner_attribute_item" => continue,
+            "macro_invocation" => {
+                for tree in named(node).filter(|n| n.kind() == "token_tree") {
+                    skipped::tokens(tree, SkipKind::Macro, src, &mut facts.skipped);
+                }
+                continue;
+            }
+            "attribute_item" | "inner_attribute_item" => {
+                skipped::attribute(node, src, &mut facts.skipped);
+                continue;
+            }
             "use_declaration" => {
                 let public = is_pub(node, src);
                 let mut found = Vec::new();
@@ -677,6 +700,9 @@ fn parse(src: &[u8], setting: &str) -> Result<Facts> {
                     "field_expression" => (member(function, src), None),
                     kind => (format!("({kind})"), None),
                 };
+                if callee.starts_with('(') && callee.ends_with(')') {
+                    skipped::callee(function, SkipKind::Callee, src, &mut facts.skipped);
+                }
                 let by_path = path.is_some();
                 if let Some(segments) = path.filter(|s| !s.is_empty()) {
                     let path = Path {
@@ -857,9 +883,26 @@ fn parse(src: &[u8], setting: &str) -> Result<Facts> {
                     && inner_off(node, &features, src, true) =>
             {
                 facts.unbuilt = true;
+                skipped::left_out(node, src, &mut facts.skipped);
                 Vec::new()
             }
-            _ => built(node, &features, src, &mut renamed, &mut routes, &expand),
+            _ => {
+                let kept = built(node, &features, src, &mut renamed, &mut routes, &expand);
+                // An attribute is what leaves an item out, so a node with none has nothing to look for.
+                if named(node).any(|kid| kid.kind() == "attribute_item") {
+                    let read: HashSet<usize> = kept.iter().map(|kid| kid.id()).collect();
+                    for kid in named(node) {
+                        let expanded = expand.roots.contains_key(&kid.start_byte());
+                        match kid.kind() {
+                            "attribute_item" => skipped::attribute(kid, src, &mut facts.skipped),
+                            "line_comment" | "block_comment" | "inner_attribute_item" => {}
+                            _ if read.contains(&kid.id()) || expanded => {}
+                            _ => skipped::left_out(kid, src, &mut facts.skipped),
+                        }
+                    }
+                }
+                kept
+            }
         };
         if node.kind() == "block" && !deep {
             for (at, kid) in kids.iter().enumerate() {
@@ -1066,6 +1109,18 @@ fn parse(src: &[u8], setting: &str) -> Result<Facts> {
             source,
             name: Imported::Namespace,
         });
+    }
+    if !facts.skipped.is_empty() {
+        let mut locals = scan.locals.clone();
+        locals.extend(scan.params.iter().map(|(scope, name)| qualify(scope, name)));
+        facts.skipped.drop_local(&facts.defs, &locals);
+        let last = |path: &str| path.rsplit('.').next().unwrap_or(path).to_string();
+        let imported = facts.imports.iter().filter_map(|i| match &i.name {
+            Imported::Path(path) => Some((last(&i.local), last(path))),
+            _ => None,
+        });
+        let renamed = imported.filter(|(local, name)| local != name).collect();
+        facts.skipped.rename(&renamed);
     }
     facts.star = Star::Only(public_names);
     facts.setting = setting.to_string();

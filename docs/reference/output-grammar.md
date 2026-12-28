@@ -285,7 +285,8 @@ sections:
    from the file at that range. When the span text is unavailable the head shows `<place>` with
    no range, no span follows, and the line before `callers:` says why;
 5. `callers by level:`, when the symbol has a caller, then `leads:`, when a call may reach the
-   symbol and is not linked to it or when it has no caller, both before that line when there is one;
+   symbol and is not linked to it, when unread code has its name or when it has no caller, both before
+   that line when there is one;
 6. `callers:`, `callees:`, then, only when not empty, `annotations:`, `used by:`, `uses:`,
    `consumers:` and `contracts:`, each followed by its lines. `callers` and `callees` print `none` when empty.
 
@@ -298,7 +299,18 @@ have a line each, by path and position. With more, each file has one line: the s
 first, then the files that already link to a symbol of it, then the rest. `leads:` counts the sites,
 also when the lines are grouped or cut. A symbol with a caller has the count alone, and no section.
 
-The budget cuts `possible callers:` first, from the end, then the span text, then the other sections
+`unread code:` comes last and lists where the symbol's name is called in code that no graph holds: the
+arguments of a Rust macro and the body of a `macro_rules!`, an item a false `cfg` leaves out, a path an
+attribute gives a key, a call whose own name is lost (`(cart.save)()`), and a file that no crate reaches,
+such as an integration test. In a language whose pack does not record such code, every one but Rust, TypeScript and
+JavaScript, a symbol with no caller is searched in the text of the files of its language, and a row says `text`,
+as it can be a comment. A bare name that the file or the function around it declares is not listed. The rows and the line per file above 50 follow
+`possible callers:`. When the symbol has a caller, only the places that can mean no other symbol are
+listed: the ones that write its type (`Cart::save`), or the name of a function that no other symbol has. The rest are
+counted in `leads:`. A place is written as in the source, and it is not a caller. A symbol with no name of its own, such as the
+handler written inside a route, is not searched, and `leads:` says nothing of unread code.
+
+The budget cuts `unread code:` first, then `possible callers:`, each from the end, then the span text, then the other sections
 from the end, then `callers by level:` and `leads:`; the
 head, the community and the processes lines go last, only under a budget too small for them.
 
@@ -355,6 +367,7 @@ words:
 | `consumers:` | package consumer |
 | `provisioners:` | provisioner |
 | `possible callers:` | possible caller, possible callers of a file |
+| `unread code:` | unread place, unread places of a file |
 | `contracts:` | provides, shape fields, shape open, produces, publishes, consumes, consumes linked, consumes unresolved, environment |
 
 | Kind | Line | Meaning |
@@ -365,9 +378,11 @@ words:
 | no processes | `processes: none` | The symbol belongs to no process. |
 | processes | `processes: <n> (<counts>; <n> <repositories>)<entries?>` | The processes the symbol belongs to, by entry kind and repository, then as many entries as fit. |
 | callers by level | `callers by level: <level-counts>` | How many lines of `callers:` each level has, also when the budget cuts them. |
-| leads | `leads: <leads>; unread code not searched` | What may call the symbol beside its callers. Code that Meada does not read, such as the arguments of a Rust macro, is not searched. |
+| leads | `leads: <leads>` | What may call the symbol beside its callers, in the files the index knows. |
 | possible caller | `<repository> <place> <caller> (possible: <callee><links-to?>)` | A call written with the symbol's name, at the call. |
 | possible callers of a file | `<repository> <path>: <n> <sites> (<text>)` | The sites of one file, then the most common ways its calls are written, three at most, each with its count. |
+| unread place | `<repository> <place> <caller> (<unread>: <callee>)` | The symbol's name before an argument list, or given to a key of an attribute, in code that no graph holds. |
+| unread places of a file | `<repository> <path>: <n> <places> (<text>)` | The places of one file, then their most common kinds and forms, three at most, each with its count. |
 | unavailable | `(span text unavailable: <path> changed since indexing)` | The file changed after indexing. |
 | behind | `index behind the mirror: run meada index --workspace` | Server mode: the mirror moved ahead of its index. |
 | section | `<section>:` | The lines that follow belong to the section. |
@@ -468,12 +483,26 @@ words:
 | `<leads>` | `<n> use as a value` | None of these either, and one use as a value under `used by:`. |
 | `<leads>` | `<n> uses as a value` | The same, with several. |
 | `<leads>` | `none in the graph` | No caller, no possible one, no package consumer and no use as a value. It does not prove that nothing calls the symbol. |
+| `<leads>` | `<n> in unread code` | The places of `unread code:`, and the ones it leaves out when the symbol has a caller. |
+| `<leads>` | `<text>; <n> in unread code` | One of the first six, then the same. |
+| `<leads>` | `<text>; none in unread code` | Unread code was searched and does not have the name. |
+| `<leads>` | `<text>; <n> file not searched` | One of these, and one file that changed since it was indexed or cannot be read. |
+| `<leads>` | `<text>; <n> files not searched` | The same, with several. |
+| `<unread>` | `macro` | The arguments of a macro, or the body of a macro definition. |
+| `<unread>` | `cfg` | An item or a file that a condition of the build leaves out. |
+| `<unread>` | `attribute` | A path given to a key of an attribute. |
+| `<unread>` | `callee` | A call whose own name the graph does not hold. |
+| `<unread>` | `outside the graph` | A call in a file that no program of the repository reaches. |
+| `<unread>` | `text` | A match in the text of a file. |
+| `<places>` | `place` | One place. |
+| `<places>` | `places` | Several places. |
 | `<links-to>` | `, links to <name>` | The symbol the call is linked to by its name alone. |
 | `<sites>` | `site` | One site. |
 | `<sites>` | `sites` | Several sites. |
 | `<sites>` | `<text>, <n> links elsewhere` | One of them is linked to another symbol by its name alone. |
 | `<sites>` | `<text>, <n> link elsewhere` | Several of them are. |
 | `<section>` | `possible callers` | The calls written with the symbol's name that are not linked to it, when it has no caller. |
+| `<section>` | `unread code` | The places in unread code that may call the symbol. |
 | `<level-counts>` | `<text>` | `<n> <level>` for each level with a caller, strongest first, joined by `, `. |
 | `<repositories>` | `repository` | One repository holds the entry points. |
 | `<repositories>` | `repositories` | Several repositories do. |

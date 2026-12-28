@@ -53,6 +53,10 @@ impl<'a> Files<'a> {
             .as_ref()
     }
 
+    pub(crate) fn root(&self) -> &'a Path {
+        self.root
+    }
+
     pub(crate) fn get(&mut self, path: &str) -> Option<&[u8]> {
         self.source(path).map(|s| s.bytes.as_slice())
     }

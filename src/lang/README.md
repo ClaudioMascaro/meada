@@ -27,6 +27,10 @@ associados ao ambiente (`EnvField`) e as atribuições observadas em campos priv
 (`FieldWrites`). A resolução entre arquivos e a leitura dos contratos usam esses fatos.
 [mod.rs:Facts](./mod.rs) [mod.rs:TsLocal](./mod.rs) [mod.rs:TsClass](./mod.rs) [mod.rs:EnvField](./mod.rs) [mod.rs:FieldWrites](./mod.rs)
 
+Um pacote cujo `records_skipped` responde sim promete que `Facts::skipped` tem todo nome em posição de chamada que ele viu e não leu: em uma macro, em código que um `cfg` deixa de fora, em um atributo ou em uma chamada cujo nome se perde. Hoje respondem sim o de Rust e o de TypeScript e JavaScript. Os arquivos dos outros são pesquisados pelo texto. `may_call` diz se uma forma escrita pode chamar um símbolo.
+
+[mod.rs:Skipped](./mod.rs) [rust/skipped.rs:tokens](./rust/skipped.rs) [ts/skipped.rs:callee](./ts/skipped.rs)
+
 - [Seleção de arquivos e valores Go](./go/README.md)
 - [Metadados de projetos Python](./python/README.md)
 - [Módulos, macros e valores Rust](./rust/README.md)

@@ -197,7 +197,7 @@ example.com/acme/infra modules/queue/main.tf:9 module.orders.aws_sqs_queue.this 
 
 Devolve a comunidade e os processos do símbolo, o trecho de código lido do disco, quem o chama
 (`callers:`, do nível mais forte para o mais fraco, contados em `callers by level:`), o que mais pode chamá-lo
-(contado em `leads:` e, sem nenhum chamador ligado, listado em `possible callers:`, lugares a conferir), quem ele chama (`callees:`) e os contratos que ele toca (`contracts:`). Num recurso,
+(contado em `leads:` e, sem nenhum chamador ligado, listado em `possible callers:`, lugares a conferir; o que está em código que o Meada não lê, como o de uma macro, vem em `unread code:`), quem ele chama (`callees:`) e os contratos que ele toca (`contracts:`). Num recurso,
 lista quem escreve e quem lê; num canal, os produtores e os consumidores. Num nó IaC, o tipo, o
 nome físico (seguido de `(pattern)` quando uma parte não se resolve), o módulo raiz, as
 variáveis da raiz por onde o nome passou (`overridable:`, cada uma com `(default)` ou
