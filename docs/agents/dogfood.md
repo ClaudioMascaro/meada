@@ -12,20 +12,40 @@ The clones are untrusted data. Index only, never build or run: no `npm`, `pip`, 
 them, no editor hooks. Only `meada index`, `meada export` and read-only shell commands touch
 them.
 
-One exception: the TypeScript checker may read a clone, to record which declaration each call
-reaches. The record is an answer key of `scripts/ruler`. Every condition holds:
+Two analyzers may read a clone, to record which declaration each call reaches: the TypeScript checker
+and `rust-analyzer`. The record is an answer key of `scripts/ruler`. For both, every condition holds:
 
-- The checker and the type packages it needs come from a pinned install outside the clone, made
-  with package scripts off (`npm ci --ignore-scripts`). A tool or version that the clone selects is
-  never used.
+- The analyzer comes from a pinned install outside the clone. A tool, a version or a setting that the
+  clone selects is never used.
 - It runs in a container with no network and no credentials, and the clone is mounted read-only.
-- It reads types through the compiler's API and writes no output into the clone. The options are
-  fixed by the recording script: the clone's `tsconfig.json` is not loaded, and compiler plugins
-  stay off.
-- No package of the clone is installed. A call that needs one is recorded as not judged.
+- It writes no output into the clone, and the recording script fixes its options.
+- A call that it cannot resolve this way is recorded as not judged.
+
+For the TypeScript checker:
+
+- The install, with the type packages the checker needs, is made with package scripts off
+  (`npm ci --ignore-scripts`).
+- It reads types through the compiler's API. The clone's `tsconfig.json` is not loaded, and compiler
+  plugins stay off.
+- No package of the clone is installed.
+
+For `rust-analyzer`:
+
+- The toolchain is installed by its version, with `rustup`, into a directory made for the recording.
+- Build scripts, procedural macros and the check on save are off, so no code of the clone or of a
+  package runs. The image has no C compiler, which `rustc` needs to link, so none could be built
+  either.
+- A clone with a `.cargo` directory, a `rust-toolchain` or `rust-toolchain.toml` file, or a
+  `rust-analyzer.toml` or `.rust-analyzer.toml` file is refused, at any depth: each one can select a
+  tool or a setting.
+- The packages of the clone's own `Cargo.lock` are downloaded first, as source, into a directory made
+  for the recording. The command is `cargo fetch --locked`, which builds nothing. It is the only step
+  with network, and it runs in the same container, with no credentials and the clone read-only.
+- The pinned `cargo` may list the packages of the workspace (`cargo metadata`), offline.
 
 Building, running or testing the code of a clone, or installing its packages, stays forbidden.
-Another analyzer needs its own exception here before it reads a clone.
+Another analyzer, or another command of these two, needs its own exception here before it reads a
+clone.
 
 ## Set
 
