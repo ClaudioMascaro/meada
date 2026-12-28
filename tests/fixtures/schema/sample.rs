@@ -81,3 +81,17 @@ fn group(made: &Store) {
     vec![load("y"), Store::new("z"), made.flush()];
     (load)("z");
 }
+
+// A function handed over by position and by a field, and the calls that run it.
+struct Hooks {
+    done: fn(&Store),
+}
+
+fn start(check: fn(&Store), hooks: Hooks, made: &Store) {
+    check(made);
+    (hooks.done)(made);
+}
+
+fn boot(made: &Store) {
+    start(save, Hooks { done: save }, made);
+}

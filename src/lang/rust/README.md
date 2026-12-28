@@ -13,6 +13,9 @@ Os leitores reconstroem módulos e `cfg`, reconhecem macros de itens que preserv
 identificam menções e extraem valores, incluindo strings construídas por acréscimos sucessivos.
 [crates.rs:Tree](./crates.rs) [cfg.rs:holds](./cfg.rs) [macros.rs:bodies](./macros.rs) [mentions.rs:mentions](./mentions.rs) [values.rs:Reader](./values.rs) [builders.rs:builder](./builders.rs)
 
+`values` e `given` acham as funções dadas como valor, e `bindings` diz em que trecho um nome local as esconde.
+[uses.rs:values](./uses.rs) [uses.rs:given](./uses.rs) [uses.rs:bindings](./uses.rs)
+
 ## Invariantes
 
 A configuração considera Linux x86_64 e as features padrão da crate. Predicados malformados ou

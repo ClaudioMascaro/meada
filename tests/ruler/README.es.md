@@ -61,7 +61,7 @@ Para grabarla de nuevo, cambie el pin en `scripts/ruler-calls/record.py` y ejecu
 | `names` | nombres de métodos sin su tipo | si `context` encuentra algo |
 | `whole` | respuestas que caben enteras | si se perdió alguna línea |
 
-Lo que cada consulta debe mostrar se leyó de la respuesta entera de la 1.7.0. Las líneas de `whole` se guardan solo como resumen SHA-256, porque pueden ser código de terceros. Los fixtures de Meada quedan fuera (`leave_out`). Los límites funcionan como los de `calls`: quien mejora un recuento sube el límite en el mismo pull request.
+Lo que cada consulta debe mostrar se leyó de la respuesta entera de la 1.7.0. Las líneas de `whole` se guardan solo como resumen SHA-256, porque pueden ser código de terceros. Los fixtures de Meada quedan fuera (`leave_out`). Los límites funcionan como los de `calls`: quien mejora un recuento sube el límite en el mismo pull request. Una línea que una versión posterior solo alargó, con quién recibe una función (`(value) to start`) o con lo que una llamada puede ejecutar (`; candidates: alive`), no cuenta como perdida.
 
 Para grabarlas de nuevo, ejecute `scripts/ruler record answers <sistema> --bin <meada>`. Tarda unos minutos y usa unos 2 GB de memoria.
 

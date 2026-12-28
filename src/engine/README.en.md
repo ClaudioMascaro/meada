@@ -18,6 +18,8 @@
 
 `unread` finds where the name of a symbol is called in code that no graph holds. A file that changed since indexing counts as not searched. `[unread.rs:unread]`
 
+`dynamic` says to whom a function is handed by name, and what a call of a parameter or of a key may run. `[dynamic.rs:dynamic]`
+
 ## Invariants
 
 `move_text` refuses the move when the saved choice or the candidate changed since confirmation. `[decision_review.rs:move_text]`

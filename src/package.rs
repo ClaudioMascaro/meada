@@ -3020,6 +3020,8 @@ mod tests {
             resolved: Vec::new(),
             import_calls: Vec::new(),
             communities: Vec::new(),
+            handed: Vec::new(),
+            invoked: Vec::new(),
             ancestries: Vec::new(),
             flexible: Vec::new(),
             exported: (files.iter())

@@ -140,6 +140,12 @@ pub struct Export {
     /// The repository's communities (spec #31), by name, each with its sorted members.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub communities: Vec<Community>,
+    /// The functions handed over by name to a symbol of the repository, by all the fields.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub handed: Vec<Handed>,
+    /// The calls that run what a symbol received, by all the fields.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub invoked: Vec<Invoked>,
     /// The IaC nodes of the repository that hold a contract side (#656), by
     /// identity, then root.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -198,6 +204,8 @@ impl Default for Export {
             resolved: Vec::new(),
             imports: Vec::new(),
             communities: Vec::new(),
+            handed: Vec::new(),
+            invoked: Vec::new(),
             iac_nodes: Vec::new(),
             executions: Vec::new(),
             provisioners: Vec::new(),
@@ -815,6 +823,30 @@ impl Import {
 pub struct Community {
     pub name: String,
     pub members: Vec<String>,
+}
+
+/// A function given by name and not called: who receives it, in which slot, and where. A slot is the
+/// position of an argument (`1`, the receiver not counted), a key of an object given there (`0.done`)
+/// or a key of a table (`save`).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
+#[non_exhaustive]
+pub struct Handed {
+    pub recipient: String,
+    pub slot: String,
+    pub function: String,
+    pub path: String,
+    pub start: i64,
+}
+
+/// A call that runs what `recipient` received in `slot`. It may run any function handed there, and
+/// `candidates` of a call says nothing of them.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
+#[non_exhaustive]
+pub struct Invoked {
+    pub recipient: String,
+    pub slot: String,
+    pub call: String,
+    pub path: String,
 }
 
 /// An IaC node that holds a contract side: its identity

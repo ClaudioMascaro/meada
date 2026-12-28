@@ -13,6 +13,9 @@ revelam a estrutura dos dados.
 `z.infer<typeof S>`. `Uses::of` acompanha o que a função faz com o resultado de cada chamada.
 [references.rs:References](./references.rs) [types.rs:inferred](./types.rs) [uses.rs:of](./uses.rs)
 
+`read` registra as funções entregues pelo nome e as chamadas que executam um parâmetro ou uma chave escrita.
+[handed.rs:read](./handed.rs)
+
 O pack registra a classe do receptor de uma chamada a partir de parâmetros tipados, variáveis
 locais, campos de instância e resultados declarados. O valor contido em `Promise<T>` só fornece o
 tipo após `await`, quando `Promise` identifica o tipo global.

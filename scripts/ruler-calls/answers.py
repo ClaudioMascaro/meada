@@ -25,6 +25,8 @@ ROOM = 1_000_000_000  # a budget no answer reaches: a `trace` of 256 levels pass
 BUDGET = 2_000
 WORKERS = 4
 MARKS = re.compile(r"( \((see above|cycle|depth limit)\))+$")
+# What a version after 1.7.0 writes at the end of a row it already had.
+MORE = re.compile(r"(?<=\(value\)) to \S+$|; candidates: \S.*$")
 TESTS = re.compile(r"(^|/)(__tests__|tests?|e2e|fixtures|golden)/|\.(test|spec)\.")
 
 
@@ -123,6 +125,15 @@ def digest(line):
     return hashlib.sha256(line.encode()).hexdigest()[:12]
 
 
+def kept(expected, text):
+    """The digests of the lines of `text`. A row a later version writes more after, who receives a function
+    or what a call may run, is still the row that was recorded."""
+    expected = set(expected)
+    for line in text.splitlines():
+        plain = MORE.sub("", line)
+        yield digest(plain if digest(line) not in expected else line)
+
+
 def is_cut(text):
     return bool(re.search(r"^… cut after \d+ of \d+ lines", text, re.M))
 
@@ -171,7 +182,7 @@ def judge(key, texts):
         for text in texts["unresolved"]))
     count("member names that find nothing", ((text.startswith("no symbol matches"), 1) for text in texts["names"]))
     count("rows of a whole answer lost", (
-        (len(item["lines"]) - shown(item["lines"], map(digest, text.splitlines())), len(item["lines"]))
+        (len(item["lines"]) - shown(item["lines"], kept(item["lines"], text)), len(item["lines"]))
         for item, text in zip(key["whole"], texts["whole"], strict=True)))
     return counts
 

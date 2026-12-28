@@ -6685,6 +6685,30 @@
       }
     },
     {
+      "id": "example.com/acme/conformance::crates/actix/src/accounts.rs::api::(value)files#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/accounts.rs::api",
+      "target": "example.com/acme/conformance::crates/actix/src/accounts.rs::files",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/accounts.rs",
+        "start": 809,
+        "end": 814
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/actix/src/accounts.rs::api::(value)sync#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/accounts.rs::api",
+      "target": "example.com/acme/conformance::crates/actix/src/accounts.rs::sync",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/accounts.rs",
+        "start": 795,
+        "end": 799
+      },
+      "kind": "value"
+    },
+    {
       "id": "example.com/acme/conformance::crates/actix/src/accounts.rs::api::web.scope#0",
       "caller": "example.com/acme/conformance::crates/actix/src/accounts.rs::api",
       "target": null,
@@ -6899,6 +6923,18 @@
       }
     },
     {
+      "id": "example.com/acme/conformance::crates/actix/src/admin.rs::extras::(value)extra#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/admin.rs::extras",
+      "target": "example.com/acme/conformance::crates/actix/src/admin.rs::extra",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/admin.rs",
+        "start": 694,
+        "end": 699
+      },
+      "kind": "value"
+    },
+    {
       "id": "example.com/acme/conformance::crates/actix/src/admin.rs::extras::cfg.route#0",
       "caller": "example.com/acme/conformance::crates/actix/src/admin.rs::extras",
       "target": null,
@@ -7023,6 +7059,30 @@
       }
     },
     {
+      "id": "example.com/acme/conformance::crates/actix/src/admin.rs::routes::(value)dashboard#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/admin.rs::routes",
+      "target": "example.com/acme/conformance::crates/actix/src/admin.rs::dashboard",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/admin.rs",
+        "start": 234,
+        "end": 243
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/actix/src/admin.rs::routes::(value)status#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/admin.rs::routes",
+      "target": "example.com/acme/conformance::crates/actix/src/admin.rs::status",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/admin.rs",
+        "start": 286,
+        "end": 292
+      },
+      "kind": "value"
+    },
+    {
       "id": "example.com/acme/conformance::crates/actix/src/admin.rs::routes::cfg.service#0",
       "caller": "example.com/acme/conformance::crates/actix/src/admin.rs::routes",
       "target": null,
@@ -7054,6 +7114,18 @@
         "start": 205,
         "end": 225
       }
+    },
+    {
+      "id": "example.com/acme/conformance::crates/actix/src/admin.rs::tools::(value)audit#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/admin.rs::tools",
+      "target": "example.com/acme/conformance::crates/actix/src/admin.rs::audit",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/admin.rs",
+        "start": 427,
+        "end": 432
+      },
+      "kind": "value"
     },
     {
       "id": "example.com/acme/conformance::crates/actix/src/admin.rs::tools::cfg.service#0",
@@ -7318,6 +7390,126 @@
         "start": 316,
         "end": 1302
       }
+    },
+    {
+      "id": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog::(value)accounts.create#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog",
+      "target": "example.com/acme/conformance::crates/actix/src/accounts.rs::create",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/lib.rs",
+        "start": 415,
+        "end": 431
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog::(value)accounts.list#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog",
+      "target": "example.com/acme/conformance::crates/actix/src/accounts.rs::list",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/lib.rs",
+        "start": 377,
+        "end": 391
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog::(value)accounts.remove#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog",
+      "target": "example.com/acme/conformance::crates/actix/src/accounts.rs::remove",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/lib.rs",
+        "start": 433,
+        "end": 449
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog::(value)accounts.show#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog",
+      "target": "example.com/acme/conformance::crates/actix/src/accounts.rs::show",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/lib.rs",
+        "start": 528,
+        "end": 542
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog::(value)admin.more#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog",
+      "target": "example.com/acme/conformance::crates/actix/src/admin.rs::more",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/lib.rs",
+        "start": 1076,
+        "end": 1087
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog::(value)admin.routes#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog",
+      "target": "example.com/acme/conformance::crates/actix/src/admin.rs::routes",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/lib.rs",
+        "start": 867,
+        "end": 880
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog::(value)admin.tools#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog",
+      "target": "example.com/acme/conformance::crates/actix/src/admin.rs::tools",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/lib.rs",
+        "start": 934,
+        "end": 946
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog::(value)admin.unreadable#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog",
+      "target": "example.com/acme/conformance::crates/actix/src/admin.rs::unreadable",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/lib.rs",
+        "start": 1236,
+        "end": 1253
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog::(value)orders.echo#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog",
+      "target": "example.com/acme/conformance::crates/actix/src/orders.rs::echo",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/lib.rs",
+        "start": 685,
+        "end": 697
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog::(value)orders.ping#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog",
+      "target": "example.com/acme/conformance::crates/actix/src/orders.rs::ping",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/lib.rs",
+        "start": 626,
+        "end": 638
+      },
+      "kind": "value"
     },
     {
       "id": "example.com/acme/conformance::crates/actix/src/lib.rs::serve_catalog::App.new#0",
@@ -7587,6 +7779,30 @@
       }
     },
     {
+      "id": "example.com/acme/conformance::crates/actix/src/orders.rs::collection::(value)create#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/orders.rs::collection",
+      "target": "example.com/acme/conformance::crates/actix/src/orders.rs::create",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/orders.rs",
+        "start": 350,
+        "end": 356
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/actix/src/orders.rs::collection::(value)list#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/orders.rs::collection",
+      "target": "example.com/acme/conformance::crates/actix/src/orders.rs::list",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/orders.rs",
+        "start": 313,
+        "end": 317
+      },
+      "kind": "value"
+    },
+    {
       "id": "example.com/acme/conformance::crates/actix/src/orders.rs::collection::web.get#0",
       "caller": "example.com/acme/conformance::crates/actix/src/orders.rs::collection",
       "target": null,
@@ -7686,6 +7902,30 @@
       }
     },
     {
+      "id": "example.com/acme/conformance::crates/actix/src/orders.rs::item::(value)show#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/orders.rs::item",
+      "target": "example.com/acme/conformance::crates/actix/src/orders.rs::show",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/orders.rs",
+        "start": 494,
+        "end": 498
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/actix/src/orders.rs::item::(value)update#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/orders.rs::item",
+      "target": "example.com/acme/conformance::crates/actix/src/orders.rs::update",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/orders.rs",
+        "start": 455,
+        "end": 461
+      },
+      "kind": "value"
+    },
+    {
       "id": "example.com/acme/conformance::crates/actix/src/orders.rs::item::web.delete#0",
       "caller": "example.com/acme/conformance::crates/actix/src/orders.rs::item",
       "target": null,
@@ -7739,6 +7979,18 @@
         "start": 1168,
         "end": 1180
       }
+    },
+    {
+      "id": "example.com/acme/conformance::crates/actix/src/stray.rs::early_then_bound::(value)early#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/stray.rs::early_then_bound",
+      "target": "example.com/acme/conformance::crates/actix/src/stray.rs::early",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/stray.rs",
+        "start": 1461,
+        "end": 1466
+      },
+      "kind": "value"
     },
     {
       "id": "example.com/acme/conformance::crates/actix/src/stray.rs::early_then_bound::app.service#0",
@@ -7833,6 +8085,18 @@
         "end": 1350
       },
       "decorates": "example.com/acme/conformance::crates/actix/src/stray.rs::early"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/actix/src/stray.rs::plug::(value)held#0",
+      "caller": "example.com/acme/conformance::crates/actix/src/stray.rs::plug",
+      "target": "example.com/acme/conformance::crates/actix/src/stray.rs::held",
+      "level": "exact",
+      "span": {
+        "path": "crates/actix/src/stray.rs",
+        "start": 360,
+        "end": 364
+      },
+      "kind": "value"
     },
     {
       "id": "example.com/acme/conformance::crates/actix/src/stray.rs::plug::holder.app.service#0",
@@ -8392,6 +8656,30 @@
       }
     },
     {
+      "id": "example.com/acme/conformance::crates/web/src/admin.rs::mount::(value)reset#0",
+      "caller": "example.com/acme/conformance::crates/web/src/admin.rs::mount",
+      "target": "example.com/acme/conformance::crates/web/src/admin.rs::reset",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/admin.rs",
+        "start": 200,
+        "end": 205
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/web/src/admin.rs::mount::(value)stats#0",
+      "caller": "example.com/acme/conformance::crates/web/src/admin.rs::mount",
+      "target": "example.com/acme/conformance::crates/web/src/admin.rs::stats",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/admin.rs",
+        "start": 171,
+        "end": 176
+      },
+      "kind": "value"
+    },
+    {
       "id": "example.com/acme/conformance::crates/web/src/admin.rs::mount::base.route#0",
       "caller": "example.com/acme/conformance::crates/web/src/admin.rs::mount",
       "target": null,
@@ -8467,6 +8755,18 @@
         "start": 95,
         "end": 150
       }
+    },
+    {
+      "id": "example.com/acme/conformance::crates/web/src/files.rs::router::(value)read#0",
+      "caller": "example.com/acme/conformance::crates/web/src/files.rs::router",
+      "target": "example.com/acme/conformance::crates/web/src/files.rs::read",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/files.rs",
+        "start": 144,
+        "end": 148
+      },
+      "kind": "value"
     },
     {
       "id": "example.com/acme/conformance::crates/web/src/files.rs::router::Router.new#0",
@@ -8601,6 +8901,66 @@
       }
     },
     {
+      "id": "example.com/acme/conformance::crates/web/src/items.rs::router::(value)create#0",
+      "caller": "example.com/acme/conformance::crates/web/src/items.rs::router",
+      "target": "example.com/acme/conformance::crates/web/src/items.rs::create",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/items.rs",
+        "start": 137,
+        "end": 143
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/web/src/items.rs::router::(value)list#0",
+      "caller": "example.com/acme/conformance::crates/web/src/items.rs::router",
+      "target": "example.com/acme/conformance::crates/web/src/items.rs::list",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/items.rs",
+        "start": 126,
+        "end": 130
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/web/src/items.rs::router::(value)remove#0",
+      "caller": "example.com/acme/conformance::crates/web/src/items.rs::router",
+      "target": "example.com/acme/conformance::crates/web/src/items.rs::remove",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/items.rs",
+        "start": 243,
+        "end": 249
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/web/src/items.rs::router::(value)show#0",
+      "caller": "example.com/acme/conformance::crates/web/src/items.rs::router",
+      "target": "example.com/acme/conformance::crates/web/src/items.rs::show",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/items.rs",
+        "start": 204,
+        "end": 208
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/web/src/items.rs::router::(value)update#0",
+      "caller": "example.com/acme/conformance::crates/web/src/items.rs::router",
+      "target": "example.com/acme/conformance::crates/web/src/items.rs::update",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/items.rs",
+        "start": 214,
+        "end": 220
+      },
+      "kind": "value"
+    },
+    {
       "id": "example.com/acme/conformance::crates/web/src/items.rs::router::Router.new#0",
       "caller": "example.com/acme/conformance::crates/web/src/items.rs::router",
       "target": null,
@@ -8654,6 +9014,18 @@
         "start": 2264,
         "end": 2318
       }
+    },
+    {
+      "id": "example.com/acme/conformance::crates/web/src/lib.rs::Builder.routes::(value)health.check#0",
+      "caller": "example.com/acme/conformance::crates/web/src/lib.rs::Builder.routes",
+      "target": "example.com/acme/conformance::crates/web/src/health.rs::check",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/lib.rs",
+        "start": 2303,
+        "end": 2316
+      },
+      "kind": "value"
     },
     {
       "id": "example.com/acme/conformance::crates/web/src/lib.rs::Builder.routes::Router.new#0",
@@ -8830,6 +9202,30 @@
         "start": 529,
         "end": 588
       }
+    },
+    {
+      "id": "example.com/acme/conformance::crates/web/src/lib.rs::app::(value)health.check#0",
+      "caller": "example.com/acme/conformance::crates/web/src/lib.rs::app",
+      "target": "example.com/acme/conformance::crates/web/src/health.rs::check",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/lib.rs",
+        "start": 573,
+        "end": 586
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/web/src/lib.rs::app::(value)health.echo#0",
+      "caller": "example.com/acme/conformance::crates/web/src/lib.rs::app",
+      "target": "example.com/acme/conformance::crates/web/src/health.rs::echo",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/lib.rs",
+        "start": 617,
+        "end": 629
+      },
+      "kind": "value"
     },
     {
       "id": "example.com/acme/conformance::crates/web/src/lib.rs::app::Router.new#0",
@@ -9019,6 +9415,18 @@
       }
     },
     {
+      "id": "example.com/acme/conformance::crates/web/src/lib.rs::late.router::(value)mod.health.check#0",
+      "caller": "example.com/acme/conformance::crates/web/src/lib.rs::late.router",
+      "target": "example.com/acme/conformance::crates/web/src/health.rs::check",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/lib.rs",
+        "start": 1226,
+        "end": 1246
+      },
+      "kind": "value"
+    },
+    {
       "id": "example.com/acme/conformance::crates/web/src/lib.rs::late.router::Router.new#0",
       "caller": "example.com/acme/conformance::crates/web/src/lib.rs::late.router",
       "target": null,
@@ -9052,6 +9460,18 @@
       }
     },
     {
+      "id": "example.com/acme/conformance::crates/web/src/lib.rs::legacy.router::(value)mod.health.check#0",
+      "caller": "example.com/acme/conformance::crates/web/src/lib.rs::legacy.router",
+      "target": "example.com/acme/conformance::crates/web/src/health.rs::check",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/lib.rs",
+        "start": 1656,
+        "end": 1676
+      },
+      "kind": "value"
+    },
+    {
       "id": "example.com/acme/conformance::crates/web/src/lib.rs::legacy.router::Router.new#0",
       "caller": "example.com/acme/conformance::crates/web/src/lib.rs::legacy.router",
       "target": null,
@@ -9083,6 +9503,18 @@
         "start": 4055,
         "end": 4111
       }
+    },
+    {
+      "id": "example.com/acme/conformance::crates/web/src/lib.rs::orphans.router::(value)mod.health.check#0",
+      "caller": "example.com/acme/conformance::crates/web/src/lib.rs::orphans.router",
+      "target": "example.com/acme/conformance::crates/web/src/health.rs::check",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/lib.rs",
+        "start": 4089,
+        "end": 4109
+      },
+      "kind": "value"
     },
     {
       "id": "example.com/acme/conformance::crates/web/src/lib.rs::orphans.router::Router.new#0",
@@ -9127,6 +9559,18 @@
         "start": 3562,
         "end": 3625
       }
+    },
+    {
+      "id": "example.com/acme/conformance::crates/web/src/lib.rs::reassigned::(value)health.check#0",
+      "caller": "example.com/acme/conformance::crates/web/src/lib.rs::reassigned",
+      "target": "example.com/acme/conformance::crates/web/src/health.rs::check",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/lib.rs",
+        "start": 3541,
+        "end": 3554
+      },
+      "kind": "value"
     },
     {
       "id": "example.com/acme/conformance::crates/web/src/lib.rs::reassigned::Router.new#0",
@@ -9195,6 +9639,18 @@
       }
     },
     {
+      "id": "example.com/acme/conformance::crates/web/src/lib.rs::reassigned_items.router::(value)mod.health.check#0",
+      "caller": "example.com/acme/conformance::crates/web/src/lib.rs::reassigned_items.router",
+      "target": "example.com/acme/conformance::crates/web/src/health.rs::check",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/lib.rs",
+        "start": 3319,
+        "end": 3339
+      },
+      "kind": "value"
+    },
+    {
       "id": "example.com/acme/conformance::crates/web/src/lib.rs::reassigned_items.router::Router.new#0",
       "caller": "example.com/acme/conformance::crates/web/src/lib.rs::reassigned_items.router",
       "target": null,
@@ -9237,6 +9693,18 @@
         "start": 3845,
         "end": 3890
       }
+    },
+    {
+      "id": "example.com/acme/conformance::crates/web/src/lib.rs::rebuilt::(value)health.check#0",
+      "caller": "example.com/acme/conformance::crates/web/src/lib.rs::rebuilt",
+      "target": "example.com/acme/conformance::crates/web/src/health.rs::check",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/lib.rs",
+        "start": 3875,
+        "end": 3888
+      },
+      "kind": "value"
     },
     {
       "id": "example.com/acme/conformance::crates/web/src/lib.rs::rebuilt::Router.new#0",
@@ -9292,6 +9760,30 @@
         "start": 1885,
         "end": 1958
       }
+    },
+    {
+      "id": "example.com/acme/conformance::crates/web/src/lib.rs::renamed.router::(value)mod.health.check#0",
+      "caller": "example.com/acme/conformance::crates/web/src/lib.rs::renamed.router",
+      "target": "example.com/acme/conformance::crates/web/src/health.rs::check",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/lib.rs",
+        "start": 1936,
+        "end": 1956
+      },
+      "kind": "value"
+    },
+    {
+      "id": "example.com/acme/conformance::crates/web/src/lib.rs::renamed.router::(value)mod.health.echo#0",
+      "caller": "example.com/acme/conformance::crates/web/src/lib.rs::renamed.router",
+      "target": "example.com/acme/conformance::crates/web/src/health.rs::echo",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/lib.rs",
+        "start": 1998,
+        "end": 2017
+      },
+      "kind": "value"
     },
     {
       "id": "example.com/acme/conformance::crates/web/src/lib.rs::renamed.router::Router.new#0",
@@ -9393,6 +9885,18 @@
       }
     },
     {
+      "id": "example.com/acme/conformance::crates/web/src/lib.rs::services.fallback::(value)mod.health.check#0",
+      "caller": "example.com/acme/conformance::crates/web/src/lib.rs::services.fallback",
+      "target": "example.com/acme/conformance::crates/web/src/health.rs::check",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/lib.rs",
+        "start": 2682,
+        "end": 2702
+      },
+      "kind": "value"
+    },
+    {
       "id": "example.com/acme/conformance::crates/web/src/lib.rs::services.fallback::Router.new#0",
       "caller": "example.com/acme/conformance::crates/web/src/lib.rs::services.fallback",
       "target": null,
@@ -9426,6 +9930,18 @@
       }
     },
     {
+      "id": "example.com/acme/conformance::crates/web/src/lib.rs::services.router::(value)mod.health.check#0",
+      "caller": "example.com/acme/conformance::crates/web/src/lib.rs::services.router",
+      "target": "example.com/acme/conformance::crates/web/src/health.rs::check",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/lib.rs",
+        "start": 2568,
+        "end": 2588
+      },
+      "kind": "value"
+    },
+    {
       "id": "example.com/acme/conformance::crates/web/src/lib.rs::services.router::Router.new#0",
       "caller": "example.com/acme/conformance::crates/web/src/lib.rs::services.router",
       "target": null,
@@ -9457,6 +9973,18 @@
         "start": 2753,
         "end": 2816
       }
+    },
+    {
+      "id": "example.com/acme/conformance::crates/web/src/lib.rs::services.wrapped::(value)mod.health.check#0",
+      "caller": "example.com/acme/conformance::crates/web/src/lib.rs::services.wrapped",
+      "target": "example.com/acme/conformance::crates/web/src/health.rs::check",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/lib.rs",
+        "start": 2794,
+        "end": 2814
+      },
+      "kind": "value"
     },
     {
       "id": "example.com/acme/conformance::crates/web/src/lib.rs::services.wrapped::Router.new#0",
@@ -9556,6 +10084,18 @@
         "start": 2971,
         "end": 3014
       }
+    },
+    {
+      "id": "example.com/acme/conformance::crates/web/src/local.rs::wire::(value)wire#0",
+      "caller": "example.com/acme/conformance::crates/web/src/local.rs::wire",
+      "target": "example.com/acme/conformance::crates/web/src/local.rs::wire",
+      "level": "exact",
+      "span": {
+        "path": "crates/web/src/local.rs",
+        "start": 244,
+        "end": 248
+      },
+      "kind": "value"
     },
     {
       "id": "example.com/acme/conformance::crates/web/src/local.rs::wire::Router#0",
@@ -18361,6 +18901,15 @@
         "example.com/acme/conformance::crates/worker/src/wrappers.rs::resource",
         "example.com/acme/conformance::crates/worker/src/wrappers.rs::wrapped"
       ]
+    }
+  ],
+  "handed": [
+    {
+      "recipient": "example.com/acme/conformance::crates/web/src/local.rs::Router.get",
+      "slot": "1",
+      "function": "example.com/acme/conformance::crates/web/src/local.rs::wire",
+      "path": "crates/web/src/local.rs",
+      "start": 244
     }
   ],
   "links": [

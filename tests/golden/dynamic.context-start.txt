@@ -1,0 +1,13 @@
+example.com/acme/shop src/run.ts:1-4 start
+community: src
+processes: 1 (1 export; 1 repository): boot (example.com/acme/shop)
+function start(check: () => void, opts: any) {
+  check();
+  opts.done();
+}
+callers by level: 1 exact
+callers:
+example.com/acme/shop src/boot.ts:5 boot
+callees:
+example.com/acme/shop src/run.ts:2 (unresolved) check; candidates: alive
+example.com/acme/shop src/run.ts:3 (unresolved) opts.done; candidates: done

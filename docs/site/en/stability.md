@@ -135,6 +135,8 @@ A repository's export is indented JSON ending in a newline, with every list sort
 | `dependencies` | `manifest`, `field`, `name`, `alias`, `range`. |
 | `imports` | `site`, `specifier`, `name`, `level`, `how`, `target`. |
 | `communities` | `name`, `members`. |
+| `handed` | `recipient`, `slot`, `function`, `path`, `start`: a function given by name to a symbol. `slot` is the position of the argument, the key of an object written there (`0.done`) or the key of a table. |
+| `invoked` | `recipient`, `slot`, `call`, `path`: a call that runs what the symbol received. |
 | `links` | `consumer`, `provider`, `contract`, `level`, `reason`, `marks`, `by`, `p`, `drift` (`missing`, `unchecked`). |
 | `processes` | `entry_point`, `kind` (`route`, `export`, `channel` or `program`), `label`, `steps`. |
 | `open_items` | Open items in the repository: `call`, `kind` (`ambiguous-link` or `dynamic-url`), `candidates` (all targets, sorted and unique), and `limit` when present. |

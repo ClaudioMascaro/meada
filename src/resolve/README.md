@@ -13,6 +13,9 @@ determinar o valor disponível em cada leitura.
 e mutações adicionais reconhecidas pelo leitor da biblioteca.
 [mutations.rs:value_within_at](./mutations.rs) [mutations.rs:member_changed](./mutations.rs)
 
+`receives` diz quem recebe uma função entregue pelo nome e em qual posição, sem contar o receptor. Uma chave escrita fora do literal, em qualquer arquivo, descarta toda tabela com aquele nome.
+[handed.rs:receives](./handed.rs) [handed.rs:slots](./handed.rs)
+
 Para TypeScript, o resolvedor seleciona a declaração visível no ponto da chamada e verifica a
 classe do receptor e os membros redefinidos nas subclasses. Um método chamado num valor global
 conhecido fica sem candidato do repositório. Uma anotação de biblioteca ainda pode admitir métodos

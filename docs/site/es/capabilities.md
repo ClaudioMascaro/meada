@@ -39,6 +39,15 @@ Para `x.m()`, Meada usa el tipo del receptor escrito en un `let`, parámetro, ca
 
 El análisis usa la configuración por defecto de cada crate para x86_64 Linux. Elementos con `#[cfg(..)]` falso y features fuera de `default` quedan fuera; se incluyen los módulos compilados en un build de test, no solo los `#[cfg(test)]`. Las llamadas dentro de macros no entran en el grafo, y `context` dice dónde están en `unread code:`, junto con las de ítems que un `cfg` deja fuera y las de archivos que ningún crate alcanza. Una macro que llama al nombre que recibe (`run!(destino)`) y un tipo con otro nombre (`type F = Files`) no dejan esa señal. Una excepción entra en el grafo: el cuerpo entre llaves de una macro de ítems invocada en un módulo, o entre los ítems de un `impl` o de un trait, se lee como ítems de ese módulo o ítems asociados de ese bloque (funciones, tipos, bloques `impl`, `use`, `mod` y las llamadas dentro de ellos); la invocación se escribe `m!` o `crate::m!`, y cualquier otra ruta se omite. Una macro de ítems es un `macro_rules!` del propio repositorio cuyo primer brazo recibe `$($x:item)*` y devuelve cada ítem solo con atributos externos delante, como el `cfg_rt!` de tokio; los `#[cfg(..)]` que escribe el brazo valen para cada ítem. Si el nombre tiene varias definiciones en el repositorio, todas deben coincidir en los atributos. Las demás macros, incluidas las de otros crates, siguen sin leerse. Los contratos Rust cubren paquetes, HTTP y canales.
 
+### Funciones entregadas por su nombre
+
+En TypeScript, JavaScript y Rust una función puede ejecutarse sin su nombre en la llamada. Meada une los dos extremos cuando ambos están escritos en el repositorio:
+
+- `start(alive)` hace que `used by:` de `alive` diga `(value) to start`;
+- dentro de `start(check)`, la llamada `check()` dice `(unresolved) check; candidates: alive`. Lo mismo vale para `opts.done()` cuando la función vino en un objeto, `(hooks.done)()` en Rust y `handlers['save']()` con la tabla `handlers` escrita como objeto al inicio de su archivo.
+
+Son candidatos y no enlaces: no están en `callers:`, en `trace` hacia arriba ni en `--affected`. No aparecen: una función hallada por una clave armada en la ejecución, por un framework o por reflexión, una entregada a un constructor o como `this.metodo`, una tabla cambiada fuera de su literal (`Object.assign`, o una clave escrita en otro lugar) y un parámetro reasignado u oculto por otro nombre.
+
 ### Go
 
 Los clientes del AWS SDK for Go v2 cuentan cuando proceden de `New` o `NewFromConfig`, incluidos alias y fábricas seguidas mediante llamadas exactas. SQS, SNS, EventBridge, Kinesis, S3, DynamoDB, SSM y Secrets Manager usan las formas de SDK AWS de abajo. Un tipo declarado por sí solo no demuestra el origen del cliente, salvo un cliente SQS declarado `*sqs.Client`, que conserva las formas de SQS que Meada ya leía.

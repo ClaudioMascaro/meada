@@ -6,8 +6,9 @@ use std::ops::Range;
 use std::rc::Rc;
 
 use super::{
-    Binds, Call, Class, Const, Def, Export, Facts, Impl, Import, Imported, Kind, LanguagePack,
-    Layout, Modules, Param, Receiver, SkipKind, Star, Through, children, named, text,
+    Binds, Call, Class, Const, Def, Export, Facts, Handed, Holder, Impl, Import, Imported, Invoked,
+    Kind, LanguagePack, Layout, Modules, Param, Receiver, Reference, SkipKind, Star, Through,
+    Use as Usage, children, named, text,
 };
 use crate::{Result, qualify};
 
@@ -17,6 +18,7 @@ pub(crate) mod crates;
 mod macros;
 mod mentions;
 mod skipped;
+mod uses;
 mod values;
 
 use crates::{MOD, PATH, Tree};
@@ -58,6 +60,10 @@ impl LanguagePack for Rust {
     }
 
     fn records_skipped(&self) -> bool {
+        true
+    }
+
+    fn drops_external_uses(&self) -> bool {
         true
     }
 
@@ -224,6 +230,7 @@ enum Slot {
     Result(usize),
     Unwrapped(usize),
     Output(usize),
+    Use(usize),
 }
 
 #[derive(Default)]
@@ -264,6 +271,122 @@ impl Scan {
     }
 }
 
+/// The uses of a function as a value, by where they are written.
+#[derive(Default)]
+struct Given {
+    held: HashMap<usize, usize>,
+}
+
+impl Given {
+    /// The place in `references` of the function that `value` names, when it names one.
+    fn record(
+        &mut self,
+        value: Node,
+        at: &Where,
+        src: &[u8],
+        facts: &mut Facts,
+        paths: &mut Vec<(Slot, Path)>,
+    ) -> Option<usize> {
+        let path = uses::path(value)?;
+        let segments = match path.kind() {
+            "identifier" => vec![text(path, src).to_string()],
+            _ => segments(path, src)?,
+        };
+        if !segments.last().is_some_and(|name| uses::function(name)) {
+            return None;
+        }
+        if let Some(&held) = self.held.get(&path.start_byte()) {
+            return Some(held);
+        }
+        let index = facts.references.len();
+        self.held.insert(path.start_byte(), index);
+        let by_path = segments.len() > 1;
+        facts.references.push(Reference {
+            scope: at.scope.clone(),
+            name: segments[0].clone(),
+            kind: Usage::Value,
+            range: path.byte_range(),
+            from: None,
+            by_path,
+        });
+        if by_path {
+            let path = Path {
+                scope: at.scope.clone(),
+                module: at.module.clone(),
+                pure: at.pure,
+                segments,
+                binds: None,
+            };
+            paths.push((Slot::Use(index), path));
+        }
+        Some(index)
+    }
+}
+
+/// Where each local name is in force, by its scope and name.
+type Shadows = HashMap<String, Vec<Range<usize>>>;
+
+/// Keeps in `references` one use of each function by scope and name, without the names that a local or
+/// a parameter hides, and gives each call of a parameter the slot it runs. A slot does not count `self`.
+fn handed_over(
+    facts: &mut Facts,
+    scan: &Scan,
+    shadows: &Shadows,
+    ran: Vec<(String, Option<String>, usize)>,
+) {
+    let hidden = |scope: &str, name: &str, at: usize| {
+        let bound = shadows.get(&qualify(scope, name));
+        bound.is_some_and(|ranges| ranges.iter().any(|r| r.contains(&at)))
+    };
+    let mut kept: Vec<Reference> = Vec::new();
+    let mut held: HashMap<(String, String), usize> = HashMap::new();
+    let mut places = Vec::new();
+    for mut used in std::mem::take(&mut facts.references) {
+        let (name, at) = (used.name.as_str(), used.range.start);
+        let taken = |s: &str| scan.params.contains(&(s.to_string(), name.to_string()));
+        let local =
+            !used.by_path && super::scopes(&used.scope).any(|s| hidden(s, name, at) || taken(s));
+        if name.is_empty() || local {
+            places.push(None);
+            continue;
+        }
+        used.by_path = true;
+        let key = (used.scope.clone(), used.name.clone());
+        let next = kept.len();
+        let index = *held.entry(key).or_insert(next);
+        if index == next {
+            kept.push(used);
+        } else if at < kept[index].range.start {
+            kept[index].range = used.range;
+        }
+        places.push(Some(index));
+    }
+    facts.references = kept;
+    facts.handed = (std::mem::take(&mut facts.handed).into_iter())
+        .filter_map(|h| Some(Handed(h.0, h.1, places[h.2]?, h.3)))
+        .collect();
+    facts.handed.sort_by_key(|h| h.3);
+    let defs: HashMap<&str, &Def> = facts.defs.iter().map(|d| (d.name.as_str(), d)).collect();
+    let mut invoked = Vec::new();
+    for (name, part, call) in ran {
+        let made = &facts.calls[call];
+        for scope in super::scopes(&made.scope) {
+            if hidden(scope, &name, made.range.start) {
+                break;
+            }
+            let params = defs.get(scope).into_iter().flat_map(|d| &d.params);
+            let mut params = params.filter(|p| p.binds != Binds::Instance);
+            if let Some(at) = params.position(|p| p.name == name) {
+                let slot = part.map_or(at.to_string(), |part| format!("{at}.{part}"));
+                invoked.push(Invoked(Holder::Table(scope.to_string()), slot, call));
+                break;
+            }
+        }
+    }
+    invoked.sort_by_key(|i| i.2);
+    facts.invoked = invoked;
+}
+
 fn parse(src: &[u8], setting: &str) -> Result<Facts> {
     let features: BTreeSet<String> = (super::base(setting).split(','))
         .filter(|f| !f.is_empty())
@@ -292,6 +415,10 @@ fn parse(src: &[u8], setting: &str) -> Result<Facts> {
     let mut suffixes: HashMap<String, usize> = HashMap::new();
     let mut public_names = Vec::new();
     let mut held: Vec<Held> = Vec::new();
+    let mut given = Given::default();
+    let mut shadows = Shadows::new();
+    // Each call of a bare name: the name, the field of it, and the call.
+    let mut ran: Vec<(String, Option<String>, usize)> = Vec::new();
     let mut chains: Vec<(usize, Range<usize>, Through)> = Vec::new();
     let mut bindings: HashMap<String, usize> = HashMap::new();
     let mut mut_lets: HashSet<String> = HashSet::new();
@@ -345,6 +472,21 @@ fn parse(src: &[u8], setting: &str) -> Result<Facts> {
         let in_module = pure && scope == module && matches!(body, Body::Items);
         let deep = levels(&scope) >= DEFINITION_DEPTH;
         let mut locals = Vec::new();
+        let here = Where {
+            scope: scope.clone(),
+            module: module.clone(),
+            pure,
+        };
+        for (pattern, range) in uses::bindings(node) {
+            let mut names = Vec::new();
+            bind(pattern, 0, &mut names, src);
+            for name in names {
+                (shadows.entry(qualify(&scope, &name)).or_default()).push(range.clone());
+            }
+        }
+        for value in uses::values(node) {
+            given.record(value, &here, src, &mut facts, &mut paths);
+        }
         match node.kind() {
             "macro_definition" => {
                 scan.macros
@@ -418,10 +560,17 @@ fn parse(src: &[u8], setting: &str) -> Result<Facts> {
                         .map(|p| (qualified.clone(), p.name.clone())),
                 );
                 for local in bound.iter().flatten().map(|n| qualify(&qualified, n)) {
+                    (shadows.entry(local.clone()).or_default()).push(node.byte_range());
                     *bindings.entry(local.clone()).or_default() += 1;
                     if scan.locals.insert(local.clone()) {
                         facts.locals.push(local);
                     }
+                }
+                // A `mut` parameter may hold another function when it runs.
+                let taken = field(node, "parameters").into_iter().flat_map(named);
+                for name in (taken.filter(|p| mutable(*p))).filter_map(|p| field(p, "pattern")) {
+                    let local = qualify(&qualified, text(name, src));
+                    (shadows.entry(local).or_default()).push(node.byte_range());
                 }
                 for param in params.iter().filter(|p| !p.name.is_empty()) {
                     *bindings
@@ -721,6 +870,19 @@ fn parse(src: &[u8], setting: &str) -> Result<Facts> {
                 };
                 let put = Put::Call(facts.calls.len());
                 held.push(Held { at, node, put });
+                for (slot, value) in uses::given(node, src) {
+                    if let Some(at) = given.record(value, &here, src, &mut facts, &mut paths) {
+                        let holder = Holder::Call(facts.calls.len());
+                        (facts.handed).push(Handed(holder, slot, at, value.start_byte()));
+                    }
+                }
+                if let Some((name, part)) = uses::run(function, src) {
+                    ran.push((
+                        name.to_string(),
+                        part.map(str::to_string),
+                        facts.calls.len(),
+                    ));
+                }
                 let root = chain_root(function, src);
                 if root.is_none()
                     && callee.starts_with('(')
@@ -994,6 +1156,7 @@ fn parse(src: &[u8], setting: &str) -> Result<Facts> {
             Slot::Result(at) => facts.defs[*at].result = callee.map(Class::Type),
             Slot::Unwrapped(at) => facts.defs[*at].unwrapped = callee.map(Class::Type),
             Slot::Output(at) => facts.defs[*at].output = callee.map(Class::Type),
+            Slot::Use(at) => facts.references[*at].name = callee.unwrap_or_default(),
         }
     }
     let called: HashMap<(usize, usize), usize> = (facts.calls.iter().enumerate())
@@ -1110,9 +1273,10 @@ fn parse(src: &[u8], setting: &str) -> Result<Facts> {
             name: Imported::Namespace,
         });
     }
+    let mut locals = scan.locals.clone();
+    locals.extend(scan.params.iter().map(|(scope, name)| qualify(scope, name)));
+    handed_over(&mut facts, &scan, &shadows, ran);
     if !facts.skipped.is_empty() {
-        let mut locals = scan.locals.clone();
-        locals.extend(scan.params.iter().map(|(scope, name)| qualify(scope, name)));
         facts.skipped.drop_local(&facts.defs, &locals);
         let last = |path: &str| path.rsplit('.').next().unwrap_or(path).to_string();
         let imported = facts.imports.iter().filter_map(|i| match &i.name {

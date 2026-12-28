@@ -56,9 +56,16 @@ pub(crate) struct Graph<'a> {
     out: HashMap<&'a str, Vec<&'a Link>>,
     into: HashMap<&'a str, Vec<&'a Link>>,
     entry_points: HashMap<&'a str, (usize, &'a EntryPoint)>,
+    /// By call, what its line says of the functions it may run (`; candidates: ...`).
+    runs: HashMap<String, String>,
 }
 
 impl<'a> Graph<'a> {
+    pub(crate) fn with_runs(mut self, runs: HashMap<String, String>) -> Self {
+        self.runs = runs;
+        self
+    }
+
     fn reader_call(&self, id: &str) -> Option<Call<'a>> {
         self.consumers
             .get(id)?
@@ -127,6 +134,7 @@ impl<'a> Graph<'a> {
             out: HashMap::new(),
             into: HashMap::new(),
             entry_points: HashMap::new(),
+            runs: HashMap::new(),
         };
         for (n, export) in exports.iter().enumerate() {
             for node in &export.iac {
@@ -1063,9 +1071,16 @@ impl<'a> Walk<'_, 'a> {
                         self.writer_up(link, depth + 1, &mut shown);
                     }
                 }
-                for &call @ (n, c) in graph.callers.get(id).into_iter().flatten() {
+                let callers = graph.callers.get(id).map_or(&[][..], Vec::as_slice);
+                let calls: HashSet<&str> = (callers.iter())
+                    .filter(|(_, c)| c.kind.is_none())
+                    .map(|(_, c)| held(c))
+                    .collect();
+                for &call @ (n, c) in callers {
                     let from = held(c);
-                    if !shown.insert((from, false)) {
+                    // The row of a holder that calls it says so, and not that it also hands it over.
+                    let value = c.kind.as_deref() == Some("value");
+                    if value && calls.contains(from) || !shown.insert((from, false)) {
                         continue;
                     }
                     let kind = (c.kind.as_deref()).map_or(String::new(), |k| format!(" ({k})"));
@@ -1234,9 +1249,15 @@ impl<'a> Walk<'_, 'a> {
         shown: &mut HashSet<(&'a str, bool)>,
     ) {
         let graph = self.graph;
-        let targets = (c.target.iter().chain(&c.candidates))
+        let targets: Vec<_> = (c.target.iter().chain(&c.candidates))
             .filter_map(|t| graph.symbols.get(t.as_str()).copied())
             .collect();
+        // What a call of a parameter or of a key may run is no link: its line ends the branch.
+        let mut runs = graph.runs.get(&c.id).map_or("", String::as_str);
+        if targets.is_empty() && !runs.is_empty() {
+            let text = format!("{} {}{runs}", self.site(call), unresolved(&c.id));
+            self.push(depth, Row::call(text, n, None));
+        }
         for set in render::overload_sets(targets, |(_, s)| &s.id) {
             let &(m, s) = &set[0];
             if !shown.insert((&s.id, false)) {
@@ -1247,10 +1268,12 @@ impl<'a> Walk<'_, 'a> {
                 let (name, n) = (render::overload_name(&s.id), set.len());
                 text.truncate(text.len() - label(&s.id).len());
                 text += &format!("{name} {}", render::overloads(n, false));
-                self.push(depth, Row::call(text + &mark(c), m, c.level));
+                let text = text + &mark(c) + std::mem::take(&mut runs);
+                self.push(depth, Row::call(text, m, c.level));
                 continue;
             }
-            self.enter(&s.id, depth, Row::call(text + &mark(c), m, c.level));
+            let text = text + &mark(c) + std::mem::take(&mut runs);
+            self.enter(&s.id, depth, Row::call(text, m, c.level));
         }
         let place = self.site(call);
         self.consumers_down(&c.id, n, &place, depth, false, shown);

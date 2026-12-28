@@ -14,6 +14,9 @@ elementos, identifican menciones y extraen valores, incluidas cadenas formadas p
 sucesivas.
 [crates.rs:Tree](./crates.rs) [cfg.rs:holds](./cfg.rs) [macros.rs:bodies](./macros.rs) [mentions.rs:mentions](./mentions.rs) [values.rs:Reader](./values.rs) [builders.rs:builder](./builders.rs)
 
+`values` y `given` encuentran las funciones dadas como valor, y `bindings` dice en qué tramo un nombre local las oculta.
+[uses.rs:values](./uses.rs) [uses.rs:given](./uses.rs) [uses.rs:bindings](./uses.rs)
+
 ## Invariantes
 
 La configuración usa Linux x86_64 y las features predeterminadas de la crate. Los predicados mal

@@ -1,0 +1,10 @@
+example.com/acme/shop src/checks.ts:1-1 alive
+community: src
+processes: 1 (1 export; 1 repository): alive (example.com/acme/shop)
+function alive() {}
+leads: 2 uses as a value; none in unread code
+callers: none
+callees: none
+used by:
+example.com/acme/shop src/boot.ts:5 boot (value) to start
+example.com/acme/shop src/table.ts:3 handlers (value)

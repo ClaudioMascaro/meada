@@ -18,7 +18,8 @@ Server mode reads indexed data.
    `route`, `contract`, `channel`, `resource`, `package`, `process`, `duplicate` and `ci`.
 2. **Describe** one symbol with `context` (`symbol` is its identity). Read `callers:` and
    `callees:` for calls, `used by:` and `uses:` for other indexed uses. These include TS/JS
-   types, JSX, values, members, inheritance, re-exports and dynamic imports, and Go type uses.
+   types, JSX, values, members, inheritance, re-exports and dynamic imports, Go type uses, and Rust
+   functions given as values.
    The answer also names the symbol's community, processes and contracts and shows its source.
 3. **Follow** with `trace` from that identity. Use `direction: "down"` for what it reaches
    and `"up"` for what depends on it, including non-call uses. For local edits, pass
@@ -82,6 +83,11 @@ weakest:
   `macro` (the arguments of `assert!` or `vec!`), `cfg`, `attribute`, `callee`, `outside the graph`
   (an integration test) and `text` (which can be a comment). Read each as you read a possible caller.
   `N files not searched` names no file: they changed since indexing.
+- **A function that runs without its name.** `boot (value) to start` under `used by:` says that `boot`
+  hands the symbol to `start`, which may call it. Ask `context` for `start`: the call that runs it
+  reads `(unresolved) check; candidates: alive, ready`, and it may run any of them. The same line ends
+  a branch of `trace` going down. A plain `(value)`, with no `to`, is a function kept in a variable, a
+  field or a table, or handed to code outside the repository, such as `map`.
 - **Unproven absence.** `leads: none in the graph; none in unread code` covers the indexed files. A
   function also runs without its name in a call: given as a value, by a key made at run time, by a framework, by a macro that calls
   the name it receives (`run!(target)`), or through a type alias. Before you delete or rename a symbol on that

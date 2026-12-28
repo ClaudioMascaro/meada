@@ -512,6 +512,7 @@ impl Walk<'_> {
                 kind: Use::Type,
                 range: node.byte_range(),
                 from: None,
+                by_path: false,
             });
         }
     }

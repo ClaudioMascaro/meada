@@ -39,6 +39,15 @@ For `x.m()`, Meada uses the receiver type written in a `let`, parameter, field, 
 
 Analysis uses each crate's default configuration for x86_64 Linux. Items with a false `#[cfg(..)]` and features outside `default` stay out; modules compiled in a test build are included, not only `#[cfg(test)]` ones. Calls inside macros are not in the graph, and `context` says where they are under `unread code:`, with those of items a `cfg` leaves out and of files no crate reaches. A macro that calls the name it receives (`run!(target)`) and a type under another name (`type F = Files`) leave no such sign. One exception is in the graph: the braced body of an item macro invoked in a module, or among the items of an `impl` or a trait, is read as items of that module or associated items of that block (functions, types, `impl` blocks, `use`, `mod` and the calls inside them); the invocation is written `m!` or `crate::m!`, and any other path is skipped. An item macro is a `macro_rules!` of the repository itself whose first arm takes `$($x:item)*` and writes each item back with only outer attributes before it, as tokio's `cfg_rt!` does; the `#[cfg(..)]` attributes the arm writes apply to every item. When the name has several definitions in the repository, all of them must agree on the attributes. Other macros, those of other crates included, stay unread. Rust contracts cover packages, HTTP and channels.
 
+### Functions handed over by name
+
+In TypeScript, JavaScript and Rust a function can run without its name at the call. Meada joins the two ends when both are written in the repository:
+
+- `start(alive)` makes `used by:` of `alive` say `(value) to start`;
+- inside `start(check)`, the call `check()` says `(unresolved) check; candidates: alive`. The same holds for `opts.done()` when the function came in an object, `(hooks.done)()` in Rust and `handlers['save']()` with the table `handlers` written as an object at the top of its file.
+
+They are candidates and not links: they are not in `callers:`, in `trace` going up or in `--affected`. These do not appear: a function found by a key made at run time, by a framework or by reflection, one handed to a constructor or as `this.method`, a table changed outside its literal (`Object.assign`, or a key written elsewhere), and a parameter that is reassigned or hidden by another name.
+
 ### Go
 
 AWS SDK for Go v2 clients count when made by `New` or `NewFromConfig`, including aliases and factories followed through exact calls. SQS, SNS, EventBridge, Kinesis, S3, DynamoDB, SSM and Secrets Manager use the AWS SDK forms below. A declared type alone supplies no client origin, except an SQS client declared `*sqs.Client`, which keeps the SQS forms Meada read before.

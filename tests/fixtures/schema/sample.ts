@@ -45,3 +45,13 @@ function publishAws() {
 
 // A call whose name is lost keeps the names it may stand for.
 (publishAws as any)();
+
+// A function handed over by position, by a key of an object and in a table, and the calls that run it.
+function start(check: () => void, hooks: any) {
+  check();
+  hooks.done();
+}
+start(publishAws, { done: publishAws });
+const handlers = { save: publishAws };
+handlers['save']();
+handlers.load = publishAws;

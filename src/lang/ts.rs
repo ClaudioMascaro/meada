@@ -12,6 +12,7 @@ use super::{
 use crate::{Result, package, qualify};
 
 mod globals;
+mod handed;
 mod receivers;
 mod references;
 mod skipped;
@@ -538,6 +539,7 @@ impl LanguagePack for TsJs {
         }
         facts.declarations = declarations(root, src, &facts);
         facts.references = references.into_vec();
+        handed::read(root, src, &mut facts);
         facts.loads.sort();
         facts.loads.dedup();
         facts.loops = super::outermost(
