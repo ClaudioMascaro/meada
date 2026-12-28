@@ -107,3 +107,205 @@ fn the_count_comes_before_the_line_that_says_the_code_is_unavailable() {
     assert!(lines[at - 1].starts_with("index behind"), "{answer}");
     assert!(lines[at - 2].starts_with("callers by level:"), "{answer}");
 }
+
+/// Two repositories: `shop` with `src`, and its peer `api`, whose one file is `api`.
+fn shop(case: &str, src: &[(&str, &str)], api: &str) -> Engine {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(case);
+    let _ = fs::remove_dir_all(&dir);
+    for (name, files) in [("shop", src), ("api", &[("src/api.ts", api)][..])] {
+        let repo = dir.join(name);
+        for (path, text) in files {
+            fs::create_dir_all(repo.join(path).parent().unwrap()).unwrap();
+            fs::write(repo.join(path), text).unwrap();
+        }
+        crate::common::git(&repo, &["-c", "init.defaultBranch=main", "init", "-q"]);
+        let origin = format!("https://example.com/acme/{name}.git");
+        crate::common::git(&repo, &["remote", "add", "origin", &origin]);
+    }
+    fs::write(
+        dir.join("shop/meada.toml"),
+        "[[peer]]\nrepo = \"example.com/acme/api\"\npath = \"../api\"\n",
+    )
+    .unwrap();
+    Engine::open(&dir.join("shop")).unwrap()
+}
+
+const CART: &str = "export class Cart {\n  save() {}\n  total() {}\n}\n";
+const ORDER: &str = "export class Order {\n  save() {}\n}\n";
+const CARGO: &str = "[package]\nname = \"shop\"\nversion = \"0.1.0\"\nedition = \"2024\"\n";
+const RUST: &str = "pub struct Disk;\npub trait Store {\n    fn keep(&self);\n}\n\
+                    impl Store for Disk {\n    fn keep(&self) {}\n}\n";
+
+fn up<'a>(engine: &Engine, from: &'a str) -> (&'a str, String) {
+    let start = meada::engine::Start::From(from);
+    let answer = engine.trace(start, meada::engine::Direction::Up, None);
+    (from, answer.unwrap())
+}
+
+#[test]
+fn a_member_answers_by_its_own_name_and_by_its_type_in_both_tools() {
+    let engine = shop(
+        "leads_member",
+        &[
+            ("src/cart.ts", CART),
+            ("Cargo.toml", CARGO),
+            ("src/lib.rs", RUST),
+        ],
+        "",
+    );
+    for (asked, place) in [
+        ("total", "src/cart.ts:3"),
+        ("Cart::total", "src/cart.ts:3"),
+        ("Disk.keep", "src/lib.rs:6"),
+        ("Disk::keep", "src/lib.rs:6"),
+        ("src/lib.rs::Disk::keep", "src/lib.rs:6"),
+        ("src/lib.rs::Disk.keep", "src/lib.rs:6"),
+        ("src/cart.ts::total", "src/cart.ts:3"),
+        (
+            "example.com/acme/shop::src/cart.ts::Cart::total",
+            "src/cart.ts:3",
+        ),
+    ] {
+        let head = format!("example.com/acme/shop {place}");
+        let answer = engine.context(asked, None).unwrap();
+        assert!(answer.starts_with(&head), "context {asked}: {answer}");
+        let (_, answer) = up(&engine, asked);
+        assert!(answer.starts_with(&head), "trace {asked}: {answer}");
+    }
+}
+
+#[test]
+fn a_member_several_types_have_lists_each_with_what_to_pass() {
+    let engine = shop(
+        "leads_several",
+        &[("src/cart.ts", CART), ("src/order.ts", ORDER)],
+        "",
+    );
+    let expected = "`save` fits 2 symbols; pass one of:\n\
+                    example.com/acme/shop src/cart.ts:2 src/cart.ts::Cart.save\n\
+                    example.com/acme/shop src/order.ts:2 src/order.ts::Order.save\n";
+    assert_eq!(engine.context("save", None).unwrap(), expected);
+    let whole = expected.replace(
+        " src/cart.ts::",
+        " Cart.save example.com/acme/shop::src/cart.ts::",
+    );
+    let whole = whole.replace(
+        " src/order.ts::",
+        " Order.save example.com/acme/shop::src/order.ts::",
+    );
+    assert_eq!(up(&engine, "save").1, whole);
+    let one = engine.context("src/order.ts::Order.save", None).unwrap();
+    assert!(one.starts_with("example.com/acme/shop src/order.ts:2"));
+}
+
+#[test]
+fn a_written_type_is_never_dropped_and_a_path_is_never_widened() {
+    let engine = shop("leads_strict", &[("src/cart.ts", CART)], "");
+    for asked in [
+        "Wrong.save",
+        "Wrong::save",
+        "src/wrong.ts::save",
+        "cart.ts::save",
+        "src/cart.ts::Wrong::save",
+        "src/wrong.ts::Cart::save",
+        "example.com/acme/api::src/cart.ts::Cart::save",
+        "src/cart.ts::",
+        "save(string)",
+        "resave",
+        "Cart.",
+        ".save",
+        "::save",
+    ] {
+        let none = format!("no symbol matches `{asked}`\n");
+        assert_eq!(engine.context(asked, None).unwrap(), none);
+        let none = format!("no symbol, route or call site matches `{asked}`\n");
+        assert_eq!(up(&engine, asked).1, none);
+    }
+}
+
+#[test]
+fn search_reads_a_type_and_name_as_context_does() {
+    let engine = shop(
+        "leads_search",
+        &[
+            ("src/cart.ts", CART),
+            ("Cargo.toml", CARGO),
+            ("src/lib.rs", RUST),
+        ],
+        "",
+    );
+    let total = "example.com/acme/shop src/cart.ts:3 Cart.total\n";
+    for asked in ["Cart.total", "Cart::total", "src/cart.ts::Cart::total"] {
+        for kind in [None, Some("symbol")] {
+            let answer = engine.search(asked, kind, None).unwrap();
+            assert_eq!(answer, total, "{asked} {kind:?}");
+        }
+    }
+    let kept = engine.search("Disk::keep", None, None).unwrap();
+    let place = "example.com/acme/shop src/lib.rs:6 ";
+    assert!(
+        kept.starts_with(place) && kept.lines().count() == 1,
+        "{kept}"
+    );
+    for asked in ["Wrong::total", "src/wrong.ts::Cart::total"] {
+        let none = format!("no matches for `{asked}`\n");
+        assert_eq!(engine.search(asked, Some("symbol"), None).unwrap(), none);
+    }
+    let none = engine.search("Cart::total", Some("contract"), None);
+    assert_eq!(none.unwrap(), "no matches for `Cart::total`\n");
+}
+
+#[test]
+fn a_name_that_answers_today_in_any_repository_wins_over_a_member() {
+    let engine = shop(
+        "leads_exact_first",
+        &[("src/cart.ts", CART)],
+        "export function save() {}\n",
+    );
+    let answer = engine.context("save", None).unwrap();
+    assert!(
+        answer.starts_with("example.com/acme/api src/api.ts:1"),
+        "{answer}"
+    );
+    let (_, answer) = up(&engine, "save");
+    assert!(
+        answer.starts_with("example.com/acme/api src/api.ts:1"),
+        "{answer}"
+    );
+}
+
+#[test]
+fn an_infrastructure_address_wins_over_a_member_of_its_name() {
+    let engine = shop(
+        "leads_address",
+        &[
+            (
+                "src/bucket.ts",
+                "export class aws_s3_bucket {\n  logs() {}\n}\n",
+            ),
+            (
+                "infra/main.tf",
+                "resource \"aws_s3_bucket\" \"logs\" {\n  bucket = \"logs\"\n}\n",
+            ),
+        ],
+        "",
+    );
+    // `src/bucket.ts::aws_s3_bucket.logs` has the same name: the symbol is what it names today.
+    let answer = engine.context("aws_s3_bucket::logs", None).unwrap();
+    assert!(answer.contains(" src/bucket.ts:2"), "{answer}");
+    let engine = shop(
+        "leads_address_alone",
+        &[
+            ("src/bucket.ts", "export class Bucket {\n  logs() {}\n}\n"),
+            (
+                "infra/main.tf",
+                "resource \"aws_s3_bucket\" \"logs\" {\n  bucket = \"logs\"\n}\n",
+            ),
+        ],
+        "",
+    );
+    let answer = engine.context("aws_s3_bucket.logs", None).unwrap();
+    assert!(answer.contains(" infra/main.tf:1"), "{answer}");
+    let answer = engine.context("logs", None).unwrap();
+    assert!(answer.contains(" src/bucket.ts:2"), "{answer}");
+}
