@@ -828,6 +828,7 @@ fn parse(src: &[u8], setting: &str) -> Result<Facts> {
                         ty: String::new(),
                         of: of.as_ref().map(|_| String::new()),
                         within: scope.clone(),
+                        one_of_many: trait_node.is_some_and(|of| takes_a_type(of, node, src)),
                     });
                 }
                 inner.3 = Body::Impl(block);
@@ -1952,6 +1953,25 @@ fn segments(node: Node, src: &[u8]) -> Option<Vec<String>> {
     }
     out.reverse();
     Some(out)
+}
+
+/// Whether the trait `of` takes a type or a constant that `block`, its impl, chooses. A lifetime, an
+/// associated type and a parameter of the impl itself choose none: `impl<S> FromRequest<S> for Form`
+/// is the one impl for every `S`.
+fn takes_a_type(of: Node, block: Node, src: &[u8]) -> bool {
+    let Some(arguments) = field(of, "type_arguments") else {
+        return false;
+    };
+    let own: Vec<&str> = (field(block, "type_parameters").into_iter().flat_map(named))
+        .map(|p| text(field(p, "name").unwrap_or(p), src))
+        .collect();
+    let mut chosen = named(arguments).filter(|a| {
+        !matches!(
+            a.kind(),
+            "lifetime" | "type_binding" | "line_comment" | "block_comment"
+        )
+    });
+    chosen.any(|a| !own.contains(&text(a, src)))
 }
 
 fn type_path(node: Node, src: &[u8]) -> Option<Vec<String>> {

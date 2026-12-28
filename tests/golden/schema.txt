@@ -1,4 +1,4 @@
-extraction revision 20
+extraction revision 21
 
 CREATE TABLE meta (identity TEXT NOT NULL, configs TEXT NOT NULL);
 CREATE TABLE files (
@@ -1648,6 +1648,24 @@ sample.rs
         }
       ],
       "hash": "1b45f2b8f2b48783e3bae0386fd50356324ca616eb6166bfd6ac5f4eb2c73296"
+    },
+    {
+      "name": "Store.From.from",
+      "kind": "Method",
+      "range": {
+        "start": 1971,
+        "end": 2025
+      },
+      "params": [
+        {
+          "name": "",
+          "binds": "Any"
+        }
+      ],
+      "result": {
+        "Type": "Self"
+      },
+      "hash": "ba5a857398b975cb2049711d27b4c24aff77d6a186efaf794c00a25e7553bd66"
     }
   ],
   "imports": [
@@ -1916,6 +1934,15 @@ sample.rs
         "start": 1833,
         "end": 1872
       }
+    },
+    {
+      "scope": "Store.From.from",
+      "callee": "Store.new",
+      "range": {
+        "start": 2004,
+        "end": 2019
+      },
+      "by_path": true
     }
   ],
   "consts": [
@@ -2018,9 +2045,17 @@ sample.rs
       "ty": "super.Store",
       "of": "Persist",
       "within": ""
+    },
+    {
+      "scope": "Store.From",
+      "ty": "Store",
+      "of": "From",
+      "within": "",
+      "one_of_many": true
     }
   ],
   "externs": [
+    "From",
     "Option",
     "std",
     "str",

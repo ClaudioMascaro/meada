@@ -42,6 +42,12 @@ All notable changes to Meada are recorded here. The format follows
   budget keeps the `exact` callers. Before, the rows were in path order alone. `meada-core` 2.1.0
   adds `context::Symbol::answer_with` (#1003).
 
+### Fixed
+
+- In Rust, a link to a method of a trait that takes a type is `inferred`, and no longer `exact`:
+  `Body::from("a")` reached `impl From<()> for Body` when a macro writes the impl that runs. The target
+  is the same, and the type of the result is still known (#1014).
+
 ## [1.7.0] - 2026-12-14
 
 This minor release adds direct version evidence for named Bun workspaces to the optional

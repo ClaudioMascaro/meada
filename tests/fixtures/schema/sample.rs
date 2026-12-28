@@ -95,3 +95,10 @@ fn start(check: fn(&Store), hooks: Hooks, made: &Store) {
 fn boot(made: &Store) {
     start(save, Hooks { done: save }, made);
 }
+
+// The trait takes a type, so another impl may hold the method.
+impl From<u8> for Store {
+    fn from(_: u8) -> Self {
+        Store::new("a")
+    }
+}
