@@ -387,8 +387,10 @@ jobs:
 
   prove-meada:
     needs: [e2e-scope, e2e-frontend]
+    # Only a pull request's code runs here: its cache never reaches the default branch.
     if: >-
-      always() && !cancelled() && needs.e2e-scope.result == 'success' &&
+      always() && !cancelled() && github.event_name == 'pull_request' &&
+      needs.e2e-scope.result == 'success' &&
       needs.e2e-scope.outputs.e2e == 'true' &&
       (needs.e2e-scope.outputs.console != 'true' || needs.e2e-frontend.result == 'success')
     runs-on: ubuntu-24.04
@@ -412,7 +414,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.e2e-scope.outputs.head }}
+          ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
