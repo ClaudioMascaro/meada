@@ -16,6 +16,9 @@ revelam a estrutura dos dados.
 `read` registra as funções entregues pelo nome e as chamadas que executam um parâmetro ou uma chave escrita.
 [handed.rs:read](./handed.rs)
 
+`shapes` registra os membros de cada interface, os objetos com tipo escrito e as funções dos que uma função monta, que são símbolos dela.
+[shapes.rs:read](./shapes.rs) [shapes.rs:built](./shapes.rs)
+
 O pack registra a classe do receptor de uma chamada a partir de parâmetros tipados, variáveis
 locais, campos de instância e resultados declarados. O valor contido em `Promise<T>` só fornece o
 tipo após `await`, quando `Promise` identifica o tipo global.

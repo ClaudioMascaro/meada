@@ -953,7 +953,7 @@ impl<'a> Resolver<'a> {
                         (facts.statics.iter().chain(built)).map(move |name| (*path, name.as_str()))
                     })
                     .collect(),
-                Pairs::None | Pairs::Traits => HashSet::new(),
+                Pairs::None | Pairs::Traits | Pairs::Written => HashSet::new(),
             },
             explicit: (files.values())
                 .flat_map(|facts| facts.explicit.iter().map(String::as_str))
@@ -2423,6 +2423,7 @@ impl<'a> Resolver<'a> {
             Class::TsGlobalValue
             | Class::TsGlobalType(_)
             | Class::TsGeneric(_)
+            | Class::TsWritten(_)
             | Class::Imported
             | Class::Member(_)
             | Class::Unknown => Binding::Unknown,

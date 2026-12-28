@@ -27,6 +27,8 @@ pub enum Pairs {
     Signatures,
     /// The same, and `override` for the method of a class.
     Overrides,
+    /// TypeScript: `implements`, or the type written on an object.
+    Written,
 }
 
 pub trait LanguagePack {
@@ -332,8 +334,34 @@ pub struct Handed(pub Holder, pub String, pub usize, pub usize);
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Invoked(pub Holder, pub String, pub usize);
 
+/// A TypeScript interface of the top level of a file, all its declarations together.
+#[derive(Default, Serialize, Deserialize)]
+pub struct TsInterface {
+    /// Its members that are functions, each with its place in `Facts::declarations`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub members: BTreeMap<String, usize>,
+    /// Its other members with a written type, and the name of the type.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub properties: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub extends: Vec<String>,
+}
+
 #[derive(Default, Serialize, Deserialize)]
 pub struct Facts {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub ts_interfaces: BTreeMap<String, TsInterface>,
+    /// The receiver of a call written with `!`, by the place of the call: `a.b` of `a!.b!.c()`. Its callee
+    /// keeps no name for it.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub ts_receivers: BTreeMap<usize, String>,
+    /// The type written on each top-level constant that holds an object.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub ts_shaped: BTreeMap<String, String>,
+    /// The functions of objects built under a written type, with the type. Before 1.8.0 they were no
+    /// symbols, and their calls belonged to the function around them.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub built: BTreeMap<String, String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub handed: Vec<Handed>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -774,6 +802,8 @@ pub struct TsClass {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub implements: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub statics: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fields: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub private: Vec<String>,
@@ -802,6 +832,8 @@ pub enum Class {
     TsGlobalValue,
     TsGlobalType(String),
     TsGeneric(String),
+    /// A written type that only its name tells, such as `Shape | undefined`: read for interfaces alone.
+    TsWritten(String),
     Named(String),
     Type(String),
     Returned(String),
@@ -960,6 +992,25 @@ pub struct Def {
     pub overrides: bool,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub hash: String,
+}
+
+impl Facts {
+    /// `scope` as it was before the functions of built objects were symbols.
+    pub(crate) fn before_built<'s>(&self, scope: &'s str) -> std::borrow::Cow<'s, str> {
+        if self.built.is_empty() {
+            return scope.into();
+        }
+        let mut kept: Vec<&str> = Vec::new();
+        let mut end = 0;
+        for part in scope.split('.') {
+            end += part.len();
+            if !self.built.contains_key(&scope[..end]) {
+                kept.push(part);
+            }
+            end += 1;
+        }
+        kept.join(".").into()
+    }
 }
 
 impl Def {

@@ -55,3 +55,23 @@ start(publishAws, { done: publishAws });
 const handlers = { save: publishAws };
 handlers['save']();
 handlers.load = publishAws;
+
+// An interface with members, one that extends it, a constant and a built object with a written type, and
+// calls whose receiver has one for a type.
+interface Named {
+  name(): string;
+}
+interface Shape extends Named {
+  area(by: number): number;
+  area(by: string): number;
+  draw: (at: number) => void;
+  inner: Named;
+}
+class Circle implements Shape {
+  static area() {}
+}
+const flat: Named = { name: () => 'flat' };
+function build(shape: Shape | undefined): Shape {
+  shape!.inner!.name();
+  return { area: () => 1, draw() {} };
+}

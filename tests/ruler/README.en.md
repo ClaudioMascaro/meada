@@ -61,7 +61,7 @@ To record it again, change the pin in `scripts/ruler-calls/record.py` and run `s
 | `names` | method names without their type | whether `context` finds something |
 | `whole` | answers that fit whole | whether a row was lost |
 
-What each query must show was read from the whole answer of 1.7.0. The lines of `whole` are kept only as SHA-256 digests, because they can be code of others. Meada's fixtures are left out (`leave_out`). The limits work like those of `calls`: who improves a count raises its limit in the same pull request. A row that a later version only made longer, with who receives a function (`(value) to start`) or what a call may run (`; candidates: alive`), is not lost.
+What each query must show was read from the whole answer of 1.7.0. The lines of `whole` are kept only as SHA-256 digests, because they can be code of others. Meada's fixtures are left out (`leave_out`). The limits work like those of `calls`: who improves a count raises its limit in the same pull request. A row that a later version only made longer, with who receives a function (`(value) to start`) or what a call may run (`; candidates: alive`), is not lost. When a version links a call to another symbol on purpose, the answers it changes are read again from that version, in the pull request that changes them, and each change has a cause there: the members of TypeScript interfaces, which became symbols in 1.8.0, changed 58 answers and 19 traces.
 
 To record them again, run `scripts/ruler record answers <system> --bin <meada>`. It takes a few minutes and about 2 GB of memory.
 

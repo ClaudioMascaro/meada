@@ -779,6 +779,7 @@ pub(crate) fn replay_repositories(
             d.call.clone_from(id);
             let fate = if collisions.contains(d.call.as_str())
                 || export.legacy.get(&saved.call) == Some(&LegacyCaller::Collision)
+                || !*witnessed && export.reused.contains(&saved.call)
             {
                 Fate::Confirm
             } else if d.document.is_some() {

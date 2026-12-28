@@ -2,6 +2,9 @@
 
 [Português](./README.md) · [English](./README.en.md) · [Español](./README.es.md)
 
+`interface_member` finds the interface member a call reaches by the type written on its receiver, and `of_interfaces` makes the pairs.
+[interfaces.rs:interface_member](./interfaces.rs) [interfaces.rs:of_interfaces](./interfaces.rs)
+
 ## Overview
 
 The resolver identifies which field values and object-literal methods are still usable at a read

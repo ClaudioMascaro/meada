@@ -296,7 +296,8 @@ The callers come by level, strongest first, then by path and position.
 
 After all of them, when `callers:` is `none`, `possible callers:` lists the calls of the symbol's repository
 written with its whole last name that are not linked to it: a call with no target and no candidate, and a call that
-a name match alone links to another symbol. A call that a package import links is none. It is a place to check, not a caller. Up to 50 sites
+a name match alone links to another symbol. For a method in TypeScript, also a call linked to an interface's member of that name
+that the method is not known to implement. A call that a package import links is none. It is a place to check, not a caller. Up to 50 sites
 have a line each, by path and position. With more, each file has one line: the symbol's own file
 first, then the files that already link to a symbol of it, then the rest. `leads:` counts the sites,
 also when the lines are grouped or cut. A symbol with a caller has the count alone, and no section.

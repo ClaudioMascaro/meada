@@ -31,6 +31,11 @@ fn annotation(node: Node, src: &[u8], up: &Parents) -> Option<Class> {
     Some(Class::Type(name))
 }
 
+/// The class of a variable, a parameter or a field from the type written on it.
+fn written(node: Node, src: &[u8], up: &Parents) -> Option<Class> {
+    annotation(node, src, up).or_else(|| super::shapes::type_name(node, src).map(Class::TsWritten))
+}
+
 fn put(facts: &mut Facts, scope: &str, name: &str, class: Class) {
     facts.receivers.push(Receiver {
         scope: scope.to_string(),
@@ -76,7 +81,7 @@ pub(super) fn local(
     let value = node.child_by_field_name("value")?;
     let index = facts.receivers.len();
     let class = match node.child_by_field_name("type") {
-        Some(ty) => annotation(ty, src, up),
+        Some(ty) => written(ty, src, up),
         None => constructed(value, src)
             .map(|class| match &class {
                 Class::Named(name)
@@ -112,6 +117,25 @@ pub(super) fn local(
         facts.ts_annotated_literals.insert(node.end_byte());
     }
     Some(index)
+}
+
+/// The type written on a variable that may change, `let app: App;`. Only an interface is read from it:
+/// whatever it holds has the interface's members.
+pub(super) fn variable(
+    node: Node,
+    name: &str,
+    src: &[u8],
+    scope: &str,
+    facts: &mut Facts,
+) -> Option<usize> {
+    if node.kind() != "variable_declarator"
+        || node.child_by_field_name("name")?.kind() != "identifier"
+    {
+        return None;
+    }
+    let ty = super::shapes::type_name(node.child_by_field_name("type")?, src)?;
+    put(facts, scope, name, Class::TsWritten(ty));
+    Some(facts.receivers.len() - 1)
 }
 
 fn result(typed: Node, src: &[u8], up: &Parents) -> (Option<Class>, Option<Class>) {
@@ -281,7 +305,7 @@ pub(super) fn definition(node: Node, src: &[u8], scope: &str, up: &Parents, fact
                         declared.insert(field.clone());
                     }
                     let class = match ty {
-                        Some(ty) => annotation(ty, src, up),
+                        Some(ty) => written(ty, src, up),
                         None => init.and_then(|v| constructed(v, src)),
                     };
                     if let Some(class) = class {
@@ -292,6 +316,13 @@ pub(super) fn definition(node: Node, src: &[u8], scope: &str, up: &Parents, fact
                             facts.ts_annotated_literals.insert(value.start_byte());
                         }
                     }
+                }
+            } else if children(member).any(|c| c.kind() == "static") {
+                info.statics.push(text(name, src).to_string());
+            } else if children(member).any(|c| c.kind() == "get") {
+                let ty = member.child_by_field_name("return_type");
+                if let Some(ty) = ty.and_then(|t| super::shapes::type_name(t, src)) {
+                    put(facts, scope, text(name, src), Class::TsWritten(ty));
                 }
             } else if member.kind() == "method_definition" && text(name, src) == "constructor" {
                 ctor = Some(member);
@@ -326,7 +357,7 @@ pub(super) fn definition(node: Node, src: &[u8], scope: &str, up: &Parents, fact
                     }
                     if let Some(class) = p
                         .child_by_field_name("type")
-                        .and_then(|t| annotation(t, src, up))
+                        .and_then(|t| written(t, src, up))
                     {
                         put(facts, scope, field, class);
                     }
@@ -338,6 +369,7 @@ pub(super) fn definition(node: Node, src: &[u8], scope: &str, up: &Parents, fact
         }
         if !info.fields.is_empty()
             || !info.implements.is_empty()
+            || !info.statics.is_empty()
             || !info.constructed.is_empty()
             || !info.records.is_empty()
             || !info.parameters.is_empty()
@@ -355,7 +387,7 @@ pub(super) fn definition(node: Node, src: &[u8], scope: &str, up: &Parents, fact
             .filter(|n| n.kind() == "identifier");
         let ty = param
             .child_by_field_name("type")
-            .and_then(|t| annotation(t, src, up));
+            .and_then(|t| written(t, src, up));
         if let (Some(name), Some(class)) = (name, ty) {
             put(facts, scope, text(name, src), class);
         }

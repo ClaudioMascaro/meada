@@ -183,7 +183,6 @@ fn a_field_shadowing_a_base_method_keeps_todays_answer() {
 fn uncertain_receivers_keep_todays_answer() {
     for caller in [
         "mutable",
-        "structural",
         "union",
         "anyType",
         "wrappedImport",
@@ -193,6 +192,11 @@ fn uncertain_receivers_keep_todays_answer() {
     ] {
         by_name(call("a", "guards", caller, "send"), SEND);
     }
+    // An interface is a type of the repository like another, and its member is what the call reaches.
+    exact(
+        call("a", "guards", "structural", "send"),
+        "a/src/guards.ts::I.send",
+    );
     by_name(call("a", "guards", "outside", "send"), LITERAL_SEND);
     by_name(
         call("a", "guards", "generic", "generic"),

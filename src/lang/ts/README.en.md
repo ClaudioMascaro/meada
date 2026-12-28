@@ -15,6 +15,9 @@ The pack records receiver origins, non-call references and result uses that reve
 `read` records the functions handed over by name and the calls that run a parameter or a written key.
 [handed.rs:read](./handed.rs)
 
+`shapes` records the members of each interface, the objects with a written type and the functions of those a function builds, which are its symbols.
+[shapes.rs:read](./shapes.rs) [shapes.rs:built](./shapes.rs)
+
 The pack records a call receiver’s class from typed parameters, local variables, instance fields
 and declared return types. A `Promise<T>` supplies its inner type only after `await`, when
 `Promise` denotes the global type.

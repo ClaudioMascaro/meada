@@ -396,6 +396,14 @@ impl Engine {
                     scopes.insert(scope.to_owned());
                 }
             }
+            for (current, old) in &partial.exports[n].built_calls {
+                if let Some((scope, _)) = old.rsplit_once("::")
+                    && scopes.contains(scope)
+                    && let Some((scope, _)) = current.rsplit_once("::")
+                {
+                    scopes.insert(scope.to_owned());
+                }
+            }
             let scopes: Vec<_> = scopes.iter().map(String::as_str).collect();
             partial.symbols(Some(n), &scopes)?;
             partial.callees(Some(n), &scopes)?;

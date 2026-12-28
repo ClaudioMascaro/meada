@@ -2,6 +2,9 @@
 
 [Português](./README.md) · [English](./README.en.md) · [Español](./README.es.md)
 
+`interface_member` acha o membro de interface que uma chamada alcança pelo tipo escrito no receptor, e `of_interfaces` forma os pares.
+[interfaces.rs:interface_member](./interfaces.rs) [interfaces.rs:of_interfaces](./interfaces.rs)
+
 ## Visão geral
 
 O resolvedor identifica quais valores de campos e quais métodos de objetos literais ainda podem

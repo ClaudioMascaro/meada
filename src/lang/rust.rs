@@ -2810,7 +2810,10 @@ mod tests {
                     Class::Returned(n) | Class::Called(n) => format!("{n}()"),
                     Class::Result(n) => format!("#{n}()"),
                     Class::Imported => "imported".into(),
-                    Class::TsGlobalValue | Class::TsGlobalType(_) | Class::TsGeneric(_) => {
+                    Class::TsGlobalValue
+                    | Class::TsGlobalType(_)
+                    | Class::TsGeneric(_)
+                    | Class::TsWritten(_) => {
                         unreachable!("TypeScript receiver in Rust")
                     }
                     Class::Unknown => "?".into(),
