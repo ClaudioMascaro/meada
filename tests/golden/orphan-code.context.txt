@@ -7,6 +7,7 @@ processes: 1 (1 export; 1 repository): sendUnmanaged (example.com/orphan/app)
 async function sendUnmanaged() {
   await client.send(new SendMessageCommand({ QueueUrl: "https://sqs.eu-west-1.amazonaws.com/123456789012/unmanaged", MessageBody: "{}" }));
 }
+leads: none in the graph; unread code not searched
 callers: none
 callees:
 example.com/orphan/app app.ts:10 (unresolved) SendMessageCommand

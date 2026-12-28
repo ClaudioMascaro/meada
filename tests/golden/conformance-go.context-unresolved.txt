@@ -6,6 +6,7 @@ func Unresolved(id int) {
 	http.Get(fmt.Sprintf("%x", id))
 	http.Get(Host + fmt.Sprintf("/odd/%[1]d", id))
 }
+leads: none in the graph; unread code not searched
 callers: none
 callees:
 example.com/acme/conformance client/net.go:75 lookup

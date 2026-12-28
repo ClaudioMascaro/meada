@@ -6,6 +6,7 @@ async function announce(id: string) {
   channel.publish("events", "order.shipped", Buffer.from(id));
   channel.publish("events", "order.refunded", Buffer.from(id));
 }
+leads: none in the graph; unread code not searched
 callers: none
 callees:
 example.com/channels/api src/amqp.ts:18 (unresolved) Buffer.from

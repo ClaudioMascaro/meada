@@ -3,6 +3,7 @@ community: src/main/kotlin/example#12
 processes: 4 (4 export; 1 repository): example.called() (example.com/acme/conformance), example.nestedIt(Cache,List<Disk>) (example.com/acme/conformance), example.parameter(Cache,Store,Disk) (example.com/acme/conformance), example.scopes(Cache,Disk,Store) (example.com/acme/conformance)
 fun wipe() {}
 callers by level: 4 exact, 3 inferred
+leads: 1 possible; unread code not searched
 callers:
 example.com/acme/conformance src/main/kotlin/example/Receivers.kt:38 example.Disk
 example.com/acme/conformance src/main/kotlin/example/Receivers.kt:46 example.Disk.flush()

@@ -4,6 +4,7 @@ processes: 1 (1 export; 1 repository): workloadOrders (example.com/http-iac/clie
 function workloadOrders() {
   return fetch(`${process.env.ORDERS_URL}/orders`);
 }
+leads: none in the graph; unread code not searched
 callers: none
 callees:
 example.com/http-iac/client client.ts:2 (unresolved) fetch

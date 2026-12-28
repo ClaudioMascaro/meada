@@ -4,6 +4,7 @@ processes: 1 (1 export; 1 repository): example.clients.Rest.lookup() (example.co
 public String lookup() {
         return rest.getForObject(System.getProperty("orders.url"), String.class);
     }
+leads: none in the graph; unread code not searched
 callers: none
 callees:
 example.com/acme/conformance maven/api/src/main/java/example/clients/Rest.java:49 (unresolved) System.getProperty

@@ -4,6 +4,7 @@ processes: 3 (3 export; 3 repositories): example.web.Checkout.pay(int) (example.
 public int total() {
         return tax(subtotal());
     }
+leads: 2 package consumers; unread code not searched
 callers: none
 callees:
 example.com/jvm/maven models/src/main/java/example/models/Order.java:27 example.models.Order.subtotal()

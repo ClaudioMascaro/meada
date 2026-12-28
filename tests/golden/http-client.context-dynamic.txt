@@ -4,6 +4,7 @@ processes: 1 (1 export; 1 repository): dynamic (example.com/acme/client)
 async function dynamic(endpoint: URL) {
   return fetch(endpoint.href);
 }
+leads: none in the graph; unread code not searched
 callers: none
 callees:
 example.com/acme/client src/client.ts:13 (unresolved) fetch

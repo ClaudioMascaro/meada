@@ -38,6 +38,7 @@ async function enqueueOrder(body: string) {
     new SendMessageCommand({ QueueUrl: `${BASE}/orders`, MessageBody: body }),
   );
 }
+leads: none in the graph; unread code not searched
 callers: none
 callees:
 example.com/provision/app src/producer.ts:9 (unresolved) SendMessageCommand

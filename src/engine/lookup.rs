@@ -16,6 +16,13 @@ fn name(id: &str) -> Option<&str> {
     (!name.contains([' ', '/', '@'])).then_some(name)
 }
 
+/// The last part of a symbol's name, when it is an identifier: what a call of it is written with.
+pub(super) fn member(id: &str) -> Option<&str> {
+    let last = name(id)?.rsplit('.').next()?;
+    let whole = |c: char| c.is_alphanumeric() || matches!(c, '_' | '$');
+    (!last.is_empty() && last.chars().all(whole)).then_some(last)
+}
+
 /// What `asked` says of the symbol `id` after the repository and the path it is in, when it
 /// writes them: `Cart::save` of `src/cart.ts::Cart::save`. A path that is not the symbol's stays,
 /// so it fits no name.

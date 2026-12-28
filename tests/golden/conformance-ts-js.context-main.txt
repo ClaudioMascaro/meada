@@ -17,6 +17,7 @@ function main(shape: Shape): void {
   render(1);
   useState();
 }
+leads: none in the graph; unread code not searched
 callers: none
 callees:
 example.com/acme/conformance src/shapes/shape.ts:2 Shape.unit

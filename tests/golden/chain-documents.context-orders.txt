@@ -5,6 +5,7 @@ async function listOrders(req: Request, res: { json(body: unknown): void }) {
   const product = await productOf(req.query.product);
   res.json([{ id: "o1", product }]);
 }
+leads: 1 use as a value; unread code not searched
 callers: none
 callees:
 example.com/chain/gateway src/catalog.ts:2 productOf

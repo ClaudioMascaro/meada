@@ -4,6 +4,7 @@ processes: 1 (1 program; 1 repository): __main__ (example.com/acme/conformance)
 if __name__ == "__main__":
     run()
     store()
+leads: none in the graph; unread code not searched
 callers: none
 callees:
 example.com/acme/conformance jobs/sync.py:6 run

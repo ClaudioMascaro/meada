@@ -1,0 +1,9 @@
+example.com/acme/caller-leads-ts src/runner.ts:7-7 runner.start
+community: none
+processes: none
+start() {}
+leads: 1 possible; unread code not searched
+callers: none
+callees: none
+possible callers:
+example.com/acme/caller-leads-ts src/calls.ts:16 weak (possible: it.start, links to Timer.start)
