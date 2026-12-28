@@ -15,3 +15,14 @@ public partial class Store
 
     public static Store Open() => new Store("store");
 }
+
+public abstract class Base
+{
+    public abstract int Size();
+}
+
+public class Box : Base, IBox
+{
+    public override int Size() => 1;
+    int IBox.Kind() { return 2; }
+}

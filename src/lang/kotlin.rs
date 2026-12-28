@@ -65,6 +65,10 @@ const LANGUAGE: LanguageFn = unsafe { LanguageFn::from_raw(tree_sitter_kotlin) }
 pub struct Kotlin;
 
 impl LanguagePack for Kotlin {
+    fn pairs(&self) -> super::Pairs {
+        super::Pairs::Signatures
+    }
+
     fn extensions(&self) -> &'static [&'static str] {
         &["kt", "kts"]
     }
@@ -367,6 +371,8 @@ fn parse(src: &[u8], script: bool) -> Result<Facts> {
                     result,
                     return_values: function_returns(node, src),
                     private: kind == Kind::Method && own_access(node, src) == Access::Private,
+                    bodiless: kind == Kind::Method
+                        && !named(node).any(|n| n.kind() == "function_body"),
                     ..definition(&inner, kind, node.byte_range(), params)
                 });
                 let family = qualify(&scope, &base);

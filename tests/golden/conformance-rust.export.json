@@ -18912,6 +18912,36 @@
       "start": 244
     }
   ],
+  "implementations": [
+    {
+      "member": "example.com/acme/conformance::api/src/methods.rs::Build.run",
+      "implementation": "example.com/acme/conformance::api/src/methods.rs::Build.run"
+    },
+    {
+      "member": "example.com/acme/conformance::api/src/methods.rs::Build.run",
+      "implementation": "example.com/acme/conformance::api/src/methods.rs::Counter.Build.run"
+    },
+    {
+      "member": "example.com/acme/conformance::api/src/methods.rs::Build.seed",
+      "implementation": "example.com/acme/conformance::api/src/methods.rs::Counter.Build.seed"
+    },
+    {
+      "member": "example.com/acme/conformance::api/src/methods.rs::Probe.probe",
+      "implementation": "example.com/acme/conformance::api/src/methods.rs::Counter.Probe.probe"
+    },
+    {
+      "member": "example.com/acme/conformance::api/src/methods.rs::Probe.probe",
+      "implementation": "example.com/acme/conformance::api/src/methods.rs::Gauge.Probe.probe"
+    },
+    {
+      "member": "example.com/acme/conformance::api/src/store.rs::Persist.persist",
+      "implementation": "example.com/acme/conformance::api/src/store.rs::Store.Persist.persist"
+    },
+    {
+      "member": "example.com/acme/conformance::crates/worker/src/derived.rs::ApiExt.api",
+      "implementation": "example.com/acme/conformance::crates/worker/src/derived.rs::Client.ApiExt.api"
+    }
+  ],
   "links": [
     {
       "consumer": "example.com/acme/conformance::api/Cargo.toml::dependencies::billing",

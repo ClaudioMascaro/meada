@@ -16,6 +16,9 @@ additional mutations recognized by the library reader.
 `receives` says who receives a function handed over by name and in which slot, the receiver not counted. A key written outside the literal, in any file, drops every table of that name.
 [handed.rs:receives](./handed.rs) [handed.rs:slots](./handed.rs)
 
+`implementations` makes the pairs: in Rust from the `impl` block, in Java and Kotlin from the signature, in C# also from `override`.
+[implementations.rs:implementations](./implementations.rs)
+
 For TypeScript the resolver selects the declaration visible at the call site, identifies the
 receiver class and checks for overrides in subclasses. A method call on a known global value has
 no repository candidate. A library annotation can still admit object-literal methods, test doubles

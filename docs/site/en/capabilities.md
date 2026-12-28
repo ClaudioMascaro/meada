@@ -50,6 +50,15 @@ In TypeScript, JavaScript and Rust a function can run without its name at the ca
 
 They are candidates and not links: they are not in `callers:`, in `trace` going up or in `--affected`. These do not appear: a function found by a key made at run time, by a framework or by reflection, one handed to a constructor or as `this.method`, a table changed outside its literal (`Object.assign`, or a key written elsewhere), and a parameter that is reassigned or hidden by another name.
 
+### Calls through an interface, a trait or a base class
+
+A call such as `shape.area()`, where `shape` has the type of an interface, reaches the method of the interface and not the one that runs. In the `context` of what implements it, the section `through an interface:` lists those calls:
+
+- `[inferred: through Shape.area, the only indexed implementation]` when the index has one;
+- `[ambiguous: through Shape.area, 7 implementations]` when it has several. A method with a body of its own, such as the default of a trait, counts as one of them.
+
+The pair comes from `impl Trait for Type` in Rust, and from the same name with the same parameter types in Java, Kotlin and C#. In C#, the method of a base class needs `override`. These form no pair: a private or static method, a constructor, a method whose generic parameter became a type (`save(T)` and `save(User)`), and one that implements an interface outside the repository. `trace`, `--affected`, the processes and the communities do not cross these pairs.
+
 ### Go
 
 AWS SDK for Go v2 clients count when made by `New` or `NewFromConfig`, including aliases and factories followed through exact calls. SQS, SNS, EventBridge, Kinesis, S3, DynamoDB, SSM and Secrets Manager use the AWS SDK forms below. A declared type alone supplies no client origin, except an SQS client declared `*sqs.Client`, which keeps the SQS forms Meada read before.

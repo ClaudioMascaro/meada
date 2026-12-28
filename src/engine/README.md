@@ -20,6 +20,8 @@ Métodos do `Engine` que leem as escolhas salvas em `meada.decisions.toml` contr
 
 `dynamic` diz a quem uma função é entregue pelo nome e o que uma chamada de um parâmetro ou de uma chave pode executar. `[dynamic.rs:dynamic]`
 
+`through` lista, em quem implementa um método, as chamadas do método implementado. `[implementations.rs:through]`
+
 ## Invariantes
 
 `move_text` recusa a mudança quando a escolha salva ou o candidato mudaram desde a confirmação. `[decision_review.rs:move_text]`

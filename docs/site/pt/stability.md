@@ -137,6 +137,7 @@ O export de um repositório é JSON indentado e terminado por uma quebra de linh
 | `communities` | `name`, `members`. |
 | `handed` | `recipient`, `slot`, `function`, `path`, `start`: uma função entregue pelo nome a um símbolo. `slot` é a posição do argumento, a chave de um objeto escrito ali (`0.done`) ou a chave de uma tabela. |
 | `invoked` | `recipient`, `slot`, `call`, `path`: uma chamada que executa o que o símbolo recebeu. |
+| `implementations` | `member`, `implementation`: um método de um trait, de uma interface ou de uma classe base, e um que o implementa. Um método com corpo que tem outra implementação também é a sua própria. |
 | `links` | `consumer`, `provider`, `contract`, `level`, `reason`, `marks`, `by`, `p`, `drift` (`missing`, `unchecked`). |
 | `processes` | `entry_point`, `kind` (`route`, `export`, `channel` ou `program`), `label`, `steps`. |
 | `open_items` | Os itens abertos do repositório: `call`, `kind` (`ambiguous-link` ou `dynamic-url`), `candidates` (targets completos, únicos e ordenados), e `limit` quando presente. |

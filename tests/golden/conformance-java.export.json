@@ -6858,6 +6858,24 @@
       ]
     }
   ],
+  "implementations": [
+    {
+      "member": "example.com/acme/conformance::maven/api/src/main/java/example/calls/Port.java::example.calls.Port.send(String)",
+      "implementation": "example.com/acme/conformance::maven/api/src/main/java/example/calls/Repo.java::example.calls.Repo.send(String)"
+    },
+    {
+      "member": "example.com/acme/conformance::maven/api/src/main/java/example/calls/Port.java::example.calls.Port.send(String,int)",
+      "implementation": "example.com/acme/conformance::maven/api/src/main/java/example/calls/Repo.java::example.calls.Repo.send(String,int)"
+    },
+    {
+      "member": "example.com/acme/conformance::maven/api/src/main/java/example/calls/Store.java::example.calls.Store.touch(int)",
+      "implementation": "example.com/acme/conformance::maven/api/src/main/java/example/calls/Repo.java::example.calls.Repo.touch(int)"
+    },
+    {
+      "member": "example.com/acme/conformance::maven/api/src/main/java/example/calls/Store.java::example.calls.Store.touch(int)",
+      "implementation": "example.com/acme/conformance::maven/api/src/main/java/example/calls/Store.java::example.calls.Store.touch(int)"
+    }
+  ],
   "links": [
     {
       "consumer": "example.com/acme/conformance::gradle/build.gradle::compileOnly::example:api",

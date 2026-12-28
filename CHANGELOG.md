@@ -23,6 +23,11 @@ All notable changes to Meada are recorded here. The format follows
   `(unresolved) check; candidates: alive, ready`. The export has both sides in the optional lists
   `handed` and `invoked`, and `meada-core` 2.1.0 their types. The server's instructions say how to
   follow one (#1013).
+- `context` on a method that implements one of a trait, an interface or a base class lists the calls of
+  that one under `through an interface:`, in Rust, Java, Kotlin and C#. The level says how sure it is:
+  `[inferred: through Shape.area, the only indexed implementation]` or
+  `[ambiguous: through Shape.area, 7 implementations]`. `leads:` counts them, and the export has the
+  pairs in the optional list `implementations`, with their type in `meada-core` 2.1.0 (#1015).
 - In Rust, a function given as a value (`.map(parse)`, `get(show)`) is a use of it, as in TypeScript.
   `context` lists it under `used by:`, and `trace` going up and `--affected` follow it, so their
   answers grow. The communities, which group symbols by their calls, do not change (#1013).

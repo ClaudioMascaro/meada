@@ -20,6 +20,8 @@
 
 `dynamic` says to whom a function is handed by name, and what a call of a parameter or of a key may run. `[dynamic.rs:dynamic]`
 
+`through` lists, on what implements a method, the calls of the method it implements. `[implementations.rs:through]`
+
 ## Invariants
 
 `move_text` refuses the move when the saved choice or the candidate changed since confirmation. `[decision_review.rs:move_text]`

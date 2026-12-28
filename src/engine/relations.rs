@@ -15,6 +15,8 @@ pub(super) struct Relations {
     pub sections: Vec<String>,
     /// Where each caller's call is: its path, start and end.
     pub sites: HashSet<(String, i64, i64)>,
+    /// Where each call that may reach it through an interface is, in the same way.
+    pub through: HashSet<(String, i64, i64)>,
     /// How many uses read the symbol as a value.
     pub values: usize,
 }
@@ -166,6 +168,7 @@ pub(super) fn relations(
         by_level,
         sections: lines,
         sites,
+        through: HashSet::new(),
         values,
     }
 }

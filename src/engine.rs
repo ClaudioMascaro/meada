@@ -2,6 +2,7 @@
 
 mod decision_review;
 mod dynamic;
+mod implementations;
 mod leads;
 mod lookup;
 mod relations;
@@ -1722,9 +1723,10 @@ impl Engine {
             .map(|c| c.id.as_str())
             .collect();
         let dynamic = dynamic::dynamic(&self.dbs, n, &symbol_found.id, &made, budget)?;
-        let related = relations(identity, export, &mut files, &symbol_found.id, &dynamic);
+        let mut related = relations(identity, export, &mut files, &symbol_found.id, &dynamic);
         let imported = crate::package::imported(&exports, &links, &symbol_found.id);
         let db = &self.dbs[n];
+        implementations::through(db, identity, &mut files, &symbol_found.id, &mut related)?;
         let leads = leads::leads(db, identity, &mut files, symbol_found, &related, &imported)?;
         tail.extend(related.sections);
         let sections = (KINDS.iter())
