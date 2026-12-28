@@ -36,7 +36,7 @@ A saída das ferramentas é texto em linhas, e sua gramática é especificada no
 - a notação de link `→[nível: motivo]`, com os níveis `exact`, `declared`, `inferred`, `decided` e `ambiguous`;
 - os identificadores de contrato, cada um começando pelo seu tipo de contrato: `http::`, `channel::`, `package::`, `resource::`, `ci::`;
 - o rodapé de `trace` (`chain: <nível mais fraco> · <n> hops · <n> repos · <n> tokens`);
-- a nota que encerra uma resposta cortada pelo orçamento;
+- a nota que encerra uma resposta cortada pelo orçamento, com a exceção da 1.8.0 descrita abaixo;
 - a estimativa de tokens.
 
 Quem lê a saída deve pular os tipos de linha e os campos que não conhece: é assim que uma versão menor acrescenta algo sem quebrar ninguém.
@@ -294,6 +294,12 @@ Depois da 1.0, uma quebra em qualquer item congelado exige uma versão maior. Qu
 - mudar o tipo, o padrão ou o significado de um parâmetro ou de um valor que ele já aceita, inclusive o orçamento padrão de 2.000 tokens;
 - mudar a gramática ou o significado de um tipo de linha, de um campo ou de uma chave que já existe;
 - tornar inválida uma configuração que era válida.
+
+### Exceções
+
+Uma quebra entrou em uma versão menor, por uma decisão registrada aqui.
+
+- **1.8.0, a nota de corte do `trace`.** A partir de um símbolo, uma rota, uma chamada ou `changes: uncommitted`, uma resposta cortada termina com `… cut after 6 lines (budget 2000 tokens); raise budget for more`. Até a 1.7.0 era `… cut after 6 of 17313 lines (...)`. Agora o `trace` para de ler no primeiro nível que não cabe, e por isso não sabe quantas linhas a cadeia inteira tem. Contá-las deixava algumas consultas cerca de 0,5 s mais lentas em um repositório de 8.000 símbolos. Um programa que procura uma resposta cortada deve procurar `… cut after`, que é o começo das duas formas. O `search`, o `context` e um `trace` a partir de um processo ou de um nó de IaC mantêm o total.
 
 ## O que é uma mudança menor
 

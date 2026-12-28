@@ -65,13 +65,25 @@ impl Chain {
     /// Whether every row fits `budget` beside the footer, and beside the cut note when the chain
     /// has `total` rows and these are not all of them.
     pub fn fits(&self, total: usize, budget: Option<usize>) -> bool {
-        let budget = budget.unwrap_or(render::DEFAULT_BUDGET);
+        self.fits_beside(Some(total), budget.unwrap_or(render::DEFAULT_BUDGET))
+    }
+
+    /// `fits` for the leading part of a chain whose rows nobody counted.
+    pub fn fits_cut(&self, budget: Option<usize>) -> bool {
+        self.fits_beside(None, budget.unwrap_or(render::DEFAULT_BUDGET))
+    }
+
+    fn fits_beside(&self, total: Option<usize>, budget: usize) -> bool {
         let rows: usize = self.rows.iter().map(|r| render::line_bytes(&r.text)).sum();
-        let note = match total > self.rows.len() {
-            true => render::note(total, total, budget).len(),
-            false => 0,
+        let note = match total == Some(self.rows.len()) {
+            true => 0,
+            false => self.widest_note(total, budget),
         };
         rows + note <= self.room(budget)
+    }
+
+    fn widest_note(&self, total: Option<usize>, budget: usize) -> usize {
+        cut_note(total.unwrap_or(self.rows.len()), total, budget).len()
     }
 
     /// The bytes `budget` leaves for the rows and the cut note.
@@ -94,11 +106,20 @@ impl Chain {
 
     /// `answer` for the leading part of a chain of `total` rows: the cut note counts them all.
     pub fn answer_of(&self, total: usize, budget: Option<usize>) -> String {
-        let fits = self.fits(total, budget);
+        self.answered(Some(total), budget)
+    }
+
+    /// `answer` for the leading part of a chain whose rows nobody counted: the cut note says how many are
+    /// shown, and no more.
+    pub fn answer_cut(&self, budget: Option<usize>) -> String {
+        self.answered(None, budget)
+    }
+
+    fn answered(&self, total: Option<usize>, budget: Option<usize>) -> String {
         let budget = budget.unwrap_or(render::DEFAULT_BUDGET);
         let mut shown = self.rows.len();
-        if !fits {
-            let note = render::note(total, total, budget).len();
+        if !self.fits_beside(total, budget) {
+            let note = self.widest_note(total, budget);
             let room = self.room(budget).saturating_sub(note);
             let mut used = 0;
             shown = (self.rows.iter())
@@ -111,8 +132,8 @@ impl Chain {
         let mut body: String = (self.rows[..shown].iter())
             .flat_map(|r| [r.text.as_str(), "\n"])
             .collect();
-        if shown < total {
-            body += &render::note(shown, total, budget);
+        if total != Some(shown) {
+            body += &cut_note(shown, total, budget);
         }
         let (weakest, hops, repos) = stats(&self.rows[..shown]);
         let mut tokens = 0;
@@ -122,6 +143,16 @@ impl Chain {
                 t if t == tokens => return answer,
                 t => tokens = t,
             }
+        }
+    }
+}
+
+/// The line that ends a cut chain: it kept `shown` lines, of `total` when somebody counted them.
+fn cut_note(shown: usize, total: Option<usize>, budget: usize) -> String {
+    match total {
+        Some(total) => render::note(shown, total, budget),
+        None => {
+            format!("… cut after {shown} lines (budget {budget} tokens); raise budget for more\n")
         }
     }
 }

@@ -36,7 +36,7 @@ La salida de las herramientas es texto en líneas, y su gramática está especif
 - la notación de link `→[nivel: motivo]`, con los niveles `exact`, `declared`, `inferred`, `decided` y `ambiguous`;
 - los identificadores de contrato, cada uno comenzando por su tipo de contrato: `http::`, `channel::`, `package::`, `resource::`, `ci::`;
 - el pie de `trace` (`chain: <nivel más débil> · <n> hops · <n> repos · <n> tokens`);
-- la nota que cierra una respuesta cortada por el presupuesto;
+- la nota que cierra una respuesta cortada por el presupuesto, con la excepción de la 1.8.0 descrita abajo;
 - la estimación de tokens.
 
 Quien lee la salida debe saltar los tipos de línea y los campos que no conoce: así una versión menor añade algo sin romper a nadie.
@@ -293,6 +293,12 @@ Después de la 1.0, una ruptura en cualquier elemento congelado exige una versi�
 - cambiar el tipo, el valor predeterminado o el significado de un parámetro o de un valor que ya acepta, incluido el presupuesto predeterminado de 2.000 tokens;
 - cambiar la gramática o el significado de un tipo de línea, de un campo o de una clave que ya existe;
 - volver inválida una configuración que era válida.
+
+### Excepciones
+
+Una ruptura entró en una versión menor, por una decisión registrada aquí.
+
+- **1.8.0, la nota de corte de `trace`.** Desde un símbolo, una ruta, una llamada o `changes: uncommitted`, una respuesta cortada termina con `… cut after 6 lines (budget 2000 tokens); raise budget for more`. Hasta la 1.7.0 era `… cut after 6 of 17313 lines (...)`. Ahora `trace` deja de leer en el primer nivel que no cabe, y por eso no sabe cuántas líneas tiene la cadena entera. Contarlas hacía algunas consultas unos 0,5 s más lentas en un repositorio de 8.000 símbolos. Un programa que busca una respuesta cortada debe buscar `… cut after`, que es el comienzo de las dos formas. `search`, `context` y un `trace` desde un proceso o un nodo de IaC mantienen el total.
 
 ## Qué es un cambio menor
 

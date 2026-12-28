@@ -252,6 +252,27 @@ fn a_trace_over_budget_says_where_it_stopped_and_keeps_the_footer() {
     assert!(tokens <= 120, "{tokens} tokens");
 }
 
+#[test]
+fn a_cut_trace_across_repositories_shows_what_a_reading_of_the_whole_chain_does() {
+    let (web, gateway, catalog) = chain("trace_cut_across");
+    for (repo, start, direction) in [
+        (&web, "dashboard", Direction::Down),
+        (&gateway, "src/checkout.ts::createOrder", Direction::Down),
+        (&catalog, "GET /api/products/{}", Direction::Up),
+    ] {
+        let engine = Engine::open(repo).unwrap();
+        let mut cuts = std::collections::BTreeSet::new();
+        for budget in (60..900).step_by(20) {
+            let ask = || engine.trace(Start::From(start), direction, Some(budget));
+            let answer = ask().unwrap();
+            let whole = meada::engine::with_every_row(ask).unwrap();
+            assert_eq!(answer, whole, "{start}, budget {budget}");
+            cuts.insert(answer.lines().count());
+        }
+        assert!(cuts.len() >= 3, "{start}: {cuts:?}");
+    }
+}
+
 const WALK_DEPTH: usize = 256;
 
 fn trace_on_a_worker(

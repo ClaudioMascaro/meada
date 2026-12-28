@@ -36,7 +36,7 @@ The output of the tools is line-oriented text, and its grammar is specified in t
 - the link notation `→[level: reason]`, with the levels `exact`, `declared`, `inferred`, `decided` and `ambiguous`;
 - contract identifiers, each starting with its contract kind: `http::`, `channel::`, `package::`, `resource::`, `ci::`;
 - the footer of `trace` (`chain: <weakest level> · <n> hops · <n> repos · <n> tokens`);
-- the note that ends an answer cut by the budget;
+- the note that ends an answer cut by the budget, with the exception of 1.8.0 described below;
 - the token estimate.
 
 A reader of the output skips the line kinds and fields it does not know: that is how a minor version adds something without breaking anyone.
@@ -294,6 +294,12 @@ After 1.0, a break in any frozen item needs a major version. Breaking means:
 - changing the type, default or meaning of a parameter or of a value it already accepts, including the default budget of 2,000 tokens;
 - changing the grammar or meaning of an existing line kind, field or key;
 - turning valid configuration invalid.
+
+### Exceptions
+
+One break shipped in a minor version, by a decision recorded here.
+
+- **1.8.0, the cut note of `trace`.** From a symbol, a route, a call site or `changes: uncommitted`, a cut answer ends with `… cut after 6 lines (budget 2000 tokens); raise budget for more`. Until 1.7.0 it was `… cut after 6 of 17313 lines (...)`. `trace` now stops reading at the first level that does not fit, so it does not know how many lines the whole chain has. Counting them made some queries about 0.5 s slower in a repository of 8,000 symbols. A program that looks for a cut answer should look for `… cut after`, which begins both forms. `search`, `context` and a `trace` from a process or an IaC node keep the total.
 
 ## What counts as a minor change
 

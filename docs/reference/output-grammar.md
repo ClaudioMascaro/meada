@@ -613,10 +613,19 @@ followed; a node that is one of its own ancestors ends with `(cycle)`. When the 
 chain, the cut note follows the lines that fit. The **footer** closes the chain.
 
 From a symbol, a route, a call site or `changes: uncommitted`, a cut chain keeps whole levels, nearest to
-the start first: as many as fit. So a node with no mark may have more behind it than the lines show,
+the start first: as many as fit. Meada reads the chain level by level and stops at the first that does not
+fit, so its cut note does not say how many lines the whole chain has. So a node with no mark may have more behind it than the lines show,
 and one met again nearer to the start is followed there alone. When not even the first level fits,
 the lines under each start come from the strongest level to the weakest and are cut. From a
-process or an IaC node, a cut chain keeps its first lines. The footer reads:
+process or an IaC node, a cut chain keeps its first lines, and its cut note counts them all.
+
+From a symbol, a route or a call site, the walk crosses the methods of traits, interfaces and base classes.
+Going up from a method that implements one, the calls of that one come after its own callers, marked
+`(via <name>)`. Going down from the method of the interface, what implements it comes last, marked
+`(implements <name>)`. The level of such a line is the weaker of the call's and of the pair's. From
+`changes: uncommitted` the walk does not cross them, and no process does.
+
+The footer reads:
 
 `chain: <chain-level> · <n> hops · <n> repos · <n> tokens`
 
@@ -637,6 +646,8 @@ carries its level with no reason.
 | process | `process <label>` | The process whose steps follow. |
 | node | `<indent><node><call-mark?><runs?><use-mark?><repeat?><drift?>` | A node the walk reaches through a call, or a start; going up, also through a use that is no call. |
 | link | `<indent><arrow> <node><repeat?><drift?>` | A node the walk reaches through a link. |
+| through an interface | `<indent><repository> <place> <name> [<level>: <implementations>] (<pair> <name>)<repeat?>` | A node the walk reaches through a method of a trait, an interface or a base class: one of its callers going up, what implements it going down. |
+| cut chain | `… cut after <n> lines (budget <n> tokens); raise budget for more` | The budget cut the chain at a level: the lines it kept. |
 | overloads | `<indent><repository> <place> <name> (<n> overloads)<call-mark?><runs?>` | The overloads of one method a call may reach; the walk does not follow them. |
 | unresolved | `<indent><repository> <place> (unresolved) <callee><runs?>` | A call whose target Meada cannot read. Going down from a symbol it is written only with what it may run: it ends its branch and is no hop. |
 | no provider | `<indent><repository> <place> consumes <contract>, no provider` | A call that consumes a contract no repository of the workspace provides. |
@@ -672,6 +683,8 @@ carries its level with no reason.
 | `<repeat>` | ` (cycle)` | The node is one of its own ancestors. |
 | `<repeat>` | ` (see above)` | The node is shown above, with what follows it. |
 | `<repeat>` | ` (depth limit)` | A node, or a process step, the walk reached at its depth limit, 256 levels below its start (below the IaC node, for the code an IaC trace goes on into): what follows it is not shown. A note at that depth (no provider, an overload set) carries no mark: nothing follows it. |
+| `<pair>` | `via` | Going up: the method of the interface that the call reaches. |
+| `<pair>` | `implements` | Going down: the method of the interface that the node implements. |
 | `<drift>` | ` drift: missing <paths>` | The link's consumer reads fields its provider lacks. |
 | `<verb>` | `produces` | Produces to the channel. |
 | `<verb>` | `consumes` | Consumes the channel. |

@@ -63,7 +63,12 @@ Una llamada como `shape.area()`, con `shape` del tipo de una interfaz, llega al 
 - `[inferred: through Shape.area, the only indexed implementation]` cuando el índice tiene una sola;
 - `[ambiguous: through Shape.area, 7 implementations]` cuando tiene varias. Un método con cuerpo propio, como el predeterminado de un trait, cuenta como una de ellas.
 
-El par viene de `impl Trait for Tipo` en Rust, del `implements` de una clase o del tipo escrito en un objeto en TypeScript, y del mismo nombre con los mismos tipos de parámetro en Java, Kotlin y C#. En C#, el método de una clase base necesita `override`. No forman par: un método privado o estático, un constructor, un método cuyo parámetro genérico pasó a ser un tipo (`save(T)` y `save(User)`) y el que implementa una interfaz de fuera del repositorio. En TypeScript, una clase que tiene el método y no declara la interfaz no forma par: la llamada aparece en ella en `possible callers:`, o solo en la cuenta de `leads:`, con `links to Shape.area`. Un objeto escrito en una lista o pasado como argumento tampoco. `trace`, `--affected`, los procesos y las comunidades no cruzan estos pares.
+El par viene de `impl Trait for Tipo` en Rust, del `implements` de una clase o del tipo escrito en un objeto en TypeScript, y del mismo nombre con los mismos tipos de parámetro en Java, Kotlin y C#. En C#, el método de una clase base necesita `override`. No forman par: un método privado o estático, un constructor, un método cuyo parámetro genérico pasó a ser un tipo (`save(T)` y `save(User)`) y el que implementa una interfaz de fuera del repositorio. En TypeScript, una clase que tiene el método y no declara la interfaz no forma par: la llamada aparece en ella en `possible callers:`, o solo en la cuenta de `leads:`, con `links to Shape.area`. Un objeto escrito en una lista o pasado como argumento tampoco. `trace` cruza los pares desde un símbolo, una ruta o una llamada, siempre con el nivel y el motivo:
+
+- Con `up`, desde quien implementa el método, sigue también las llamadas al método de la interfaz: `[inferred: the only indexed implementation] (via Shape.area)`. Van después de los llamadores directos.
+- Con `down`, desde el método de la interfaz, sigue hacia quien lo implementa: `(implements Shape.area)`.
+
+`changes: uncommitted`, `--affected`, los procesos y las comunidades no cruzan los pares.
 
 ### Go
 

@@ -63,7 +63,12 @@ A call such as `shape.area()`, where `shape` has the type of an interface, reach
 - `[inferred: through Shape.area, the only indexed implementation]` when the index has one;
 - `[ambiguous: through Shape.area, 7 implementations]` when it has several. A method with a body of its own, such as the default of a trait, counts as one of them.
 
-The pair comes from `impl Trait for Type` in Rust, from the `implements` of a class or the type written on an object in TypeScript, and from the same name with the same parameter types in Java, Kotlin and C#. In C#, the method of a base class needs `override`. These form no pair: a private or static method, a constructor, a method whose generic parameter became a type (`save(T)` and `save(User)`), and one that implements an interface outside the repository. In TypeScript, a class that has the method and does not declare the interface forms none: the call shows on it under `possible callers:`, or only in the count of `leads:`, with `links to Shape.area`. An object written in a list or passed as an argument forms none either. `trace`, `--affected`, the processes and the communities do not cross these pairs.
+The pair comes from `impl Trait for Type` in Rust, from the `implements` of a class or the type written on an object in TypeScript, and from the same name with the same parameter types in Java, Kotlin and C#. In C#, the method of a base class needs `override`. These form no pair: a private or static method, a constructor, a method whose generic parameter became a type (`save(T)` and `save(User)`), and one that implements an interface outside the repository. In TypeScript, a class that has the method and does not declare the interface forms none: the call shows on it under `possible callers:`, or only in the count of `leads:`, with `links to Shape.area`. An object written in a list or passed as an argument forms none either. `trace` crosses the pairs from a symbol, a route or a call, always with the level and why:
+
+- With `up`, from what implements the method, it also follows the calls of the interface's method: `[inferred: the only indexed implementation] (via Shape.area)`. They come after the direct callers.
+- With `down`, from the interface's method, it goes on to what implements it: `(implements Shape.area)`.
+
+`changes: uncommitted`, `--affected`, the processes and the communities do not cross the pairs.
 
 ### Go
 

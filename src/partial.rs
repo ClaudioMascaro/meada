@@ -119,6 +119,29 @@ impl<'d> Partial<'d> {
         self.read_calls(at, callers, index::calls_by)
     }
 
+    /// Reads the pairs of the members `ids` implement, or are when `down`, and returns the members, or what
+    /// implements them.
+    pub(crate) fn implementations(&mut self, ids: &[String], down: bool) -> Result<Vec<String>> {
+        let mut found = Vec::new();
+        for n in 0..self.exports.len() {
+            let pairs = index::implementations::pairs(&self.dbs[n], ids, down)?;
+            let other = pairs.iter().filter(|p| p.member != p.implementation);
+            match down {
+                true => found.extend(other.map(|p| p.implementation.clone())),
+                false => {
+                    let own: std::collections::HashSet<&str> =
+                        ids.iter().map(String::as_str).collect();
+                    let of = other.filter(|p| own.contains(p.implementation.as_str()));
+                    found.extend(of.map(|p| p.member.clone()));
+                }
+            }
+            merge(&mut self.exports[n].implementations, pairs, |p| {
+                (p.member.as_str(), p.implementation.as_str(), 0, 0)
+            });
+        }
+        Ok(found)
+    }
+
     pub(crate) fn uses_held<S: AsRef<str>>(
         &mut self,
         at: Option<usize>,

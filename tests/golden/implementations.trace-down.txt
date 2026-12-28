@@ -1,0 +1,6 @@
+example.com/acme/shop src/uses.rs:3 sum
+  example.com/acme/shop src/shape.rs:2 Shape.area
+    example.com/acme/shop src/shape.rs:11 Circle.Shape.area [inferred: the only indexed implementation] (implements Shape.area)
+  example.com/acme/shop src/shape.rs:3 Shape.name
+    example.com/acme/shop src/shape.rs:14 Circle.Shape.name [ambiguous: 2 implementations] (implements Shape.name)
+chain: ambiguous · 0 hops · 1 repos · 109 tokens

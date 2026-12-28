@@ -1,0 +1,4 @@
+example.com/acme/shop src/shape.rs:11 Circle.Shape.area
+  example.com/acme/shop src/uses.rs:8 own
+  example.com/acme/shop src/uses.rs:4 sum [inferred: the only indexed implementation] (via Shape.area)
+chain: inferred · 0 hops · 1 repos · 63 tokens

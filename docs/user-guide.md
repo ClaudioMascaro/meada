@@ -123,7 +123,8 @@ commitado. Não existe passo de reindexação para o agente.
 São três, com nomes e descrições em inglês, e nenhuma escreve. As respostas são linhas compactas
 dentro de um orçamento de tokens (`budget`, 2.000 por padrão, ajustável a cada chamada; um token
 vale quatro bytes de saída). Quando a resposta passa do orçamento, ela termina com
-`… cut after N of M lines (budget B tokens); raise budget for more`.
+`… cut after N of M lines (budget B tokens); raise budget for more`. Um `trace` cortado diz só
+`cut after N lines`: ele para de ler no primeiro nível que não cabe.
 
 #### `search`: achar o ponto de partida
 
