@@ -75,7 +75,8 @@ There are three tools, always in English, and none of them writes:
   the call stays `ambiguous` and the export lists every candidate as before;
   For a route such as `http::GET::/orders`, it shows providers and consumers that read
   response fields. A count of other linked consumers points to `trace` with `direction: "up"`.
-- `trace` follows a chain of calls across repositories, downstream (`down`) or upstream (`up`);
+- `trace` follows a chain of calls across repositories, downstream (`down`) or upstream (`up`); when
+  the budget cuts the answer, it keeps whole levels, from the nearest to the start outwards;
   with `changes: uncommitted`, it starts from the working-tree diff, which covers the impact
   analysis of what was just edited.
 
