@@ -335,3 +335,58 @@ fn a_type_written_on_a_variable_a_getter_a_field_or_a_property_names_the_interfa
         ["src/desk.ts:20 Desk.run"]
     );
 }
+
+/// The target of each bare call of `src/use.ts` and its level, by its caller.
+fn bare_targets(engine: &Engine) -> Vec<String> {
+    let export: serde_json::Value = serde_json::from_str(&engine.export().unwrap()).unwrap();
+    let last = |id: &serde_json::Value| {
+        let id = id.as_str().unwrap_or("-");
+        id.split_once("::src/")
+            .map_or(id, |(_, rest)| rest)
+            .to_string()
+    };
+    (export["calls"].as_array().unwrap().iter())
+        .filter(|c| c.get("kind").is_none() && c["span"]["path"] == "src/use.ts")
+        .map(|c| {
+            let level = c["level"].as_str().unwrap_or("unresolved");
+            format!("{} -> {} {level}", last(&c["caller"]), last(&c["target"]))
+        })
+        .collect()
+}
+
+#[test]
+fn a_call_in_a_property_never_reaches_the_property_by_its_name() {
+    let red = "export function login(user: string) {\n  return user;\n}\nexport function data() {\n  return 1;\n}\n";
+    let uses = "import { login, data } from './red';\n\n\
+        interface Props {\n  login(user: string): string;\n  data(): number;\n}\n\n\
+        export const built = (dispatch: any): Props => ({\n  login: (user) => login(user),\n  data() {\n    return data();\n  },\n});\n\n\
+        export const table = { login: (user: string) => login(user), data() { return data(); } };\n\n\
+        export const typed: Props = { login: (user) => login(user), data() { return data(); } };\n\n\
+        export function local(): Props {\n  const api: Props = { login: (user) => login(user), data: () => data() };\n  return api;\n}\n";
+    let files = [("src/red.ts", red), ("src/use.ts", uses)];
+    let engine = shop("interfaces_property_names", &files);
+    let owners = ["built", "local", "table", "typed"];
+    let expected: Vec<String> = (owners.iter())
+        .flat_map(|o| ["data", "login"].map(|m| format!("use.ts::{o}.{m} -> red.ts::{m} exact")))
+        .collect();
+    assert_eq!(bare_targets(&engine), expected);
+}
+
+#[test]
+fn a_function_or_a_variable_of_the_name_is_what_a_property_calls() {
+    let uses = "interface Props {\n  login(): number;\n}\n\n\
+        export function before(): Props {\n  function login() {\n    return 1;\n  }\n  return { login: () => login() };\n}\n\n\
+        export function after(): Props {\n  return { login: () => login() };\n  function login() {\n    return 1;\n  }\n}\n\n\
+        export function given(login: () => number): Props {\n  return { login: () => login() };\n}\n\n\
+        export function kept(): Props {\n  const login = () => 2;\n  return { login: () => login() };\n}\n\n\
+        function login() {\n  return 3;\n}\n";
+    let engine = shop("interfaces_property_bindings", &[("src/use.ts", uses)]);
+    // A call of a parameter goes by its name, as in any function.
+    let expected = [
+        "use.ts::after -> use.ts::after.login exact",
+        "use.ts::before -> use.ts::before.login exact",
+        "use.ts::given.login -> use.ts::login inferred",
+        "use.ts::kept -> use.ts::kept.login exact",
+    ];
+    assert_eq!(bare_targets(&engine), expected);
+}

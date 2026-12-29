@@ -3158,8 +3158,11 @@ impl<'a> Resolver<'a> {
             } else {
                 format!("{s}.{name}")
             };
+            // The name of a property is no binding: `{ login: () => login() }` calls the `login` around it.
+            let def = (defs.get_key_value(candidate.as_str()))
+                .filter(|_| !(self.ts && self.is_property(path, s, name, &candidate)));
             if reading.types() {
-                match defs.get_key_value(candidate.as_str()) {
+                match def {
                     Some((name, def))
                         if def.kind != Kind::Method
                             && (reading == Reading::Alias || def.kind != Kind::Function) =>
@@ -3247,7 +3250,7 @@ impl<'a> Resolver<'a> {
             if local.is_none() && self.locals[path].contains(candidate.as_str()) {
                 return Binding::Hidden;
             }
-            if let Some((name, def)) = defs.get_key_value(candidate.as_str())
+            if let Some((name, def)) = def
                 && def.kind != Kind::Method
                 && !(def.kind == Kind::Module
                     && matches!(
@@ -3319,6 +3322,13 @@ impl<'a> Resolver<'a> {
             }
             found => found,
         }
+    }
+
+    /// Whether `full`, the function `name` of `owner`, is a member of an object and not a function declared there.
+    fn is_property(&self, path: &str, owner: &str, name: &str, full: &str) -> bool {
+        let facts = self.files[path];
+        let literal = facts.ts_literal_methods.get(owner);
+        facts.built.contains_key(full) || literal.is_some_and(|m| m.contains_key(name))
     }
 
     fn family_at(&self, path: &'a str, scope: &str, candidate: &str) -> Option<Binding<'a>> {
