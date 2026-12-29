@@ -6,6 +6,14 @@ All notable changes to Meada are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-28
+
+This minor release is about who calls a symbol. `context` shows the certain callers first, the calls
+that may reach the symbol, the places no graph holds, the functions handed over by name and the calls
+made through an interface, and `trace` follows those last ones. TypeScript interfaces join the graph.
+The default export stays at format 1. The CLI pins `meada-core` 2.1.0. The Docker image, Compose
+defaults and Helm chart follow the CLI at 1.8.0. The first index after the upgrade rebuilds.
+
 ### Added
 
 - `context` counts in a `leads:` line the calls written with a symbol's name that are not linked to it
@@ -2628,7 +2636,8 @@ and `trace` from the two longest processes. The spec adds about 0.3 MB and 0.03 
 The rise of the single-file reindex since 2026-10-14 predates it (specs #22 and #23), and at
 692 files it is close to its target.
 
-[Unreleased]: https://github.com/ClaudioMascaro/meada/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/ClaudioMascaro/meada/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/ClaudioMascaro/meada/releases/tag/v1.8.0
 [1.7.0]: https://github.com/ClaudioMascaro/meada/releases/tag/v1.7.0
 [1.6.0]: https://github.com/ClaudioMascaro/meada/releases/tag/v1.6.0
 [1.5.0]: https://github.com/ClaudioMascaro/meada/releases/tag/v1.5.0
