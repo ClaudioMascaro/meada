@@ -178,6 +178,7 @@ impl LanguagePack for Python {
                             scope: scope.clone(),
                             callee,
                             range: node.byte_range(),
+                            line: Some(node.start_position().row + 1),
                             args,
                             kwargs,
                             decorates: decorators.remove(&node.id()),

@@ -18,6 +18,8 @@ El índice abre su caché bajo demanda, consulta los hechos por ruta y clave, en
 
 `members` dice qué implementa un método y cuántas implementaciones hay en todo el índice. La tabla `implementations` guarda los pares, y no las llamadas. `[implementations.rs:members]`
 
+La exportación lee del índice los módulos de fuera de cada llamada y la línea donde empieza, y `settle` solo los quita de las llamadas que los links mantienen en el repositorio (un destino, candidatos o un import de uno de sus paquetes). `context` y `trace` no los leen. [`external.rs:read`](external.rs) [`external.rs:settle`](external.rs)
+
 ## Invariantes
 
 En JS y TS, `meada export --package-evidence` incluye en `package_evidence.imports` cada archivo que importa o carga por nombre literal una dependencia sin indirección del `package.json` indexado más cercano. El campo solo aparece cuando hay resultados. La lista puede incluir tipos y pruebas. No demuestra resolución, ejecución ni ausencia. [`evidence.rs:source_imports`](evidence.rs)

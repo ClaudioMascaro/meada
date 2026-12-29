@@ -11,9 +11,11 @@ use super::{
 use crate::contract::Level;
 use crate::iac::actions::run::{self, Part, Word};
 use crate::index::Export;
+use crate::lang::Call;
 use crate::lang::python;
 use crate::lang::python::pyproject::{Pyproject, Requirement, UvSource};
 use crate::repo::{normalize_remote, relative};
+use crate::resolve::Code;
 
 pub const PROJECT: &str = "project.dependencies";
 pub const POETRY: &str = "tool.poetry.dependencies";
@@ -382,6 +384,35 @@ impl Ecosystem for Pypi {
 
     fn sources(&self) -> &'static [&'static str] {
         &["py"]
+    }
+
+    fn external<'a>(
+        &self,
+        code: &Code<'a>,
+        path: &'a str,
+        call: &'a Call,
+    ) -> Vec<(String, String)> {
+        let outside = code.outside_modules(path, &call.scope, &call.callee);
+        let folder = path.rfind('/').map_or("", |at| &path[..=at]);
+        // Python looks first in the folder of the script it runs.
+        // ponytail: a module of that name elsewhere in the repository is not looked for.
+        let beside = |module: &str| {
+            let top = module.split('.').next().unwrap_or(module);
+            let below = format!("{folder}{top}/");
+            code.files()
+                .contains_key(format!("{folder}{top}.py").as_str())
+                || (code.files().range(below.as_str()..).next())
+                    .is_some_and(|(file, _)| file.starts_with(&below))
+        };
+        let inside = outside
+            .iter()
+            .any(|(module, name)| name.is_empty() || !self.names_package(module) || beside(module));
+        if inside {
+            return Vec::new();
+        }
+        (outside.into_iter())
+            .map(|(module, name)| (module.to_string(), name))
+            .collect()
     }
 
     fn names_package(&self, specifier: &str) -> bool {

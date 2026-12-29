@@ -3941,7 +3941,14 @@
         "path": "worker.py",
         "start": 276,
         "end": 339
-      }
+      },
+      "external": [
+        {
+          "module": "azure.servicebus",
+          "name": "ServiceBusClient"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "local/azure-sdk-variants::worker.py::Consumer#0",
@@ -3952,7 +3959,14 @@
         "path": "worker.py",
         "start": 682,
         "end": 805
-      }
+      },
+      "external": [
+        {
+          "module": "azure.eventhub",
+          "name": "EventHubConsumerClient"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "local/azure-sdk-variants::worker.py::Producer#0",
@@ -3963,7 +3977,14 @@
         "path": "worker.py",
         "start": 571,
         "end": 670
-      }
+      },
+      "external": [
+        {
+          "module": "azure.eventhub",
+          "name": "EventHubProducerClient"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "local/azure-sdk-variants::worker.py::Secrets#0",
@@ -3974,7 +3995,14 @@
         "path": "worker.py",
         "start": 959,
         "end": 1006
-      }
+      },
+      "external": [
+        {
+          "module": "azure.keyvault.secrets",
+          "name": "SecretClient"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "local/azure-sdk-variants::worker.py::Storage#0",
@@ -3985,7 +4013,14 @@
         "path": "worker.py",
         "start": 816,
         "end": 868
-      }
+      },
+      "external": [
+        {
+          "module": "azure.storage.blob",
+          "name": "BlobServiceClient"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "local/azure-sdk-variants::worker.py::aio_consume::AsyncConsumer#0",
@@ -3996,7 +4031,14 @@
         "path": "worker.py",
         "start": 3529,
         "end": 3618
-      }
+      },
+      "external": [
+        {
+          "module": "azure.eventhub.aio",
+          "name": "EventHubConsumerClient"
+        }
+      ],
+      "line": 68
     },
     {
       "id": "local/azure-sdk-variants::worker.py::aio_consume::client.receive#0",
@@ -4018,7 +4060,14 @@
         "path": "worker.py",
         "start": 3401,
         "end": 3455
-      }
+      },
+      "external": [
+        {
+          "module": "azure.eventhub.aio",
+          "name": "EventHubProducerClient"
+        }
+      ],
+      "line": 65
     },
     {
       "id": "local/azure-sdk-variants::worker.py::aio_produce::client.send_batch#0",
@@ -4051,7 +4100,14 @@
         "path": "worker.py",
         "start": 3850,
         "end": 3884
-      }
+      },
+      "external": [
+        {
+          "module": "azure.storage.blob.aio",
+          "name": "BlobServiceClient"
+        }
+      ],
+      "line": 74
     },
     {
       "id": "local/azure-sdk-variants::worker.py::aio_read::client.get_blob_client#0",
@@ -4073,7 +4129,14 @@
         "path": "worker.py",
         "start": 3237,
         "end": 3268
-      }
+      },
+      "external": [
+        {
+          "module": "azure.servicebus.aio",
+          "name": "ServiceBusClient"
+        }
+      ],
+      "line": 61
     },
     {
       "id": "local/azure-sdk-variants::worker.py::aio_receive::client.get_queue_receiver#0",
@@ -4117,7 +4180,14 @@
         "path": "worker.py",
         "start": 4008,
         "end": 4039
-      }
+      },
+      "external": [
+        {
+          "module": "azure.keyvault.secrets.aio",
+          "name": "SecretClient"
+        }
+      ],
+      "line": 77
     },
     {
       "id": "local/azure-sdk-variants::worker.py::aio_send::AsyncBus.from_connection_string#0",
@@ -4128,7 +4198,14 @@
         "path": "worker.py",
         "start": 3045,
         "end": 3088
-      }
+      },
+      "external": [
+        {
+          "module": "azure.servicebus.aio",
+          "name": "ServiceBusClient.from_connection_string"
+        }
+      ],
+      "line": 57
     },
     {
       "id": "local/azure-sdk-variants::worker.py::aio_send::client.get_queue_sender#0",
@@ -4172,7 +4249,14 @@
         "path": "worker.py",
         "start": 3689,
         "end": 3723
-      }
+      },
+      "external": [
+        {
+          "module": "azure.storage.blob.aio",
+          "name": "BlobServiceClient"
+        }
+      ],
+      "line": 71
     },
     {
       "id": "local/azure-sdk-variants::worker.py::aio_write::client.get_blob_client#0",
@@ -4260,7 +4344,14 @@
         "path": "worker.py",
         "start": 2852,
         "end": 2890
-      }
+      },
+      "external": [
+        {
+          "module": "azure.servicebus",
+          "name": "ServiceBusClient.from_connection_string"
+        }
+      ],
+      "line": 53
     },
     {
       "id": "local/azure-sdk-variants::worker.py::context_bus::client.get_queue_sender#0",
@@ -4326,7 +4417,14 @@
         "path": "worker.py",
         "start": 2551,
         "end": 2593
-      }
+      },
+      "external": [
+        {
+          "module": "azure.storage.blob",
+          "name": "BlobServiceClient.from_connection_string"
+        }
+      ],
+      "line": 49
     },
     {
       "id": "local/azure-sdk-variants::worker.py::factory_consumer::(call).receive#0",
@@ -4348,7 +4446,14 @@
         "path": "worker.py",
         "start": 2406,
         "end": 2509
-      }
+      },
+      "external": [
+        {
+          "module": "azure.eventhub",
+          "name": "EventHubConsumerClient.from_connection_string"
+        }
+      ],
+      "line": 47
     },
     {
       "id": "local/azure-sdk-variants::worker.py::factory_hub::(call).send_batch#0",
@@ -4370,7 +4475,14 @@
         "path": "worker.py",
         "start": 2280,
         "end": 2359
-      }
+      },
+      "external": [
+        {
+          "module": "azure.eventhub",
+          "name": "EventHubProducerClient.from_connection_string"
+        }
+      ],
+      "line": 45
     },
     {
       "id": "local/azure-sdk-variants::worker.py::hidden::(call).get_blob_client#0",
@@ -4601,7 +4713,14 @@
         "path": "worker.py",
         "start": 2154,
         "end": 2192
-      }
+      },
+      "external": [
+        {
+          "module": "azure.servicebus",
+          "name": "ServiceBusClient.from_connection_string"
+        }
+      ],
+      "line": 43
     },
     {
       "id": "local/azure-sdk-variants::worker.py::write::blob.upload_blob#0",

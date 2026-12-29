@@ -1557,6 +1557,7 @@ fn call(function: Node, suffixes: &[Node], node: Node, src: &[u8], scope: &str) 
         constructs,
         awaited: false,
         range: node.byte_range(),
+        line: None,
         args: Vec::new(),
         kwargs: Vec::new(),
         decorates: None,

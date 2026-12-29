@@ -645,7 +645,14 @@
         "path": "scene.py",
         "start": 657,
         "end": 716
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.PublisherClient.topic_path"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "local/gcp-sdk-helper-kinds::scene.py::BucketWrongHelper::storage.Client#0",
@@ -656,7 +663,14 @@
         "path": "scene.py",
         "start": 633,
         "end": 649
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "storage.Client"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "local/gcp-sdk-helper-kinds::scene.py::SecretWrongHelper::(call).access_secret_version#0",
@@ -678,7 +692,14 @@
         "path": "scene.py",
         "start": 858,
         "end": 917
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.PublisherClient.topic_path"
+        }
+      ],
+      "line": 15
     },
     {
       "id": "local/gcp-sdk-helper-kinds::scene.py::SecretWrongHelper::secretmanager.SecretManagerServiceClient#0",
@@ -689,7 +710,14 @@
         "path": "scene.py",
         "start": 777,
         "end": 819
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "secretmanager.SecretManagerServiceClient"
+        }
+      ],
+      "line": 15
     },
     {
       "id": "local/gcp-sdk-helper-kinds::scene.py::SubscriptionWrongHelper::(call).subscribe#0",
@@ -711,7 +739,14 @@
         "path": "scene.py",
         "start": 526,
         "end": 585
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.PublisherClient.topic_path"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "local/gcp-sdk-helper-kinds::scene.py::SubscriptionWrongHelper::pubsub_v1.SubscriberClient#0",
@@ -722,7 +757,14 @@
         "path": "scene.py",
         "start": 487,
         "end": 515
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.SubscriberClient"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "local/gcp-sdk-helper-kinds::scene.py::TopicCorrect::bus.publish#0",
@@ -744,7 +786,14 @@
         "path": "scene.py",
         "start": 88,
         "end": 115
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.PublisherClient"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "local/gcp-sdk-helper-kinds::scene.py::TopicCorrect::pubsub_v1.PublisherClient.topic_path#0",
@@ -755,7 +804,14 @@
         "path": "scene.py",
         "start": 132,
         "end": 193
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.PublisherClient.topic_path"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "local/gcp-sdk-helper-kinds::scene.py::TopicWrongHelper::(call).publish#0",
@@ -777,7 +833,14 @@
         "path": "scene.py",
         "start": 342,
         "end": 369
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.PublisherClient"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "local/gcp-sdk-helper-kinds::scene.py::TopicWrongHelper::pubsub_v1.SubscriberClient.subscription_path#0",
@@ -788,7 +851,14 @@
         "path": "scene.py",
         "start": 378,
         "end": 445
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.SubscriberClient.subscription_path"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "local/gcp-sdk-helper-kinds::scene.py::TopicWrongLiteral::(call).publish#0",
@@ -810,7 +880,14 @@
         "path": "scene.py",
         "start": 229,
         "end": 256
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.PublisherClient"
+        }
+      ],
+      "line": 7
     }
   ],
   "providers": [

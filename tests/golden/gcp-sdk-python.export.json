@@ -93,7 +93,14 @@
         "path": "worker.py",
         "start": 146,
         "end": 167
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.PublisherClient"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "local/gcp-sdk-python::worker.py::bus.SubscriberClient#0",
@@ -104,7 +111,14 @@
         "path": "worker.py",
         "start": 181,
         "end": 203
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.SubscriberClient"
+        }
+      ],
+      "line": 6
     },
     {
       "id": "local/gcp-sdk-python::worker.py::hidden::(call).blob#0",
@@ -236,7 +250,14 @@
         "path": "worker.py",
         "start": 300,
         "end": 335
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "secretmanager.SecretManagerServiceClient"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "local/gcp-sdk-python::worker.py::send::publisher.publish#0",
@@ -280,7 +301,14 @@
         "path": "worker.py",
         "start": 214,
         "end": 228
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "storage.Client"
+        }
+      ],
+      "line": 7
     },
     {
       "id": "local/gcp-sdk-python::worker.py::token::secrets.access_secret_version#0",

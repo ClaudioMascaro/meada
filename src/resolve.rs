@@ -11,6 +11,7 @@ mod handed;
 mod implementations;
 pub use handed::Slots;
 mod mutations;
+mod outside;
 mod ts;
 pub(crate) use mutations::MemberEffect;
 pub(crate) type CallWrites = for<'a> fn(&Code<'a>, &'a str, usize) -> Option<Vec<MemberEffect<'a>>>;
@@ -8435,6 +8436,7 @@ mod tests {
                 scope: String::new(),
                 callee: name.clone(),
                 range: i..i + 1,
+                line: None,
                 args: Vec::new(),
                 kwargs: Vec::new(),
                 decorates: None,

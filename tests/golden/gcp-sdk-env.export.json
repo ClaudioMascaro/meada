@@ -613,7 +613,14 @@
         "path": "worker.py",
         "start": 64,
         "end": 85
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.PublisherClient"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "local/gcp-sdk-env::worker.py::bus.SubscriberClient#0",
@@ -624,7 +631,14 @@
         "path": "worker.py",
         "start": 99,
         "end": 121
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.SubscriberClient"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "local/gcp-sdk-env::worker.py::publishPython::publisher.publish#0",

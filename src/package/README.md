@@ -27,6 +27,8 @@ O adaptador Maven atende POM e Gradle com o mesmo ecossistema. Em NuGet, `Packag
 - [Registro de plugins npm no Backstage](./npm/README.md)
 - [Pacotes no manifesto SwiftPM](./swiftpm/README.md)
 
+Em Python, `Ecosystem::external` dá os módulos de fora do repositório que uma chamada pode querer dizer, e eles viram linhas `external` do índice, separadas das linhas `import`. A resposta é vazia quando um deles tem um arquivo ou uma pasta do mesmo nome ao lado de quem chama. [../package.rs:Ecosystem](../package.rs) [pypi.rs:Pypi](./pypi.rs)
+
 ## Invariantes
 
 A identidade combina ecossistema e nome. Uma dependência só pode ligar a um provedor do workspace

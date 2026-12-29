@@ -1,4 +1,4 @@
-extraction revision 24
+extraction revision 25
 
 CREATE TABLE meta (identity TEXT NOT NULL, configs TEXT NOT NULL);
 CREATE TABLE files (
@@ -1470,7 +1470,8 @@ sample.py
       "range": {
         "start": 357,
         "end": 365
-      }
+      },
+      "line": 19
     },
     {
       "scope": "Circle.unit",
@@ -1478,7 +1479,8 @@ sample.py
       "range": {
         "start": 444,
         "end": 450
-      }
+      },
+      "line": 23
     },
     {
       "scope": "",
@@ -1487,6 +1489,7 @@ sample.py
         "start": 522,
         "end": 546
       },
+      "line": 30,
       "decorates": "area"
     },
     {
@@ -1495,7 +1498,8 @@ sample.py
       "range": {
         "start": 605,
         "end": 634
-      }
+      },
+      "line": 33
     },
     {
       "scope": "area",
@@ -1503,7 +1507,8 @@ sample.py
       "range": {
         "start": 610,
         "end": 633
-      }
+      },
+      "line": 33
     },
     {
       "scope": "area",
@@ -1511,7 +1516,8 @@ sample.py
       "range": {
         "start": 654,
         "end": 667
-      }
+      },
+      "line": 34
     },
     {
       "scope": "main",
@@ -1519,7 +1525,8 @@ sample.py
       "range": {
         "start": 769,
         "end": 778
-      }
+      },
+      "line": 46
     },
     {
       "scope": "main",
@@ -1527,7 +1534,8 @@ sample.py
       "range": {
         "start": 783,
         "end": 807
-      }
+      },
+      "line": 47
     },
     {
       "scope": "main",
@@ -1535,7 +1543,8 @@ sample.py
       "range": {
         "start": 795,
         "end": 806
-      }
+      },
+      "line": 47
     },
     {
       "scope": "maybe_client",
@@ -1543,7 +1552,8 @@ sample.py
       "range": {
         "start": 974,
         "end": 982
-      }
+      },
+      "line": 56
     },
     {
       "scope": "async_client",
@@ -1552,7 +1562,8 @@ sample.py
       "range": {
         "start": 1039,
         "end": 1055
-      }
+      },
+      "line": 61
     }
   ],
   "consts": [
@@ -5477,6 +5488,7 @@ import
 shape
 unmounted
 unfollowed
+external
 
 unfollowed.method
 absolute

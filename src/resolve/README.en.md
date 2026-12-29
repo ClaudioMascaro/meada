@@ -27,6 +27,8 @@ and classes whose heritage names that type.
 
 - [TypeScript fields and object methods](./ts/README.en.md)
 
+`outside_modules` gives each module from outside the repository that a call may mean, with the name taken from it: every import of the name in the scope that binds it and, in the file's scope, the later `import *`. The answer is empty when a parameter, a local or a definition hides the import, or when any of them may be a file of the repository. [outside.rs:outside_modules](./outside.rs)
+
 ## Invariants
 
 A write after a read may affect the next iteration of the same loop. An incomplete index or

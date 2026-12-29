@@ -1344,6 +1344,7 @@ fn call(scope: &str, callee: String, range: Range<usize>) -> Call {
         constructs: false,
         awaited: false,
         range,
+        line: None,
         args: Vec::new(),
         kwargs: Vec::new(),
         decorates: None,

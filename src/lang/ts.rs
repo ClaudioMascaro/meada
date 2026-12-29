@@ -226,6 +226,7 @@ impl LanguagePack for TsJs {
                             scope: scope.clone(),
                             callee,
                             range: start..node.end_byte(),
+                            line: None,
                             args: arguments
                                 .map(|a| {
                                     named(a)

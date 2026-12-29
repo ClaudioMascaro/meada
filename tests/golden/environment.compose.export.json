@@ -151,7 +151,14 @@
         "path": "code/queue.py",
         "start": 31,
         "end": 50
-      }
+      },
+      "external": [
+        {
+          "module": "boto3",
+          "name": "client"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/acme/app::code/queue.py::publish::os.getenv#0",
@@ -162,7 +169,14 @@
         "path": "code/queue.py",
         "start": 98,
         "end": 120
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "example.com/acme/app::code/queue.py::publish::queue.send_message#0",
@@ -184,7 +198,14 @@
         "path": "code/queue.py",
         "start": 196,
         "end": 218
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 7
     },
     {
       "id": "example.com/acme/app::code/queue.py::receive::queue.receive_message#0",

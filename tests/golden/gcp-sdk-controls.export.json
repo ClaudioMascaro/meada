@@ -3269,7 +3269,14 @@
         "path": "control.py",
         "start": 947,
         "end": 968
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.PublisherClient"
+        }
+      ],
+      "line": 31
     },
     {
       "id": "local/gcp-sdk-controls::control.py::bus.PublisherClient#0",
@@ -3280,7 +3287,14 @@
         "path": "control.py",
         "start": 370,
         "end": 391
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.PublisherClient"
+        }
+      ],
+      "line": 14
     },
     {
       "id": "local/gcp-sdk-controls::control.py::bus.SubscriberClient#0",
@@ -3291,7 +3305,14 @@
         "path": "control.py",
         "start": 405,
         "end": 427
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.SubscriberClient"
+        }
+      ],
+      "line": 15
     },
     {
       "id": "local/gcp-sdk-controls::control.py::comprehension::(call).publish#0",
@@ -3467,7 +3488,14 @@
         "path": "control.py",
         "start": 2227,
         "end": 2248
-      }
+      },
+      "external": [
+        {
+          "module": "fake",
+          "name": "PublisherClient"
+        }
+      ],
+      "line": 69
     },
     {
       "id": "local/gcp-sdk-controls::control.py::lam::(call).publish#0",
@@ -3544,7 +3572,14 @@
         "path": "control.py",
         "start": 171,
         "end": 185
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "storage.Client"
+        }
+      ],
+      "line": 7
     },
     {
       "id": "local/gcp-sdk-controls::control.py::matched::(call).publish#0",
@@ -3577,7 +3612,14 @@
         "path": "control.py",
         "start": 1122,
         "end": 1143
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.PublisherClient"
+        }
+      ],
+      "line": 37
     },
     {
       "id": "local/gcp-sdk-controls::control.py::opaque::client.publish#0",
@@ -3632,7 +3674,14 @@
         "path": "control.py",
         "start": 1307,
         "end": 1328
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.PublisherClient"
+        }
+      ],
+      "line": 43
     },
     {
       "id": "local/gcp-sdk-controls::control.py::reassigned::client.publish#0",
@@ -3665,7 +3714,14 @@
         "path": "control.py",
         "start": 463,
         "end": 498
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "secretmanager.SecretManagerServiceClient"
+        }
+      ],
+      "line": 17
     },
     {
       "id": "local/gcp-sdk-controls::control.py::store.Client#0",
@@ -3676,7 +3732,14 @@
         "path": "control.py",
         "start": 438,
         "end": 452
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "storage.Client"
+        }
+      ],
+      "line": 16
     },
     {
       "id": "local/gcp-sdk-controls::control.py::walrus::(call).publish#0",

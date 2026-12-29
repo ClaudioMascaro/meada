@@ -4414,7 +4414,14 @@
         "path": "clients/defaults.py",
         "start": 622,
         "end": 659
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "request"
+        }
+      ],
+      "line": 28
     },
     {
       "id": "example.com/acme/conformance::clients/defaults.py::list_defaults::request#0",
@@ -4458,7 +4465,14 @@
         "path": "clients/defaults.py",
         "start": 194,
         "end": 231
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "request"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/acme/conformance::clients/defaults.py::with_splats::requests.request#0",
@@ -4469,7 +4483,14 @@
         "path": "clients/defaults.py",
         "start": 883,
         "end": 931
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "request"
+        }
+      ],
+      "line": 40
     },
     {
       "id": "example.com/acme/conformance::clients/dynamic.py::computed::build_url#0",
@@ -4491,7 +4512,14 @@
         "path": "clients/dynamic.py",
         "start": 399,
         "end": 425
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "post"
+        }
+      ],
+      "line": 21
     },
     {
       "id": "example.com/acme/conformance::clients/dynamic.py::formatted::(string).format#0",
@@ -4513,7 +4541,14 @@
         "path": "clients/dynamic.py",
         "start": 213,
         "end": 264
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 12
     },
     {
       "id": "example.com/acme/conformance::clients/dynamic.py::from_environment::requests.get#0",
@@ -4524,7 +4559,14 @@
         "path": "clients/dynamic.py",
         "start": 595,
         "end": 645
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 30
     },
     {
       "id": "example.com/acme/conformance::clients/dynamic.py::percent::requests.delete#0",
@@ -4535,7 +4577,14 @@
         "path": "clients/dynamic.py",
         "start": 319,
         "end": 369
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "delete"
+        }
+      ],
+      "line": 17
     },
     {
       "id": "example.com/acme/conformance::clients/dynamic.py::unknown_method::requests.request#0",
@@ -4546,7 +4595,14 @@
         "path": "clients/dynamic.py",
         "start": 736,
         "end": 778
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "request"
+        }
+      ],
+      "line": 35
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::client_base_url::(call).rstrip#0",
@@ -4579,7 +4635,14 @@
         "path": "clients/environment.py",
         "start": 1267,
         "end": 1312
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 57
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::client_base_url::httpx.Client#0",
@@ -4590,7 +4653,14 @@
         "path": "clients/environment.py",
         "start": 1245,
         "end": 1325
-      }
+      },
+      "external": [
+        {
+          "module": "httpx",
+          "name": "Client"
+        }
+      ],
+      "line": 57
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::computed_name::requests.get#0",
@@ -4601,7 +4671,14 @@
         "path": "clients/environment.py",
         "start": 1749,
         "end": 1791
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 72
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::default_argument::os.getenv#0",
@@ -4612,7 +4689,14 @@
         "path": "clients/environment.py",
         "start": 778,
         "end": 826
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 37
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::default_argument::requests.get#0",
@@ -4623,7 +4707,14 @@
         "path": "clients/environment.py",
         "start": 765,
         "end": 839
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 37
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::default_in_environ_get::environ.get#0",
@@ -4634,7 +4725,14 @@
         "path": "clients/environment.py",
         "start": 896,
         "end": 946
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "environ.get"
+        }
+      ],
+      "line": 41
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::default_in_environ_get::requests.get#0",
@@ -4645,7 +4743,14 @@
         "path": "clients/environment.py",
         "start": 883,
         "end": 959
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 41
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::default_reads_another::os.getenv#0",
@@ -4656,7 +4761,14 @@
         "path": "clients/environment.py",
         "start": 1574,
         "end": 1619
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 67
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::default_reads_another::os.getenv#1",
@@ -4667,7 +4779,14 @@
         "path": "clients/environment.py",
         "start": 1598,
         "end": 1618
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 67
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::default_reads_another::requests.get#0",
@@ -4678,7 +4797,14 @@
         "path": "clients/environment.py",
         "start": 1561,
         "end": 1632
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 67
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::environ_get::os.environ.get#0",
@@ -4689,7 +4815,14 @@
         "path": "clients/environment.py",
         "start": 413,
         "end": 441
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "environ.get"
+        }
+      ],
+      "line": 21
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::environ_get::requests.get#0",
@@ -4700,7 +4833,14 @@
         "path": "clients/environment.py",
         "start": 400,
         "end": 454
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 21
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::fallback::os.getenv#0",
@@ -4711,7 +4851,14 @@
         "path": "clients/environment.py",
         "start": 663,
         "end": 686
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 33
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::fallback::requests.get#0",
@@ -4722,7 +4869,14 @@
         "path": "clients/environment.py",
         "start": 649,
         "end": 727
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 33
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::getenv_call::os.getenv#0",
@@ -4733,7 +4887,14 @@
         "path": "clients/environment.py",
         "start": 500,
         "end": 523
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 25
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::getenv_call::requests.get#0",
@@ -4744,7 +4905,14 @@
         "path": "clients/environment.py",
         "start": 487,
         "end": 536
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 25
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::imported_getenv::getenv#0",
@@ -4755,7 +4923,14 @@
         "path": "clients/environment.py",
         "start": 586,
         "end": 606
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 29
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::imported_getenv::requests.get#0",
@@ -4766,7 +4941,14 @@
         "path": "clients/environment.py",
         "start": 573,
         "end": 619
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 29
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::imported_subscript::requests.get#0",
@@ -4777,7 +4959,14 @@
         "path": "clients/environment.py",
         "start": 320,
         "end": 367
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 17
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::interpolated::requests.get#0",
@@ -4788,7 +4977,14 @@
         "path": "clients/environment.py",
         "start": 1156,
         "end": 1206
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 53
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::named::requests.get#0",
@@ -4799,7 +4995,14 @@
         "path": "clients/environment.py",
         "start": 1092,
         "end": 1122
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 49
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::string_methods::(call).rstrip#0",
@@ -4832,7 +5035,14 @@
         "path": "clients/environment.py",
         "start": 995,
         "end": 1065
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 45
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::subscript::requests.get#0",
@@ -4843,7 +5053,14 @@
         "path": "clients/environment.py",
         "start": 230,
         "end": 280
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::two_variables::os.getenv#0",
@@ -4854,7 +5071,14 @@
         "path": "clients/environment.py",
         "start": 1457,
         "end": 1480
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 63
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::two_variables::os.getenv#1",
@@ -4865,7 +5089,14 @@
         "path": "clients/environment.py",
         "start": 1484,
         "end": 1504
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 63
     },
     {
       "id": "example.com/acme/conformance::clients/environment.py::two_variables::requests.get#0",
@@ -4876,7 +5107,14 @@
         "path": "clients/environment.py",
         "start": 1443,
         "end": 1518
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 63
     },
     {
       "id": "example.com/acme/conformance::clients/modules.py::create_user::httpx.post#0",
@@ -4887,7 +5125,14 @@
         "path": "clients/modules.py",
         "start": 419,
         "end": 460
-      }
+      },
+      "external": [
+        {
+          "module": "httpx",
+          "name": "post"
+        }
+      ],
+      "line": 18
     },
     {
       "id": "example.com/acme/conformance::clients/modules.py::list_orders::requests.get#0",
@@ -4898,7 +5143,14 @@
         "path": "clients/modules.py",
         "start": 1145,
         "end": 1182
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 45
     },
     {
       "id": "example.com/acme/conformance::clients/modules.py::list_users::requests.get#0",
@@ -4909,7 +5161,14 @@
         "path": "clients/modules.py",
         "start": 305,
         "end": 331
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "example.com/acme/conformance::clients/modules.py::lookup::cache.get#0",
@@ -4950,7 +5209,14 @@
         "path": "clients/modules.py",
         "start": 873,
         "end": 929
-      }
+      },
+      "external": [
+        {
+          "module": "httpx",
+          "name": "request"
+        }
+      ],
+      "line": 34
     },
     {
       "id": "example.com/acme/conformance::clients/modules.py::purge::requests.request#0",
@@ -4961,7 +5227,14 @@
         "path": "clients/modules.py",
         "start": 818,
         "end": 861
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "request"
+        }
+      ],
+      "line": 33
     },
     {
       "id": "example.com/acme/conformance::clients/modules.py::read_order::requests.get#0",
@@ -4972,7 +5245,14 @@
         "path": "clients/modules.py",
         "start": 1269,
         "end": 1317
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 50
     },
     {
       "id": "example.com/acme/conformance::clients/modules.py::rename_user::requests.put#0",
@@ -4983,7 +5263,14 @@
         "path": "clients/modules.py",
         "start": 570,
         "end": 614
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "put"
+        }
+      ],
+      "line": 23
     },
     {
       "id": "example.com/acme/conformance::clients/modules.py::status::fetch_page#0",
@@ -4994,7 +5281,14 @@
         "path": "clients/modules.py",
         "start": 705,
         "end": 744
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 28
     },
     {
       "id": "example.com/acme/conformance::clients/sessions.py::Gateway.__init__::Cache#0",
@@ -5016,7 +5310,14 @@
         "path": "clients/sessions.py",
         "start": 1384,
         "end": 1424
-      }
+      },
+      "external": [
+        {
+          "module": "httpx",
+          "name": "Client"
+        }
+      ],
+      "line": 59
     },
     {
       "id": "example.com/acme/conformance::clients/sessions.py::Gateway.health::self.cache.get#0",
@@ -5068,7 +5369,14 @@
         "path": "clients/sessions.py",
         "start": 1038,
         "end": 1074
-      }
+      },
+      "external": [
+        {
+          "module": "aiohttp",
+          "name": "ClientSession"
+        }
+      ],
+      "line": 44
     },
     {
       "id": "example.com/acme/conformance::clients/sessions.py::bound_by_async_with::client.patch#0",
@@ -5112,7 +5420,14 @@
         "path": "clients/sessions.py",
         "start": 935,
         "end": 973
-      }
+      },
+      "external": [
+        {
+          "module": "httpx",
+          "name": "AsyncClient"
+        }
+      ],
+      "line": 42
     },
     {
       "id": "example.com/acme/conformance::clients/sessions.py::bound_by_async_with::response.get#0",
@@ -5145,7 +5460,14 @@
         "path": "clients/sessions.py",
         "start": 812,
         "end": 839
-      }
+      },
+      "external": [
+        {
+          "module": "httpx",
+          "name": "Client"
+        }
+      ],
+      "line": 37
     },
     {
       "id": "example.com/acme/conformance::clients/sessions.py::from_module::session.get#0",
@@ -5167,7 +5489,14 @@
         "path": "clients/sessions.py",
         "start": 325,
         "end": 343
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "Session"
+        }
+      ],
+      "line": 18
     },
     {
       "id": "example.com/acme/conformance::clients/sessions.py::from_scope::s.post#0",
@@ -5189,7 +5518,14 @@
         "path": "clients/sessions.py",
         "start": 1805,
         "end": 1844
-      }
+      },
+      "external": [
+        {
+          "module": "httpx",
+          "name": "Client"
+        }
+      ],
+      "line": 77
     },
     {
       "id": "example.com/acme/conformance::clients/sessions.py::hand_over::passed#0",
@@ -5222,7 +5558,14 @@
         "path": "clients/sessions.py",
         "start": 733,
         "end": 747
-      }
+      },
+      "external": [
+        {
+          "module": "httpx",
+          "name": "Client"
+        }
+      ],
+      "line": 32
     },
     {
       "id": "example.com/acme/conformance::clients/sessions.py::passed::client.put#0",
@@ -5244,7 +5587,14 @@
         "path": "clients/sessions.py",
         "start": 215,
         "end": 233
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "Session"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "example.com/acme/conformance::clients/sessions.py::with_base::client.get#0",
@@ -5277,7 +5627,14 @@
         "path": "clients/sessions.py",
         "start": 412,
         "end": 447
-      }
+      },
+      "external": [
+        {
+          "module": "httpx",
+          "name": "Client"
+        }
+      ],
+      "line": 23
     },
     {
       "id": "example.com/acme/conformance::clients/wrappers.py::Api.__init__::httpx.Client#0",
@@ -5288,7 +5645,14 @@
         "path": "clients/wrappers.py",
         "start": 955,
         "end": 991
-      }
+      },
+      "external": [
+        {
+          "module": "httpx",
+          "name": "Client"
+        }
+      ],
+      "line": 53
     },
     {
       "id": "example.com/acme/conformance::clients/wrappers.py::Api.profile::self.user#0",
@@ -5325,7 +5689,14 @@
         "path": "clients/wrappers.py",
         "start": 1261,
         "end": 1279
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "Session"
+        }
+      ],
+      "line": 66
     },
     {
       "id": "example.com/acme/conformance::clients/wrappers.py::Inventory.fetch_item::self.session.get#0",
@@ -5351,7 +5722,14 @@
         "path": "clients/wrappers.py",
         "start": 1779,
         "end": 1806
-      }
+      },
+      "external": [
+        {
+          "module": "httpx",
+          "name": "Client"
+        }
+      ],
+      "line": 88
     },
     {
       "id": "example.com/acme/conformance::clients/wrappers.py::Pages.load::self.http.get#0",
@@ -5377,7 +5755,14 @@
         "path": "clients/wrappers.py",
         "start": 1934,
         "end": 1959
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 95
     },
     {
       "id": "example.com/acme/conformance::clients/wrappers.py::Reports.pull::client.get#0",
@@ -5557,7 +5942,14 @@
         "path": "clients/wrappers.py",
         "start": 174,
         "end": 211
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "request"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "example.com/acme/conformance::clients/wrappers.py::stock::Inventory#0",
@@ -5590,7 +5982,14 @@
         "path": "clients/wrappers.py",
         "start": 2402,
         "end": 2429
-      }
+      },
+      "external": [
+        {
+          "module": "httpx",
+          "name": "Client"
+        }
+      ],
+      "line": 115
     },
     {
       "id": "example.com/acme/conformance::clients/wrappers.py::unrelated::store.pull#0",
@@ -5822,7 +6221,14 @@
         "start": 260,
         "end": 281
       },
-      "decorates": "example.com/acme/conformance::defs.py::register.wrapper"
+      "decorates": "example.com/acme/conformance::defs.py::register.wrapper",
+      "external": [
+        {
+          "module": "functools",
+          "name": "wraps"
+        }
+      ],
+      "line": 22
     },
     {
       "id": "example.com/acme/conformance::defs.py::sorted_names::plain#0",
@@ -5932,7 +6338,14 @@
         "path": "explicit/use.py",
         "start": 596,
         "end": 601
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 24
     },
     {
       "id": "example.com/acme/conformance::explicit/use.py::report::m._hidden#0",
@@ -6520,7 +6933,14 @@
         "path": "messages/confluent.py",
         "start": 369,
         "end": 385
-      }
+      },
+      "external": [
+        {
+          "module": "not_kafka",
+          "name": "Producer"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "example.com/acme/conformance::messages/confluent.py::Producer#0",
@@ -6531,7 +6951,14 @@
         "path": "messages/confluent.py",
         "start": 246,
         "end": 291
-      }
+      },
+      "external": [
+        {
+          "module": "confluent_kafka",
+          "name": "Producer"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "example.com/acme/conformance::messages/confluent.py::confluent_kafka.Producer#0",
@@ -6542,7 +6969,14 @@
         "path": "messages/confluent.py",
         "start": 300,
         "end": 361
-      }
+      },
+      "external": [
+        {
+          "module": "confluent_kafka",
+          "name": "Producer"
+        }
+      ],
+      "line": 12
     },
     {
       "id": "example.com/acme/conformance::messages/confluent.py::consume_orders::Consumer#0",
@@ -6553,7 +6987,14 @@
         "path": "messages/confluent.py",
         "start": 894,
         "end": 926
-      }
+      },
+      "external": [
+        {
+          "module": "confluent_kafka",
+          "name": "Consumer"
+        }
+      ],
+      "line": 34
     },
     {
       "id": "example.com/acme/conformance::messages/confluent.py::consume_orders::consumer.poll#0",
@@ -6586,7 +7027,14 @@
         "path": "messages/confluent.py",
         "start": 1283,
         "end": 1317
-      }
+      },
+      "external": [
+        {
+          "module": "confluent_kafka",
+          "name": "Consumer"
+        }
+      ],
+      "line": 47
     },
     {
       "id": "example.com/acme/conformance::messages/confluent.py::consume_pattern::consumer.poll#0",
@@ -6619,7 +7067,14 @@
         "path": "messages/confluent.py",
         "start": 1042,
         "end": 1075
-      }
+      },
+      "external": [
+        {
+          "module": "confluent_kafka",
+          "name": "Consumer"
+        }
+      ],
+      "line": 40
     },
     {
       "id": "example.com/acme/conformance::messages/confluent.py::consume_refunds::consumer.poll#0",
@@ -6762,7 +7217,14 @@
         "path": "messages/kafka_python.py",
         "start": 310,
         "end": 324
-      }
+      },
+      "external": [
+        {
+          "module": "not_kafka",
+          "name": "KafkaProducer"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/acme/conformance::messages/kafka_python.py::KafkaProducer#0",
@@ -6773,7 +7235,14 @@
         "path": "messages/kafka_python.py",
         "start": 257,
         "end": 302
-      }
+      },
+      "external": [
+        {
+          "module": "kafka",
+          "name": "KafkaProducer"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "example.com/acme/conformance::messages/kafka_python.py::Relay.__init__::kafka.KafkaProducer#0",
@@ -6784,7 +7253,14 @@
         "path": "messages/kafka_python.py",
         "start": 503,
         "end": 554
-      }
+      },
+      "external": [
+        {
+          "module": "kafka",
+          "name": "KafkaProducer"
+        }
+      ],
+      "line": 22
     },
     {
       "id": "example.com/acme/conformance::messages/kafka_python.py::Relay.forward::self.producer.send#0",
@@ -6806,7 +7282,14 @@
         "path": "messages/kafka_python.py",
         "start": 1355,
         "end": 1400
-      }
+      },
+      "external": [
+        {
+          "module": "kafka",
+          "name": "KafkaConsumer"
+        }
+      ],
+      "line": 49
     },
     {
       "id": "example.com/acme/conformance::messages/kafka_python.py::listen_alias::KC#0",
@@ -6817,7 +7300,14 @@
         "path": "messages/kafka_python.py",
         "start": 1229,
         "end": 1272
-      }
+      },
+      "external": [
+        {
+          "module": "kafka",
+          "name": "KafkaConsumer"
+        }
+      ],
+      "line": 44
     },
     {
       "id": "example.com/acme/conformance::messages/kafka_python.py::listen_invoices::KafkaConsumer#0",
@@ -6828,7 +7318,14 @@
         "path": "messages/kafka_python.py",
         "start": 873,
         "end": 940
-      }
+      },
+      "external": [
+        {
+          "module": "kafka",
+          "name": "KafkaConsumer"
+        }
+      ],
+      "line": 31
     },
     {
       "id": "example.com/acme/conformance::messages/kafka_python.py::listen_invoices::print#0",
@@ -6861,7 +7358,14 @@
         "path": "messages/kafka_python.py",
         "start": 1032,
         "end": 1083
-      }
+      },
+      "external": [
+        {
+          "module": "kafka",
+          "name": "KafkaConsumer"
+        }
+      ],
+      "line": 37
     },
     {
       "id": "example.com/acme/conformance::messages/kafka_python.py::not_sent::fake.send#0",
@@ -6927,7 +7431,14 @@
         "path": "messages/nats_py.py",
         "start": 1082,
         "end": 1109
-      }
+      },
+      "external": [
+        {
+          "module": "nats",
+          "name": "connect"
+        }
+      ],
+      "line": 44
     },
     {
       "id": "example.com/acme/conformance::messages/nats_py.py::bus::nats.connect#0",
@@ -6938,7 +7449,14 @@
         "path": "messages/nats_py.py",
         "start": 264,
         "end": 296
-      }
+      },
+      "external": [
+        {
+          "module": "nats",
+          "name": "connect"
+        }
+      ],
+      "line": 14
     },
     {
       "id": "example.com/acme/conformance::messages/nats_py.py::not_published::(call).publish#0",
@@ -6982,7 +7500,14 @@
         "path": "messages/nats_py.py",
         "start": 2054,
         "end": 2068
-      }
+      },
+      "external": [
+        {
+          "module": "not_nats",
+          "name": "connect"
+        }
+      ],
+      "line": 76
     },
     {
       "id": "example.com/acme/conformance::messages/nats_py.py::on_job::record#0",
@@ -7004,7 +7529,14 @@
         "path": "messages/nats_py.py",
         "start": 426,
         "end": 453
-      }
+      },
+      "external": [
+        {
+          "module": "nats",
+          "name": "connect"
+        }
+      ],
+      "line": 19
     },
     {
       "id": "example.com/acme/conformance::messages/nats_py.py::publish_all::nats.connect#0",
@@ -7015,7 +7547,14 @@
         "path": "messages/nats_py.py",
         "start": 472,
         "end": 504
-      }
+      },
+      "external": [
+        {
+          "module": "nats",
+          "name": "connect"
+        }
+      ],
+      "line": 20
     },
     {
       "id": "example.com/acme/conformance::messages/nats_py.py::publish_all::nc.publish#0",
@@ -7059,7 +7598,14 @@
         "path": "messages/nats_py.py",
         "start": 711,
         "end": 717
-      }
+      },
+      "external": [
+        {
+          "module": "nats.aio.client",
+          "name": "Client"
+        }
+      ],
+      "line": 27
     },
     {
       "id": "example.com/acme/conformance::messages/nats_py.py::publish_legacy::nc.connect#0",
@@ -7114,7 +7660,14 @@
         "path": "messages/nats_py.py",
         "start": 1186,
         "end": 1213
-      }
+      },
+      "external": [
+        {
+          "module": "nats",
+          "name": "connect"
+        }
+      ],
+      "line": 49
     },
     {
       "id": "example.com/acme/conformance::messages/nats_py.py::publish_unknown::len#0",
@@ -7147,7 +7700,14 @@
         "path": "messages/nats_py.py",
         "start": 1800,
         "end": 1827
-      }
+      },
+      "external": [
+        {
+          "module": "nats",
+          "name": "connect"
+        }
+      ],
+      "line": 68
     },
     {
       "id": "example.com/acme/conformance::messages/nats_py.py::subscribe_middle::nc.subscribe#0",
@@ -7191,7 +7751,14 @@
         "path": "messages/nats_py.py",
         "start": 1380,
         "end": 1407
-      }
+      },
+      "external": [
+        {
+          "module": "nats",
+          "name": "connect"
+        }
+      ],
+      "line": 55
     },
     {
       "id": "example.com/acme/conformance::messages/nats_py.py::subscribe_one::nc.subscribe#0",
@@ -7213,7 +7780,14 @@
         "path": "messages/nats_py.py",
         "start": 1606,
         "end": 1633
-      }
+      },
+      "external": [
+        {
+          "module": "nats",
+          "name": "connect"
+        }
+      ],
+      "line": 62
     },
     {
       "id": "example.com/acme/conformance::messages/nats_py.py::subscribe_rest::nc.subscribe#0",
@@ -7257,7 +7831,14 @@
         "path": "messages/pika_amqp.py",
         "start": 362,
         "end": 378
-      }
+      },
+      "external": [
+        {
+          "module": "not_pika",
+          "name": "BlockingConnection"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "example.com/acme/conformance::messages/pika_amqp.py::Worker.__init__::BlockingConnection#0",
@@ -7268,7 +7849,14 @@
         "path": "messages/pika_amqp.py",
         "start": 3110,
         "end": 3165
-      }
+      },
+      "external": [
+        {
+          "module": "pika",
+          "name": "BlockingConnection"
+        }
+      ],
+      "line": 99
     },
     {
       "id": "example.com/acme/conformance::messages/pika_amqp.py::Worker.__init__::pika.ConnectionParameters#0",
@@ -7279,7 +7867,14 @@
         "path": "messages/pika_amqp.py",
         "start": 3129,
         "end": 3164
-      }
+      },
+      "external": [
+        {
+          "module": "pika",
+          "name": "ConnectionParameters"
+        }
+      ],
+      "line": 99
     },
     {
       "id": "example.com/acme/conformance::messages/pika_amqp.py::Worker.__init__::self.connection.channel#0",
@@ -7598,7 +8193,14 @@
         "path": "messages/pika_amqp.py",
         "start": 252,
         "end": 312
-      }
+      },
+      "external": [
+        {
+          "module": "pika",
+          "name": "BlockingConnection"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "example.com/acme/conformance::messages/pika_amqp.py::pika.ConnectionParameters#0",
@@ -7609,7 +8211,14 @@
         "path": "messages/pika_amqp.py",
         "start": 276,
         "end": 311
-      }
+      },
+      "external": [
+        {
+          "module": "pika",
+          "name": "ConnectionParameters"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "example.com/acme/conformance::messages/pika_amqp.py::queue::channel.basic_publish#0",
@@ -7664,7 +8273,14 @@
         "path": "messages/pika_amqp.py",
         "start": 2802,
         "end": 2862
-      }
+      },
+      "external": [
+        {
+          "module": "pika",
+          "name": "BlockingConnection"
+        }
+      ],
+      "line": 90
     },
     {
       "id": "example.com/acme/conformance::messages/pika_amqp.py::send_chained::pika.BlockingConnection#1",
@@ -7675,7 +8291,14 @@
         "path": "messages/pika_amqp.py",
         "start": 2924,
         "end": 2984
-      }
+      },
+      "external": [
+        {
+          "module": "pika",
+          "name": "BlockingConnection"
+        }
+      ],
+      "line": 92
     },
     {
       "id": "example.com/acme/conformance::messages/pika_amqp.py::send_chained::pika.ConnectionParameters#0",
@@ -7686,7 +8309,14 @@
         "path": "messages/pika_amqp.py",
         "start": 2826,
         "end": 2861
-      }
+      },
+      "external": [
+        {
+          "module": "pika",
+          "name": "ConnectionParameters"
+        }
+      ],
+      "line": 90
     },
     {
       "id": "example.com/acme/conformance::messages/pika_amqp.py::send_chained::pika.ConnectionParameters#1",
@@ -7697,7 +8327,14 @@
         "path": "messages/pika_amqp.py",
         "start": 2948,
         "end": 2983
-      }
+      },
+      "external": [
+        {
+          "module": "pika",
+          "name": "ConnectionParameters"
+        }
+      ],
+      "line": 92
     },
     {
       "id": "example.com/acme/conformance::messages/pika_amqp.py::send_chained::sender.basic_publish#0",
@@ -7730,7 +8367,14 @@
         "path": "messages/pika_amqp.py",
         "start": 2493,
         "end": 2553
-      }
+      },
+      "external": [
+        {
+          "module": "pika",
+          "name": "BlockingConnection"
+        }
+      ],
+      "line": 82
     },
     {
       "id": "example.com/acme/conformance::messages/pika_amqp.py::send_mail::pika.ConnectionParameters#0",
@@ -7741,7 +8385,14 @@
         "path": "messages/pika_amqp.py",
         "start": 2517,
         "end": 2552
-      }
+      },
+      "external": [
+        {
+          "module": "pika",
+          "name": "ConnectionParameters"
+        }
+      ],
+      "line": 82
     },
     {
       "id": "example.com/acme/conformance::messages/pika_amqp.py::send_mail::sender.basic_publish#0",
@@ -7763,7 +8414,14 @@
         "path": "messages/redis_streams.py",
         "start": 479,
         "end": 490
-      }
+      },
+      "external": [
+        {
+          "module": "not_redis",
+          "name": "Redis"
+        }
+      ],
+      "line": 18
     },
     {
       "id": "example.com/acme/conformance::messages/redis_streams.py::Redis.from_url#0",
@@ -7774,7 +8432,14 @@
         "path": "messages/redis_streams.py",
         "start": 314,
         "end": 345
-      }
+      },
+      "external": [
+        {
+          "module": "redis",
+          "name": "Redis.from_url"
+        }
+      ],
+      "line": 14
     },
     {
       "id": "example.com/acme/conformance::messages/redis_streams.py::StrictRedis#0",
@@ -7785,7 +8450,14 @@
         "path": "messages/redis_streams.py",
         "start": 355,
         "end": 380
-      }
+      },
+      "external": [
+        {
+          "module": "redis",
+          "name": "StrictRedis"
+        }
+      ],
+      "line": 15
     },
     {
       "id": "example.com/acme/conformance::messages/redis_streams.py::aioredis.Redis#0",
@@ -7796,7 +8468,14 @@
         "path": "messages/redis_streams.py",
         "start": 274,
         "end": 302
-      }
+      },
+      "external": [
+        {
+          "module": "redis.asyncio",
+          "name": "Redis"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "example.com/acme/conformance::messages/redis_streams.py::aioredis.from_url#0",
@@ -7807,7 +8486,14 @@
         "path": "messages/redis_streams.py",
         "start": 437,
         "end": 471
-      }
+      },
+      "external": [
+        {
+          "module": "redis.asyncio",
+          "name": "from_url"
+        }
+      ],
+      "line": 17
     },
     {
       "id": "example.com/acme/conformance::messages/redis_streams.py::append::client.xadd#0",
@@ -7994,7 +8680,14 @@
         "path": "messages/redis_streams.py",
         "start": 241,
         "end": 266
-      }
+      },
+      "external": [
+        {
+          "module": "redis",
+          "name": "Redis"
+        }
+      ],
+      "line": 12
     },
     {
       "id": "example.com/acme/conformance::messages/redis_streams.py::redis.from_url#0",
@@ -8005,7 +8698,14 @@
         "path": "messages/redis_streams.py",
         "start": 390,
         "end": 421
-      }
+      },
+      "external": [
+        {
+          "module": "redis",
+          "name": "from_url"
+        }
+      ],
+      "line": 16
     },
     {
       "id": "example.com/acme/conformance::messages/shadowed.py::Producer#0",
@@ -8016,7 +8716,14 @@
         "path": "messages/shadowed.py",
         "start": 134,
         "end": 146
-      }
+      },
+      "external": [
+        {
+          "module": "confluent_kafka",
+          "name": "Producer"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "example.com/acme/conformance::messages/shadowed.py::rebound_by_except::producer.produce#0",
@@ -8104,7 +8811,14 @@
         "path": "messages/sqs_boto.py",
         "start": 385,
         "end": 423
-      }
+      },
+      "external": [
+        {
+          "module": "boto3",
+          "name": "Session"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "example.com/acme/conformance::messages/sqs_boto.py::boto3.client#0",
@@ -8115,7 +8829,14 @@
         "path": "messages/sqs_boto.py",
         "start": 326,
         "end": 345
-      }
+      },
+      "external": [
+        {
+          "module": "boto3",
+          "name": "client"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "example.com/acme/conformance::messages/sqs_boto.py::boto3.client#1",
@@ -8126,7 +8847,14 @@
         "path": "messages/sqs_boto.py",
         "start": 356,
         "end": 374
-      }
+      },
+      "external": [
+        {
+          "module": "boto3",
+          "name": "client"
+        }
+      ],
+      "line": 12
     },
     {
       "id": "example.com/acme/conformance::messages/sqs_boto.py::enqueue::sqs.send_message#0",
@@ -8159,7 +8887,14 @@
         "path": "messages/sqs_boto.py",
         "start": 462,
         "end": 480
-      }
+      },
+      "external": [
+        {
+          "module": "not_boto",
+          "name": "client"
+        }
+      ],
+      "line": 15
     },
     {
       "id": "example.com/acme/conformance::messages/sqs_boto.py::not_queued::fake.send_message#0",
@@ -8181,7 +8916,14 @@
         "path": "messages/sqs_boto.py",
         "start": 2579,
         "end": 2609
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "send_message"
+        }
+      ],
+      "line": 81
     },
     {
       "id": "example.com/acme/conformance::messages/sqs_boto.py::not_queued::storage.send_message#0",
@@ -8302,7 +9044,14 @@
         "path": "messages/sqs_boto.py",
         "start": 1512,
         "end": 1550
-      }
+      },
+      "external": [
+        {
+          "module": "boto3",
+          "name": "Session"
+        }
+      ],
+      "line": 49
     },
     {
       "id": "example.com/acme/conformance::messages/sqs_boto.py::send_chained::boto3.client#0",
@@ -8313,7 +9062,14 @@
         "path": "messages/sqs_boto.py",
         "start": 1646,
         "end": 1665
-      }
+      },
+      "external": [
+        {
+          "module": "boto3",
+          "name": "client"
+        }
+      ],
+      "line": 51
     },
     {
       "id": "example.com/acme/conformance::messages/sqs_boto.py::send_chained::boto3.client#1",
@@ -8324,7 +9080,14 @@
         "path": "messages/sqs_boto.py",
         "start": 1734,
         "end": 1752
-      }
+      },
+      "external": [
+        {
+          "module": "boto3",
+          "name": "client"
+        }
+      ],
+      "line": 52
     },
     {
       "id": "example.com/acme/conformance::messages/sqs_boto.py::send_chained::chained.send_message#0",
@@ -8555,7 +9318,14 @@
         "path": "methods.py",
         "start": 1686,
         "end": 1713
-      }
+      },
+      "external": [
+        {
+          "module": "logging",
+          "name": "getLogger"
+        }
+      ],
+      "line": 115
     },
     {
       "id": "example.com/acme/conformance::methods.py::make::Panel#0",
@@ -8599,7 +9369,14 @@
         "path": "methods.py",
         "start": 1765,
         "end": 1779
-      }
+      },
+      "external": [
+        {
+          "module": "httpx",
+          "name": "Client"
+        }
+      ],
+      "line": 119
     },
     {
       "id": "example.com/acme/conformance::methods.py::outside::log.render#0",
@@ -9032,7 +9809,14 @@
         "path": "shop/catalog/urls.py",
         "start": 223,
         "end": 250
-      }
+      },
+      "external": [
+        {
+          "module": "django.urls",
+          "name": "path"
+        }
+      ],
+      "line": 16
     },
     {
       "id": "example.com/acme/conformance::shop/catalog/urls.py::path#1",
@@ -9043,7 +9827,14 @@
         "path": "shop/catalog/urls.py",
         "start": 256,
         "end": 279
-      }
+      },
+      "external": [
+        {
+          "module": "django.urls",
+          "name": "path"
+        }
+      ],
+      "line": 17
     },
     {
       "id": "example.com/acme/conformance::shop/orders/items.py::path#0",
@@ -9054,7 +9845,14 @@
         "path": "shop/orders/items.py",
         "start": 201,
         "end": 227
-      }
+      },
+      "external": [
+        {
+          "module": "django.urls",
+          "name": "path"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "example.com/acme/conformance::shop/orders/urls.py::include#0",
@@ -9065,7 +9863,14 @@
         "path": "shop/orders/urls.py",
         "start": 186,
         "end": 214
-      }
+      },
+      "external": [
+        {
+          "module": "django.urls",
+          "name": "include"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "example.com/acme/conformance::shop/orders/urls.py::path#0",
@@ -9076,7 +9881,14 @@
         "path": "shop/orders/urls.py",
         "start": 80,
         "end": 117
-      }
+      },
+      "external": [
+        {
+          "module": "django.urls",
+          "name": "path"
+        }
+      ],
+      "line": 6
     },
     {
       "id": "example.com/acme/conformance::shop/orders/urls.py::path#1",
@@ -9087,7 +9899,14 @@
         "path": "shop/orders/urls.py",
         "start": 123,
         "end": 165
-      }
+      },
+      "external": [
+        {
+          "module": "django.urls",
+          "name": "path"
+        }
+      ],
+      "line": 7
     },
     {
       "id": "example.com/acme/conformance::shop/orders/urls.py::path#2",
@@ -9098,7 +9917,14 @@
         "path": "shop/orders/urls.py",
         "start": 171,
         "end": 215
-      }
+      },
+      "external": [
+        {
+          "module": "django.urls",
+          "name": "path"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "example.com/acme/conformance::shop/orders/urls.py::views.OrderList.as_view#0",
@@ -9144,7 +9970,14 @@
         "end": 134
       },
       "decorates": "example.com/acme/conformance::shop/orders/views.py::order",
-      "holder": "example.com/acme/conformance::shop/orders/views.py::order"
+      "holder": "example.com/acme/conformance::shop/orders/views.py::order",
+      "external": [
+        {
+          "module": "django.views.decorators.http",
+          "name": "require_http_methods"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "example.com/acme/conformance::shop/urls.py::include#0",
@@ -9155,7 +9988,14 @@
         "path": "shop/urls.py",
         "start": 346,
         "end": 373
-      }
+      },
+      "external": [
+        {
+          "module": "django.urls",
+          "name": "include"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "example.com/acme/conformance::shop/urls.py::include#1",
@@ -9166,7 +10006,14 @@
         "path": "shop/urls.py",
         "start": 426,
         "end": 447
-      }
+      },
+      "external": [
+        {
+          "module": "django.urls",
+          "name": "include"
+        }
+      ],
+      "line": 15
     },
     {
       "id": "example.com/acme/conformance::shop/urls.py::path#0",
@@ -9177,7 +10024,14 @@
         "path": "shop/urls.py",
         "start": 258,
         "end": 287
-      }
+      },
+      "external": [
+        {
+          "module": "django.urls",
+          "name": "path"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "example.com/acme/conformance::shop/urls.py::path#1",
@@ -9188,7 +10042,14 @@
         "path": "shop/urls.py",
         "start": 332,
         "end": 374
-      }
+      },
+      "external": [
+        {
+          "module": "django.urls",
+          "name": "path"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "example.com/acme/conformance::shop/urls.py::path#2",
@@ -9199,7 +10060,14 @@
         "path": "shop/urls.py",
         "start": 409,
         "end": 448
-      }
+      },
+      "external": [
+        {
+          "module": "django.urls",
+          "name": "path"
+        }
+      ],
+      "line": 15
     },
     {
       "id": "example.com/acme/conformance::shop/urls.py::path#3",
@@ -9210,7 +10078,14 @@
         "path": "shop/urls.py",
         "start": 670,
         "end": 721
-      }
+      },
+      "external": [
+        {
+          "module": "django.urls",
+          "name": "path"
+        }
+      ],
+      "line": 20
     },
     {
       "id": "example.com/acme/conformance::shop/urls.py::path#4",
@@ -9221,7 +10096,14 @@
         "path": "shop/urls.py",
         "start": 827,
         "end": 854
-      }
+      },
+      "external": [
+        {
+          "module": "django.urls",
+          "name": "path"
+        }
+      ],
+      "line": 25
     },
     {
       "id": "example.com/acme/conformance::shop/urls.py::path#5",
@@ -9232,7 +10114,14 @@
         "path": "shop/urls.py",
         "start": 943,
         "end": 974
-      }
+      },
+      "external": [
+        {
+          "module": "django.urls",
+          "name": "path"
+        }
+      ],
+      "line": 28
     },
     {
       "id": "example.com/acme/conformance::shop/urls.py::re_path#0",
@@ -9243,7 +10132,14 @@
         "path": "shop/urls.py",
         "start": 454,
         "end": 505
-      }
+      },
+      "external": [
+        {
+          "module": "django.urls",
+          "name": "re_path"
+        }
+      ],
+      "line": 16
     },
     {
       "id": "example.com/acme/conformance::shop/urls.py::re_path#1",
@@ -9254,7 +10150,14 @@
         "path": "shop/urls.py",
         "start": 562,
         "end": 607
-      }
+      },
+      "external": [
+        {
+          "module": "django.urls",
+          "name": "re_path"
+        }
+      ],
+      "line": 18
     },
     {
       "id": "example.com/acme/conformance::shop/urls.py::static#0",
@@ -9265,7 +10168,14 @@
         "path": "shop/urls.py",
         "start": 873,
         "end": 913
-      }
+      },
+      "external": [
+        {
+          "module": "django.conf.urls.static",
+          "name": "static"
+        }
+      ],
+      "line": 27
     },
     {
       "id": "example.com/acme/conformance::src/billing/invoice.py::total::tax.fee#0",
@@ -9298,7 +10208,14 @@
         "path": "web/accounts.py",
         "start": 40,
         "end": 95
-      }
+      },
+      "external": [
+        {
+          "module": "flask",
+          "name": "Blueprint"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/acme/conformance::web/accounts.py::accounts.route#0",
@@ -9322,7 +10239,14 @@
         "path": "web/api.py",
         "start": 425,
         "end": 454
-      }
+      },
+      "external": [
+        {
+          "module": "fastapi",
+          "name": "APIRouter"
+        }
+      ],
+      "line": 28
     },
     {
       "id": "example.com/acme/conformance::web/api.py::FastAPI#0",
@@ -9333,7 +10257,14 @@
         "path": "web/api.py",
         "start": 211,
         "end": 220
-      }
+      },
+      "external": [
+        {
+          "module": "fastapi",
+          "name": "FastAPI"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "example.com/acme/conformance::web/api.py::app.api_route#0",
@@ -9460,7 +10391,14 @@
         "path": "web/factory.py",
         "start": 127,
         "end": 153
-      }
+      },
+      "external": [
+        {
+          "module": "fastapi",
+          "name": "APIRouter"
+        }
+      ],
+      "line": 7
     },
     {
       "id": "example.com/acme/conformance::web/factory.py::build_admin::admin.delete#0",
@@ -9505,7 +10443,14 @@
         "path": "web/items.py",
         "start": 40,
         "end": 84
-      }
+      },
+      "external": [
+        {
+          "module": "fastapi",
+          "name": "APIRouter"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/acme/conformance::web/items.py::router.get#0",
@@ -9542,7 +10487,14 @@
         "path": "web/pages.py",
         "start": 197,
         "end": 250
-      }
+      },
+      "external": [
+        {
+          "module": "flask",
+          "name": "Blueprint"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "example.com/acme/conformance::web/pages.py::Flask#0",
@@ -9553,7 +10505,14 @@
         "path": "web/pages.py",
         "start": 171,
         "end": 186
-      }
+      },
+      "external": [
+        {
+          "module": "flask",
+          "name": "Flask"
+        }
+      ],
+      "line": 7
     },
     {
       "id": "example.com/acme/conformance::web/pages.py::app.get#0",
@@ -9660,7 +10619,14 @@
         "path": "web/partial.py",
         "start": 177,
         "end": 225
-      }
+      },
+      "external": [
+        {
+          "module": "fastapi",
+          "name": "APIRouter"
+        }
+      ],
+      "line": 7
     },
     {
       "id": "example.com/acme/conformance::web/partial.py::FastAPI#0",
@@ -9671,7 +10637,14 @@
         "path": "web/partial.py",
         "start": 159,
         "end": 168
-      }
+      },
+      "external": [
+        {
+          "module": "fastapi",
+          "name": "FastAPI"
+        }
+      ],
+      "line": 6
     },
     {
       "id": "example.com/acme/conformance::web/partial.py::app.get#0",
@@ -9728,7 +10701,14 @@
         "path": "web/partial.py",
         "start": 414,
         "end": 425
-      }
+      },
+      "external": [
+        {
+          "module": "fastapi",
+          "name": "APIRouter"
+        }
+      ],
+      "line": 21
     },
     {
       "id": "example.com/acme/conformance::web/partial.py::build::router.get#0",

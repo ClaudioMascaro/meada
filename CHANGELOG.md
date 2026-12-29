@@ -6,6 +6,15 @@ All notable changes to Meada are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `meada export` says on a Python call that leaves the repository which outside module it may mean, in
+  the optional list `external` (`module`, `name`), and the line it begins on, in `line`. Several entries
+  mean that more than one import may give the name. A call without `external` is not shown to stay
+  inside. The list `imports` (#172) does not change: it still holds only what resolves into a package
+  of the workspace. The export stays at format 1. The extraction revision moves, so the first index
+  after the upgrade rebuilds.
+
 ## [1.8.0] - 2026-12-28
 
 This minor release is about who calls a symbol. `context` shows the certain callers first, the calls

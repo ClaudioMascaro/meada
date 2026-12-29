@@ -2547,7 +2547,14 @@
         "path": "worker.py",
         "start": 258,
         "end": 284
-      }
+      },
+      "external": [
+        {
+          "module": "azure.servicebus",
+          "name": "ServiceBusClient"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "local/azure-sdk-origins::worker.py::Factory.make_client::Bus#0",
@@ -2558,7 +2565,14 @@
         "path": "worker.py",
         "start": 1809,
         "end": 1835
-      }
+      },
+      "external": [
+        {
+          "module": "azure.servicebus",
+          "name": "ServiceBusClient"
+        }
+      ],
+      "line": 43
     },
     {
       "id": "local/azure-sdk-origins::worker.py::alternative::bus.get_queue_sender#0",
