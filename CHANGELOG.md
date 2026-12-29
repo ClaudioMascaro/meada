@@ -69,6 +69,9 @@ All notable changes to Meada are recorded here. The format follows
 
 ### Fixed
 
+- In TypeScript and JavaScript, a call inside a property of an object no longer links to the property
+  itself: in `{ login: () => login() }`, `login()` reaches the `login` around the object, such as an
+  imported one. 1.7.0 had the error in the constants at the top of a file (#1019).
 - In Rust, a link to a method of a trait that takes a type is `inferred`, and no longer `exact`:
   `Body::from("a")` reached `impl From<()> for Body` when a macro writes the impl that runs. The target
   is the same, and the type of the result is still known (#1014).
