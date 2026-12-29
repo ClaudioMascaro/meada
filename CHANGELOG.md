@@ -27,6 +27,11 @@ All notable changes to Meada are recorded here. The format follows
   `[inferred: through Shape.area, the only indexed implementation]` or
   `[ambiguous: through Shape.area, 7 implementations]`. `leads:` counts them, and the export has the
   pairs in the optional list `implementations`, with their type in `meada-core` 2.1.0 (#1015).
+- `trace` goes through a trait, an interface or a base class. Going up from a method that implements one, it
+  follows the calls of that one, marked `(via Shape.area)`, after the direct callers. Going down from the
+  method of the interface, it goes on to what implements it, marked `(implements Shape.area)`. Each line has
+  its level: `[inferred: the only indexed implementation]` or `[ambiguous: 7 implementations]`. `--affected`,
+  `changes: uncommitted` and the processes do not (#1017).
 - In TypeScript, the members of an interface that are functions are symbols (`Shape.area`), and a call
   links to one as `exact` by the type written on its receiver, `ctx.store.save()` included. A class that
   writes `implements` and an object with a written type implement them, so `through an interface:` and the
@@ -48,6 +53,11 @@ All notable changes to Meada are recorded here. The format follows
   choice saved in `meada.decisions.toml` by 1.6.0 or later stays on its call. One saved without a witness,
   as 1.5.0 wrote it, may ask again. A choice never moves to another call. An older Meada that reads a
   choice saved now in such a function may ask again (#1016).
+- `trace` reads the chain level by level and stops at the first level that does not fit the budget, so a cut
+  answer comes sooner. Its rows are the same. **Its cut note loses the total**, `cut after 6 lines` in place
+  of `cut after 6 of 17313 lines`: an exception to the frozen surface of 1.x, recorded in the stability page.
+  A program that looks for a cut answer should look for `… cut after`. `meada-core` 2.1.0 adds
+  `Chain::fits_cut` and `Chain::answer_cut` (#1017).
 - A `trace` cut by the budget keeps whole levels, nearest to the start first, so the direct callers
   or callees are all shown whenever they fit. Before, it followed one branch to its end and left
   the others out. An answer that fits is the same. `meada-core` 2.1.0 adds `Chain::fits` and

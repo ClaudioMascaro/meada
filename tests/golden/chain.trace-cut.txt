@@ -2,5 +2,5 @@ example.com/chain/web src/dashboard.ts:4 dashboard
   example.com/chain/web src/status.ts:2 health
   example.com/chain/web src/status.ts:7 track
   example.com/chain/web src/orders.ts:5 listOrders
-… cut after 4 of 15 lines (budget 120 tokens); raise budget for more
-chain: exact · 0 hops · 1 repos · 79 tokens
+… cut after 4 lines (budget 120 tokens); raise budget for more
+chain: exact · 0 hops · 1 repos · 77 tokens

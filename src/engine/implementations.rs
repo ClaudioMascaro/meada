@@ -9,21 +9,7 @@ use crate::Result;
 use crate::contract::Level;
 use crate::index::CallSite;
 use crate::index::implementations as index;
-use crate::lang;
-use crate::render::{Files, callee, label};
-
-/// Whether a call names the base class itself, `super.touch()` or `base.Ship()`: it runs the method there,
-/// and never the one that takes its place.
-fn of_the_base(call: &CallSite) -> bool {
-    let pack = lang::pack_for(&call.span.path).map(|pack| lang::pack(lang::resolver_of(pack)));
-    let Some(base) = pack.and_then(|pack| pack.base_receiver()) else {
-        return false;
-    };
-    // ponytail: Kotlin's `super<Store>.touch()` is kept as `(expression).touch`, so it has a row. Its own
-    // form would change the identity of calls already saved.
-    let rest = callee(&call.id).strip_prefix(base);
-    rest.is_some_and(|rest| rest.starts_with('.'))
-}
+use crate::render::{Files, label};
 
 /// `through an interface:`, a line for each call of a method that `id` implements. The call reaches that
 /// method for certain and `id` only perhaps, so the level is never above `inferred`. A call that
@@ -37,16 +23,10 @@ pub(super) fn through(
 ) -> Result<()> {
     let mut found: Vec<(Level, CallSite, String)> = Vec::new();
     for member in index::members(db, id)? {
-        let (level, which) = match member.implementations {
-            1 => (
-                Level::Inferred,
-                "the only indexed implementation".to_string(),
-            ),
-            n => (Level::Ambiguous, format!("{n} implementations")),
-        };
+        let (level, which) = index::sureness(member.implementations);
         let why = format!("through {}, {which}", label(&member.id));
         let calls = index::calls_of(db, &member.id)?;
-        for call in calls.into_iter().filter(|call| !of_the_base(call)) {
+        for call in calls.into_iter().filter(|call| !index::of_the_base(call)) {
             let level = call.level.map_or(level, |own| own.max(level));
             found.push((level, call, why.clone()));
         }

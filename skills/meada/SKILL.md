@@ -81,8 +81,8 @@ weakest:
   only the count comes, since nearly all of those calls are of other functions with that name.
 - **`through an interface:`.** The calls of a trait's, an interface's or a base class's method that this
   one implements. `the only indexed implementation` means that the call runs this one, as far as the
-  index shows. With `7 implementations` it may run any of them. `trace` does not cross them: ask it
-  from the name after `through`.
+  index shows. With `7 implementations` it may run any of them. `trace` follows them too: `(via
+  Shape.area)` going up, `(implements Shape.area)` going down. `--affected` does not.
 - **`unread code:`.** The places where the name is called in code no graph holds, by file and line:
   `macro` (the arguments of `assert!` or `vec!`), `cfg`, `attribute`, `callee`, `outside the graph`
   (an integration test) and `text` (which can be a comment). Read each as you read a possible caller.

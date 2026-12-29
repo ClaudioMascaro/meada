@@ -125,7 +125,8 @@ committed. There is no reindex step for the agent.
 There are three, with names and descriptions in English, and none of them writes. Answers are
 compact lines inside a token budget (`budget`, 2,000 by default, adjustable on each call; a token
 is four bytes of output). When an answer goes over the budget, it ends with
-`… cut after N of M lines (budget B tokens); raise budget for more`.
+`… cut after N of M lines (budget B tokens); raise budget for more`. A cut `trace` says only
+`cut after N lines`: it stops reading at the first level that does not fit.
 
 #### `search`: find the starting point
 

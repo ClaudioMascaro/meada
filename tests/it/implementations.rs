@@ -4,9 +4,9 @@
 use std::fs;
 use std::path::Path;
 
-use meada::engine::Engine;
+use meada::engine::{Direction, Engine, Start, with_every_row};
 
-use crate::common::{assert_golden, git};
+use crate::common::{assert_golden, commit_all, git};
 
 const CARGO: (&str, &str) = (
     "Cargo.toml",
@@ -250,4 +250,96 @@ fn an_edit_in_a_third_file_changes_the_count_as_a_new_index_does() {
         );
     }
     assert_eq!(pairs(&engine).len(), 4);
+}
+
+/// The rows of a trace, without the repository, and the same ones when every row of the index is read.
+fn traced(engine: &Engine, start: Start, direction: Direction) -> Vec<String> {
+    let ask = || engine.trace(start, direction, Some(20_000)).unwrap();
+    let answer = ask();
+    assert_eq!(answer, with_every_row(ask));
+    (answer.lines().filter(|l| !l.starts_with("chain: ")))
+        .map(|l| l.replace("example.com/acme/shop ", ""))
+        .collect()
+}
+
+#[test]
+fn a_trace_goes_through_a_trait_both_ways() {
+    let lib = ("src/lib.rs", "pub mod shape;\npub mod uses;\n");
+    let files = [CARGO, lib, ("src/shape.rs", SHAPE), ("src/uses.rs", USE)];
+    let engine = repo("implementations_trace", &files);
+    let up = Start::From("Circle.Shape.area");
+    let answer = engine.trace(up, Direction::Up, None).unwrap();
+    assert_golden("implementations.trace-up.txt", &answer);
+    // The direct caller comes first, and the call through the trait says by which method.
+    assert_eq!(
+        traced(&engine, up, Direction::Up),
+        [
+            "src/shape.rs:11 Circle.Shape.area",
+            "  src/uses.rs:8 own",
+            "  src/uses.rs:4 sum [inferred: the only indexed implementation] (via Shape.area)",
+        ]
+    );
+    let down = Start::From("src/uses.rs::sum");
+    let answer = engine.trace(down, Direction::Down, None).unwrap();
+    assert_golden("implementations.trace-down.txt", &answer);
+    assert_eq!(
+        traced(&engine, down, Direction::Down),
+        [
+            "src/uses.rs:3 sum",
+            "  src/shape.rs:2 Shape.area",
+            "    src/shape.rs:11 Circle.Shape.area [inferred: the only indexed implementation] (implements Shape.area)",
+            "  src/shape.rs:3 Shape.name",
+            "    src/shape.rs:14 Circle.Shape.name [ambiguous: 2 implementations] (implements Shape.name)",
+        ]
+    );
+}
+
+#[test]
+fn a_trace_ends_on_interfaces_that_call_each_other_and_skips_a_call_of_the_base() {
+    let java = "class Base {\n  void touch() {}\n}\nclass Leaf extends Base {\n  void touch() {\n    super.touch();\n  }\n}\n\
+        class Use {\n  void run(Base base) {\n    base.touch();\n  }\n}\n\
+        interface Ping {\n  void ping(Pong to);\n}\ninterface Pong {\n  void pong(Ping to);\n}\n\
+        class One implements Ping {\n  public void ping(Pong to) {\n    to.pong(this);\n  }\n}\n\
+        class Two implements Pong {\n  public void pong(Ping to) {\n    to.ping(this);\n  }\n}\n";
+    let engine = repo("implementations_trace_java", &[("src/Base.java", java)]);
+    let up = |symbol| traced(&engine, Start::From(symbol), Direction::Up);
+    assert_eq!(
+        up("Leaf.touch"),
+        [
+            "src/Base.java:5 Leaf.touch()",
+            "  src/Base.java:11 Use.run(Base) [ambiguous: 2 implementations] (via Base.touch())",
+        ]
+    );
+    assert_eq!(
+        up("One.ping"),
+        [
+            "src/Base.java:21 One.ping(Pong)",
+            "  src/Base.java:27 Two.pong(Ping) [inferred: the only indexed implementation] (via Ping.ping(Pong))",
+            "    src/Base.java:22 One.ping(Pong) [inferred: the only indexed implementation] (via Pong.pong(Ping)) (cycle)",
+        ]
+    );
+    let down = traced(&engine, Start::From("One.ping"), Direction::Down);
+    assert_eq!(down.len(), 5, "{down:?}");
+    assert!(
+        down[4].ends_with("(implements Ping.ping(Pong)) (cycle)"),
+        "{down:?}"
+    );
+}
+
+#[test]
+fn what_changed_is_followed_by_its_own_calls_alone() {
+    let lib = ("src/lib.rs", "pub mod shape;\npub mod uses;\n");
+    let files = [CARGO, lib, ("src/shape.rs", SHAPE), ("src/uses.rs", USE)];
+    drop(repo("implementations_changed", &files));
+    let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("implementations_changed");
+    commit_all(&root, "before");
+    fs::write(
+        root.join("src/shape.rs"),
+        SHAPE.replace("        1\n", "        9\n"),
+    )
+    .unwrap();
+    let engine = Engine::open(&root).unwrap();
+    let changed = traced(&engine, Start::Uncommitted, Direction::Up);
+    assert!(changed.iter().any(|l| l.ends_with(" own")), "{changed:?}");
+    assert!(!changed.iter().any(|l| l.contains("(via ")), "{changed:?}");
 }

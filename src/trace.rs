@@ -14,6 +14,7 @@ use crate::repo::Change;
 use crate::workspace::{Missing, Workspace};
 
 pub(crate) mod affected;
+mod implementations;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Direction {
@@ -58,6 +59,9 @@ pub(crate) struct Graph<'a> {
     entry_points: HashMap<&'a str, (usize, &'a EntryPoint)>,
     /// By call, what its line says of the functions it may run (`; candidates: ...`).
     runs: HashMap<String, String>,
+    /// The members each method implements, and what implements each member.
+    implements: HashMap<&'a str, Vec<&'a str>>,
+    implemented: HashMap<&'a str, Vec<&'a str>>,
 }
 
 impl<'a> Graph<'a> {
@@ -135,7 +139,14 @@ impl<'a> Graph<'a> {
             into: HashMap::new(),
             entry_points: HashMap::new(),
             runs: HashMap::new(),
+            implements: HashMap::new(),
+            implemented: HashMap::new(),
         };
+        for pair in exports.iter().flat_map(|e| &e.implementations) {
+            let (member, own) = (pair.member.as_str(), pair.implementation.as_str());
+            graph.implements.entry(own).or_default().push(member);
+            graph.implemented.entry(member).or_default().push(own);
+        }
         for (n, export) in exports.iter().enumerate() {
             for node in &export.iac {
                 graph
@@ -202,13 +213,16 @@ impl<'a> Graph<'a> {
         graph
     }
 
+    /// The answer to `start`, when the rows read so far hold it: all of them do when `read` is `None`, and
+    /// else the levels nearest to the start, as many as it says. `None` asks for more rows.
     pub(crate) fn answer(
         &self,
         start: Start,
         changes: Option<&[(String, Change)]>,
         direction: Direction,
         budget: Option<usize>,
-    ) -> String {
+        read: Option<usize>,
+    ) -> Option<String> {
         let files = (self.workspace.repos.iter())
             .map(|m| Files::new(&m.root))
             .collect();
@@ -217,59 +231,81 @@ impl<'a> Graph<'a> {
             Start::Uncommitted | Start::Changes => {
                 let roots = self.changed(changes.unwrap_or_default(), &mut walk.files[0]);
                 if roots.is_empty() && matches!(start, Start::Uncommitted) {
-                    return "no symbol overlaps the uncommitted changes\n".into();
+                    return Some("no symbol overlaps the uncommitted changes\n".into());
                 }
                 if roots.is_empty() {
-                    return "no symbol overlaps the changes\n".into();
+                    return Some("no symbol overlaps the changes\n".into());
                 }
                 Roots::Nodes(roots)
             }
             Start::From(from) => match self.find(from, &mut walk) {
                 Lookup::Nodes(ids) => Roots::Nodes(ids),
                 Lookup::Call(call) => Roots::Call(call),
+                _ if read.is_some() => return None,
                 Lookup::Process(n, entry) => match direction {
                     Direction::Down => {
                         walk.process(n, entry);
-                        return walk.chain().answer(budget);
+                        return Some(walk.chain().answer(budget));
                     }
                     Direction::Up => {
                         let lines = [
                             "a process is what its entry point sets in motion: trace it down"
                                 .to_string(),
                         ];
-                        return render::budgeted(&lines, budget);
+                        return Some(render::budgeted(&lines, budget));
                     }
                 },
-                Lookup::Answer(lines) => return render::budgeted(&lines, budget),
+                Lookup::Answer(lines) => return Some(render::budgeted(&lines, budget)),
             },
         };
-        walk.begin(&roots);
         let code = match &roots {
             Roots::Nodes(ids) => ids.iter().all(|id| self.symbols.contains_key(id)),
             Roots::Call(_) => true,
         };
-        match code || !matches!(start, Start::From(_)) {
-            true => self.nearest(walk, &roots, budget),
-            false => walk.chain().answer(budget),
+        let nearest = code || !matches!(start, Start::From(_));
+        walk.pairs = crosses(start);
+        if let Some(levels) = read {
+            let levels = Extent::Levels(levels);
+            return nearest
+                .then(|| self.nearest(walk, &roots, budget, levels))
+                .flatten();
         }
+        walk.begin(&roots);
+        if !nearest {
+            return Some(walk.chain().answer(budget));
+        }
+        let mut again = self.walk(direction, std::mem::take(&mut walk.files), 0);
+        again.pairs = walk.pairs;
+        let whole = walk.chain();
+        if whole.fits(whole.rows.len(), budget) {
+            return Some(whole.answer(budget));
+        }
+        let rows = Extent::Rows(whole.rows.len());
+        let nearest = self.nearest(again, &roots, budget, rows);
+        Some(nearest.unwrap_or_else(|| whole.answer_cut(budget)))
     }
 
-    /// The answer of `whole`, the walk from `roots`: all of it when it fits, else its levels
-    /// nearest to the roots, as many as fit whole. When not even the first does, that level is
-    /// cut, each root's rows from the strongest level to the weakest.
-    fn nearest(&self, mut whole: Walk<'_, 'a>, roots: &Roots<'a>, budget: Option<usize>) -> String {
-        let direction = whole.direction;
-        let mut files = std::mem::take(&mut whole.files);
-        let whole = whole.chain();
-        let total = whole.rows.len();
-        if whole.fits(total, budget) {
-            return whole.answer(budget);
-        }
+    /// The levels of the chain nearest to the roots, as many as fit whole. When not even the first does, that
+    /// level is cut, each root's rows from the strongest level to the weakest. `None` when what is known of the
+    /// chain does not tell where the cut is.
+    fn nearest(
+        &self,
+        first: Walk<'_, 'a>,
+        roots: &Roots<'a>,
+        budget: Option<usize>,
+        known: Extent,
+    ) -> Option<String> {
+        let levels = match known {
+            Extent::Levels(levels) => levels.min(WALK_DEPTH - 1),
+            Extent::Rows(_) => WALK_DEPTH - 1,
+        };
+        let (direction, pairs, mut files) = (first.direction, first.pairs, first.files);
         let room = render::bytes(budget.unwrap_or(render::DEFAULT_BUDGET));
         let mut fitting: Option<Chain> = None;
         let mut least = HashMap::new();
-        for limit in 1..WALK_DEPTH {
+        for limit in 1..=levels {
             let mut walk = self.walk(direction, files, limit);
+            walk.pairs = pairs;
             // The first level is walked whole: when it does not fit, its rows are sorted first.
             let left = if limit == 1 { usize::MAX } else { room };
             walk.nearest = Some(Nearest { left, least });
@@ -282,12 +318,25 @@ impl<'a> Graph<'a> {
                 walk.strongest_first();
             }
             let chain = walk.chain();
-            if over || !chain.fits(total, budget) {
-                return fitting.unwrap_or(chain).answer_of(total, budget);
+            // A chain that ends at this level has no cut note to fit beside.
+            if !over && chain.fits(chain.rows.len(), budget) {
+                match known {
+                    Extent::Rows(rows) if rows == chain.rows.len() => {
+                        return Some(chain.answer(budget));
+                    }
+                    Extent::Levels(_) if !chain.fits_cut(budget) => return None,
+                    _ => {}
+                }
+            }
+            if over || !chain.fits_cut(budget) {
+                return Some(fitting.unwrap_or(chain).answer_cut(budget));
             }
             fitting = Some(chain);
         }
-        fitting.unwrap_or(whole).answer_of(total, budget)
+        match known {
+            Extent::Levels(_) => None,
+            Extent::Rows(_) => fitting.map(|chain| chain.answer_cut(budget)),
+        }
     }
 
     fn walk<'g>(
@@ -302,6 +351,8 @@ impl<'a> Graph<'a> {
             files,
             rows: Vec::new(),
             depths: Vec::new(),
+            pairs: false,
+            through: HashSet::new(),
             ancestors: Vec::new(),
             expanded: HashSet::new(),
             executed: HashSet::new(),
@@ -773,7 +824,11 @@ pub(crate) fn read(
     direction: Direction,
     candidates: bool,
 ) -> Result<HashSet<String>> {
-    reading(partial, links, starts, direction, candidates, false)
+    let mut reading = Reading::new(partial, links, starts, direction, candidates);
+    while !reading.done() {
+        reading.step(partial)?;
+    }
+    Ok(reading.reached)
 }
 
 pub(crate) fn read_affected(
@@ -781,87 +836,178 @@ pub(crate) fn read_affected(
     links: &[Link],
     starts: Vec<String>,
 ) -> Result<()> {
-    reading(partial, links, starts, Direction::Up, true, true).map(drop)
+    let mut reading = Reading::new(partial, links, starts, Direction::Up, true);
+    reading.affected = true;
+    while !reading.done() {
+        reading.step(partial)?;
+    }
+    Ok(())
 }
 
-fn reading(
-    partial: &mut Partial,
-    links: &[Link],
-    starts: Vec<String>,
+/// Reads the rows of the indexes around some starts, one step of calls and links at a time.
+pub(crate) struct Reading<'l> {
     direction: Direction,
     candidates: bool,
     affected: bool,
-) -> Result<HashSet<String>> {
-    let receiving: HashSet<String> = partial
-        .exports
-        .iter()
-        .flat_map(|export| &export.consumers)
-        .filter(|consumer| contract::flows_to_consumer(consumer.contract.as_deref()))
-        .map(|consumer| consumer.site.clone())
-        .collect();
-    let mut by_consumer: HashMap<&str, Vec<&Link>> = HashMap::new();
-    let mut by_provider: HashMap<&str, Vec<&Link>> = HashMap::new();
-    for l in links {
-        by_consumer.entry(&l.consumer).or_default().push(l);
-        by_provider.entry(&l.provider).or_default().push(l);
+    /// Whether it goes from a method to the calls of what it implements, and from a member to what
+    /// implements it.
+    pub(crate) pairs: bool,
+    /// Going up, what a node calls matters to a trace only when a link or a provision ends at the call. These
+    /// calls, by caller, once they are read. `None` reads everything a node calls.
+    ends: Option<HashMap<String, Vec<CallSite>>>,
+    receiving: HashSet<String>,
+    by_consumer: HashMap<&'l str, Vec<&'l Link>>,
+    by_provider: HashMap<&'l str, Vec<&'l Link>>,
+    reached: HashSet<String>,
+    frontier: Vec<String>,
+    /// Whether a link reached one of `frontier`.
+    linked: bool,
+    steps: usize,
+    /// The steps that may have added no level: a link goes to a call, and the row is of the function around
+    /// it.
+    between: usize,
+}
+
+impl<'l> Reading<'l> {
+    pub(crate) fn new(
+        partial: &Partial,
+        links: &'l [Link],
+        starts: Vec<String>,
+        direction: Direction,
+        candidates: bool,
+    ) -> Self {
+        let receiving = (partial.exports.iter())
+            .flat_map(|export| &export.consumers)
+            .filter(|consumer| contract::flows_to_consumer(consumer.contract.as_deref()))
+            .map(|consumer| consumer.site.clone())
+            .collect();
+        let mut by_consumer: HashMap<&str, Vec<&Link>> = HashMap::new();
+        let mut by_provider: HashMap<&str, Vec<&Link>> = HashMap::new();
+        for l in links {
+            by_consumer.entry(&l.consumer).or_default().push(l);
+            by_provider.entry(&l.provider).or_default().push(l);
+        }
+        Self {
+            direction,
+            candidates,
+            affected: false,
+            pairs: false,
+            ends: None,
+            receiving,
+            by_consumer,
+            by_provider,
+            reached: HashSet::new(),
+            frontier: starts,
+            linked: false,
+            steps: 0,
+            between: 0,
+        }
     }
-    let across = |id: &str, next: &mut Vec<String>| {
-        let out = by_consumer.get(id).into_iter().flatten();
+
+    /// Reads what the nodes call only where a link or a provision ends.
+    pub(crate) fn at_the_ends(&mut self, partial: &mut Partial) -> Result<()> {
+        let mut ids: Vec<String> = (self.by_consumer.values().flatten())
+            .filter(|link| contract::flows_to_consumer(Some(&link.contract)))
+            .map(|link| link.consumer.clone())
+            .collect();
+        let provisions = crate::iac::provision::links(&partial.exports);
+        ids.extend(provisions.into_iter().map(|link| link.side));
+        ids.sort();
+        ids.dedup();
+        let mut ends: HashMap<String, Vec<CallSite>> = HashMap::new();
+        for (_, call) in partial.calls(None, &ids)? {
+            ends.entry(call.caller.clone()).or_default().push(call);
+        }
+        self.ends = Some(ends);
+        Ok(())
+    }
+
+    fn made(&self, partial: &mut Partial, callers: &[String]) -> Result<Vec<CallSite>> {
+        Ok(match &self.ends {
+            Some(ends) => {
+                let made = callers.iter().filter_map(|id| ends.get(id));
+                made.flatten().cloned().collect()
+            }
+            None => {
+                let calls = partial.callees(None, callers)?;
+                calls.into_iter().map(|(_, call)| call).collect()
+            }
+        })
+    }
+
+    /// Whether everything the starts reach is read.
+    pub(crate) fn done(&self) -> bool {
+        self.frontier.is_empty()
+    }
+
+    /// The levels under the starts whose rows are all read. No path has two steps in a row between levels.
+    pub(crate) fn levels(&self) -> usize {
+        let after_first = self.steps.saturating_sub(1);
+        (after_first.saturating_sub(self.between)).max(after_first / 2)
+    }
+
+    /// How many symbols, calls and sites are read.
+    pub(crate) fn size(&self) -> usize {
+        self.reached.len()
+    }
+
+    fn across(&self, id: &str, next: &mut Vec<String>) {
+        let out = self.by_consumer.get(id).into_iter().flatten();
         next.extend(out.map(|l| l.provider.clone()));
-        let inward = by_provider.get(id).into_iter().flatten();
+        let inward = self.by_provider.get(id).into_iter().flatten();
         next.extend(inward.map(|l| l.consumer.clone()));
-    };
-    let mut reached: HashSet<String> = HashSet::new();
-    let mut frontier = starts;
-    while !frontier.is_empty() {
-        let new: Vec<String> = (frontier.into_iter())
-            .filter(|id| reached.insert(id.clone()))
+    }
+
+    /// Reads what the last step reached, and finds what that reaches.
+    pub(crate) fn step(&mut self, partial: &mut Partial) -> Result<()> {
+        let new: Vec<String> = (std::mem::take(&mut self.frontier).into_iter())
+            .filter(|id| self.reached.insert(id.clone()))
             .collect();
         partial.symbols(None, &new)?;
         let sites = partial.calls(None, &new)?;
         partial.callers_of(&sites)?;
-        let mut next = Vec::new();
+        self.steps += 1;
+        self.between += usize::from(self.linked || !sites.is_empty());
+        let (mut next, mut linked) = (Vec::new(), Vec::new());
         for id in &new {
-            across(id, &mut next);
+            self.across(id, &mut linked);
         }
-        match direction {
+        match self.direction {
             Direction::Down => {
                 for (_, call) in &sites {
-                    if receiving.contains(&call.id) {
+                    if self.receiving.contains(&call.id) {
                         next.push(call.caller.clone());
                     }
+                }
+                if self.pairs {
+                    next.extend(partial.implementations(&new, true)?);
                 }
                 let mut calls = sites;
                 let callees = partial.callees(None, &new)?;
                 calls.extend(callees.into_iter().filter(|(_, c)| c.kind.is_none()));
                 for (_, c) in &calls {
                     next.extend(c.target.iter().chain(&c.candidates).cloned());
-                    across(&c.id, &mut next);
+                    self.across(&c.id, &mut linked);
                 }
             }
             Direction::Up => {
-                for (_, call) in partial.callees(None, &new)? {
-                    next.extend(
-                        by_consumer
-                            .get(call.id.as_str())
-                            .into_iter()
-                            .flatten()
-                            .filter(|link| contract::flows_to_consumer(Some(&link.contract)))
-                            .map(|link| link.provider.clone()),
-                    );
-                    if affected {
-                        let written = by_provider.get(call.id.as_str()).into_iter().flatten();
-                        next.extend(
-                            written
-                                .filter(|link| contract::flows_to_consumer(Some(&link.contract)))
-                                .map(|link| link.consumer.clone()),
-                        );
+                let flows = |link: &&&Link| contract::flows_to_consumer(Some(&link.contract));
+                for call in self.made(partial, &new)? {
+                    let read = self.by_consumer.get(call.id.as_str()).into_iter().flatten();
+                    linked.extend(read.filter(flows).map(|link| link.provider.clone()));
+                    if self.affected {
+                        let written = self.by_provider.get(call.id.as_str()).into_iter().flatten();
+                        linked.extend(written.filter(flows).map(|link| link.consumer.clone()));
                     }
                 }
                 let mut calls = sites;
-                calls.extend(partial.callers(None, &new, candidates)?);
+                calls.extend(partial.callers(None, &new, self.candidates)?);
+                if self.pairs {
+                    let members = partial.implementations(&new, false)?;
+                    calls.extend(partial.callers(None, &members, self.candidates)?);
+                }
                 for (_, c) in calls {
-                    if affected {
+                    if self.affected {
                         next.extend(c.decorates);
                     }
                     next.extend(c.holder);
@@ -869,9 +1015,17 @@ fn reading(
                 }
             }
         }
-        frontier = next;
+        self.linked = !linked.is_empty();
+        next.append(&mut linked);
+        self.frontier = next;
+        Ok(())
     }
-    Ok(reached)
+}
+
+/// Whether a trace from `start` goes through the interfaces it meets. What changed is followed by its own
+/// calls alone.
+pub(crate) fn crosses(start: Start) -> bool {
+    matches!(start, Start::From(_))
 }
 
 fn held(c: &CallSite) -> &str {
@@ -902,6 +1056,14 @@ enum Lookup<'a> {
     Answer(Vec<String>),
 }
 
+/// What is known of a chain: how many of its first levels are read, or, when it is read whole, how many rows
+/// it has.
+#[derive(Clone, Copy)]
+enum Extent {
+    Levels(usize),
+    Rows(usize),
+}
+
 /// Where a walk starts.
 enum Roots<'a> {
     Nodes(Vec<&'a str>),
@@ -915,6 +1077,9 @@ struct Walk<'g, 'a> {
     rows: Vec<Row>,
     /// The depth of each row.
     depths: Vec<usize>,
+    /// Whether it goes through interfaces, and the rows that do.
+    pairs: bool,
+    through: HashSet<usize>,
     ancestors: Vec<&'a str>,
     expanded: HashSet<&'a str>,
     executed: HashSet<(String, String)>,
@@ -942,17 +1107,21 @@ impl<'a> Walk<'_, 'a> {
         }
     }
 
-    /// Sorts the rows under each root from the strongest level to the weakest.
+    /// Sorts the rows under each root from the strongest level to the weakest, the ones that go through an
+    /// interface last.
     fn strongest_first(&mut self) {
-        let mut rows: Vec<(usize, Row)> =
-            (self.depths.drain(..).zip(self.rows.drain(..))).collect();
+        let through = std::mem::take(&mut self.through);
+        let mut rows: Vec<(usize, bool, Row)> = (self.depths.drain(..).zip(self.rows.drain(..)))
+            .enumerate()
+            .map(|(at, (depth, row))| (depth, through.contains(&at), row))
+            .collect();
         let mut at = 0;
         while at < rows.len() {
-            let under = rows[at + 1..].iter().take_while(|(d, _)| *d > 0).count();
-            rows[at + 1..=at + under].sort_by_key(|(_, r)| r.level);
+            let under = rows[at + 1..].iter().take_while(|(d, ..)| *d > 0).count();
+            rows[at + 1..=at + under].sort_by_key(|(_, through, r)| (*through, r.level));
             at += under + 1;
         }
-        (self.depths, self.rows) = rows.into_iter().unzip();
+        (self.depths, self.rows) = rows.into_iter().map(|(d, _, r)| (d, r)).unzip();
     }
 
     /// What ends the branch of `id` at `depth`: a mark, or nothing for one whose rows a walk of the
@@ -1055,6 +1224,7 @@ impl<'a> Walk<'_, 'a> {
                         self.reach(reader, depth + 1, link);
                     }
                 }
+                self.implementations_down(id, depth + 1, &mut shown);
             }
             Direction::Up => {
                 self.executors_up(id, depth + 1);
@@ -1088,6 +1258,7 @@ impl<'a> Walk<'_, 'a> {
                         format!("{} {}{}{kind}", self.site(call), self.holder(call), mark(c));
                     self.enter(from, depth + 1, Row::call(text, n, c.level));
                 }
+                self.members_up(id, depth + 1, &mut shown);
                 for link in graph.into.get(id).into_iter().flatten() {
                     let Some(&call @ (n, c)) = graph.calls.get(link.consumer.as_str()) else {
                         let method = link.consumer.as_str();
@@ -1964,12 +2135,9 @@ mod tests {
         let (workspace, exports) = repository(&names, &calls);
         let graph = Graph::new(&workspace, &exports, &[]);
 
-        let answer = graph.answer(
-            Start::From("f0"),
-            None,
-            Direction::Down,
-            Some(usize::MAX / 8),
-        );
+        let budget = Some(usize::MAX / 8);
+        let answer = graph.answer(Start::From("f0"), None, Direction::Down, budget, None);
+        let answer = answer.unwrap();
 
         let limit = format!("{}r a.ts x (depth limit)\n", "  ".repeat(WALK_DEPTH));
         let tail = format!("{limit}  r a.ts x\n    r a.ts y\nchain: ");
@@ -2009,7 +2177,8 @@ mod tests {
         let [small, large] = [&small, &large].map(|(w, e)| Graph::new(w, e, &[]));
         let run = |graph: &Graph| {
             let started = std::time::Instant::now();
-            let answer = graph.answer(Start::From("f0"), None, Direction::Down, None);
+            let answer = graph.answer(Start::From("f0"), None, Direction::Down, None, None);
+            let answer = answer.unwrap();
             assert!(answer.contains("a.ts:"), "{answer}");
             started.elapsed()
         };

@@ -5,7 +5,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use crate::common::{commit_all, fixture_repo};
-use meada::engine::{Direction, Engine, Start};
+use meada::engine::{Direction, Engine, Start, with_every_row};
 
 /// A repository whose `src/n.ts` has the function `f<n>` for each `n` below `size`, calling the
 /// ones `edges` pairs it with.
@@ -54,7 +54,8 @@ fn rows(answer: &str) -> Vec<(usize, usize)> {
 }
 
 /// Asks for `start` under every budget up to one the whole walk fits, and checks what each
-/// answer that is cut must hold.
+/// answer that is cut must hold: the reading stops at the levels that fit, and shows what a reading of the
+/// whole chain does.
 fn sweep(engine: &Engine, start: Start, near: &BTreeMap<usize, usize>, direction: Direction) {
     let whole = engine.trace(start, direction, Some(1_000_000)).unwrap();
     let total = rows(&whole).len();
@@ -63,12 +64,15 @@ fn sweep(engine: &Engine, start: Start, near: &BTreeMap<usize, usize>, direction
     for budget in (40..whole.len().div_ceil(4) + 20).step_by(9) {
         let answer = engine.trace(start, direction, Some(budget)).unwrap();
         assert!(answer.len() <= budget * 4, "budget {budget}:\n{answer}");
+        let read_whole = with_every_row(|| engine.trace(start, direction, Some(budget)).unwrap());
+        assert_eq!(answer, read_whole, "budget {budget}");
         let rows = rows(&answer);
         if !answer.contains("… cut after") {
             assert_eq!(rows.len(), total);
             continue;
         }
-        assert!(answer.contains(&format!("cut after {} of {total} lines", rows.len())));
+        assert!(answer.contains(&format!("cut after {} lines", rows.len())));
+        assert!(rows.len() < total, "nothing is left out:\n{answer}");
         assert!(!answer.contains("(depth limit)"), "{answer}");
         let depth = rows.iter().map(|(d, _)| *d).max().unwrap_or(0);
         let shown: BTreeSet<usize> = rows.iter().map(|(_, f)| *f).collect();
@@ -149,7 +153,7 @@ fn a_symbol_met_far_and_near_is_walked_from_the_near_one() {
     // Under f1 it is a row alone. Walked there, f5 would be one level further than it is.
     let near = [(0, 0), (1, 1), (2, 2), (1, 2), (2, 3), (3, 4), (4, 5)];
     assert_eq!(rows(&answer), near, "{answer}");
-    assert!(answer.contains("cut after 7 of 9 lines"), "{answer}");
+    assert!(answer.contains("cut after 7 lines"), "{answer}");
 }
 
 #[test]
@@ -170,7 +174,8 @@ fn a_first_level_too_long_shows_its_certain_callers() {
     let answer = engine.trace(start, Direction::Up, Some(300)).unwrap();
     let second = answer.lines().nth(1).unwrap();
     assert!(second.ends_with(" src/store.ts:8 sure"), "{answer}");
-    assert!(answer.contains("of 62 lines"), "{answer}");
+    let whole = engine.trace(start, Direction::Up, Some(20_000)).unwrap();
+    assert_eq!(rows(&whole).len(), 60, "{whole}");
 }
 
 #[test]
@@ -184,4 +189,26 @@ fn a_chain_longer_than_the_walk_is_cut_to_the_levels_that_fit() {
     assert!(shown == expected && shown.len() > 40, "{answer}");
     let whole = engine.trace(start, Direction::Down, Some(1_000_000));
     assert!(whole.unwrap().contains("f256 (depth limit)\n"));
+}
+
+#[test]
+fn a_chain_that_ends_where_the_cut_note_would_not_fit_is_shown_whole() {
+    // Chains and cycles of every length around the budget: the last level fits alone, and not beside a note.
+    for length in 5..14 {
+        let mut edges: Vec<_> = (0..length).map(|n| (n, n + 1)).collect();
+        edges.push((length, 0));
+        let case = format!("nearest_end_{length}");
+        let engine = Engine::open(&repo(&case, length + 1, &edges)).unwrap();
+        let start = Start::From("src/n.ts::f0");
+        for direction in [Direction::Down, Direction::Up] {
+            let whole = engine.trace(start, direction, Some(20_000)).unwrap();
+            let budget = whole.len().div_ceil(4);
+            for budget in budget - 24..budget + 12 {
+                let ask = || engine.trace(start, direction, Some(budget)).unwrap();
+                let answer = ask();
+                assert_eq!(answer, with_every_row(ask), "budget {budget}");
+                assert_eq!(answer.contains("… cut after"), answer != whole);
+            }
+        }
+    }
 }

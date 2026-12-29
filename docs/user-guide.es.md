@@ -126,7 +126,8 @@ fue commiteado. No existe un paso de reindexación para el agente.
 Son tres, con nombres y descripciones en inglés, y ninguna escribe. Las respuestas son líneas
 compactas dentro de un presupuesto de tokens (`budget`, 2.000 por defecto, ajustable en cada
 llamada; un token equivale a cuatro bytes de salida). Cuando la respuesta pasa del presupuesto,
-termina con `… cut after N of M lines (budget B tokens); raise budget for more`.
+termina con `… cut after N of M lines (budget B tokens); raise budget for more`. Un `trace` cortado
+dice solo `cut after N lines`: deja de leer en el primer nivel que no cabe.
 
 #### `search`: encontrar el punto de partida
 

@@ -848,7 +848,31 @@ impl Engine {
         let start = node.as_deref().map_or(start, Start::From);
         let starts = trace::starts(&mut partial, start, changes.as_deref(), direction)?;
         let none = starts.is_empty();
-        trace::read(&mut partial, &links, starts, direction, true)?;
+        let mut reading = trace::Reading::new(&partial, &links, starts, direction, true);
+        reading.pairs = trace::crosses(start);
+        if direction == Direction::Up {
+            reading.at_the_ends(&mut partial)?;
+        }
+        // Fewer rows than these fit, and a look at what is read costs as much as reading a small level.
+        let mut worth_a_look = render::bytes(budget.unwrap_or(render::DEFAULT_BUDGET)) / LONG_ROW;
+        while !reading.done() {
+            reading.step(&mut partial)?;
+            if reading.done() || reading.size() < worth_a_look || crate::partial::every_row() {
+                continue;
+            }
+            if let Some(answer) = self.cut_answer(
+                &partial.exports,
+                &links,
+                start,
+                changes.as_deref(),
+                direction,
+                budget,
+                reading.levels(),
+            )? {
+                return Ok(answer);
+            }
+            worth_a_look = reading.size() * 3 / 2;
+        }
         if none
             && let Start::From(from) = start
             && !iac::found(&partial.exports, from).is_empty()
@@ -885,8 +909,8 @@ impl Engine {
         let graph = trace::Graph::new(&self.workspace, &exports, &links).with_runs(runs);
         if let Start::From(from) = start
             && none
-            && graph.answer(start, None, direction, Some(usize::MAX / 8))
-                == format!("{}\n", trace::no_start(from))
+            && graph.answer(start, None, direction, Some(usize::MAX / 8), None)
+                == Some(format!("{}\n", trace::no_start(from)))
         {
             if let Some(iac) = iac::trace(
                 &self.indexes(),
@@ -907,7 +931,28 @@ impl Engine {
                 several => return Ok(render::budgeted(&self.fits(from, several, true), budget)),
             }
         }
-        Ok(graph.answer(start, changes.as_deref(), direction, budget))
+        let answer = graph.answer(start, changes.as_deref(), direction, budget, None);
+        Ok(answer.unwrap_or_default())
+    }
+
+    /// The answer when the levels nearest to the start, read so far, already pass the budget.
+    #[expect(clippy::too_many_arguments, reason = "what `traced` holds halfway")]
+    fn cut_answer(
+        &self,
+        exports: &[Export],
+        links: &[Link],
+        start: Start,
+        changes: Option<&[(String, repo::Change)]>,
+        direction: Direction,
+        budget: Option<usize>,
+        levels: usize,
+    ) -> Result<Option<String>> {
+        let runs = match direction {
+            Direction::Down => dynamic::runs(&self.dbs, exports, budget)?,
+            Direction::Up => HashMap::new(),
+        };
+        let graph = trace::Graph::new(&self.workspace, exports, links).with_runs(runs);
+        Ok(graph.answer(start, changes, direction, budget, Some(levels)))
     }
 
     /// Symbols of the workspace whose name matches `query` case-insensitively, and contracts
@@ -2340,6 +2385,8 @@ fn status_lines(
     lines.iter().map(|l| format!("{l}\n")).collect()
 }
 
+/// The bytes of a long row of `trace`.
+const LONG_ROW: usize = 200;
 const WORDS_BEFORE: [&str; 2] = ["symbol", "contract"];
 const WORDS_AFTER: [&str; 8] = [
     "drift",
