@@ -81,6 +81,7 @@ mod mcp;
 mod nearest;
 mod nugetpkg;
 mod oidc;
+mod outside_module;
 mod overloads;
 mod packages;
 mod partial;
