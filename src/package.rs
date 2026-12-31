@@ -78,6 +78,16 @@ trait Ecosystem {
             .collect()
     }
 
+    /// The outside modules a call may mean, each with the name taken from it, for the export.
+    fn external<'a>(
+        &self,
+        _code: &Code<'a>,
+        _path: &'a str,
+        _call: &'a Call,
+    ) -> Vec<(String, String)> {
+        Vec::new()
+    }
+
     fn carried<'a>(
         &self,
         _code: &Code<'a>,
@@ -1811,6 +1821,18 @@ impl ContractKind for Packages {
                         index,
                     };
                     found.push(import_found(site, specifier, chain));
+                }
+                for (module, name) in ecosystem.external(code, path, call) {
+                    let site = Site::Call {
+                        path: path.to_string(),
+                        index,
+                    };
+                    // For this role `fragments` holds the call's line, not the parts of a route.
+                    found.push(Found {
+                        role: Role::External,
+                        fragments: call.line.iter().map(usize::to_string).collect(),
+                        ..import_found(site, module, name)
+                    });
                 }
             }
             for (index, r) in facts.references.iter().enumerate() {

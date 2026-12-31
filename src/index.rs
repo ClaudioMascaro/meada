@@ -36,13 +36,14 @@ pub(crate) use meada_core::export::{Binding, CallSite, File, Process, Publish, S
 
 pub(crate) mod dynamic;
 pub(crate) mod evidence;
+pub(crate) mod external;
 pub(crate) mod implementations;
 pub(crate) mod leads;
 pub(crate) mod unread;
 mod values;
 
 #[cfg(test)]
-const EXTRACTION_REVISION: u32 = 24;
+const EXTRACTION_REVISION: u32 = 25;
 
 pub(crate) fn schema_version() -> i32 {
     let hash = blake3::hash(include_bytes!("../tests/golden/schema.txt"));
@@ -3380,6 +3381,7 @@ pub fn export(db: &Connection, identity: &str) -> Result<Export> {
     let mut export = contracts(db, identity)?;
     export.symbols = symbols_where(db, "", "[]")?;
     export.calls = calls_where(db, "", "[]", &|_| false)?;
+    external::read(db, &mut export.calls)?;
     let mut communities: Vec<Community> = Vec::new();
     for row in db
         .prepare("SELECT name, member FROM communities ORDER BY name, member")?

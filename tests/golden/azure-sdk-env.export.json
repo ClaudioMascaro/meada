@@ -1727,7 +1727,14 @@
         "path": "worker.py",
         "start": 62,
         "end": 101
-      }
+      },
+      "external": [
+        {
+          "module": "azure.servicebus",
+          "name": "ServiceBusClient"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "local/azure-sdk-env::worker.py::literal_queue::(call).receive_messages#0",
@@ -1782,7 +1789,14 @@
         "path": "worker.py",
         "start": 446,
         "end": 464
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "local/azure-sdk-env::worker.py::literal_topic::(call).receive_messages#0",
@@ -1815,7 +1829,14 @@
         "path": "worker.py",
         "start": 355,
         "end": 371
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "local/azure-sdk-env::worker.py::queue::(call).receive_messages#0",
@@ -1848,7 +1869,14 @@
         "path": "worker.py",
         "start": 249,
         "end": 267
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 7
     },
     {
       "id": "local/azure-sdk-env::worker.py::receive::(call).receive_messages#0",
@@ -1881,7 +1909,14 @@
         "path": "worker.py",
         "start": 151,
         "end": 169
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "local/azure-sdk-env::worker.py::receive::os.getenv#1",
@@ -1892,7 +1927,14 @@
         "path": "worker.py",
         "start": 171,
         "end": 187
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "local/azure-sdk-env::worker.py::unread::(call).receive_messages#0",
@@ -1925,7 +1967,14 @@
         "path": "worker.py",
         "start": 543,
         "end": 561
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "local/azure-sdk-env::worker.py::unread::os.getenv#1",
@@ -1936,7 +1985,14 @@
         "path": "worker.py",
         "start": 563,
         "end": 582
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "local/azure-sdk-env::worker.ts::ServiceBusClient#0",

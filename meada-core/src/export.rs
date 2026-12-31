@@ -282,6 +282,21 @@ pub struct CallSite {
     /// For a row whose caller is its file, the innermost symbol of the file holding it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub holder: Option<String>,
+    /// The modules from outside the repository that a Python call may mean, sorted. A call without
+    /// them is not shown to stay inside.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub external: Vec<External>,
+    /// The line of `span.path`, from 1, on which the call begins; only beside `external`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub line: Option<usize>,
+}
+
+/// A module that a call may mean, and the name it takes from it.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[non_exhaustive]
+pub struct External {
+    pub module: String,
+    pub name: String,
 }
 
 /// The provider side of a contract: a symbol that serves it, a file, a repository, the call

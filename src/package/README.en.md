@@ -27,6 +27,8 @@ identifies the provider.
 - [Backstage npm plugin registration](./npm/README.en.md)
 - [Packages in SwiftPM manifests](./swiftpm/README.en.md)
 
+In Python, `Ecosystem::external` gives the modules from outside the repository that a call may mean, and they become `external` rows of the index, apart from the `import` rows. The answer is empty when one of them has a file or a folder of the same name beside the caller. [../package.rs:Ecosystem](../package.rs) [pypi.rs:Pypi](./pypi.rs)
+
 ## Invariants
 
 Identity combines ecosystem and name. A dependency can link only to a workspace provider in its

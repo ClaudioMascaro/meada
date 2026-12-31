@@ -28,6 +28,8 @@ ese tipo en su jerarquía.
 
 - [Campos y métodos de objetos en TypeScript](./ts/README.es.md)
 
+`outside_modules` da cada módulo de fuera del repositorio que una llamada puede querer decir, con el nombre tomado de él: todos los imports del nombre en el ámbito que lo liga y, en el ámbito del archivo, los `import *` posteriores. La respuesta queda vacía cuando un parámetro, un local o una definición oculta el import, o cuando alguno puede ser un archivo del repositorio. [outside.rs:outside_modules](./outside.rs)
+
 ## Invariantes
 
 Una escritura posterior a la lectura puede afectar la siguiente iteración del mismo bucle. Un

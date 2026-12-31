@@ -470,7 +470,14 @@
         "path": "scene.py",
         "start": 64,
         "end": 91
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "pubsub_v1.PublisherClient"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "local/gcp-sdk-await::scene.ts::Awaited::bus.publishMessage#0",

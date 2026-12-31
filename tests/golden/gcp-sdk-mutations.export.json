@@ -1191,7 +1191,14 @@
         "path": "scene.py",
         "start": 1304,
         "end": 1346
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "secretmanager.SecretManagerServiceClient"
+        }
+      ],
+      "line": 30
     },
     {
       "id": "local/gcp-sdk-mutations::scene.py::AliasWrite::client.access_secret_version#0",
@@ -1213,7 +1220,14 @@
         "path": "scene.py",
         "start": 541,
         "end": 583
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "secretmanager.SecretManagerServiceClient"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "local/gcp-sdk-mutations::scene.py::BeforeWrite::client.access_secret_version#0",
@@ -1235,7 +1249,14 @@
         "path": "scene.py",
         "start": 831,
         "end": 873
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "secretmanager.SecretManagerServiceClient"
+        }
+      ],
+      "line": 19
     },
     {
       "id": "local/gcp-sdk-mutations::scene.py::DeleteWrite::client.access_secret_version#0",
@@ -1257,7 +1278,14 @@
         "path": "scene.py",
         "start": 2276,
         "end": 2318
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "secretmanager.SecretManagerServiceClient"
+        }
+      ],
+      "line": 53
     },
     {
       "id": "local/gcp-sdk-mutations::scene.py::DirectWrite::client.access_secret_version#0",
@@ -1279,7 +1307,14 @@
         "path": "scene.py",
         "start": 267,
         "end": 309
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "secretmanager.SecretManagerServiceClient"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "local/gcp-sdk-mutations::scene.py::HelperWrite::client.access_secret_version#0",
@@ -1312,7 +1347,14 @@
         "path": "scene.py",
         "start": 1598,
         "end": 1640
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "secretmanager.SecretManagerServiceClient"
+        }
+      ],
+      "line": 38
     },
     {
       "id": "local/gcp-sdk-mutations::scene.py::LateHelperWrite::client.access_secret_version#0",
@@ -1345,7 +1387,14 @@
         "path": "scene.py",
         "start": 1821,
         "end": 1863
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "secretmanager.SecretManagerServiceClient"
+        }
+      ],
+      "line": 43
     },
     {
       "id": "local/gcp-sdk-mutations::scene.py::MappingWrite::client.access_secret_version#0",
@@ -1378,7 +1427,14 @@
         "path": "scene.py",
         "start": 2040,
         "end": 2082
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "secretmanager.SecretManagerServiceClient"
+        }
+      ],
+      "line": 48
     },
     {
       "id": "local/gcp-sdk-mutations::scene.py::OpaqueAlias::client.access_secret_version#0",
@@ -1400,7 +1456,14 @@
         "path": "scene.py",
         "start": 2734,
         "end": 2776
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "secretmanager.SecretManagerServiceClient"
+        }
+      ],
+      "line": 63
     },
     {
       "id": "local/gcp-sdk-mutations::scene.py::OtherField::client.access_secret_version#0",
@@ -1433,7 +1496,14 @@
         "path": "scene.py",
         "start": 2498,
         "end": 2540
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "secretmanager.SecretManagerServiceClient"
+        }
+      ],
+      "line": 58
     },
     {
       "id": "local/gcp-sdk-mutations::scene.py::OtherObject::client.access_secret_version#0",
@@ -1455,7 +1525,14 @@
         "path": "scene.py",
         "start": 1058,
         "end": 1100
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "secretmanager.SecretManagerServiceClient"
+        }
+      ],
+      "line": 24
     },
     {
       "id": "local/gcp-sdk-mutations::scene.py::Unchanged::client.access_secret_version#0",
@@ -1477,7 +1554,14 @@
         "path": "scene.py",
         "start": 68,
         "end": 110
-      }
+      },
+      "external": [
+        {
+          "module": "google.cloud",
+          "name": "secretmanager.SecretManagerServiceClient"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "local/gcp-sdk-mutations::scene.ts::AliasSelected::SecretManagerServiceClient#0",

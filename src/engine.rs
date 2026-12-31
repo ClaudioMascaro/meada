@@ -294,6 +294,7 @@ impl Engine {
         export.links = links.collect();
         export.stale_decisions = evaluations.swap_remove(0).stale;
         let mut written = export.written();
+        index::external::settle(&mut written);
         if include {
             written.package_evidence = Some(index::evidence::read(
                 &self.dbs[0],

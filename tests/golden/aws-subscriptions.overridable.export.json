@@ -55,7 +55,14 @@
         "path": "app.py",
         "start": 21,
         "end": 40
-      }
+      },
+      "external": [
+        {
+          "module": "boto3",
+          "name": "client"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "example.com/aws/app::app.py::bus_receive::queue.receive_message#0",

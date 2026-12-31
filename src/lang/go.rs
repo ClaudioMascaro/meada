@@ -1121,6 +1121,7 @@ fn call(scope: &str, callee: String, range: Range<usize>) -> Call {
         scope: scope.to_string(),
         callee,
         range,
+        line: None,
         args: Vec::new(),
         kwargs: Vec::new(),
         decorates: None,

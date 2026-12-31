@@ -27,6 +27,8 @@ de objetos literais, dublês de teste e classes que declaram o tipo na hierarqui
 
 - [Campos e métodos de objetos em TypeScript](./ts/README.md)
 
+`outside_modules` dá cada módulo de fora do repositório que uma chamada pode querer dizer, com o nome tirado dele: todos os imports do nome no escopo que o liga e, no escopo do arquivo, os `import *` posteriores. A resposta é vazia quando um parâmetro, um local ou uma definição esconde o import, ou quando algum deles pode ser um arquivo do repositório. [outside.rs:outside_modules](./outside.rs)
+
 ## Invariantes
 
 Uma escrita posterior à leitura pode afetar a próxima iteração do mesmo laço. Um índice incompleto

@@ -69,11 +69,12 @@ pub enum Role {
     Shape,
     Unmounted,
     Unfollowed,
+    External,
 }
 
 impl Role {
     #[cfg(test)]
-    pub const ALL: [Role; 8] = [
+    pub const ALL: [Role; 9] = [
         Role::Provider,
         Role::Consumer,
         Role::Binding,
@@ -82,6 +83,7 @@ impl Role {
         Role::Shape,
         Role::Unmounted,
         Role::Unfollowed,
+        Role::External,
     ];
 
     /// The name the index stores.
@@ -95,6 +97,7 @@ impl Role {
             Role::Shape => "shape",
             Role::Unmounted => "unmounted",
             Role::Unfollowed => "unfollowed",
+            Role::External => "external",
         }
     }
 }

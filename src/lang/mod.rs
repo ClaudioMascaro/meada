@@ -1203,6 +1203,9 @@ pub struct Call {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub awaited: bool,
     pub range: Range<usize>,
+    /// The line on which the call begins, from 1, where the pack records it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub line: Option<usize>,
     #[serde(default, skip_serializing_if = "lean")]
     pub args: Vec<Value>,
     #[serde(default, skip_serializing_if = "lean")]

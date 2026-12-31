@@ -114,7 +114,14 @@
         "path": "app/main.py",
         "start": 397,
         "end": 414
-      }
+      },
+      "external": [
+        {
+          "module": "json",
+          "name": "dumps"
+        }
+      ],
+      "line": 31
     },
     {
       "id": "example.com/pkg/pyweb::app/main.py::extra::sl_extras.boost#0",
@@ -125,7 +132,14 @@
         "path": "app/main.py",
         "start": 283,
         "end": 305
-      }
+      },
+      "external": [
+        {
+          "module": "sl_extras",
+          "name": "boost"
+        }
+      ],
+      "line": 22
     },
     {
       "id": "example.com/pkg/pyweb::app/main.py::hidden::greet#0",
@@ -147,7 +161,14 @@
         "path": "app/main.py",
         "start": 185,
         "end": 210
-      }
+      },
+      "external": [
+        {
+          "module": "shared_lib",
+          "name": "api.fetch"
+        }
+      ],
+      "line": 14
     },
     {
       "id": "example.com/pkg/pyweb::app/main.py::make::Client.create#0",
@@ -158,7 +179,14 @@
         "path": "app/main.py",
         "start": 236,
         "end": 251
-      }
+      },
+      "external": [
+        {
+          "module": "shared_lib.api",
+          "name": "Client.create"
+        }
+      ],
+      "line": 18
     },
     {
       "id": "example.com/pkg/pyweb::app/main.py::welcome::greet#0",
@@ -169,7 +197,14 @@
         "path": "app/main.py",
         "start": 143,
         "end": 154
-      }
+      },
+      "external": [
+        {
+          "module": "shared_lib",
+          "name": "greet"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "example.com/pkg/pyweb::app/rel.py::relative::extras.boost#0",
@@ -224,7 +259,14 @@
         "path": "tests/test_api.py",
         "start": 60,
         "end": 70
-      }
+      },
+      "external": [
+        {
+          "module": "shared_lib",
+          "name": "greet"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "example.com/pkg/pyweb::worker/job.py::run::toolkit.polish#0",
@@ -235,7 +277,14 @@
         "path": "worker/job.py",
         "start": 44,
         "end": 65
-      }
+      },
+      "external": [
+        {
+          "module": "toolkit",
+          "name": "polish"
+        }
+      ],
+      "line": 5
     }
   ],
   "providers": [

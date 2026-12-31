@@ -28,6 +28,8 @@ directiva `module` identifica al proveedor.
 - [Registro de plugins npm en Backstage](./npm/README.es.md)
 - [Paquetes en el manifiesto SwiftPM](./swiftpm/README.es.md)
 
+En Python, `Ecosystem::external` da los módulos de fuera del repositorio que una llamada puede querer decir, y pasan a ser filas `external` del índice, aparte de las filas `import`. La respuesta queda vacía cuando uno de ellos tiene un archivo o una carpeta del mismo nombre junto a quien llama. [../package.rs:Ecosystem](../package.rs) [pypi.rs:Pypi](./pypi.rs)
+
 ## Invariantes
 
 La identidad combina ecosistema y nombre. Una dependencia solo puede enlazar con un proveedor del

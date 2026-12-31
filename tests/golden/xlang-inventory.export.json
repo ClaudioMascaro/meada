@@ -116,7 +116,14 @@
         "path": "inventory/events.py",
         "start": 230,
         "end": 300
-      }
+      },
+      "external": [
+        {
+          "module": "confluent_kafka",
+          "name": "Consumer"
+        }
+      ],
+      "line": 12
     },
     {
       "id": "example.com/xlang/inventory::inventory/events.py::consume_restocks::apply_restock#0",
@@ -160,7 +167,14 @@
         "path": "inventory/jobs.py",
         "start": 121,
         "end": 173
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "example.com/xlang/inventory::inventory/jobs.py::refresh_prices::requests.get#0",
@@ -171,7 +185,14 @@
         "path": "inventory/jobs.py",
         "start": 108,
         "end": 197
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "example.com/xlang/inventory::inventory/jobs.py::restock::(string).format#0",
@@ -193,7 +214,14 @@
         "path": "inventory/jobs.py",
         "start": 542,
         "end": 614
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 20
     },
     {
       "id": "example.com/xlang/inventory::inventory/jobs.py::restock::requests.post#0",
@@ -204,7 +232,14 @@
         "path": "inventory/jobs.py",
         "start": 473,
         "end": 530
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "post"
+        }
+      ],
+      "line": 19
     },
     {
       "id": "example.com/xlang/inventory::inventory/jobs.py::warm::requests.get#0",
@@ -215,7 +250,14 @@
         "path": "inventory/jobs.py",
         "start": 269,
         "end": 326
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "example.com/xlang/inventory::inventory/main.py::FastAPI#0",
@@ -226,7 +268,14 @@
         "path": "inventory/main.py",
         "start": 106,
         "end": 115
-      }
+      },
+      "external": [
+        {
+          "module": "fastapi",
+          "name": "FastAPI"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "example.com/xlang/inventory::inventory/main.py::app.get#0",
@@ -274,7 +323,14 @@
         "path": "inventory/main.py",
         "start": 670,
         "end": 724
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "environ.get"
+        }
+      ],
+      "line": 28
     },
     {
       "id": "example.com/xlang/inventory::inventory/main.py::audit::requests.post#0",
@@ -285,7 +341,14 @@
         "path": "inventory/main.py",
         "start": 656,
         "end": 748
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "post"
+        }
+      ],
+      "line": 28
     },
     {
       "id": "example.com/xlang/inventory::inventory/main.py::reserve::(parenthesized_expression).rstrip#0",
@@ -318,7 +381,14 @@
         "path": "inventory/main.py",
         "start": 477,
         "end": 501
-      }
+      },
+      "external": [
+        {
+          "module": "os",
+          "name": "getenv"
+        }
+      ],
+      "line": 22
     },
     {
       "id": "example.com/xlang/inventory::inventory/main.py::reserve::httpx.Client#0",
@@ -329,7 +399,14 @@
         "path": "inventory/main.py",
         "start": 454,
         "end": 542
-      }
+      },
+      "external": [
+        {
+          "module": "httpx",
+          "name": "Client"
+        }
+      ],
+      "line": 22
     },
     {
       "id": "example.com/xlang/inventory::inventory/main.py::stock_level::requests.get#0",
@@ -340,7 +417,14 @@
         "path": "inventory/main.py",
         "start": 285,
         "end": 331
-      }
+      },
+      "external": [
+        {
+          "module": "requests",
+          "name": "get"
+        }
+      ],
+      "line": 16
     }
   ],
   "providers": [
