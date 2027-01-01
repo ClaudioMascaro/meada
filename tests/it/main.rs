@@ -82,6 +82,7 @@ mod nearest;
 mod nugetpkg;
 mod oidc;
 mod outside_module;
+mod outside_module_js;
 mod overloads;
 mod packages;
 mod partial;
