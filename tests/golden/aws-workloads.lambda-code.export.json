@@ -40,7 +40,14 @@
         "start": 84,
         "end": 101
       },
-      "holder": "example.com/acme/lambda::worker/send.ts::client"
+      "holder": "example.com/acme/lambda::worker/send.ts::client",
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SQSClient"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "example.com/acme/lambda::worker/send.ts::dispatch::(member)client#0",
@@ -63,7 +70,14 @@
         "path": "worker/send.ts",
         "start": 153,
         "end": 233
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/acme/lambda::worker/send.ts::dispatch::client.send#0",

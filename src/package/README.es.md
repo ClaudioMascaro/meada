@@ -30,6 +30,8 @@ directiva `module` identifica al proveedor.
 
 En Python, `Ecosystem::external` da los módulos de fuera del repositorio que una llamada puede querer decir, y pasan a ser filas `external` del índice, aparte de las filas `import`. La respuesta queda vacía cuando uno de ellos tiene un archivo o una carpeta del mismo nombre junto a quien llama. [../package.rs:Ecosystem](../package.rs) [pypi.rs:Pypi](./pypi.rs)
 
+En JavaScript y TypeScript, el módulo viene de un `require` o de un `import`, y `default` es el módulo como un todo. La respuesta queda vacía cuando el nombre del módulo no es de paquete (los de Node, con `node:`, cuentan), es de un paquete que un manifiesto del repositorio declara o resuelve a un archivo indexado. [npm.rs:Npm](./npm.rs)
+
 ## Invariantes
 
 La identidad combina ecosistema y nombre. Una dependencia solo puede enlazar con un proveedor del

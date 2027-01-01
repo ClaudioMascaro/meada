@@ -75,3 +75,9 @@ function build(shape: Shape | undefined): Shape {
   shape!.inner!.name();
   return { area: () => 1, draw() {} };
 }
+
+// A `require` taken whole and one taken apart, and a call of each.
+const whole = require('axios');
+const { literal: taken } = require('zod');
+whole.create();
+taken('a');

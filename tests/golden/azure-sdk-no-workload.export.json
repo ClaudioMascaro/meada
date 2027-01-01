@@ -1467,7 +1467,14 @@
         "start": 67,
         "end": 99
       },
-      "holder": "local/azure-sdk-env::worker.js::bus"
+      "holder": "local/azure-sdk-env::worker.js::bus",
+      "external": [
+        {
+          "module": "@azure/service-bus",
+          "name": "ServiceBusClient"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "local/azure-sdk-env::worker.js::constructedReceiver::(member)bus#0",
@@ -2004,7 +2011,14 @@
         "start": 67,
         "end": 213
       },
-      "holder": "local/azure-sdk-env::worker.ts::bus"
+      "holder": "local/azure-sdk-env::worker.ts::bus",
+      "external": [
+        {
+          "module": "@azure/service-bus",
+          "name": "ServiceBusClient"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "local/azure-sdk-env::worker.ts::invalidName::(call_expression).receiveMessages#0",

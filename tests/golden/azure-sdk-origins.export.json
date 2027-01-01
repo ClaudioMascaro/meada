@@ -2030,7 +2030,14 @@
         "start": 299,
         "end": 318
       },
-      "holder": "local/azure-sdk-origins::worker.js::bus"
+      "holder": "local/azure-sdk-origins::worker.js::bus",
+      "external": [
+        {
+          "module": "@azure/service-bus",
+          "name": "ServiceBusClient"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "local/azure-sdk-origins::worker.js::Factory.makeClient::Bus#0",
@@ -2041,7 +2048,14 @@
         "path": "worker.js",
         "start": 1955,
         "end": 1974
-      }
+      },
+      "external": [
+        {
+          "module": "@azure/service-bus",
+          "name": "ServiceBusClient"
+        }
+      ],
+      "line": 32
     },
     {
       "id": "local/azure-sdk-origins::worker.js::alternative::(member)bus#0",
@@ -2980,7 +2994,14 @@
         "start": 299,
         "end": 318
       },
-      "holder": "local/azure-sdk-origins::worker.ts::bus"
+      "holder": "local/azure-sdk-origins::worker.ts::bus",
+      "external": [
+        {
+          "module": "@azure/service-bus",
+          "name": "ServiceBusClient"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "local/azure-sdk-origins::worker.ts::Factory.makeClient::Bus#0",
@@ -2991,7 +3012,14 @@
         "path": "worker.ts",
         "start": 1973,
         "end": 1992
-      }
+      },
+      "external": [
+        {
+          "module": "@azure/service-bus",
+          "name": "ServiceBusClient"
+        }
+      ],
+      "line": 32
     },
     {
       "id": "local/azure-sdk-origins::worker.ts::alternative::(member)bus#0",

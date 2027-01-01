@@ -107,7 +107,14 @@
         "start": 50,
         "end": 83
       },
-      "holder": "example.com/queues/api::src/nats.ts::nc"
+      "holder": "example.com/queues/api::src/nats.ts::nc",
+      "external": [
+        {
+          "module": "nats",
+          "name": "connect"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/queues/api::src/nats.ts::invoicePaid::(member)nc#0",
@@ -188,7 +195,14 @@
         "start": 85,
         "end": 102
       },
-      "holder": "example.com/queues/api::src/sqs.ts::client"
+      "holder": "example.com/queues/api::src/sqs.ts::client",
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SQSClient"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/queues/api::src/sqs.ts::enqueue::(member)client#0",
@@ -211,7 +225,14 @@
         "path": "src/sqs.ts",
         "start": 521,
         "end": 586
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 15
     },
     {
       "id": "example.com/queues/api::src/sqs.ts::enqueue::client.send#0",
@@ -257,7 +278,14 @@
         "path": "src/sqs.ts",
         "start": 299,
         "end": 372
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/queues/api::src/sqs.ts::enqueueOrder::client.send#0",

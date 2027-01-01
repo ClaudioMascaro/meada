@@ -167,7 +167,14 @@
         "path": "e2e/smoke.ts",
         "start": 141,
         "end": 153
-      }
+      },
+      "external": [
+        {
+          "module": "@example/kit",
+          "name": "greet"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "example.com/pkg/web::src/app.ts::caught::farewell#0",
@@ -222,7 +229,14 @@
         "path": "src/app.ts",
         "start": 530,
         "end": 545
-      }
+      },
+      "external": [
+        {
+          "module": "@example/kit",
+          "name": "Client.create"
+        }
+      ],
+      "line": 18
     },
     {
       "id": "example.com/pkg/web::src/app.ts::main::all.farewell#0",
@@ -233,7 +247,14 @@
         "path": "src/app.ts",
         "start": 477,
         "end": 496
-      }
+      },
+      "external": [
+        {
+          "module": "@example/kit",
+          "name": "farewell"
+        }
+      ],
+      "line": 15
     },
     {
       "id": "example.com/pkg/web::src/app.ts::main::express#0",
@@ -244,7 +265,14 @@
         "path": "src/app.ts",
         "start": 740,
         "end": 749
-      }
+      },
+      "external": [
+        {
+          "module": "express",
+          "name": "default"
+        }
+      ],
+      "line": 24
     },
     {
       "id": "example.com/pkg/web::src/app.ts::main::fixed#0",
@@ -255,7 +283,14 @@
         "path": "src/app.ts",
         "start": 500,
         "end": 508
-      }
+      },
+      "external": [
+        {
+          "module": "@example/kit/format",
+          "name": "format"
+        }
+      ],
+      "line": 16
     },
     {
       "id": "example.com/pkg/web::src/app.ts::main::kit#0",
@@ -266,7 +301,14 @@
         "path": "src/app.ts",
         "start": 468,
         "end": 473
-      }
+      },
+      "external": [
+        {
+          "module": "@example/kit",
+          "name": "default"
+        }
+      ],
+      "line": 14
     },
     {
       "id": "example.com/pkg/web::src/app.ts::main::legacy#0",
@@ -277,7 +319,14 @@
         "path": "src/app.ts",
         "start": 728,
         "end": 736
-      }
+      },
+      "external": [
+        {
+          "module": "@example/kit/src/legacy.ts",
+          "name": "greet"
+        }
+      ],
+      "line": 23
     },
     {
       "id": "example.com/pkg/web::src/app.ts::main::nothing#0",
@@ -288,7 +337,14 @@
         "path": "src/app.ts",
         "start": 715,
         "end": 724
-      }
+      },
+      "external": [
+        {
+          "module": "@example/kit",
+          "name": "nothing"
+        }
+      ],
+      "line": 22
     },
     {
       "id": "example.com/pkg/web::src/app.ts::main::secret#0",
@@ -299,7 +355,14 @@
         "path": "src/app.ts",
         "start": 703,
         "end": 711
-      }
+      },
+      "external": [
+        {
+          "module": "@example/kit/internal/secret",
+          "name": "secret"
+        }
+      ],
+      "line": 21
     },
     {
       "id": "example.com/pkg/web::src/app.ts::main::shout#0",
@@ -321,7 +384,14 @@
         "path": "src/app.ts",
         "start": 512,
         "end": 526
-      }
+      },
+      "external": [
+        {
+          "module": "@example/kit/utils/slug",
+          "name": "slugify"
+        }
+      ],
+      "line": 17
     },
     {
       "id": "example.com/pkg/web::src/app.ts::shadowed::slugify#0",
@@ -343,7 +413,14 @@
         "path": "src/app.ts",
         "start": 419,
         "end": 430
-      }
+      },
+      "external": [
+        {
+          "module": "@example/kit",
+          "name": "greet"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "example.com/pkg/web::src/entries.ts::entries::dts#0",
@@ -354,7 +431,14 @@
         "path": "src/entries.ts",
         "start": 645,
         "end": 650
-      }
+      },
+      "external": [
+        {
+          "module": "@example/dts",
+          "name": "dts"
+        }
+      ],
+      "line": 17
     },
     {
       "id": "example.com/pkg/web::src/entries.ts::entries::esm#0",
@@ -365,7 +449,14 @@
         "path": "src/entries.ts",
         "start": 616,
         "end": 621
-      }
+      },
+      "external": [
+        {
+          "module": "@example/esm",
+          "name": "esm"
+        }
+      ],
+      "line": 14
     },
     {
       "id": "example.com/pkg/web::src/entries.ts::entries::part#0",
@@ -376,7 +467,14 @@
         "path": "src/entries.ts",
         "start": 635,
         "end": 641
-      }
+      },
+      "external": [
+        {
+          "module": "@example/esm/lib/parts",
+          "name": "part"
+        }
+      ],
+      "line": 16
     },
     {
       "id": "example.com/pkg/web::src/entries.ts::entries::plain#0",
@@ -387,7 +485,14 @@
         "path": "src/entries.ts",
         "start": 654,
         "end": 661
-      }
+      },
+      "external": [
+        {
+          "module": "@example/plain",
+          "name": "plain"
+        }
+      ],
+      "line": 18
     },
     {
       "id": "example.com/pkg/web::src/entries.ts::entries::thing#0",
@@ -398,7 +503,14 @@
         "path": "src/entries.ts",
         "start": 665,
         "end": 672
-      }
+      },
+      "external": [
+        {
+          "module": "@example/bare",
+          "name": "thing"
+        }
+      ],
+      "line": 19
     },
     {
       "id": "example.com/pkg/web::src/entries.ts::entries::tool#0",
@@ -409,7 +521,14 @@
         "path": "src/entries.ts",
         "start": 625,
         "end": 631
-      }
+      },
+      "external": [
+        {
+          "module": "@example/esm/lib/tool",
+          "name": "tool"
+        }
+      ],
+      "line": 15
     },
     {
       "id": "example.com/pkg/web::src/entries.ts::entries::typed#0",
@@ -420,7 +539,14 @@
         "path": "src/entries.ts",
         "start": 605,
         "end": 612
-      }
+      },
+      "external": [
+        {
+          "module": "@example/typed",
+          "name": "typed"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "example.com/pkg/web::src/nest.ts::nest::deep#0",
@@ -431,7 +557,14 @@
         "path": "src/nest.ts",
         "start": 399,
         "end": 405
-      }
+      },
+      "external": [
+        {
+          "module": "@example/nest/sub/deep",
+          "name": "deep"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "example.com/pkg/web::src/nest.ts::nest::inner#0",
@@ -442,7 +575,14 @@
         "path": "src/nest.ts",
         "start": 388,
         "end": 395
-      }
+      },
+      "external": [
+        {
+          "module": "@example/nest",
+          "name": "inner"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "example.com/pkg/web::src/nest.ts::nest::prec#0",
@@ -453,7 +593,14 @@
         "path": "src/nest.ts",
         "start": 378,
         "end": 384
-      }
+      },
+      "external": [
+        {
+          "module": "@example/prec",
+          "name": "prec"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/pkg/web::src/text.ts::clean::normalize#0",
@@ -464,7 +611,14 @@
         "path": "src/text.ts",
         "start": 362,
         "end": 376
-      }
+      },
+      "external": [
+        {
+          "module": "@example/shared",
+          "name": "normalize"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "example.com/pkg/web::src/text.ts::lock::seal#0",
@@ -475,7 +629,14 @@
         "path": "src/text.ts",
         "start": 496,
         "end": 502
-      }
+      },
+      "external": [
+        {
+          "module": "@example/sealed",
+          "name": "seal"
+        }
+      ],
+      "line": 16
     },
     {
       "id": "example.com/pkg/web::src/text.ts::squash::collapse#0",
@@ -486,7 +647,14 @@
         "path": "src/text.ts",
         "start": 436,
         "end": 449
-      }
+      },
+      "external": [
+        {
+          "module": "@example/shared/utils/collapse",
+          "name": "collapse"
+        }
+      ],
+      "line": 12
     },
     {
       "id": "example.com/pkg/web::tools/run.ts::run::greet#0",
@@ -497,7 +665,14 @@
         "path": "tools/run.ts",
         "start": 170,
         "end": 184
-      }
+      },
+      "external": [
+        {
+          "module": "@example/kit",
+          "name": "greet"
+        }
+      ],
+      "line": 5
     }
   ],
   "providers": [

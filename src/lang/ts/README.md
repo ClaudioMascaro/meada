@@ -19,6 +19,9 @@ revelam a estrutura dos dados.
 `shapes` registra os membros de cada interface, os objetos com tipo escrito e as funções dos que uma função monta, que são símbolos dela.
 [shapes.rs:read](./shapes.rs) [shapes.rs:built](./shapes.rs)
 
+`called` registra o módulo que uma chamada alcança por um `require` e o nome tirado dele. Um nome reatribuído, declarado duas vezes no mesmo escopo ou oculto por outra declaração não dá módulo, e o `require` não vira import nem liga chamada.
+[requires.rs:called](./requires.rs) [requires.rs:names](./requires.rs)
+
 O pack registra a classe do receptor de uma chamada a partir de parâmetros tipados, variáveis
 locais, campos de instância e resultados declarados. O valor contido em `Promise<T>` só fornece o
 tipo após `await`, quando `Promise` identifica o tipo global.

@@ -169,7 +169,14 @@
         "start": 72,
         "end": 88
       },
-      "holder": "example.com/jobs/api::src/bullmq.ts::emails"
+      "holder": "example.com/jobs/api::src/bullmq.ts::emails",
+      "external": [
+        {
+          "module": "bullmq",
+          "name": "Queue"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/jobs/api::src/bullmq.ts::Queue#1",
@@ -181,7 +188,14 @@
         "start": 106,
         "end": 126
       },
-      "holder": "example.com/jobs/api::src/bullmq.ts::reports"
+      "holder": "example.com/jobs/api::src/bullmq.ts::reports",
+      "external": [
+        {
+          "module": "bullmq",
+          "name": "Queue"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "example.com/jobs/api::src/bullmq.ts::Set#0",
@@ -204,7 +218,14 @@
         "path": "src/bullmq.ts",
         "start": 645,
         "end": 660
-      }
+      },
+      "external": [
+        {
+          "module": "bullmq",
+          "name": "Queue"
+        }
+      ],
+      "line": 24
     },
     {
       "id": "example.com/jobs/api::src/bullmq.ts::enqueue::queue.add#0",
@@ -307,7 +328,14 @@
         "start": 44,
         "end": 55
       },
-      "holder": "example.com/jobs/api::src/ioredis.ts::redis"
+      "holder": "example.com/jobs/api::src/ioredis.ts::redis",
+      "external": [
+        {
+          "module": "ioredis",
+          "name": "default"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/jobs/api::src/ioredis.ts::appendOrder::(member)redis#0",
@@ -388,7 +416,14 @@
         "start": 54,
         "end": 68
       },
-      "holder": "example.com/jobs/api::src/noderedis.ts::client"
+      "holder": "example.com/jobs/api::src/noderedis.ts::client",
+      "external": [
+        {
+          "module": "redis",
+          "name": "createClient"
+        }
+      ],
+      "line": 3
     }
   ],
   "providers": [

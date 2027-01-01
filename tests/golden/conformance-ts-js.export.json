@@ -1677,7 +1677,14 @@
         "path": "src/app.ts",
         "start": 496,
         "end": 506
-      }
+      },
+      "external": [
+        {
+          "module": "react",
+          "name": "useState"
+        }
+      ],
+      "line": 22
     },
     {
       "id": "example.com/acme/conformance::src/app.ts::main::util.format#0",
@@ -1927,7 +1934,14 @@
         "start": 363,
         "end": 384
       },
-      "holder": "example.com/acme/conformance::src/messages/bullmq.ts::fake"
+      "holder": "example.com/acme/conformance::src/messages/bullmq.ts::fake",
+      "external": [
+        {
+          "module": "not-bullmq",
+          "name": "Queue"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "example.com/acme/conformance::src/messages/bullmq.ts::Queue#0",
@@ -1939,7 +1953,14 @@
         "start": 200,
         "end": 250
       },
-      "holder": "example.com/acme/conformance::src/messages/bullmq.ts::jobs"
+      "holder": "example.com/acme/conformance::src/messages/bullmq.ts::jobs",
+      "external": [
+        {
+          "module": "bullmq",
+          "name": "Queue"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "example.com/acme/conformance::src/messages/bullmq.ts::Queue#1",
@@ -1951,7 +1972,14 @@
         "start": 315,
         "end": 348
       },
-      "holder": "example.com/acme/conformance::src/messages/bullmq.ts::dynamic"
+      "holder": "example.com/acme/conformance::src/messages/bullmq.ts::dynamic",
+      "external": [
+        {
+          "module": "bullmq",
+          "name": "Queue"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "example.com/acme/conformance::src/messages/bullmq.ts::Set#0",
@@ -1975,7 +2003,14 @@
         "start": 265,
         "end": 297
       },
-      "holder": "example.com/acme/conformance::src/messages/bullmq.ts::mail"
+      "holder": "example.com/acme/conformance::src/messages/bullmq.ts::mail",
+      "external": [
+        {
+          "module": "bullmq",
+          "name": "Queue"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/acme/conformance::src/messages/bullmq.ts::enqueue::(member)jobs#0",
@@ -2158,7 +2193,14 @@
         "path": "src/messages/bullmq.ts",
         "start": 1452,
         "end": 1482
-      }
+      },
+      "external": [
+        {
+          "module": "not-bullmq",
+          "name": "Worker"
+        }
+      ],
+      "line": 51
     },
     {
       "id": "example.com/acme/conformance::src/messages/bullmq.ts::startDynamic::(value)runJob#0",
@@ -2181,7 +2223,14 @@
         "path": "src/messages/bullmq.ts",
         "start": 1315,
         "end": 1357
-      }
+      },
+      "external": [
+        {
+          "module": "bullmq",
+          "name": "Worker"
+        }
+      ],
+      "line": 46
     },
     {
       "id": "example.com/acme/conformance::src/messages/bullmq.ts::startJobs::(value)runJob#0",
@@ -2204,7 +2253,14 @@
         "path": "src/messages/bullmq.ts",
         "start": 1016,
         "end": 1077
-      }
+      },
+      "external": [
+        {
+          "module": "bullmq",
+          "name": "Worker"
+        }
+      ],
+      "line": 35
     },
     {
       "id": "example.com/acme/conformance::src/messages/bullmq.ts::startMail.bullmq mail-eu::record#0",
@@ -2238,7 +2294,14 @@
         "path": "src/messages/bullmq.ts",
         "start": 1121,
         "end": 1193
-      }
+      },
+      "external": [
+        {
+          "module": "bullmq",
+          "name": "Worker"
+        }
+      ],
+      "line": 39
     },
     {
       "id": "example.com/acme/conformance::src/messages/consume.ts::consumeOrders.kafka orders.created orders.shipped::record#0",
@@ -2318,7 +2381,14 @@
         "path": "src/messages/consume.ts",
         "start": 803,
         "end": 863
-      }
+      },
+      "external": [
+        {
+          "module": "kafkajs",
+          "name": "Kafka"
+        }
+      ],
+      "line": 28
     },
     {
       "id": "example.com/acme/conformance::src/messages/consume.ts::consumePayments::kafka.consumer#0",
@@ -2718,7 +2788,14 @@
         "start": 84,
         "end": 147
       },
-      "holder": "example.com/acme/conformance::src/messages/kafka.ts::kafka"
+      "holder": "example.com/acme/conformance::src/messages/kafka.ts::kafka",
+      "external": [
+        {
+          "module": "kafkajs",
+          "name": "Kafka"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/acme/conformance::src/messages/kafka.ts::kafka.consumer#0",
@@ -2766,7 +2843,14 @@
         "start": 381,
         "end": 446
       },
-      "holder": "example.com/acme/conformance::src/messages/kafka.ts::other"
+      "holder": "example.com/acme/conformance::src/messages/kafka.ts::other",
+      "external": [
+        {
+          "module": "kafkajs",
+          "name": "Kafka"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "example.com/acme/conformance::src/messages/kafka.ts::other.consumer#0",
@@ -2790,7 +2874,14 @@
         "start": 131,
         "end": 164
       },
-      "holder": "example.com/acme/conformance::src/messages/nats.ts::nc"
+      "holder": "example.com/acme/conformance::src/messages/nats.ts::nc",
+      "external": [
+        {
+          "module": "nats",
+          "name": "connect"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "example.com/acme/conformance::src/messages/nats.ts::fakeConnect#0",
@@ -2802,7 +2893,14 @@
         "start": 245,
         "end": 260
       },
-      "holder": "example.com/acme/conformance::src/messages/nats.ts::fake"
+      "holder": "example.com/acme/conformance::src/messages/nats.ts::fake",
+      "external": [
+        {
+          "module": "not-nats",
+          "name": "connect"
+        }
+      ],
+      "line": 7
     },
     {
       "id": "example.com/acme/conformance::src/messages/nats.ts::nats.connect#0",
@@ -2814,7 +2912,14 @@
         "start": 186,
         "end": 224
       },
-      "holder": "example.com/acme/conformance::src/messages/nats.ts::other"
+      "holder": "example.com/acme/conformance::src/messages/nats.ts::other",
+      "external": [
+        {
+          "module": "nats",
+          "name": "connect"
+        }
+      ],
+      "line": 6
     },
     {
       "id": "example.com/acme/conformance::src/messages/nats.ts::notPublished::(member)bus#0",
@@ -3068,7 +3173,14 @@
         "start": 1221,
         "end": 1246
       },
-      "holder": "example.com/acme/conformance::src/messages/produce.ts::fake"
+      "holder": "example.com/acme/conformance::src/messages/produce.ts::fake",
+      "external": [
+        {
+          "module": "not-kafkajs",
+          "name": "Kafka"
+        }
+      ],
+      "line": 43
     },
     {
       "id": "example.com/acme/conformance::src/messages/produce.ts::deliver::(member)producer#0",
@@ -3539,7 +3651,14 @@
         "start": 54,
         "end": 86
       },
-      "holder": "example.com/acme/conformance::src/messages/rabbit.ts::connection"
+      "holder": "example.com/acme/conformance::src/messages/rabbit.ts::connection",
+      "external": [
+        {
+          "module": "amqplib",
+          "name": "default.connect"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/acme/conformance::src/messages/rabbit.ts::connection.createChannel#0",
@@ -3575,7 +3694,14 @@
         "start": 189,
         "end": 202
       },
-      "holder": "example.com/acme/conformance::src/messages/redis.ts::ioredis"
+      "holder": "example.com/acme/conformance::src/messages/redis.ts::ioredis",
+      "external": [
+        {
+          "module": "ioredis",
+          "name": "default"
+        }
+      ],
+      "line": 6
     },
     {
       "id": "example.com/acme/conformance::src/messages/redis.ts::Redis#0",
@@ -3587,7 +3713,14 @@
         "start": 218,
         "end": 246
       },
-      "holder": "example.com/acme/conformance::src/messages/redis.ts::named"
+      "holder": "example.com/acme/conformance::src/messages/redis.ts::named",
+      "external": [
+        {
+          "module": "ioredis",
+          "name": "Redis"
+        }
+      ],
+      "line": 7
     },
     {
       "id": "example.com/acme/conformance::src/messages/redis.ts::append::(member)ioredis#0",
@@ -3760,7 +3893,14 @@
         "start": 263,
         "end": 277
       },
-      "holder": "example.com/acme/conformance::src/messages/redis.ts::client"
+      "holder": "example.com/acme/conformance::src/messages/redis.ts::client",
+      "external": [
+        {
+          "module": "redis",
+          "name": "createClient"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "example.com/acme/conformance::src/messages/redis.ts::fakeClient#0",
@@ -3772,7 +3912,14 @@
         "start": 332,
         "end": 344
       },
-      "holder": "example.com/acme/conformance::src/messages/redis.ts::fake"
+      "holder": "example.com/acme/conformance::src/messages/redis.ts::fake",
+      "external": [
+        {
+          "module": "not-redis",
+          "name": "createClient"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "example.com/acme/conformance::src/messages/redis.ts::noderedis.createClient#0",
@@ -3784,7 +3931,14 @@
         "start": 293,
         "end": 317
       },
-      "holder": "example.com/acme/conformance::src/messages/redis.ts::other"
+      "holder": "example.com/acme/conformance::src/messages/redis.ts::other",
+      "external": [
+        {
+          "module": "redis",
+          "name": "createClient"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/acme/conformance::src/messages/redis.ts::notRedis::(member)fake#0",
@@ -3968,7 +4122,14 @@
         "start": 308,
         "end": 325
       },
-      "holder": "example.com/acme/conformance::src/messages/sqs.ts::client"
+      "holder": "example.com/acme/conformance::src/messages/sqs.ts::client",
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SQSClient"
+        }
+      ],
+      "line": 7
     },
     {
       "id": "example.com/acme/conformance::src/messages/sqs.ts::consumeAudit::(value)REGION_URL#0",
@@ -4003,7 +4164,14 @@
         "path": "src/messages/sqs.ts",
         "start": 1861,
         "end": 1937
-      }
+      },
+      "external": [
+        {
+          "module": "sqs-consumer",
+          "name": "Consumer.create"
+        }
+      ],
+      "line": 51
     },
     {
       "id": "example.com/acme/conformance::src/messages/sqs.ts::consumeMail.sqs mail::record#0",
@@ -4037,7 +4205,14 @@
         "path": "src/messages/sqs.ts",
         "start": 1686,
         "end": 1814
-      }
+      },
+      "external": [
+        {
+          "module": "sqs-consumer",
+          "name": "Consumer.create"
+        }
+      ],
+      "line": 42
     },
     {
       "id": "example.com/acme/conformance::src/messages/sqs.ts::enqueue::(member)client#0",
@@ -4060,7 +4235,14 @@
         "path": "src/messages/sqs.ts",
         "start": 1104,
         "end": 1169
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 24
     },
     {
       "id": "example.com/acme/conformance::src/messages/sqs.ts::enqueue::client.send#0",
@@ -4129,7 +4311,14 @@
         "path": "src/messages/sqs.ts",
         "start": 2093,
         "end": 2140
-      }
+      },
+      "external": [
+        {
+          "module": "not-aws",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 60
     },
     {
       "id": "example.com/acme/conformance::src/messages/sqs.ts::notQueued::FakeConsumer.create#0",
@@ -4140,7 +4329,14 @@
         "path": "src/messages/sqs.ts",
         "start": 2144,
         "end": 2226
-      }
+      },
+      "external": [
+        {
+          "module": "not-sqs-consumer",
+          "name": "Consumer.create"
+        }
+      ],
+      "line": 61
     },
     {
       "id": "example.com/acme/conformance::src/messages/sqs.ts::receiveBilling::(member)client#0",
@@ -4175,7 +4371,14 @@
         "path": "src/messages/sqs.ts",
         "start": 1496,
         "end": 1560
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "ReceiveMessageCommand"
+        }
+      ],
+      "line": 37
     },
     {
       "id": "example.com/acme/conformance::src/messages/sqs.ts::receiveBilling::client.send#0",
@@ -4221,7 +4424,14 @@
         "path": "src/messages/sqs.ts",
         "start": 1383,
         "end": 1428
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "ReceiveMessageCommand"
+        }
+      ],
+      "line": 33
     },
     {
       "id": "example.com/acme/conformance::src/messages/sqs.ts::receiveJobs::client.send#0",
@@ -4279,7 +4489,14 @@
         "path": "src/messages/sqs.ts",
         "start": 622,
         "end": 683
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "example.com/acme/conformance::src/messages/sqs.ts::sendJob::SendMessageCommand#1",
@@ -4290,7 +4507,14 @@
         "path": "src/messages/sqs.ts",
         "start": 706,
         "end": 783
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 14
     },
     {
       "id": "example.com/acme/conformance::src/messages/sqs.ts::sendJob::client.send#0",
@@ -4347,7 +4571,14 @@
         "path": "src/messages/sqs.ts",
         "start": 904,
         "end": 967
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 19
     },
     {
       "id": "example.com/acme/conformance::src/messages/sqs.ts::sendThroughNamespace::client.send#0",

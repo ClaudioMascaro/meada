@@ -393,7 +393,14 @@
         "path": "scene.js",
         "start": 80,
         "end": 92
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "local/gcp-sdk-await::scene.py::Awaited::client.publish#0",
@@ -565,7 +572,14 @@
         "path": "scene.ts",
         "start": 80,
         "end": 92
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 2
     }
   ],
   "providers": [

@@ -40,7 +40,14 @@
         "start": 81,
         "end": 98
       },
-      "holder": "example.com/acme/app::send.ts::sqs"
+      "holder": "example.com/acme/app::send.ts::sqs",
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SQSClient"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "example.com/acme/app::send.ts::send::(member)sqs#0",
@@ -63,7 +70,14 @@
         "path": "send.ts",
         "start": 148,
         "end": 229
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/acme/app::send.ts::send::sqs.send#0",

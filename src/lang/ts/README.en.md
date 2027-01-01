@@ -18,6 +18,9 @@ The pack records receiver origins, non-call references and result uses that reve
 `shapes` records the members of each interface, the objects with a written type and the functions of those a function builds, which are its symbols.
 [shapes.rs:read](./shapes.rs) [shapes.rs:built](./shapes.rs)
 
+`called` records the module a call reaches through a `require` and the name taken from it. A name assigned again, declared twice in one scope or hidden by another declaration gives no module, and a `require` becomes no import and links no call.
+[requires.rs:called](./requires.rs) [requires.rs:names](./requires.rs)
+
 The pack records a call receiver’s class from typed parameters, local variables, instance fields
 and declared return types. A `Promise<T>` supplies its inner type only after `await`, when
 `Promise` denotes the global type.

@@ -15,6 +15,7 @@ mod globals;
 mod handed;
 mod receivers;
 mod references;
+mod requires;
 mod shapes;
 mod skipped;
 mod types;
@@ -185,11 +186,12 @@ impl LanguagePack for TsJs {
                             facts.receivers[receiver].class =
                                 super::Class::Result(facts.calls.len());
                         }
-                        let start = if awaited_artifact(node) {
-                            function.start_byte()
+                        let first = if awaited_artifact(node) {
+                            function
                         } else {
-                            node.start_byte()
+                            node
                         };
+                        let start = first.start_byte();
                         if function.kind() == "member_expression"
                             && let Some(head) =
                                 function.child_by_field_name("object").map(unwrapped)
@@ -218,6 +220,9 @@ impl LanguagePack for TsJs {
                         {
                             facts.ts_receivers.insert(facts.calls.len(), receiver);
                         }
+                        if let Some(required) = requires::called(function, src, &parents) {
+                            facts.ts_requires.insert(facts.calls.len(), required);
+                        }
                         facts.calls.push(Call {
                             arity: None,
                             labels: None,
@@ -226,7 +231,7 @@ impl LanguagePack for TsJs {
                             scope: scope.clone(),
                             callee,
                             range: start..node.end_byte(),
-                            line: None,
+                            line: Some(first.start_position().row + 1),
                             args: arguments
                                 .map(|a| {
                                     named(a)
@@ -907,6 +912,7 @@ struct Parents<'t> {
     // ponytail: per file, not per scope; a file that shadows `require` once records none.
     require_declared: bool,
     local_literals: HashMap<String, HashMap<usize, Option<usize>>>,
+    required: HashMap<String, HashMap<usize, Option<requires::Required>>>,
     global_shadows: HashMap<String, Vec<Range<usize>>>,
     imported_types: HashSet<String>,
     promise_shadows: Vec<Range<usize>>,
@@ -1011,6 +1017,7 @@ impl<'t> Parents<'t> {
             written,
             url_declared,
             local_literals: HashMap::new(),
+            required: HashMap::new(),
             global_shadows: HashMap::new(),
             imported_types: std::mem::take(&mut globals.imported_types),
             promise_shadows: Vec::new(),
@@ -1020,6 +1027,7 @@ impl<'t> Parents<'t> {
             arrow_parameters,
             built: HashMap::new(),
         };
+        parents.required = requires::names(&bindings, &parents, src);
         for (name, nodes) in bindings {
             let fresh = |node: Node<'t>| {
                 let declaration = parents.of(node)?;

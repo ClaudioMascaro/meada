@@ -1,5 +1,5 @@
-//! A Python call that leaves the repository names in the export each outside module it may mean, and the line it
-//! begins on. A call that may stay inside, and a call of another language, names none.
+//! A Python, JavaScript or TypeScript call that leaves the repository names in the export each outside module it
+//! may mean, and the line it begins on. A call that may stay inside, and a call of another language, names none.
 
 use std::fs;
 use std::path::Path;
@@ -89,7 +89,7 @@ def run(rows):
             "main.py:14 HTTPServer -> [http.server HTTPServer]",
             "main.py:15 np.linalg.norm -> [numpy linalg.norm]",
             "main.py:16 np.array -> [numpy array]",
-            "web.ts axios.get -> none",
+            "web.ts:3 axios.get -> [axios default.get]",
         ]
     );
 }

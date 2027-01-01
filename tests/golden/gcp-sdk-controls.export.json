@@ -2600,7 +2600,14 @@
         "path": "control.js",
         "start": 950,
         "end": 962
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 17
     },
     {
       "id": "local/gcp-sdk-controls::control.js::PubSub#0",
@@ -2612,7 +2619,14 @@
         "start": 424,
         "end": 436
       },
-      "holder": "local/gcp-sdk-controls::control.js::bus"
+      "holder": "local/gcp-sdk-controls::control.js::bus",
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "local/gcp-sdk-controls::control.js::SecretManagerServiceClient#0",
@@ -2624,7 +2638,14 @@
         "start": 483,
         "end": 515
       },
-      "holder": "local/gcp-sdk-controls::control.js::secrets"
+      "holder": "local/gcp-sdk-controls::control.js::secrets",
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "local/gcp-sdk-controls::control.js::Storage#0",
@@ -2636,7 +2657,14 @@
         "start": 452,
         "end": 465
       },
-      "holder": "local/gcp-sdk-controls::control.js::store"
+      "holder": "local/gcp-sdk-controls::control.js::store",
+      "external": [
+        {
+          "module": "@google-cloud/storage",
+          "name": "Storage"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "local/gcp-sdk-controls::control.js::caught::(call_expression).publishMessage#0",
@@ -2977,7 +3005,14 @@
         "path": "control.js",
         "start": 2006,
         "end": 2018
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 26
     },
     {
       "id": "local/gcp-sdk-controls::control.js::make#0",
@@ -3012,7 +3047,14 @@
         "path": "control.js",
         "start": 199,
         "end": 211
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "local/gcp-sdk-controls::control.js::make::bus.topic#0",
@@ -3034,7 +3076,14 @@
         "path": "control.js",
         "start": 1144,
         "end": 1156
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 19
     },
     {
       "id": "local/gcp-sdk-controls::control.js::opaque::(call_expression).publishMessage#0",
@@ -3122,7 +3171,14 @@
         "path": "control.js",
         "start": 1362,
         "end": 1374
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 21
     },
     {
       "id": "local/gcp-sdk-controls::control.js::reassigned::client.topic#0",
@@ -3225,7 +3281,14 @@
         "path": "control.js",
         "start": 2102,
         "end": 2114
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 27
     },
     {
       "id": "local/gcp-sdk-controls::control.js::withoutNew::(call_expression).publishMessage#0",
@@ -3247,7 +3310,14 @@
         "path": "control.js",
         "start": 1906,
         "end": 1914
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 25
     },
     {
       "id": "local/gcp-sdk-controls::control.js::withoutNew::value.topic#0",
@@ -3794,7 +3864,14 @@
         "path": "control.ts",
         "start": 950,
         "end": 962
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 17
     },
     {
       "id": "local/gcp-sdk-controls::control.ts::PubSub#0",
@@ -3806,7 +3883,14 @@
         "start": 424,
         "end": 436
       },
-      "holder": "local/gcp-sdk-controls::control.ts::bus"
+      "holder": "local/gcp-sdk-controls::control.ts::bus",
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "local/gcp-sdk-controls::control.ts::SecretManagerServiceClient#0",
@@ -3818,7 +3902,14 @@
         "start": 483,
         "end": 515
       },
-      "holder": "local/gcp-sdk-controls::control.ts::secrets"
+      "holder": "local/gcp-sdk-controls::control.ts::secrets",
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "local/gcp-sdk-controls::control.ts::Storage#0",
@@ -3830,7 +3921,14 @@
         "start": 452,
         "end": 465
       },
-      "holder": "local/gcp-sdk-controls::control.ts::store"
+      "holder": "local/gcp-sdk-controls::control.ts::store",
+      "external": [
+        {
+          "module": "@google-cloud/storage",
+          "name": "Storage"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "local/gcp-sdk-controls::control.ts::caught::(call_expression).publishMessage#0",
@@ -4171,7 +4269,14 @@
         "path": "control.ts",
         "start": 2006,
         "end": 2018
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 26
     },
     {
       "id": "local/gcp-sdk-controls::control.ts::make#0",
@@ -4206,7 +4311,14 @@
         "path": "control.ts",
         "start": 199,
         "end": 211
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "local/gcp-sdk-controls::control.ts::make::bus.topic#0",
@@ -4228,7 +4340,14 @@
         "path": "control.ts",
         "start": 1144,
         "end": 1156
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 19
     },
     {
       "id": "local/gcp-sdk-controls::control.ts::opaque::(call_expression).publishMessage#0",
@@ -4316,7 +4435,14 @@
         "path": "control.ts",
         "start": 1362,
         "end": 1374
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 21
     },
     {
       "id": "local/gcp-sdk-controls::control.ts::reassigned::client.topic#0",
@@ -4419,7 +4545,14 @@
         "path": "control.ts",
         "start": 2102,
         "end": 2114
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 27
     },
     {
       "id": "local/gcp-sdk-controls::control.ts::withoutNew::(call_expression).publishMessage#0",
@@ -4441,7 +4574,14 @@
         "path": "control.ts",
         "start": 1906,
         "end": 1914
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 25
     },
     {
       "id": "local/gcp-sdk-controls::control.ts::withoutNew::value.topic#0",

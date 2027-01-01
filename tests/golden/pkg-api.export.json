@@ -43,7 +43,14 @@
         "path": "src/label.js",
         "start": 84,
         "end": 98
-      }
+      },
+      "external": [
+        {
+          "module": "@example/shared",
+          "name": "normalize"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/pkg/api::src/report.js::report::greet#0",
@@ -54,7 +61,14 @@
         "path": "src/report.js",
         "start": 75,
         "end": 87
-      }
+      },
+      "external": [
+        {
+          "module": "@example/kit",
+          "name": "greet"
+        }
+      ],
+      "line": 4
     }
   ],
   "providers": [],

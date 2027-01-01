@@ -29,6 +29,8 @@ identifies the provider.
 
 In Python, `Ecosystem::external` gives the modules from outside the repository that a call may mean, and they become `external` rows of the index, apart from the `import` rows. The answer is empty when one of them has a file or a folder of the same name beside the caller. [../package.rs:Ecosystem](../package.rs) [pypi.rs:Pypi](./pypi.rs)
 
+In JavaScript and TypeScript, the module comes from a `require` or an `import`, and `default` is the module as a whole. The answer is empty when the module's name is no package name (Node's own, with `node:`, count), is that of a package a manifest of the repository declares, or resolves to an indexed file. [npm.rs:Npm](./npm.rs)
+
 ## Invariants
 
 Identity combines ecosystem and name. A dependency can link only to a workspace provider in its

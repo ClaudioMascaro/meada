@@ -534,7 +534,14 @@
         "start": 57,
         "end": 69
       },
-      "holder": "local/gcp-sdk-env::worker.js::bus"
+      "holder": "local/gcp-sdk-env::worker.js::bus",
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "local/gcp-sdk-env::worker.js::publishJs::(call_expression).publishMessage#0",
@@ -672,7 +679,14 @@
         "start": 183,
         "end": 195
       },
-      "holder": "local/gcp-sdk-env::worker.ts::bus"
+      "holder": "local/gcp-sdk-env::worker.ts::bus",
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "local/gcp-sdk-env::worker.ts::SecretManagerServiceClient#0",
@@ -684,7 +698,14 @@
         "start": 244,
         "end": 276
       },
-      "holder": "local/gcp-sdk-env::worker.ts::secrets"
+      "holder": "local/gcp-sdk-env::worker.ts::secrets",
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 6
     },
     {
       "id": "local/gcp-sdk-env::worker.ts::Storage#0",
@@ -696,7 +717,14 @@
         "start": 213,
         "end": 226
       },
-      "holder": "local/gcp-sdk-env::worker.ts::storage"
+      "holder": "local/gcp-sdk-env::worker.ts::storage",
+      "external": [
+        {
+          "module": "@google-cloud/storage",
+          "name": "Storage"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "local/gcp-sdk-env::worker.ts::publishPlain::(call_expression).publishMessage#0",

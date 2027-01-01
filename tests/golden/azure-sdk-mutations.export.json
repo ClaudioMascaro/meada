@@ -83,7 +83,14 @@
         "start": 67,
         "end": 99
       },
-      "holder": "local/azure-sdk-mutations::worker.ts::bus"
+      "holder": "local/azure-sdk-mutations::worker.ts::bus",
+      "external": [
+        {
+          "module": "@azure/service-bus",
+          "name": "ServiceBusClient"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "local/azure-sdk-mutations::worker.ts::alias::(call_expression).receiveMessages#0",

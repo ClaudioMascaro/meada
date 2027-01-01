@@ -504,7 +504,14 @@
         "path": "app/api/batches/route.ts",
         "start": 180,
         "end": 288
-      }
+      },
+      "external": [
+        {
+          "module": "next/server",
+          "name": "NextResponse.json"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "example.com/chain/catalog::app/api/cached/route.ts::GET::(new_expression).searchParams.has#0",
@@ -526,7 +533,14 @@
         "path": "app/api/cached/route.ts",
         "start": 318,
         "end": 353
-      }
+      },
+      "external": [
+        {
+          "module": "next/server",
+          "name": "NextResponse.json"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "example.com/chain/catalog::app/api/cached/route.ts::GET::URL#0",
@@ -559,7 +573,14 @@
         "path": "app/api/cached/route.ts",
         "start": 82,
         "end": 105
-      }
+      },
+      "external": [
+        {
+          "module": "next/server",
+          "name": "NextResponse.json"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/chain/catalog::app/api/comments/route.ts::GET::(member)Comments#0",
@@ -593,7 +614,14 @@
         "path": "app/api/comments/route.ts",
         "start": 337,
         "end": 364
-      }
+      },
+      "external": [
+        {
+          "module": "next/server",
+          "name": "NextResponse.json"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "example.com/chain/catalog::app/api/comments/route.ts::GET::NextResponse.json#1",
@@ -604,7 +632,14 @@
         "path": "app/api/comments/route.ts",
         "start": 389,
         "end": 449
-      }
+      },
+      "external": [
+        {
+          "module": "next/server",
+          "name": "NextResponse.json"
+        }
+      ],
+      "line": 12
     },
     {
       "id": "example.com/chain/catalog::app/api/comments/route.ts::GET::load#0",
@@ -649,7 +684,14 @@
         "path": "app/api/comments/route.ts",
         "start": 660,
         "end": 727
-      }
+      },
+      "external": [
+        {
+          "module": "next/server",
+          "name": "NextResponse.json"
+        }
+      ],
+      "line": 20
     },
     {
       "id": "example.com/chain/catalog::app/api/comments/route.ts::POST::NextResponse.json#1",
@@ -660,7 +702,14 @@
         "path": "app/api/comments/route.ts",
         "start": 742,
         "end": 789
-      }
+      },
+      "external": [
+        {
+          "module": "next/server",
+          "name": "NextResponse.json"
+        }
+      ],
+      "line": 22
     },
     {
       "id": "example.com/chain/catalog::app/api/comments/route.ts::POST::request.json#0",
@@ -742,7 +791,14 @@
         "path": "app/api/comments/summary/route.ts",
         "start": 321,
         "end": 357
-      }
+      },
+      "external": [
+        {
+          "module": "next/server",
+          "name": "NextResponse.json"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/chain/catalog::app/api/comments/summary/route.ts::GET::summarize#0",
@@ -823,7 +879,14 @@
         "path": "app/api/labels/route.ts",
         "start": 303,
         "end": 362
-      }
+      },
+      "external": [
+        {
+          "module": "next/server",
+          "name": "NextResponse.json"
+        }
+      ],
+      "line": 14
     },
     {
       "id": "example.com/chain/catalog::app/api/offers/route.ts::GET::C.Quote.parse#0",
@@ -845,7 +908,14 @@
         "path": "app/api/offers/route.ts",
         "start": 224,
         "end": 270
-      }
+      },
+      "external": [
+        {
+          "module": "next/server",
+          "name": "NextResponse.json"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "example.com/chain/catalog::app/api/offers/route.ts::GET::load#0",
@@ -925,7 +995,14 @@
         "path": "app/api/profiles/route.ts",
         "start": 434,
         "end": 477
-      }
+      },
+      "external": [
+        {
+          "module": "next/server",
+          "name": "NextResponse.json"
+        }
+      ],
+      "line": 16
     },
     {
       "id": "example.com/chain/catalog::app/api/profiles/route.ts::GET::Page.parse#0",
@@ -959,7 +1036,14 @@
         "start": 354,
         "end": 370
       },
-      "holder": "example.com/chain/catalog::app/api/profiles/route.ts::Page"
+      "holder": "example.com/chain/catalog::app/api/profiles/route.ts::Page",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.array"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "example.com/chain/catalog::app/api/profiles/route.ts::z.number#0",
@@ -971,7 +1055,14 @@
         "start": 379,
         "end": 389
       },
-      "holder": "example.com/chain/catalog::app/api/profiles/route.ts::Page"
+      "holder": "example.com/chain/catalog::app/api/profiles/route.ts::Page",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.number"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "example.com/chain/catalog::app/api/profiles/route.ts::z.object#0",
@@ -983,7 +1074,14 @@
         "start": 226,
         "end": 320
       },
-      "holder": "example.com/chain/catalog::app/api/profiles/route.ts::Profile"
+      "holder": "example.com/chain/catalog::app/api/profiles/route.ts::Profile",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.object"
+        }
+      ],
+      "line": 7
     },
     {
       "id": "example.com/chain/catalog::app/api/profiles/route.ts::z.object#1",
@@ -995,7 +1093,14 @@
         "start": 286,
         "end": 316
       },
-      "holder": "example.com/chain/catalog::app/api/profiles/route.ts::Profile"
+      "holder": "example.com/chain/catalog::app/api/profiles/route.ts::Profile",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.object"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "example.com/chain/catalog::app/api/profiles/route.ts::z.object#2",
@@ -1007,7 +1112,14 @@
         "start": 336,
         "end": 392
       },
-      "holder": "example.com/chain/catalog::app/api/profiles/route.ts::Page"
+      "holder": "example.com/chain/catalog::app/api/profiles/route.ts::Page",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.object"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "example.com/chain/catalog::app/api/profiles/route.ts::z.string#0",
@@ -1019,7 +1131,14 @@
         "start": 243,
         "end": 253
       },
-      "holder": "example.com/chain/catalog::app/api/profiles/route.ts::Profile"
+      "holder": "example.com/chain/catalog::app/api/profiles/route.ts::Profile",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.string"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "example.com/chain/catalog::app/api/profiles/route.ts::z.string#1",
@@ -1031,7 +1150,14 @@
         "start": 263,
         "end": 273
       },
-      "holder": "example.com/chain/catalog::app/api/profiles/route.ts::Profile"
+      "holder": "example.com/chain/catalog::app/api/profiles/route.ts::Profile",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.string"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/chain/catalog::app/api/profiles/route.ts::z.string#2",
@@ -1043,7 +1169,14 @@
         "start": 303,
         "end": 313
       },
-      "holder": "example.com/chain/catalog::app/api/profiles/route.ts::Profile"
+      "holder": "example.com/chain/catalog::app/api/profiles/route.ts::Profile",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.string"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "example.com/chain/catalog::app/api/quotes/route.ts::GET::NextResponse.json#0",
@@ -1054,7 +1187,14 @@
         "path": "app/api/quotes/route.ts",
         "start": 235,
         "end": 279
-      }
+      },
+      "external": [
+        {
+          "module": "next/server",
+          "name": "NextResponse.json"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "example.com/chain/catalog::app/api/quotes/route.ts::GET::Quote.parse#0",
@@ -1087,7 +1227,14 @@
         "path": "app/api/receipts/route.ts",
         "start": 150,
         "end": 191
-      }
+      },
+      "external": [
+        {
+          "module": "next/server",
+          "name": "NextResponse.json"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "example.com/chain/catalog::app/api/reviews/route.ts::GET::Response#0",
@@ -1223,7 +1370,14 @@
         "path": "app/api/stock/route.ts",
         "start": 250,
         "end": 387
-      }
+      },
+      "external": [
+        {
+          "module": "next/server",
+          "name": "NextResponse.json"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "example.com/chain/catalog::app/api/stock/route.ts::POST::NextResponse.json#0",
@@ -1234,7 +1388,14 @@
         "path": "app/api/stock/route.ts",
         "start": 542,
         "end": 583
-      }
+      },
+      "external": [
+        {
+          "module": "next/server",
+          "name": "NextResponse.json"
+        }
+      ],
+      "line": 20
     },
     {
       "id": "example.com/chain/catalog::app/api/stock/route.ts::POST::request.json#0",
@@ -1280,7 +1441,14 @@
         "path": "app/api/tags/route.ts",
         "start": 242,
         "end": 300
-      }
+      },
+      "external": [
+        {
+          "module": "next/server",
+          "name": "NextResponse.json"
+        }
+      ],
+      "line": 6
     },
     {
       "id": "example.com/chain/catalog::app/api/tickets/route.ts::GET::NextResponse.json#0",
@@ -1291,7 +1459,14 @@
         "path": "app/api/tickets/route.ts",
         "start": 200,
         "end": 245
-      }
+      },
+      "external": [
+        {
+          "module": "next/server",
+          "name": "NextResponse.json"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "example.com/chain/catalog::app/api/tickets/route.ts::GET::Ticket.parse#0",
@@ -1407,7 +1582,14 @@
         "start": 204,
         "end": 223
       },
-      "holder": "example.com/chain/catalog::lib/schemas.ts::Comment"
+      "holder": "example.com/chain/catalog::lib/schemas.ts::Comment",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.array"
+        }
+      ],
+      "line": 7
     },
     {
       "id": "example.com/chain/catalog::lib/schemas.ts::z.array#1",
@@ -1419,7 +1601,14 @@
         "start": 347,
         "end": 363
       },
-      "holder": "example.com/chain/catalog::lib/schemas.ts::Comments"
+      "holder": "example.com/chain/catalog::lib/schemas.ts::Comments",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.array"
+        }
+      ],
+      "line": 12
     },
     {
       "id": "example.com/chain/catalog::lib/schemas.ts::z.number#0",
@@ -1431,7 +1620,14 @@
         "start": 407,
         "end": 417
       },
-      "holder": "example.com/chain/catalog::lib/schemas.ts::Summary"
+      "holder": "example.com/chain/catalog::lib/schemas.ts::Summary",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.number"
+        }
+      ],
+      "line": 14
     },
     {
       "id": "example.com/chain/catalog::lib/schemas.ts::z.number#1",
@@ -1443,7 +1639,14 @@
         "start": 428,
         "end": 438
       },
-      "holder": "example.com/chain/catalog::lib/schemas.ts::Summary"
+      "holder": "example.com/chain/catalog::lib/schemas.ts::Summary",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.number"
+        }
+      ],
+      "line": 14
     },
     {
       "id": "example.com/chain/catalog::lib/schemas.ts::z.object#0",
@@ -1455,7 +1658,14 @@
         "start": 139,
         "end": 320
       },
-      "holder": "example.com/chain/catalog::lib/schemas.ts::Comment"
+      "holder": "example.com/chain/catalog::lib/schemas.ts::Comment",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.object"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/chain/catalog::lib/schemas.ts::z.object#1",
@@ -1467,7 +1677,14 @@
         "start": 246,
         "end": 276
       },
-      "holder": "example.com/chain/catalog::lib/schemas.ts::Comment"
+      "holder": "example.com/chain/catalog::lib/schemas.ts::Comment",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.object"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "example.com/chain/catalog::lib/schemas.ts::z.object#2",
@@ -1479,7 +1696,14 @@
         "start": 389,
         "end": 441
       },
-      "holder": "example.com/chain/catalog::lib/schemas.ts::Summary"
+      "holder": "example.com/chain/catalog::lib/schemas.ts::Summary",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.object"
+        }
+      ],
+      "line": 14
     },
     {
       "id": "example.com/chain/catalog::lib/schemas.ts::z.record#0",
@@ -1491,7 +1715,14 @@
         "start": 296,
         "end": 316
       },
-      "holder": "example.com/chain/catalog::lib/schemas.ts::Comment"
+      "holder": "example.com/chain/catalog::lib/schemas.ts::Comment",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.record"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/chain/catalog::lib/schemas.ts::z.string#0",
@@ -1503,7 +1734,14 @@
         "start": 156,
         "end": 166
       },
-      "holder": "example.com/chain/catalog::lib/schemas.ts::Comment"
+      "holder": "example.com/chain/catalog::lib/schemas.ts::Comment",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.string"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "example.com/chain/catalog::lib/schemas.ts::z.string#1",
@@ -1515,7 +1753,14 @@
         "start": 177,
         "end": 187
       },
-      "holder": "example.com/chain/catalog::lib/schemas.ts::Comment"
+      "holder": "example.com/chain/catalog::lib/schemas.ts::Comment",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.string"
+        }
+      ],
+      "line": 6
     },
     {
       "id": "example.com/chain/catalog::lib/schemas.ts::z.string#2",
@@ -1527,7 +1772,14 @@
         "start": 212,
         "end": 222
       },
-      "holder": "example.com/chain/catalog::lib/schemas.ts::Comment"
+      "holder": "example.com/chain/catalog::lib/schemas.ts::Comment",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.string"
+        }
+      ],
+      "line": 7
     },
     {
       "id": "example.com/chain/catalog::lib/schemas.ts::z.string#3",
@@ -1539,7 +1791,14 @@
         "start": 263,
         "end": 273
       },
-      "holder": "example.com/chain/catalog::lib/schemas.ts::Comment"
+      "holder": "example.com/chain/catalog::lib/schemas.ts::Comment",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.string"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "example.com/chain/catalog::lib/schemas.ts::z.string#4",
@@ -1551,7 +1810,14 @@
         "start": 305,
         "end": 315
       },
-      "holder": "example.com/chain/catalog::lib/schemas.ts::Comment"
+      "holder": "example.com/chain/catalog::lib/schemas.ts::Comment",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.string"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/chain/catalog::packages/contracts/src/index.ts::(reexport)Quote#0",
@@ -1623,7 +1889,14 @@
         "start": 297,
         "end": 343
       },
-      "holder": "example.com/chain/catalog::packages/contracts/src/index.ts::Ticket"
+      "holder": "example.com/chain/catalog::packages/contracts/src/index.ts::Ticket",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.object"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/chain/catalog::packages/contracts/src/index.ts::z.string#0",
@@ -1635,7 +1908,14 @@
         "start": 312,
         "end": 322
       },
-      "holder": "example.com/chain/catalog::packages/contracts/src/index.ts::Ticket"
+      "holder": "example.com/chain/catalog::packages/contracts/src/index.ts::Ticket",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.string"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/chain/catalog::packages/contracts/src/index.ts::z.string#1",
@@ -1647,7 +1927,14 @@
         "start": 330,
         "end": 340
       },
-      "holder": "example.com/chain/catalog::packages/contracts/src/index.ts::Ticket"
+      "holder": "example.com/chain/catalog::packages/contracts/src/index.ts::Ticket",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.string"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/chain/catalog::packages/contracts/src/quote.ts::z.number#0",
@@ -1659,7 +1946,14 @@
         "start": 131,
         "end": 141
       },
-      "holder": "example.com/chain/catalog::packages/contracts/src/quote.ts::Quote"
+      "holder": "example.com/chain/catalog::packages/contracts/src/quote.ts::Quote",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.number"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/chain/catalog::packages/contracts/src/quote.ts::z.object#0",
@@ -1671,7 +1965,14 @@
         "start": 96,
         "end": 144
       },
-      "holder": "example.com/chain/catalog::packages/contracts/src/quote.ts::Quote"
+      "holder": "example.com/chain/catalog::packages/contracts/src/quote.ts::Quote",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.object"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/chain/catalog::packages/contracts/src/quote.ts::z.string#0",
@@ -1683,7 +1984,14 @@
         "start": 112,
         "end": 122
       },
-      "holder": "example.com/chain/catalog::packages/contracts/src/quote.ts::Quote"
+      "holder": "example.com/chain/catalog::packages/contracts/src/quote.ts::Quote",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.string"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/chain/catalog::packages/contracts/src/receipt.ts::(type)Labels#0",

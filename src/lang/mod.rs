@@ -355,6 +355,9 @@ pub struct Facts {
     /// keeps no name for it.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub ts_receivers: BTreeMap<usize, String>,
+    /// The module that a call reaches through `require` and the name taken from it, by the place of the call.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub ts_requires: BTreeMap<usize, (String, String)>,
     /// The type written on each top-level constant that holds an object.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub ts_shaped: BTreeMap<String, String>,

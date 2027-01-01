@@ -78,12 +78,15 @@ trait Ecosystem {
             .collect()
     }
 
-    /// The outside modules a call may mean, each with the name taken from it, for the export.
+    /// The outside modules a call may mean, each with the name taken from it, for the export. `index` is the
+    /// place of the call in its file, and `own` the ecosystem and name of each package of the repository.
     fn external<'a>(
         &self,
         _code: &Code<'a>,
         _path: &'a str,
+        _index: usize,
         _call: &'a Call,
+        _own: &HashSet<(&str, &str)>,
     ) -> Vec<(String, String)> {
         Vec::new()
     }
@@ -1803,6 +1806,9 @@ impl ContractKind for Packages {
 
     fn extract(&self, code: &Code, indexed: &Indexed) -> Vec<Found> {
         let mut found = Vec::new();
+        let own: HashSet<(&str, &str)> = (indexed.manifests.iter())
+            .filter_map(|m| Some((of(&m.path)?.name(), m.summary.name.as_deref()?)))
+            .collect();
         let files = (code.files().iter())
             .filter_map(|(&path, facts)| Some((path, facts, of_source(path)?)));
         for (path, facts, ecosystem) in files {
@@ -1822,7 +1828,7 @@ impl ContractKind for Packages {
                     };
                     found.push(import_found(site, specifier, chain));
                 }
-                for (module, name) in ecosystem.external(code, path, call) {
+                for (module, name) in ecosystem.external(code, path, index, call, &own) {
                     let site = Site::Call {
                         path: path.to_string(),
                         index,
@@ -2464,9 +2470,9 @@ mod tests {
         let import = (false, "go".to_string());
         assert_eq!(
             answer(&named),
-            [import.clone(), (true, "Limits".to_string())]
+            [import.clone(), import.clone(), (true, "Limits".to_string())]
         );
-        assert_eq!(answer(&[]), [import]);
+        assert_eq!(answer(&[]), [import.clone(), import]);
     }
 
     #[test]

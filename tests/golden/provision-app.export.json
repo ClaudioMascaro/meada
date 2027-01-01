@@ -105,7 +105,14 @@
         "start": 129,
         "end": 146
       },
-      "holder": "example.com/provision/app::src/consumer.ts::client"
+      "holder": "example.com/provision/app::src/consumer.ts::client",
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SQSClient"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/provision/app::src/consumer.ts::drain::(member)client#0",
@@ -128,7 +135,14 @@
         "path": "src/consumer.ts",
         "start": 286,
         "end": 370
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "ReceiveMessageCommand"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/provision/app::src/consumer.ts::drain::client.send#0",
@@ -162,7 +176,14 @@
         "path": "src/consumer.ts",
         "start": 445,
         "end": 574
-      }
+      },
+      "external": [
+        {
+          "module": "sqs-consumer",
+          "name": "Consumer.create"
+        }
+      ],
+      "line": 17
     },
     {
       "id": "example.com/provision/app::src/producer.ts::SQSClient#0",
@@ -174,7 +195,14 @@
         "start": 85,
         "end": 102
       },
-      "holder": "example.com/provision/app::src/producer.ts::client"
+      "holder": "example.com/provision/app::src/producer.ts::client",
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SQSClient"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/provision/app::src/producer.ts::enqueue::(member)client#0",
@@ -197,7 +225,14 @@
         "path": "src/producer.ts",
         "start": 521,
         "end": 586
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 15
     },
     {
       "id": "example.com/provision/app::src/producer.ts::enqueue::client.send#0",
@@ -243,7 +278,14 @@
         "path": "src/producer.ts",
         "start": 299,
         "end": 372
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/provision/app::src/producer.ts::enqueueOrder::client.send#0",

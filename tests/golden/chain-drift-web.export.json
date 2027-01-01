@@ -2135,7 +2135,14 @@
         "start": 1369,
         "end": 1379
       },
-      "holder": "example.com/chain/web::src/declared.ts::Pages"
+      "holder": "example.com/chain/web::src/declared.ts::Pages",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.number"
+        }
+      ],
+      "line": 49
     },
     {
       "id": "example.com/chain/web::src/declared.ts::z.number#1",
@@ -2147,7 +2154,14 @@
         "start": 1388,
         "end": 1398
       },
-      "holder": "example.com/chain/web::src/declared.ts::Pages"
+      "holder": "example.com/chain/web::src/declared.ts::Pages",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.number"
+        }
+      ],
+      "line": 49
     },
     {
       "id": "example.com/chain/web::src/declared.ts::z.object#0",
@@ -2159,7 +2173,14 @@
         "start": 1351,
         "end": 1401
       },
-      "holder": "example.com/chain/web::src/declared.ts::Pages"
+      "holder": "example.com/chain/web::src/declared.ts::Pages",
+      "external": [
+        {
+          "module": "zod",
+          "name": "z.object"
+        }
+      ],
+      "line": 49
     },
     {
       "id": "example.com/chain/web::src/drift.ts::both::console.log#0",

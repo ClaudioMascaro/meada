@@ -97,7 +97,14 @@
         "start": 83,
         "end": 141
       },
-      "holder": "example.com/chain/worker::src/consumer.ts::kafka"
+      "holder": "example.com/chain/worker::src/consumer.ts::kafka",
+      "external": [
+        {
+          "module": "kafkajs",
+          "name": "Kafka"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/chain/worker::src/consumer.ts::kafka.consumer#0",

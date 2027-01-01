@@ -43,7 +43,14 @@
         "path": "packages/a/src/index.ts",
         "start": 74,
         "end": 95
-      }
+      },
+      "external": [
+        {
+          "module": "lodash",
+          "name": "map"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/scope/berry::packages/b/src/index.ts::g::f#0",
