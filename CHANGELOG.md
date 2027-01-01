@@ -8,12 +8,13 @@ All notable changes to Meada are recorded here. The format follows
 
 ### Added
 
-- `meada export` says on a Python call that leaves the repository which outside module it may mean, in
-  the optional list `external` (`module`, `name`), and the line it begins on, in `line`. Several entries
-  mean that more than one import may give the name. A call without `external` is not shown to stay
-  inside. The list `imports` (#172) does not change: it still holds only what resolves into a package
-  of the workspace. The export stays at format 1. The extraction revision moves, so the first index
-  after the upgrade rebuilds.
+- `meada export` says on a Python, JavaScript or TypeScript call that leaves the repository which
+  outside module it may mean, in the optional list `external` (`module`, `name`), and the line it begins
+  on, in `line`. In JavaScript and TypeScript a `require` or an `import` gives the module, and `default`
+  is the module as a whole. Several entries mean that more than one import may give the name. A call
+  without `external` is not shown to stay inside. The list `imports` (#172) does not change: it still
+  holds only what resolves into a package of the workspace. The export stays at format 1. The
+  extraction revision moves, so the first index after the upgrade rebuilds.
 
 ## [1.8.0] - 2026-12-28
 

@@ -83,7 +83,14 @@
         "start": 67,
         "end": 99
       },
-      "holder": "local/azure-sdk-typed-env::worker.ts::bus"
+      "holder": "local/azure-sdk-typed-env::worker.ts::bus",
+      "external": [
+        {
+          "module": "@azure/service-bus",
+          "name": "ServiceBusClient"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "local/azure-sdk-typed-env::worker.ts::publish::(call_expression).sendMessages#0",

@@ -390,7 +390,9 @@ impl Ecosystem for Pypi {
         &self,
         code: &Code<'a>,
         path: &'a str,
+        _index: usize,
         call: &'a Call,
+        _own: &HashSet<(&str, &str)>,
     ) -> Vec<(String, String)> {
         let outside = code.outside_modules(path, &call.scope, &call.callee);
         let folder = path.rfind('/').map_or("", |at| &path[..=at]);

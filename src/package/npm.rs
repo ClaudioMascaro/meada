@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::path::Path;
 
 use serde_json::Value;
@@ -84,6 +85,39 @@ impl Ecosystem for Npm {
 
     fn names_package(&self, specifier: &str) -> bool {
         split(specifier).is_some()
+    }
+
+    fn external<'a>(
+        &self,
+        code: &Code<'a>,
+        path: &'a str,
+        index: usize,
+        call: &'a Call,
+        own: &HashSet<(&str, &str)>,
+    ) -> Vec<(String, String)> {
+        let outside = match code.files()[path].ts_requires.get(&index) {
+            Some(required) => vec![required.clone()],
+            None => (code
+                .outside_modules(path, &call.scope, &call.callee)
+                .into_iter())
+            .map(|(module, name)| (module.to_string(), name))
+            .collect(),
+        };
+        // ponytail: an alias of `tsconfig.json` to a file that is not indexed is still named.
+        let inside = outside.iter().any(|(module, _)| {
+            !self.names_package(module.strip_prefix("node:").unwrap_or(module))
+                || split(module).is_some_and(|(name, _)| own.contains(&(self.name(), name)))
+                || code.import_file(path, module).is_some()
+        });
+        if inside {
+            return Vec::new();
+        }
+        (outside.into_iter())
+            .map(|(module, name)| match name.is_empty() {
+                true => (module, "default".to_string()),
+                false => (module, name),
+            })
+            .collect()
     }
 
     fn carried<'a>(
@@ -223,8 +257,51 @@ fn comparators(range: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeMap;
+
     use super::super::MAX_NAME;
     use super::*;
+    use crate::lang::LanguagePack;
+    use crate::lang::ts::TsJs;
+    use crate::resolve::Resolver;
+
+    /// The outside modules of each call of `main.js`, in the order of the source, in a repository that declares
+    /// the package `@acme/core`.
+    fn outside(main: &str) -> Vec<Vec<String>> {
+        let facts = TsJs.parse("main.js", main.as_bytes()).unwrap();
+        let files = BTreeMap::from([("main.js", &facts)]);
+        let modules = TsJs.modules(&[], &BTreeMap::new()).unwrap();
+        let resolver = Resolver::new(&files, modules, &TsJs);
+        let code = Code::new(&resolver, &files, &TsJs);
+        let own = HashSet::from([("npm", "@acme/core")]);
+        let mut calls: Vec<_> = facts.calls.iter().enumerate().collect();
+        calls.sort_by_key(|(_, call)| call.range.start);
+        (calls.into_iter())
+            .filter(|(_, call)| call.callee != "require")
+            .map(|(index, call)| {
+                (Npm.external(&code, "main.js", index, call, &own).iter())
+                    .map(|(module, name)| format!("{module} {name}"))
+                    .collect()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_relative_path_and_a_package_of_the_repository_name_no_module() {
+        let main = "const near = require('./x');\nconst core = require('@acme/core/part');\n\
+                    near.go();\ncore.go();\n";
+        assert_eq!(outside(main), [[""; 0], [""; 0]]);
+    }
+
+    #[test]
+    fn a_module_of_node_and_a_scoped_subpath_are_named_as_written() {
+        let main = "const fs = require('node:fs');\nimport part from '@scope/name/part';\n\
+                    fs.readFile();\npart();\n";
+        assert_eq!(
+            outside(main),
+            [["node:fs readFile"], ["@scope/name/part default"]]
+        );
+    }
 
     #[test]
     fn a_workspace_range_reaches_its_own_repository_only() {

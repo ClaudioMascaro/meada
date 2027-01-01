@@ -293,7 +293,14 @@
         "path": "plugins/actions/src/action.ts",
         "start": 266,
         "end": 309
-      }
+      },
+      "external": [
+        {
+          "module": "kafkajs",
+          "name": "Kafka"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/acme/plugins::plugins/actions/src/action.ts::PublishAction.constructor::this.kafka.producer#0",
@@ -361,7 +368,14 @@
         "path": "plugins/approvals/src/KafkaClient.ts",
         "start": 288,
         "end": 333
-      }
+      },
+      "external": [
+        {
+          "module": "kafkajs",
+          "name": "Kafka"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "example.com/acme/plugins::plugins/approvals/src/KafkaClient.ts::KafkaClient.listenApproved::(type)Config#0",
@@ -556,7 +570,14 @@
         "path": "plugins/orders/src/KafkaClient.ts",
         "start": 344,
         "end": 386
-      }
+      },
+      "external": [
+        {
+          "module": "kafkajs",
+          "name": "Kafka"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "example.com/acme/plugins::plugins/orders/src/KafkaClient.ts::KafkaClient.constructor::this.kafka.producer#0",
@@ -718,7 +739,14 @@
         "path": "plugins/orders/src/MixedClient.ts",
         "start": 266,
         "end": 311
-      }
+      },
+      "external": [
+        {
+          "module": "kafkajs",
+          "name": "Kafka"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/acme/plugins::plugins/orders/src/MixedClient.ts::MixedClient.reuse::(type)Producer#0",
@@ -792,7 +820,14 @@
         "path": "plugins/orders/src/PublicClient.ts",
         "start": 238,
         "end": 284
-      }
+      },
+      "external": [
+        {
+          "module": "kafkajs",
+          "name": "Kafka"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/acme/plugins::plugins/orders/src/PublicClient.ts::PublicClient.send::this.producer.send#0",

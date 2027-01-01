@@ -147,7 +147,14 @@
         "start": 48,
         "end": 108
       },
-      "holder": "example.com/asyncapi/services::src/kafka.ts::kafka"
+      "holder": "example.com/asyncapi/services::src/kafka.ts::kafka",
+      "external": [
+        {
+          "module": "kafkajs",
+          "name": "Kafka"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/asyncapi/services::src/kafka.ts::kafka.consumer#0",
@@ -276,7 +283,14 @@
         "start": 54,
         "end": 86
       },
-      "holder": "example.com/asyncapi/services::src/queues.ts::connection"
+      "holder": "example.com/asyncapi/services::src/queues.ts::connection",
+      "external": [
+        {
+          "module": "amqplib",
+          "name": "default.connect"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/asyncapi/services::src/queues.ts::cancel::(member)channel#0",

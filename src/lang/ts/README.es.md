@@ -19,6 +19,9 @@ resultados que revelan la estructura de los datos.
 `shapes` registra los miembros de cada interfaz, los objetos con tipo escrito y las funciones de los que una función construye, que son símbolos suyos.
 [shapes.rs:read](./shapes.rs) [shapes.rs:built](./shapes.rs)
 
+`called` registra el módulo que una llamada alcanza por un `require` y el nombre tomado de él. Un nombre reasignado, declarado dos veces en el mismo ámbito u oculto por otra declaración no da módulo, y un `require` no se vuelve import ni enlaza llamadas.
+[requires.rs:called](./requires.rs) [requires.rs:names](./requires.rs)
+
 El adaptador registra la clase del receptor de una llamada a partir de parámetros tipados,
 variables locales, campos de instancia y tipos de retorno declarados. `Promise<T>` aporta su tipo
 interno solo tras `await`, cuando `Promise` designa el tipo global.

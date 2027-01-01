@@ -423,7 +423,14 @@
         "start": 317,
         "end": 336
       },
-      "holder": "local/azure-sdk-ts::worker.js::bus"
+      "holder": "local/azure-sdk-ts::worker.js::bus",
+      "external": [
+        {
+          "module": "@azure/service-bus",
+          "name": "ServiceBusClient"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "local/azure-sdk-ts::worker.js::Consumer#0",
@@ -435,7 +442,14 @@
         "start": 602,
         "end": 656
       },
-      "holder": "local/azure-sdk-ts::worker.js::consumer"
+      "holder": "local/azure-sdk-ts::worker.js::consumer",
+      "external": [
+        {
+          "module": "@azure/event-hubs",
+          "name": "EventHubConsumerClient"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "local/azure-sdk-ts::worker.js::Producer#0",
@@ -447,7 +461,14 @@
         "start": 538,
         "end": 583
       },
-      "holder": "local/azure-sdk-ts::worker.js::producer"
+      "holder": "local/azure-sdk-ts::worker.js::producer",
+      "external": [
+        {
+          "module": "@azure/event-hubs",
+          "name": "EventHubProducerClient"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "local/azure-sdk-ts::worker.js::Secrets#0",
@@ -459,7 +480,14 @@
         "start": 851,
         "end": 881
       },
-      "holder": "local/azure-sdk-ts::worker.js::secrets"
+      "holder": "local/azure-sdk-ts::worker.js::secrets",
+      "external": [
+        {
+          "module": "@azure/keyvault-secrets",
+          "name": "SecretClient"
+        }
+      ],
+      "line": 14
     },
     {
       "id": "local/azure-sdk-ts::worker.js::Storage#0",
@@ -471,7 +499,14 @@
         "start": 674,
         "end": 707
       },
-      "holder": "local/azure-sdk-ts::worker.js::storage"
+      "holder": "local/azure-sdk-ts::worker.js::storage",
+      "external": [
+        {
+          "module": "@azure/storage-blob",
+          "name": "BlobServiceClient"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "local/azure-sdk-ts::worker.js::bus.createReceiver#0",
@@ -922,7 +957,14 @@
         "start": 317,
         "end": 336
       },
-      "holder": "local/azure-sdk-ts::worker.ts::bus"
+      "holder": "local/azure-sdk-ts::worker.ts::bus",
+      "external": [
+        {
+          "module": "@azure/service-bus",
+          "name": "ServiceBusClient"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "local/azure-sdk-ts::worker.ts::Consumer#0",
@@ -934,7 +976,14 @@
         "start": 602,
         "end": 656
       },
-      "holder": "local/azure-sdk-ts::worker.ts::consumer"
+      "holder": "local/azure-sdk-ts::worker.ts::consumer",
+      "external": [
+        {
+          "module": "@azure/event-hubs",
+          "name": "EventHubConsumerClient"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "local/azure-sdk-ts::worker.ts::Producer#0",
@@ -946,7 +995,14 @@
         "start": 538,
         "end": 583
       },
-      "holder": "local/azure-sdk-ts::worker.ts::producer"
+      "holder": "local/azure-sdk-ts::worker.ts::producer",
+      "external": [
+        {
+          "module": "@azure/event-hubs",
+          "name": "EventHubProducerClient"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "local/azure-sdk-ts::worker.ts::Secrets#0",
@@ -958,7 +1014,14 @@
         "start": 851,
         "end": 881
       },
-      "holder": "local/azure-sdk-ts::worker.ts::secrets"
+      "holder": "local/azure-sdk-ts::worker.ts::secrets",
+      "external": [
+        {
+          "module": "@azure/keyvault-secrets",
+          "name": "SecretClient"
+        }
+      ],
+      "line": 14
     },
     {
       "id": "local/azure-sdk-ts::worker.ts::Storage#0",
@@ -970,7 +1033,14 @@
         "start": 674,
         "end": 707
       },
-      "holder": "local/azure-sdk-ts::worker.ts::storage"
+      "holder": "local/azure-sdk-ts::worker.ts::storage",
+      "external": [
+        {
+          "module": "@azure/storage-blob",
+          "name": "BlobServiceClient"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "local/azure-sdk-ts::worker.ts::bus.createReceiver#0",

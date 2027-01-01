@@ -795,7 +795,14 @@
         "path": "scene.js",
         "start": 1296,
         "end": 1328
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 7
     },
     {
       "id": "local/gcp-sdk-mutations::scene.js::AliasSelected::client.accessSecretVersion#0",
@@ -817,7 +824,14 @@
         "path": "scene.js",
         "start": 570,
         "end": 602
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "local/gcp-sdk-mutations::scene.js::AliasWrite::client.accessSecretVersion#0",
@@ -839,7 +853,14 @@
         "path": "scene.js",
         "start": 849,
         "end": 881
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "local/gcp-sdk-mutations::scene.js::BeforeWrite::client.accessSecretVersion#0",
@@ -861,7 +882,14 @@
         "path": "scene.js",
         "start": 2234,
         "end": 2266
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 12
     },
     {
       "id": "local/gcp-sdk-mutations::scene.js::DeleteWrite::client.accessSecretVersion#0",
@@ -883,7 +911,14 @@
         "path": "scene.js",
         "start": 309,
         "end": 341
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "local/gcp-sdk-mutations::scene.js::DirectWrite::client.accessSecretVersion#0",
@@ -905,7 +940,14 @@
         "path": "scene.js",
         "start": 3265,
         "end": 3297
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 18
     },
     {
       "id": "local/gcp-sdk-mutations::scene.js::HelperOpaque::client.accessSecretVersion#0",
@@ -938,7 +980,14 @@
         "path": "scene.js",
         "start": 1581,
         "end": 1613
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "local/gcp-sdk-mutations::scene.js::HelperWrite::client.accessSecretVersion#0",
@@ -971,7 +1020,14 @@
         "path": "scene.js",
         "start": 3499,
         "end": 3531
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 19
     },
     {
       "id": "local/gcp-sdk-mutations::scene.js::LateHelperOpaque::client.accessSecretVersion#0",
@@ -1004,7 +1060,14 @@
         "path": "scene.js",
         "start": 1794,
         "end": 1826
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "local/gcp-sdk-mutations::scene.js::LateHelperWrite::client.accessSecretVersion#0",
@@ -1048,7 +1111,14 @@
         "path": "scene.js",
         "start": 2003,
         "end": 2035
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "local/gcp-sdk-mutations::scene.js::MappingWrite::client.accessSecretVersion#0",
@@ -1070,7 +1140,14 @@
         "path": "scene.js",
         "start": 2660,
         "end": 2692
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 14
     },
     {
       "id": "local/gcp-sdk-mutations::scene.js::OpaqueAlias::client.accessSecretVersion#0",
@@ -1092,7 +1169,14 @@
         "path": "scene.js",
         "start": 2446,
         "end": 2478
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "local/gcp-sdk-mutations::scene.js::OtherField::client.accessSecretVersion#0",
@@ -1114,7 +1198,14 @@
         "path": "scene.js",
         "start": 1063,
         "end": 1095
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 6
     },
     {
       "id": "local/gcp-sdk-mutations::scene.js::OtherObject::client.accessSecretVersion#0",
@@ -1136,7 +1227,14 @@
         "path": "scene.js",
         "start": 2934,
         "end": 2966
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 15
     },
     {
       "id": "local/gcp-sdk-mutations::scene.js::PatternWrite::client.accessSecretVersion#0",
@@ -1158,7 +1256,14 @@
         "path": "scene.js",
         "start": 116,
         "end": 148
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "local/gcp-sdk-mutations::scene.js::Unchanged::client.accessSecretVersion#0",
@@ -1572,7 +1677,14 @@
         "path": "scene.ts",
         "start": 1296,
         "end": 1328
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 7
     },
     {
       "id": "local/gcp-sdk-mutations::scene.ts::AliasSelected::client.accessSecretVersion#0",
@@ -1594,7 +1706,14 @@
         "path": "scene.ts",
         "start": 570,
         "end": 602
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "local/gcp-sdk-mutations::scene.ts::AliasWrite::client.accessSecretVersion#0",
@@ -1616,7 +1735,14 @@
         "path": "scene.ts",
         "start": 849,
         "end": 881
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "local/gcp-sdk-mutations::scene.ts::BeforeWrite::client.accessSecretVersion#0",
@@ -1638,7 +1764,14 @@
         "path": "scene.ts",
         "start": 2234,
         "end": 2266
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 12
     },
     {
       "id": "local/gcp-sdk-mutations::scene.ts::DeleteWrite::client.accessSecretVersion#0",
@@ -1660,7 +1793,14 @@
         "path": "scene.ts",
         "start": 309,
         "end": 341
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "local/gcp-sdk-mutations::scene.ts::DirectWrite::client.accessSecretVersion#0",
@@ -1682,7 +1822,14 @@
         "path": "scene.ts",
         "start": 3265,
         "end": 3297
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 18
     },
     {
       "id": "local/gcp-sdk-mutations::scene.ts::HelperOpaque::client.accessSecretVersion#0",
@@ -1715,7 +1862,14 @@
         "path": "scene.ts",
         "start": 1581,
         "end": 1613
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "local/gcp-sdk-mutations::scene.ts::HelperWrite::client.accessSecretVersion#0",
@@ -1748,7 +1902,14 @@
         "path": "scene.ts",
         "start": 3499,
         "end": 3531
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 19
     },
     {
       "id": "local/gcp-sdk-mutations::scene.ts::LateHelperOpaque::client.accessSecretVersion#0",
@@ -1781,7 +1942,14 @@
         "path": "scene.ts",
         "start": 1794,
         "end": 1826
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "local/gcp-sdk-mutations::scene.ts::LateHelperWrite::client.accessSecretVersion#0",
@@ -1825,7 +1993,14 @@
         "path": "scene.ts",
         "start": 2003,
         "end": 2035
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "local/gcp-sdk-mutations::scene.ts::MappingWrite::client.accessSecretVersion#0",
@@ -1847,7 +2022,14 @@
         "path": "scene.ts",
         "start": 2660,
         "end": 2692
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 14
     },
     {
       "id": "local/gcp-sdk-mutations::scene.ts::OpaqueAlias::client.accessSecretVersion#0",
@@ -1869,7 +2051,14 @@
         "path": "scene.ts",
         "start": 2446,
         "end": 2478
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 13
     },
     {
       "id": "local/gcp-sdk-mutations::scene.ts::OtherField::client.accessSecretVersion#0",
@@ -1891,7 +2080,14 @@
         "path": "scene.ts",
         "start": 1063,
         "end": 1095
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 6
     },
     {
       "id": "local/gcp-sdk-mutations::scene.ts::OtherObject::client.accessSecretVersion#0",
@@ -1913,7 +2109,14 @@
         "path": "scene.ts",
         "start": 2934,
         "end": 2966
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 15
     },
     {
       "id": "local/gcp-sdk-mutations::scene.ts::PatternWrite::client.accessSecretVersion#0",
@@ -1935,7 +2138,14 @@
         "path": "scene.ts",
         "start": 116,
         "end": 148
-      }
+      },
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "local/gcp-sdk-mutations::scene.ts::Unchanged::client.accessSecretVersion#0",

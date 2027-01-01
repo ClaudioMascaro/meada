@@ -110,7 +110,14 @@
         "start": 84,
         "end": 101
       },
-      "holder": "example.com/gcp/app::worker.ts::client"
+      "holder": "example.com/gcp/app::worker.ts::client",
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SQSClient"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "example.com/gcp/app::worker.ts::batch::(member)client#0",
@@ -133,7 +140,14 @@
         "path": "worker.ts",
         "start": 364,
         "end": 421
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "example.com/gcp/app::worker.ts::batch::client.send#0",
@@ -167,7 +181,14 @@
         "path": "worker.ts",
         "start": 258,
         "end": 314
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/gcp/app::worker.ts::current::client.send#0",
@@ -201,7 +222,14 @@
         "path": "worker.ts",
         "start": 1036,
         "end": 1093
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 11
     },
     {
       "id": "example.com/gcp/app::worker.ts::duplicate::client.send#0",
@@ -235,7 +263,14 @@
         "path": "worker.ts",
         "start": 149,
         "end": 206
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/gcp/app::worker.ts::legacy::client.send#0",
@@ -269,7 +304,14 @@
         "path": "worker.ts",
         "start": 472,
         "end": 532
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 6
     },
     {
       "id": "example.com/gcp/app::worker.ts::secret::client.send#0",
@@ -303,7 +345,14 @@
         "path": "worker.ts",
         "start": 807,
         "end": 865
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 9
     },
     {
       "id": "example.com/gcp/app::worker.ts::sidecar::client.send#0",
@@ -337,7 +386,14 @@
         "path": "worker.ts",
         "start": 694,
         "end": 755
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "example.com/gcp/app::worker.ts::unknown::client.send#0",
@@ -371,7 +427,14 @@
         "path": "worker.ts",
         "start": 585,
         "end": 642
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 7
     },
     {
       "id": "example.com/gcp/app::worker.ts::v2secret::client.send#0",
@@ -405,7 +468,14 @@
         "path": "worker.ts",
         "start": 919,
         "end": 982
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "example.com/gcp/app::worker.ts::wrongKind::client.send#0",

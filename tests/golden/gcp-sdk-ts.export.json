@@ -314,7 +314,14 @@
         "start": 211,
         "end": 220
       },
-      "holder": "local/gcp-sdk-ts::send.js::bus"
+      "holder": "local/gcp-sdk-ts::send.js::bus",
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "local/gcp-sdk-ts::send.js::Secrets#0",
@@ -326,7 +333,14 @@
         "start": 471,
         "end": 484
       },
-      "holder": "local/gcp-sdk-ts::send.js::secrets"
+      "holder": "local/gcp-sdk-ts::send.js::secrets",
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "local/gcp-sdk-ts::send.js::Store#0",
@@ -338,7 +352,14 @@
         "start": 377,
         "end": 388
       },
-      "holder": "local/gcp-sdk-ts::send.js::storage"
+      "holder": "local/gcp-sdk-ts::send.js::storage",
+      "external": [
+        {
+          "module": "@google-cloud/storage",
+          "name": "Storage"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "local/gcp-sdk-ts::send.js::bus.subscription#0",
@@ -672,7 +693,14 @@
         "start": 211,
         "end": 220
       },
-      "holder": "local/gcp-sdk-ts::send.ts::bus"
+      "holder": "local/gcp-sdk-ts::send.ts::bus",
+      "external": [
+        {
+          "module": "@google-cloud/pubsub",
+          "name": "PubSub"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "local/gcp-sdk-ts::send.ts::Secrets#0",
@@ -684,7 +712,14 @@
         "start": 471,
         "end": 484
       },
-      "holder": "local/gcp-sdk-ts::send.ts::secrets"
+      "holder": "local/gcp-sdk-ts::send.ts::secrets",
+      "external": [
+        {
+          "module": "@google-cloud/secret-manager",
+          "name": "SecretManagerServiceClient"
+        }
+      ],
+      "line": 10
     },
     {
       "id": "local/gcp-sdk-ts::send.ts::Store#0",
@@ -696,7 +731,14 @@
         "start": 377,
         "end": 388
       },
-      "holder": "local/gcp-sdk-ts::send.ts::storage"
+      "holder": "local/gcp-sdk-ts::send.ts::storage",
+      "external": [
+        {
+          "module": "@google-cloud/storage",
+          "name": "Storage"
+        }
+      ],
+      "line": 8
     },
     {
       "id": "local/gcp-sdk-ts::send.ts::bus.subscription#0",

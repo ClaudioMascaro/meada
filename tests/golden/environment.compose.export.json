@@ -106,7 +106,14 @@
         "start": 85,
         "end": 102
       },
-      "holder": "example.com/acme/app::code/parameter.ts::client"
+      "holder": "example.com/acme/app::code/parameter.ts::client",
+      "external": [
+        {
+          "module": "@aws-sdk/client-ssm",
+          "name": "SSMClient"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "example.com/acme/app::code/parameter.ts::parameter::(member)client#0",
@@ -129,7 +136,14 @@
         "path": "code/parameter.ts",
         "start": 153,
         "end": 209
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-ssm",
+          "name": "GetParameterCommand"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/acme/app::code/parameter.ts::parameter::client.send#0",
@@ -228,7 +242,14 @@
         "start": 81,
         "end": 98
       },
-      "holder": "example.com/acme/app::code/send.ts::sqs"
+      "holder": "example.com/acme/app::code/send.ts::sqs",
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SQSClient"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "example.com/acme/app::code/send.ts::send::(member)sqs#0",
@@ -251,7 +272,14 @@
         "path": "code/send.ts",
         "start": 148,
         "end": 229
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/acme/app::code/send.ts::send::sqs.send#0",
@@ -274,7 +302,14 @@
         "start": 81,
         "end": 98
       },
-      "holder": "example.com/acme/app::send.ts::sqs"
+      "holder": "example.com/acme/app::send.ts::sqs",
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SQSClient"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "example.com/acme/app::send.ts::send::(member)sqs#0",
@@ -297,7 +332,14 @@
         "path": "send.ts",
         "start": 148,
         "end": 229
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/acme/app::send.ts::send::sqs.send#0",

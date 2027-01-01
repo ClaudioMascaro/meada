@@ -62,7 +62,14 @@
         "start": 84,
         "end": 101
       },
-      "holder": "example.com/acme/sam::outside.ts::client"
+      "holder": "example.com/acme/sam::outside.ts::client",
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SQSClient"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "example.com/acme/sam::outside.ts::outside::(member)client#0",
@@ -85,7 +92,14 @@
         "path": "outside.ts",
         "start": 152,
         "end": 232
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/acme/sam::outside.ts::outside::client.send#0",
@@ -108,7 +122,14 @@
         "start": 84,
         "end": 101
       },
-      "holder": "example.com/acme/sam::worker/send.ts::client"
+      "holder": "example.com/acme/sam::worker/send.ts::client",
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SQSClient"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "example.com/acme/sam::worker/send.ts::dispatch::(member)client#0",
@@ -131,7 +152,14 @@
         "path": "worker/send.ts",
         "start": 153,
         "end": 233
-      }
+      },
+      "external": [
+        {
+          "module": "@aws-sdk/client-sqs",
+          "name": "SendMessageCommand"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/acme/sam::worker/send.ts::dispatch::client.send#0",

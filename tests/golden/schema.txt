@@ -1,4 +1,4 @@
-extraction revision 25
+extraction revision 26
 
 CREATE TABLE meta (identity TEXT NOT NULL, configs TEXT NOT NULL);
 CREATE TABLE files (
@@ -180,14 +180,14 @@ sample.ts
   "ts_interfaces": {
     "Named": {
       "members": {
-        "name": 10
+        "name": 11
       }
     },
     "Row": {},
     "Shape": {
       "members": {
-        "area": 11,
-        "draw": 12
+        "area": 12,
+        "draw": 13
       },
       "properties": {
         "inner": "Named"
@@ -199,6 +199,16 @@ sample.ts
   },
   "ts_receivers": {
     "18": "shape.inner"
+  },
+  "ts_requires": {
+    "21": [
+      "axios",
+      "create"
+    ],
+    "22": [
+      "zod",
+      "literal"
+    ]
   },
   "ts_shaped": {
     "flat": "Named"
@@ -262,6 +272,11 @@ sample.ts
       21,
       "save",
       17
+    ],
+    [
+      27,
+      "create",
+      21
     ]
   ],
   "written_tables": [
@@ -491,6 +506,10 @@ sample.ts
       }
     }
   ],
+  "loads": [
+    "axios",
+    "zod"
+  ],
   "exports": [
     {
       "From": {
@@ -533,7 +552,8 @@ sample.ts
       "range": {
         "start": 361,
         "end": 370
-      }
+      },
+      "line": 11
     },
     {
       "scope": "Store.find",
@@ -541,7 +561,8 @@ sample.ts
       "range": {
         "start": 462,
         "end": 524
-      }
+      },
+      "line": 15
     },
     {
       "scope": "serve",
@@ -549,7 +570,8 @@ sample.ts
       "range": {
         "start": 692,
         "end": 723
-      }
+      },
+      "line": 23
     },
     {
       "scope": "serve",
@@ -557,7 +579,8 @@ sample.ts
       "range": {
         "start": 749,
         "end": 762
-      }
+      },
+      "line": 25
     },
     {
       "scope": "serve",
@@ -565,7 +588,8 @@ sample.ts
       "range": {
         "start": 770,
         "end": 823
-      }
+      },
+      "line": 27
     },
     {
       "scope": "serve.@789",
@@ -573,7 +597,8 @@ sample.ts
       "range": {
         "start": 804,
         "end": 822
-      }
+      },
+      "line": 27
     },
     {
       "scope": "serve.@789",
@@ -581,7 +606,8 @@ sample.ts
       "range": {
         "start": 813,
         "end": 821
-      }
+      },
+      "line": 27
     },
     {
       "scope": "serve",
@@ -589,7 +615,8 @@ sample.ts
       "range": {
         "start": 834,
         "end": 877
-      }
+      },
+      "line": 28
     },
     {
       "scope": "serve.@851",
@@ -597,7 +624,8 @@ sample.ts
       "range": {
         "start": 857,
         "end": 876
-      }
+      },
+      "line": 28
     },
     {
       "scope": "",
@@ -605,7 +633,8 @@ sample.ts
       "range": {
         "start": 1039,
         "end": 1047
-      }
+      },
+      "line": 38
     },
     {
       "scope": "",
@@ -614,7 +643,8 @@ sample.ts
       "range": {
         "start": 1125,
         "end": 1142
-      }
+      },
+      "line": 41
     },
     {
       "scope": "publishAws",
@@ -622,7 +652,8 @@ sample.ts
       "range": {
         "start": 1170,
         "end": 1229
-      }
+      },
+      "line": 43
     },
     {
       "scope": "publishAws",
@@ -631,7 +662,8 @@ sample.ts
       "range": {
         "start": 1179,
         "end": 1228
-      }
+      },
+      "line": 43
     },
     {
       "scope": "",
@@ -639,7 +671,8 @@ sample.ts
       "range": {
         "start": 1297,
         "end": 1318
-      }
+      },
+      "line": 47
     },
     {
       "scope": "start",
@@ -647,7 +680,8 @@ sample.ts
       "range": {
         "start": 1475,
         "end": 1482
-      }
+      },
+      "line": 51
     },
     {
       "scope": "start",
@@ -655,7 +689,8 @@ sample.ts
       "range": {
         "start": 1486,
         "end": 1498
-      }
+      },
+      "line": 52
     },
     {
       "scope": "",
@@ -663,7 +698,8 @@ sample.ts
       "range": {
         "start": 1502,
         "end": 1541
-      }
+      },
+      "line": 54
     },
     {
       "scope": "",
@@ -671,7 +707,8 @@ sample.ts
       "range": {
         "start": 1582,
         "end": 1600
-      }
+      },
+      "line": 56
     },
     {
       "scope": "build",
@@ -679,7 +716,44 @@ sample.ts
       "range": {
         "start": 2104,
         "end": 2124
-      }
+      },
+      "line": 75
+    },
+    {
+      "scope": "",
+      "callee": "require",
+      "range": {
+        "start": 2250,
+        "end": 2266
+      },
+      "line": 80
+    },
+    {
+      "scope": "",
+      "callee": "require",
+      "range": {
+        "start": 2295,
+        "end": 2309
+      },
+      "line": 81
+    },
+    {
+      "scope": "",
+      "callee": "whole.create",
+      "range": {
+        "start": 2311,
+        "end": 2325
+      },
+      "line": 82
+    },
+    {
+      "scope": "",
+      "callee": "taken",
+      "range": {
+        "start": 2327,
+        "end": 2337
+      },
+      "line": 83
     }
   ],
   "consts": [
@@ -709,6 +783,9 @@ sample.ts
     },
     {
       "name": "flat"
+    },
+    {
+      "name": "whole"
     }
   ],
   "declarations": [
@@ -791,6 +868,14 @@ sample.ts
         "end": 2050
       },
       "hash": "73c9038cb58930c0bf9df1878bdad1893e85b6840a346bb56653aa8d104c1882"
+    },
+    {
+      "name": "whole",
+      "range": {
+        "start": 2242,
+        "end": 2266
+      },
+      "hash": "78622ff508dbb0372ad9489867f893bd34adb2d2dead957584cff9010201f26c"
     },
     {
       "name": "Named.name",
@@ -1062,6 +1147,15 @@ sample.ts
         "start": 2104,
         "end": 2109
       }
+    },
+    {
+      "scope": "",
+      "name": "whole",
+      "kind": "member",
+      "range": {
+        "start": 2311,
+        "end": 2323
+      }
     }
   ],
   "locals": [
@@ -1070,7 +1164,8 @@ sample.ts
     "serve.rest",
     "serve.host",
     "serve.item",
-    "serve.error"
+    "serve.error",
+    "taken"
   ],
   "receivers": [
     {
@@ -1100,6 +1195,13 @@ sample.ts
       "class": {
         "TsWritten": "Shape"
       }
+    },
+    {
+      "scope": "",
+      "name": "whole",
+      "class": {
+        "Result": 19
+      }
     }
   ],
   "ts_locals": {
@@ -1107,7 +1209,7 @@ sample.ts
       {
         "block": {
           "start": 0,
-          "end": 2167
+          "end": 2339
         },
         "declared": 370,
         "receiver": 0
@@ -1117,7 +1219,7 @@ sample.ts
       {
         "block": {
           "start": 0,
-          "end": 2167
+          "end": 2339
         },
         "declared": 2050,
         "receiver": 2
@@ -1127,10 +1229,20 @@ sample.ts
       {
         "block": {
           "start": 0,
-          "end": 2167
+          "end": 2339
         },
         "declared": 1142,
         "receiver": 1
+      }
+    ],
+    "whole": [
+      {
+        "block": {
+          "start": 0,
+          "end": 2339
+        },
+        "declared": 2266,
+        "receiver": 4
       }
     ]
   },
@@ -4324,7 +4436,8 @@ sample.tsx
       "range": {
         "start": 282,
         "end": 306
-      }
+      },
+      "line": 12
     }
   ],
   "consts": [

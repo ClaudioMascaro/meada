@@ -274,7 +274,14 @@
         "start": 48,
         "end": 103
       },
-      "holder": "example.com/xlang-java/web::src/events.ts::kafka"
+      "holder": "example.com/xlang-java/web::src/events.ts::kafka",
+      "external": [
+        {
+          "module": "kafkajs",
+          "name": "Kafka"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/xlang-java/web::src/events.ts::announceShipment::(member)producer#0",

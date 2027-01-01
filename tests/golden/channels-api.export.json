@@ -271,7 +271,14 @@
         "start": 90,
         "end": 122
       },
-      "holder": "example.com/channels/api::src/amqp.ts::connection"
+      "holder": "example.com/channels/api::src/amqp.ts::connection",
+      "external": [
+        {
+          "module": "amqplib",
+          "name": "default.connect"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/channels/api::src/amqp.ts::announce::(member)channel#0",
@@ -579,7 +586,14 @@
         "start": 48,
         "end": 103
       },
-      "holder": "example.com/channels/api::src/kafka.ts::kafka"
+      "holder": "example.com/channels/api::src/kafka.ts::kafka",
+      "external": [
+        {
+          "module": "kafkajs",
+          "name": "Kafka"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/channels/api::src/kafka.ts::kafka.consumer#0",

@@ -196,7 +196,14 @@
         "start": 48,
         "end": 106
       },
-      "holder": "example.com/channels/worker::src/consumer.ts::kafka"
+      "holder": "example.com/channels/worker::src/consumer.ts::kafka",
+      "external": [
+        {
+          "module": "kafkajs",
+          "name": "Kafka"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/channels/worker::src/consumer.ts::kafka.consumer#0",
@@ -279,7 +286,14 @@
         "start": 48,
         "end": 110
       },
-      "holder": "example.com/channels/worker::src/pattern.ts::kafka"
+      "holder": "example.com/channels/worker::src/pattern.ts::kafka",
+      "external": [
+        {
+          "module": "kafkajs",
+          "name": "Kafka"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/channels/worker::src/pattern.ts::kafka.consumer#0",
@@ -362,7 +376,14 @@
         "start": 54,
         "end": 86
       },
-      "holder": "example.com/channels/worker::src/queues.ts::connection"
+      "holder": "example.com/channels/worker::src/queues.ts::connection",
+      "external": [
+        {
+          "module": "amqplib",
+          "name": "default.connect"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/channels/worker::src/queues.ts::bind::(member)channel#0",

@@ -624,7 +624,14 @@
         "start": 48,
         "end": 107
       },
-      "holder": "example.com/chain/gateway::src/kafka.ts::kafka"
+      "holder": "example.com/chain/gateway::src/kafka.ts::kafka",
+      "external": [
+        {
+          "module": "kafkajs",
+          "name": "Kafka"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/chain/gateway::src/kafka.ts::kafka.producer#0",
@@ -808,7 +815,14 @@
         "start": 148,
         "end": 156
       },
-      "holder": "example.com/chain/gateway::src/routes.ts::api"
+      "holder": "example.com/chain/gateway::src/routes.ts::api",
+      "external": [
+        {
+          "module": "express",
+          "name": "Router"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "example.com/chain/gateway::src/routes.ts::api.delete#0",
@@ -932,7 +946,14 @@
         "start": 76,
         "end": 85
       },
-      "holder": "example.com/chain/gateway::src/server.ts::app"
+      "holder": "example.com/chain/gateway::src/server.ts::app",
+      "external": [
+        {
+          "module": "express",
+          "name": "default"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/chain/gateway::src/shelves.ts::(member)api#0",

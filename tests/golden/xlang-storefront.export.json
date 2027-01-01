@@ -202,7 +202,14 @@
         "start": 48,
         "end": 110
       },
-      "holder": "example.com/xlang/storefront::src/events.ts::kafka"
+      "holder": "example.com/xlang/storefront::src/events.ts::kafka",
+      "external": [
+        {
+          "module": "kafkajs",
+          "name": "Kafka"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/xlang/storefront::src/events.ts::announceRestock::(member)producer#0",

@@ -291,7 +291,14 @@
         "start": 83,
         "end": 91
       },
-      "holder": "example.com/acme/backend::src/routes/index.ts::api"
+      "holder": "example.com/acme/backend::src/routes/index.ts::api",
+      "external": [
+        {
+          "module": "express",
+          "name": "Router"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/acme/backend::src/routes/index.ts::api.use#0",
@@ -350,7 +357,14 @@
         "start": 91,
         "end": 99
       },
-      "holder": "example.com/acme/backend::src/routes/users.ts::users"
+      "holder": "example.com/acme/backend::src/routes/users.ts::users",
+      "external": [
+        {
+          "module": "express",
+          "name": "Router"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/acme/backend::src/routes/users.ts::register.GET /api/users/{}#1::find#0",
@@ -563,7 +577,14 @@
         "start": 76,
         "end": 85
       },
-      "holder": "example.com/acme/backend::src/server.ts::app"
+      "holder": "example.com/acme/backend::src/server.ts::app",
+      "external": [
+        {
+          "module": "express",
+          "name": "default"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/acme/backend::src/server.ts::express.json#0",
@@ -574,7 +595,14 @@
         "path": "src/server.ts",
         "start": 95,
         "end": 109
-      }
+      },
+      "external": [
+        {
+          "module": "express",
+          "name": "default.json"
+        }
+      ],
+      "line": 5
     },
     {
       "id": "example.com/acme/backend::src/unreadable.ts::(member)app#0",
@@ -739,7 +767,14 @@
         "start": 89,
         "end": 97
       },
-      "holder": "example.com/acme/backend::src/unreadable.ts::app"
+      "holder": "example.com/acme/backend::src/unreadable.ts::app",
+      "external": [
+        {
+          "module": "express",
+          "name": "Router"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/acme/backend::src/unreadable.ts::Router#1",
@@ -751,7 +786,14 @@
         "start": 583,
         "end": 591
       },
-      "holder": "example.com/acme/backend::src/unreadable.ts::legacy"
+      "holder": "example.com/acme/backend::src/unreadable.ts::legacy",
+      "external": [
+        {
+          "module": "express",
+          "name": "Router"
+        }
+      ],
+      "line": 16
     },
     {
       "id": "example.com/acme/backend::src/unreadable.ts::Router#2",
@@ -763,7 +805,14 @@
         "start": 926,
         "end": 934
       },
-      "holder": "example.com/acme/backend::src/unreadable.ts::plugin"
+      "holder": "example.com/acme/backend::src/unreadable.ts::plugin",
+      "external": [
+        {
+          "module": "express",
+          "name": "Router"
+        }
+      ],
+      "line": 25
     },
     {
       "id": "example.com/acme/backend::src/unreadable.ts::Router#3",
@@ -775,7 +824,14 @@
         "start": 1085,
         "end": 1093
       },
-      "holder": "example.com/acme/backend::src/unreadable.ts::guarded"
+      "holder": "example.com/acme/backend::src/unreadable.ts::guarded",
+      "external": [
+        {
+          "module": "express",
+          "name": "Router"
+        }
+      ],
+      "line": 30
     },
     {
       "id": "example.com/acme/backend::src/unreadable.ts::Router#4",
@@ -787,7 +843,14 @@
         "start": 1401,
         "end": 1409
       },
-      "holder": "example.com/acme/backend::src/unreadable.ts::npmGuarded"
+      "holder": "example.com/acme/backend::src/unreadable.ts::npmGuarded",
+      "external": [
+        {
+          "module": "express",
+          "name": "Router"
+        }
+      ],
+      "line": 39
     },
     {
       "id": "example.com/acme/backend::src/unreadable.ts::app.get#0",

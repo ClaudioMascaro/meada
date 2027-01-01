@@ -282,8 +282,9 @@ pub struct CallSite {
     /// For a row whose caller is its file, the innermost symbol of the file holding it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub holder: Option<String>,
-    /// The modules from outside the repository that a Python call may mean, sorted. A call without
-    /// them is not shown to stay inside.
+    /// The modules from outside the repository that a Python, JavaScript or TypeScript call may mean,
+    /// sorted. In the last two, the name `default` is the module as a whole. A call without them is not
+    /// shown to stay inside.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub external: Vec<External>,
     /// The line of `span.path`, from 1, on which the call begins; only beside `external`.

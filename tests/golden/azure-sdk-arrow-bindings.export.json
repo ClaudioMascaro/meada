@@ -168,7 +168,14 @@
         "start": 65,
         "end": 97
       },
-      "holder": "local/azure-sdk-arrow-bindings::worker.js::bus"
+      "holder": "local/azure-sdk-arrow-bindings::worker.js::bus",
+      "external": [
+        {
+          "module": "@azure/service-bus",
+          "name": "ServiceBusClient"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "local/azure-sdk-arrow-bindings::worker.js::asynchronous::(call_expression).receiveMessages#0",
@@ -418,7 +425,14 @@
         "start": 65,
         "end": 97
       },
-      "holder": "local/azure-sdk-arrow-bindings::worker.ts::bus"
+      "holder": "local/azure-sdk-arrow-bindings::worker.ts::bus",
+      "external": [
+        {
+          "module": "@azure/service-bus",
+          "name": "ServiceBusClient"
+        }
+      ],
+      "line": 2
     },
     {
       "id": "local/azure-sdk-arrow-bindings::worker.ts::asynchronous::(call_expression).receiveMessages#0",

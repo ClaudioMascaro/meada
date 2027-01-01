@@ -638,7 +638,14 @@
         "start": 44,
         "end": 53
       },
-      "holder": "example.com/acme/mono::svc-b-ui/src/server.ts::app"
+      "holder": "example.com/acme/mono::svc-b-ui/src/server.ts::app",
+      "external": [
+        {
+          "module": "express",
+          "name": "default"
+        }
+      ],
+      "line": 3
     },
     {
       "id": "example.com/acme/mono::svc-b-ui/src/server.ts::express.Router#0",
@@ -650,7 +657,14 @@
         "start": 70,
         "end": 86
       },
-      "holder": "example.com/acme/mono::svc-b-ui/src/server.ts::router"
+      "holder": "example.com/acme/mono::svc-b-ui/src/server.ts::router",
+      "external": [
+        {
+          "module": "express",
+          "name": "default.Router"
+        }
+      ],
+      "line": 4
     },
     {
       "id": "example.com/acme/mono::svc-b-ui/src/server.ts::router.get#0",
